@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/sidebar';
 import { usePage } from '@inertiajs/vue3';
 import { ChevronsUpDown } from 'lucide-vue-next';
-import UserMenuContent from './UserMenuContent.vue';
+import UserMenuContent from '@/layouts/components/UserMenuContent.vue';
 
 const page = usePage();
 const user = page.props.auth.user;
