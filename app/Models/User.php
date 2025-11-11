@@ -3,16 +3,20 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Auth\Socialite\SocialAccount;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasSocialAccounts;
 
     /**
      * The attributes that are mass assignable.
@@ -51,7 +55,7 @@ class User extends Authenticatable
         ];
     }
 
-     /**
+    /**
      * Create a magic link for the user.
      */
     public function createMagicLink(int $expiresInMinutes = 60): string

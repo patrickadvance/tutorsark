@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\MagicLinkController;
+use App\Http\Controllers\Auth\Socialite\ProviderCallbackController;
+use App\Http\Controllers\Auth\Socialite\ProviderRedirectController;
 
 
 Route::middleware('guest')->group(function () {
@@ -11,4 +13,8 @@ Route::middleware('guest')->group(function () {
     Route::post('login/magic-link', [MagicLinkController::class, 'store'])
         ->name('passwordless.link')
         ->middleware('throttle:magic-link');
+
+    // Social Authentication...
+    Route::get('login/{provider}', [ProviderRedirectController::class, '__invoke'])->name('social.login');
+    Route::get('login/{provider}/callback', [ProviderCallbackController::class, '__invoke']);
 });
