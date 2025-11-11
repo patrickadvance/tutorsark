@@ -225,7 +225,7 @@ const isActive = (href: string) => {
 </script>
 
 <template>
-    <div class="flex flex-col h-full bg-gradient-to-b from-card to-card/95 border-r border-border/50 backdrop-blur-sm">
+    <div class="flex flex-col h-full bg-linear-to-b from-card to-card/95 border-r border-border/50 backdrop-blur-sm">
         <!-- Logo -->
         <div class="flex justify-between w-full h-16 shrink-0 items-center px-4 border-b border-border/50 bg-background/50">
             <Link href="/dashboard" class="flex items-center space-x-2 hover:opacity-80 transition-opacity">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import SocialAuthLinks from '@/components/SocialAuthLinks.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,7 +12,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head, router } from '@inertiajs/vue3';
-import { Link2 } from 'lucide-vue-next';
+import { Link2, LoaderCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 defineProps<{
@@ -43,7 +44,8 @@ const sendMagicLink = () => {
     magicLinkProcessing.value = true;
 
     // Use Inertia router to make the request
-    router.post('/login/magic-link', 
+    router.post(
+        '/login/magic-link',
         { email: email },
         {
             preserveState: true,
@@ -58,8 +60,8 @@ const sendMagicLink = () => {
             },
             onFinish: () => {
                 magicLinkProcessing.value = false;
-            }
-        }
+            },
+        },
     );
 };
 </script>
@@ -101,17 +103,7 @@ const sendMagicLink = () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <div class="flex items-center justify-between">
-                        <Label for="password">Password</Label>
-                        <TextLink
-                            v-if="canResetPassword"
-                            :href="request()"
-                            class="text-sm"
-                            :tabindex="5"
-                        >
-                            Forgot password?
-                        </TextLink>
-                    </div>
+                    <Label for="password">Password</Label>
 
                     <div class="flex items-center justify-between gap-4">
                         <Input
@@ -131,7 +123,10 @@ const sendMagicLink = () => {
                             :disabled="magicLinkProcessing"
                             class="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            <Spinner v-if="magicLinkProcessing" class="h-4 w-4" />
+                            <Spinner
+                                v-if="magicLinkProcessing"
+                                class="h-4 w-4"
+                            />
                             <Link2 v-else class="h-4 w-4" />
                         </Button>
                     </div>
@@ -143,6 +138,15 @@ const sendMagicLink = () => {
                         <Checkbox id="remember" name="remember" :tabindex="3" />
                         <span>Remember me</span>
                     </Label>
+
+                    <TextLink
+                        v-if="canResetPassword"
+                        :href="request()"
+                        class="text-sm"
+                        :tabindex="5"
+                    >
+                        Forgot password?
+                    </TextLink>
                 </div>
 
                 <Button
@@ -152,10 +156,30 @@ const sendMagicLink = () => {
                     :disabled="processing"
                     data-test="login-button"
                 >
-                    <Spinner v-if="processing" />
+                    <LoaderCircle
+                        v-if="processing"
+                        class="h-4 w-4 animate-spin"
+                    />
                     Log in
                 </Button>
             </div>
+
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center">
+                    <span class="w-full border-t" />
+                </div>
+                <div class="relative flex justify-center text-xs uppercase">
+                    <span class="bg-background px-2 text-muted-foreground"
+                        >Or continue with</span
+                    >
+                </div>
+            </div>
+
+            <SocialAuthLinks 
+                variant="login"
+                :base-tab-index="6"
+                :providers="['google', 'github', 'facebook','linkedin-openid', 'x']"
+            />
 
             <div
                 class="text-center text-sm text-muted-foreground"
