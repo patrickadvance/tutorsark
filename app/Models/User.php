@@ -4,19 +4,19 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Concerns\Auth\Socialite\HasSocialAccounts;
+use App\Concerns\HasSchools;
+use App\Concerns\CanBeImpersonated;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Notifications\Notifiable;
-use App\Models\Auth\Socialite\SocialAccount;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasSocialAccounts;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasSocialAccounts, HasSchools, CanBeImpersonated;
 
     /**
      * The attributes that are mass assignable.
@@ -27,6 +27,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'current_school_id',
     ];
 
     /**

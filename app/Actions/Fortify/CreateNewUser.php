@@ -3,6 +3,10 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Models\School;
+use App\Models\Domain;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -18,22 +22,74 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // Block registration from school domains
+        $host = request()->getHost();
+        
+        foreach (config('tenancy.central_domains') as $domain) {
+            if ($host !== $domain && \Illuminate\Support\Str::endsWith($host, '.'.$domain)) {
+                abort(403, 'Registration is not available on school domains.');
+            }
+        }
+        
+        $domain = strtolower($input['subdomain'] ?? '') . '.' . config('app.domain', 'localhost');
+
         Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
+            // School details
+            'school_name' => ['required', 'string', 'max:255'],
+            'subdomain' => [
                 'required',
                 'string',
-                'email',
-                'max:255',
-                Rule::unique(User::class),
+                'lowercase',
+                'alpha_dash',
+                'min:3',
+                'max:63',
+                function ($attribute, $value, $fail) use ($domain) {
+                    if (Domain::where('domain', $domain)->exists()) {
+                        $fail('This subdomain is already taken.');
+                    }
+                },
             ],
+            'school_phone' => ['required', 'string', 'max:20'],
+            'school_email' => ['required', 'string', 'email', 'max:255'],
+            
+            // Owner details
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+        return DB::transaction(function () use ($input, $domain) {
+            // Create the school (tenant)
+            $school = School::create([
+                'name' => $input['school_name'],
+                'phone' => $input['school_phone'],
+                'email' => $input['school_email'],
+            ]);
+
+            // Create and attach the domain
+            $school->domains()->create([
+                'domain' => $domain,
+            ]);
+
+            // Create owner user within tenant context
+            $owner = null;
+            $school->run(function () use ($input, $school, &$owner) {
+                $owner = User::create([
+                    'name' => $input['name'],
+                    'email' => $input['email'],
+                    'password' => Hash::make($input['password']),
+                    'email_verified_at' => now(),
+                    'current_school_id' => $school->id,
+                ]);
+
+                // Store owner ID in school data
+                $school->update([
+                    'owner_id' => $owner->id,
+                ]);
+            });
+
+            // Return the owner user for authentication
+            return $owner;
+        });
     }
 }

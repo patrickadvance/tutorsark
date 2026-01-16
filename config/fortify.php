@@ -1,6 +1,7 @@
 <?php
 
 use Laravel\Fortify\Features;
+use App\Http\Middleware\InitializeTenancyForFortify;
 
 return [
 
@@ -88,7 +89,7 @@ return [
 
     'prefix' => '',
 
-    'domain' => null,
+    'domain' => env('FORTIFY_DOMAIN', null),
 
     /*
     |--------------------------------------------------------------------------
@@ -101,7 +102,10 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    'middleware' => [
+        'web',
+        InitializeTenancyForFortify::class,
+    ],
 
     /*
     |--------------------------------------------------------------------------
