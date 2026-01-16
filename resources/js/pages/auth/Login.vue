@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthBase from '@/layouts/AuthLayout.vue';
-import { register } from '@/routes';
+// import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head, router } from '@inertiajs/vue3';
@@ -181,13 +181,13 @@ const sendMagicLink = () => {
                 :providers="['google', 'github', 'facebook','linkedin-openid', 'x']"
             />
 
-            <div
+            <!-- <div
                 class="text-center text-sm text-muted-foreground"
                 v-if="canRegister"
             >
                 Don't have an account?
                 <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
-            </div>
+            </div> -->
         </Form>
     </AuthBase>
 </template>
