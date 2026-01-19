@@ -17,6 +17,8 @@ use Stancl\Tenancy\Features\UniversalRoutes;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 use Stancl\Tenancy\Features\UserImpersonation;
 use App\Jobs\CreateFrameworkDirectoriesForSchool;
+use App\Jobs\CreateDefaultRolesForSchool;
+use App\Jobs\AssignSchoolOwnerRole;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 use Stancl\Tenancy\Controllers\TenantAssetsController;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -45,7 +47,8 @@ class TenancyServiceProvider extends ServiceProvider
                     // Provision API keys, create S3 buckets, anything you want!
 
                     CreateFrameworkDirectoriesForSchool::class,
-
+                    CreateDefaultRolesForSchool::class,
+                    AssignSchoolOwnerRole::class,
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;
                 })->shouldBeQueued(true), // `false` by default, but you probably want to make this `true` for production.
@@ -53,7 +56,13 @@ class TenancyServiceProvider extends ServiceProvider
             Events\SavingTenant::class => [],
             Events\TenantSaved::class => [],
             Events\UpdatingTenant::class => [],
-            Events\TenantUpdated::class => [],
+            Events\TenantUpdated::class => [
+                JobPipeline::make([
+                    AssignSchoolOwnerRole::class,
+                ])->send(function (Events\TenantUpdated $event) {
+                    return $event->tenant;
+                })->shouldBeQueued(true),
+            ],
             Events\DeletingTenant::class => [],
             Events\TenantDeleted::class => [
                 JobPipeline::make([

@@ -4,7 +4,10 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Database\Seeders\RoleSeeder;
 use Database\Seeders\SchoolSeeder;
+use Database\Seeders\PermissionSeeder;
+use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,7 +16,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seeding the default school models
-        // $this->call(SchoolSeeder::class);
+        // Reset cached roles and permissions
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        // Create default categories
+        $this->call(CategorySeeder::class);
+        
+        // Seeding the default permissions
+        $this->call(PermissionSeeder::class);
+
+        // Seeding the default roles
+        $this->call(RoleSeeder::class);
     }
 }

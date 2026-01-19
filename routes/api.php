@@ -2,6 +2,7 @@
 
 use App\Models\Domain;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\CategoryController;
 
 // Subdomain availability check
 Route::post('check-subdomain', function () {
@@ -16,3 +17,6 @@ Route::post('check-subdomain', function () {
     
     return response()->json(['available' => true]);
 })->middleware('guest')->name('check-subdomain');
+
+// Categories listing with optional relationship filtering
+Route::get('/categories', CategoryController::class)->middleware('api')->name('categories.index');

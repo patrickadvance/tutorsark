@@ -46,30 +46,6 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
-
-        // Custom authentication logic to ensure users belong to the current school
-        Fortify::authenticateUsing(function (Request $request) {
-
-            $user = User::where('email', $request->email)->first();
-
-            if (!$user || !Hash::check($request->password, $user->password)) {
-                return null;
-            }
-
-            // If we're in a tenant context (school subdomain), verify user belongs to this school
-            if (tenancy()->initialized) {
-                $currentSchoolId = tenant('id');
-                
-                // Check if the user belongs to the current school
-                if (!$user->schools()->where('schools.id', $currentSchoolId)->exists()) {
-                    throw ValidationException::withMessages([
-                        Fortify::username() => ['You do not have access to this school.'],
-                    ]);
-                }
-            }
-
-            return $user;
-        });
     }
 
     /**

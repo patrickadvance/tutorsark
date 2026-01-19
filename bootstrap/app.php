@@ -2,11 +2,20 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Application;
+use App\Http\Middleware\AfterMiddleware;
+use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\BeforeMiddleware;
 use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\TerminatingMiddleware;
+use App\Http\Middleware\SetDefaultLocaleForUrls;
+use Spatie\Permission\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 use App\Http\Middleware\PreventAccessFromSchoolDomains;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Stancl\Tenancy\Middleware\InitializeTenancyByRequestData;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 
@@ -41,15 +50,51 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        /**
+         * Custom Global Middleware
+         */
+        $middleware->append(AssignRequestId::class);
+        $middleware->append(TerminatingMiddleware::class);
+
+        /**
+         * Used for universal routes for multitenancy.
+         */
+        $middleware->group('universal', []);
+
+        // Encrypt cookies except for the specified ones
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+
+            SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
+            SchoolsPermission::class, // This middleware is used to check if the user has permission to access schools
         ]);
 
-        $middleware->group('universal', []);
+        $middleware->api(append: [
+            SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
+            SchoolsPermission::class, // This middleware is used to check if the user has permission to access schools
+        ]);
+
+        /**
+         * The application's middleware aliases.
+         */
+        $middleware->alias([
+            /**
+             * Laravel Permissions
+             */
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            /**
+             * Custom Middleware
+             */
+            'after' => AfterMiddleware::class,
+            'before' => BeforeMiddleware::class,
+            'set_default_locale' => SetDefaultLocaleForUrls::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

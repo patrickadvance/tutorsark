@@ -20,6 +20,12 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
 
             // your custom columns may go here
+            $table->foreignId('owner_id')->nullable()->constrained('users')->onUpdate('cascade')->onDelete('cascade');
+            $table->string('name');
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+            $table->string('address')->nullable();
+            $table->string('status')->default('active');
 
             $table->json('data')->nullable();
             $table->timestamps();
