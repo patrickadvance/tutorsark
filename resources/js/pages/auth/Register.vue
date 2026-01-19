@@ -349,7 +349,7 @@ const goBackToStep1 = () => {
                     <InputError :message="errors.password_confirmation" />
                 </div>
 
-                <div class="flex gap-3">
+                <div class="grid grid-cols-2 justify-end gap-3">
                     <Button
                         type="button"
                         variant="outline"
