@@ -27,7 +27,7 @@ trait HasSchools
             }
 
             tenant()->users()->syncWithoutDetaching([$this->id]);
-        } elseif ($this->current_school_id && !$this->schools()->where('schools.id', $this->current_school_id)->exists()) {
+        } elseif ($this->current_school_id && ! $this->schools()->where('schools.id', $this->current_school_id)->exists()) {
             $this->schools()->attach($this->current_school_id);
         }
     }
@@ -39,6 +39,7 @@ trait HasSchools
     {
         if (tenancy()->initialized) {
             $currentSchoolId = tenant('id');
+
             return $currentSchoolId && $this->schools()->where('schools.id', $currentSchoolId)->exists();
         }
 

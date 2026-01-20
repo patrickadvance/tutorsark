@@ -1,10 +1,9 @@
 <?php
 
+use App\Http\Controllers\UserImpersonationController;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UserImpersonationController;
-use App\Http\Controllers\Auth\Passport\AuthorizationController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -12,10 +11,7 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-Route::middleware(['guest'])->group(function () {
-
-    
-});
+Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
     // Dashboard Route
@@ -27,7 +23,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/schools/{school}/users/{user}/impersonate', UserImpersonationController::class)
         ->name('users.impersonate');
 
-    require __DIR__ . '/settings.php';
+    require __DIR__.'/settings.php';
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

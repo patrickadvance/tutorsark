@@ -11,7 +11,6 @@ Artisan::command('inspire', function () {
 /**
  * Application database clean-up commands.
  */
-
 Schedule::command('passport:purge')
     ->hourly()
     ->evenInMaintenanceMode()

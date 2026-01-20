@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Enums\CategoryEnum;
-use Illuminate\Support\Str;
+use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class CategorySeeder extends Seeder
 {
@@ -35,6 +33,6 @@ class CategorySeeder extends Seeder
             );
         }
 
-        $this->command->info('✓ Seeded ' . count(CategoryEnum::cases()) . ' system categories.');
+        $this->command->info('✓ Seeded '.count(CategoryEnum::cases()).' system categories.');
     }
 }

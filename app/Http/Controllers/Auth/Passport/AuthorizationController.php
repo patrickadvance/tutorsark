@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Auth\Passport;
 
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use InvalidArgumentException;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class AuthorizationController extends Controller
 {
@@ -27,7 +27,7 @@ class AuthorizationController extends Controller
             'prompt' => 'consent', // "none", "consent", or "login"
         ]);
 
-        return redirect(config('passport.authorization_endpoint') . '?' . $query);
+        return redirect(config('passport.authorization_endpoint').'?'.$query);
     }
 
     /**

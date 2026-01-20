@@ -31,7 +31,7 @@ class SchoolsPermission
             setPermissionsTeamId($schoolId);
 
             // Check if their is an authenticated user.
-            if (!empty($request->user())) {
+            if (! empty($request->user())) {
 
                 // Get the authenticated user
                 $user = $request->user();

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders\Auth\Passport;
 
-use Illuminate\Database\Seeder;
 use App\Models\Auth\Passport\Client;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
 
 class ClientSeeder extends Seeder
 {

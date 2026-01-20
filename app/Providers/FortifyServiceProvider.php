@@ -2,21 +2,18 @@
 
 namespace App\Providers;
 
-use App\Models\User;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\SchoolRegistrationResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Laravel\Fortify\Fortify;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Contracts\RegisterResponse;
+use Laravel\Fortify\Features;
+use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -26,7 +23,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Register custom response for registration
-        $this->app->instance(RegisterResponse::class, new SchoolRegistrationResponse());
+        $this->app->instance(RegisterResponse::class, new SchoolRegistrationResponse);
     }
 
     /**
@@ -75,13 +72,13 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(function (Request $request) {
             // Block registration from school domains
             $host = $request->getHost();
-            
+
             foreach (config('tenancy.central_domains') as $domain) {
                 if ($host !== $domain && Str::endsWith($host, '.'.$domain)) {
                     abort(403, 'Registration is not available on school domains.');
                 }
             }
-            
+
             return Inertia::render('auth/Register');
         });
 

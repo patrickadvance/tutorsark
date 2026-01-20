@@ -21,15 +21,15 @@ enum CategoryEnum: string
     public function label(): string
     {
         return match ($this) {
-            static::USER_MANAGEMENT => 'User Management',
-            static::SCHOOL_MANAGEMENT => 'School Management',
-            static::STUDENT_MANAGEMENT => 'Student Management',
-            static::TEACHER_MANAGEMENT => 'Teacher Management',
-            static::COURSE_MANAGEMENT => 'Course Management',
-            static::ASSESSMENT_MANAGEMENT => 'Assessment Management',
-            static::FINANCIAL_MANAGEMENT => 'Financial Management',
-            static::SYSTEM_ADMINISTRATION => 'System Administration',
-            static::REPORTING => 'Reporting',
+            self::USER_MANAGEMENT => 'User Management',
+            self::SCHOOL_MANAGEMENT => 'School Management',
+            self::STUDENT_MANAGEMENT => 'Student Management',
+            self::TEACHER_MANAGEMENT => 'Teacher Management',
+            self::COURSE_MANAGEMENT => 'Course Management',
+            self::ASSESSMENT_MANAGEMENT => 'Assessment Management',
+            self::FINANCIAL_MANAGEMENT => 'Financial Management',
+            self::SYSTEM_ADMINISTRATION => 'System Administration',
+            self::REPORTING => 'Reporting',
         };
     }
 
@@ -39,15 +39,15 @@ enum CategoryEnum: string
     public function description(): string
     {
         return match ($this) {
-            static::USER_MANAGEMENT => 'User accounts, roles, and permissions',
-            static::SCHOOL_MANAGEMENT => 'School information and settings',
-            static::STUDENT_MANAGEMENT => 'Student profiles and academic records',
-            static::TEACHER_MANAGEMENT => 'Teacher profiles and assignments',
-            static::COURSE_MANAGEMENT => 'Courses, lessons, and content',
-            static::ASSESSMENT_MANAGEMENT => 'Assessments, exams, and grading',
-            static::FINANCIAL_MANAGEMENT => 'Payments, fees, and financial reports',
-            static::SYSTEM_ADMINISTRATION => 'System settings and configuration',
-            static::REPORTING => 'Reports and analytics',
+            self::USER_MANAGEMENT => 'User accounts, roles, and permissions',
+            self::SCHOOL_MANAGEMENT => 'School information and settings',
+            self::STUDENT_MANAGEMENT => 'Student profiles and academic records',
+            self::TEACHER_MANAGEMENT => 'Teacher profiles and assignments',
+            self::COURSE_MANAGEMENT => 'Courses, lessons, and content',
+            self::ASSESSMENT_MANAGEMENT => 'Assessments, exams, and grading',
+            self::FINANCIAL_MANAGEMENT => 'Payments, fees, and financial reports',
+            self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
+            self::REPORTING => 'Reports and analytics',
         };
     }
 
@@ -59,8 +59,8 @@ enum CategoryEnum: string
     public static function toArray(): array
     {
         return array_reduce(
-            static::cases(),
-            fn($carry, $case) => $carry + [$case->value => $case->label()],
+            self::cases(),
+            fn ($carry, $case) => $carry + [$case->value => $case->label()],
             []
         );
     }
@@ -73,12 +73,12 @@ enum CategoryEnum: string
     public static function withDescriptions(): array
     {
         return array_reduce(
-            static::cases(),
-            fn($carry, $case) => $carry + [
+            self::cases(),
+            fn ($carry, $case) => $carry + [
                 $case->value => [
                     'label' => $case->label(),
                     'description' => $case->description(),
-                ]
+                ],
             ],
             []
         );

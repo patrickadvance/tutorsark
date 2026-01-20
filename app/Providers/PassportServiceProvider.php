@@ -2,15 +2,14 @@
 
 namespace App\Providers;
 
-use Inertia\Inertia;
-use Carbon\CarbonInterval;
-use Laravel\Passport\Passport;
-use App\Models\Auth\Passport\Token;
-use App\Models\Auth\Passport\Client;
 use App\Models\Auth\Passport\AuthCode;
-use Illuminate\Support\ServiceProvider;
+use App\Models\Auth\Passport\Client;
 use App\Models\Auth\Passport\DeviceCode;
 use App\Models\Auth\Passport\RefreshToken;
+use App\Models\Auth\Passport\Token;
+use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
+use Laravel\Passport\Passport;
 
 class PassportServiceProvider extends ServiceProvider
 {

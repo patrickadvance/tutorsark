@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Domain;
 use App\Models\School;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class DomainSeeder extends Seeder
 {

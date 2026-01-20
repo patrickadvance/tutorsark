@@ -16,7 +16,7 @@ class ObserverServiceProvider extends ServiceProvider
         //
     }
 
-     /**
+    /**
      * Bootstrap services.
      */
     public function boot(): void
@@ -46,5 +46,4 @@ class ObserverServiceProvider extends ServiceProvider
             UserObserver::class,
         ],
     ];
-
 }

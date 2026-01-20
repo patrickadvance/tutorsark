@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
@@ -40,7 +40,7 @@ class Category extends Model
 
     /**
      * Get the parent category of this category.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Category, Category>
      */
     public function parent(): BelongsTo
@@ -50,7 +50,7 @@ class Category extends Model
 
     /**
      * Get the subcategories of this category.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany<Category, Category>
      */
     public function sub_categories(): HasMany

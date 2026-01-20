@@ -3,8 +3,8 @@
 namespace App\Models\Auth\Passport;
 
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
-use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Foundation\Auth\Access\Authorizable;
 use Laravel\Passport\Client as PassportClient;
 
 class Client extends PassportClient implements AuthorizableContract

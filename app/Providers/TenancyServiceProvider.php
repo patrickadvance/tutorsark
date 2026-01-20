@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use Stancl\Tenancy\Jobs;
-use Stancl\Tenancy\Events;
-use Stancl\Tenancy\Listeners;
-use Stancl\Tenancy\Middleware;
-use Stancl\JobPipeline\JobPipeline;
+use App\Jobs\AssignSchoolOwnerRole;
+use App\Jobs\CreateDefaultRolesForSchool;
+use App\Jobs\CreateFrameworkDirectoriesForSchool;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Stancl\JobPipeline\JobPipeline;
+use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
+use Stancl\Tenancy\Controllers\TenantAssetsController;
+use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
+use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Features\TenantConfig;
 use Stancl\Tenancy\Features\UniversalRoutes;
-use Stancl\Tenancy\Middleware\ScopeSessions;
 use Stancl\Tenancy\Features\UserImpersonation;
-use App\Jobs\CreateFrameworkDirectoriesForSchool;
-use App\Jobs\CreateDefaultRolesForSchool;
-use App\Jobs\AssignSchoolOwnerRole;
-use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
-use Stancl\Tenancy\Controllers\TenantAssetsController;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
-use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
+use Stancl\Tenancy\Jobs;
+use Stancl\Tenancy\Listeners;
+use Stancl\Tenancy\Middleware;
 use Stancl\Tenancy\Middleware\CheckTenantForMaintenanceMode;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\InitializeTenancyByRequestData;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use Stancl\Tenancy\Middleware\ScopeSessions;
 
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -133,8 +133,8 @@ class TenancyServiceProvider extends ServiceProvider
         $this->makeTenancyMiddlewareHighestPriority();
 
         // Tenancy Middleware Settings
-        InitializeTenancyByDomain::$onFail = fn() => redirect(config('app.url'));
-        InitializeTenancyByRequestData::$onFail = fn() => abort(404, 'School not identified');
+        InitializeTenancyByDomain::$onFail = fn () => redirect(config('app.url'));
+        InitializeTenancyByRequestData::$onFail = fn () => abort(404, 'School not identified');
         InitializeTenancyByRequestData::$header = 'X-School';
         InitializeTenancyByRequestData::$queryParameter = 'school_id';
 

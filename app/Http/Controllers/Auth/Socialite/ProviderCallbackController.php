@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Auth\Socialite;
 
-use App\Models\User;
-use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cache;
 use App\Actions\Auth\Socialite\GetProviderUser;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class ProviderCallbackController extends Controller
 {
@@ -27,7 +27,7 @@ class ProviderCallbackController extends Controller
             'provider_id' => $providerUser->getId(),
         ])->first();
 
-        if (!$socialAccount) {
+        if (! $socialAccount) {
             $user->socialAccounts()->create(
                 $this->neededData($provider, $providerUser)
             );
@@ -49,7 +49,7 @@ class ProviderCallbackController extends Controller
             'provider' => $provider,
             'provider_id' => $providerUser->getId(),
             'token' => $providerUser->token,
-            'token_secret' =>$providerUser->tokenSecret,
+            'token_secret' => $providerUser->tokenSecret,
             'refresh_token' => $providerUser->refreshToken,
             'expires_in' => $providerUser->expiresIn,
             'name' => $providerUser->getName(),
@@ -73,9 +73,9 @@ class ProviderCallbackController extends Controller
             if ($state['request_callback_url'] != config(('app.url'))) {
                 // Generate Personal Token and redirect
                 return redirect()->away(
-                    $state['request_callback_url'] . '?' .
+                    $state['request_callback_url'].'?'.
                         Arr::query([
-                            'tutorsark_access_token' => $user->createToken($provider . '-' . time())->accessToken, // create personal access token
+                            'tutorsark_access_token' => $user->createToken($provider.'-'.time())->accessToken, // create personal access token
                         ])
                 );
             }

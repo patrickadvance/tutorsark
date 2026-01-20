@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Inertia\Inertia;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\School\ImpersonationController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,11 +27,7 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-
-Route::middleware(['guest'])->group(function () {
-
-    
-});
+Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
     // Dashboard Route
@@ -44,5 +40,4 @@ Route::middleware(['auth'])->group(function () {
         ->name('impersonate');
 });
 
-
-require __DIR__ . '/../auth.php';
+require __DIR__.'/../auth.php';

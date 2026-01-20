@@ -5,35 +5,35 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Concerns\Auth\Passport\HasPassportGrant;
+use App\Concerns\Auth\Socialite\HasSocialAccounts;
+use App\Concerns\CanBeImpersonated;
+use App\Concerns\HasPermissions;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
-use App\Concerns\HasPermissions;
 use App\Models\Scopes\SchoolScope;
-use Laravel\Passport\HasApiTokens;
-use App\Concerns\CanBeImpersonated;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
-use Laravel\Passport\Contracts\OAuthenticatable;
-use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\URL;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 
 #[ScopedBy([SchoolScope::class])]
 class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, 
-    HasApiTokens,
-    HasPassportGrant,
-    Notifiable, 
-    TwoFactorAuthenticatable, 
-    HasSocialAccounts, 
-    HasSchools, 
-    CanBeImpersonated, 
-    HasRoles,
-    HasPermissions;
+    use CanBeImpersonated,
+        HasApiTokens,
+        HasFactory,
+        HasPassportGrant,
+        HasPermissions,
+        HasRoles,
+        HasSchools,
+        HasSocialAccounts,
+        Notifiable,
+        TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.

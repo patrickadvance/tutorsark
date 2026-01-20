@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
-use Tests\TestCase;
-use App\Models\User;
 use App\Models\Auth\Socialite\SocialAccount;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class SocialAuthTest extends TestCase
 {
@@ -31,7 +31,7 @@ class SocialAuthTest extends TestCase
     public function test_social_account_model_can_be_created(): void
     {
         $user = User::factory()->create();
-        
+
         $socialAccount = SocialAccount::create([
             'user_id' => $user->id,
             'provider' => 'google',
@@ -54,7 +54,7 @@ class SocialAuthTest extends TestCase
     public function test_user_social_account_relationships(): void
     {
         $user = User::factory()->create();
-        
+
         $socialAccount = SocialAccount::create([
             'user_id' => $user->id,
             'provider' => 'google',
@@ -78,7 +78,7 @@ class SocialAuthTest extends TestCase
     {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
-        
+
         // Create first social account
         SocialAccount::create([
             'user_id' => $user1->id,
@@ -92,7 +92,7 @@ class SocialAuthTest extends TestCase
 
         // Try to create duplicate - should fail due to unique constraint
         $this->expectException(\Illuminate\Database\QueryException::class);
-        
+
         SocialAccount::create([
             'user_id' => $user2->id,
             'provider' => 'google',

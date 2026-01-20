@@ -2,20 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\School;
-use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class UserImpersonationController extends Controller
 {
     /**
      * Generate an impersonation token and redirect to the tenant domain.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\School  $school
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\RedirectResponse
      */
     public function __invoke(Request $request, School $school, User $user): RedirectResponse
     {
@@ -23,7 +18,7 @@ class UserImpersonationController extends Controller
         $this->authorize('impersonateUsers', $school);
 
         // Ensure the user belongs to the school
-        if (!$user->schools()->where('schools.id', $school->id)->exists()) {
+        if (! $user->schools()->where('schools.id', $school->id)->exists()) {
             abort(403, 'User does not belong to this school.');
         }
 
@@ -36,7 +31,7 @@ class UserImpersonationController extends Controller
         // Get the primary domain for the school
         $domain = $school->domains()->first();
 
-        if (!$domain) {
+        if (! $domain) {
             return back()->with('error', 'School does not have a domain configured.');
         }
 

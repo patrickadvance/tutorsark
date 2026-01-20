@@ -5,10 +5,10 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Stancl\Tenancy\Middleware\CheckTenantForMaintenanceMode;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use Stancl\Tenancy\Middleware\ScopeSessions;
-use Stancl\Tenancy\Middleware\CheckTenantForMaintenanceMode;
 use Symfony\Component\HttpFoundation\Response;
 
 class InitializeTenancyForFortify
@@ -61,7 +61,7 @@ class InitializeTenancyForFortify
      */
     protected function isSubdomainOf(string $host, string $centralDomain): bool
     {
-        return $host !== $centralDomain && Str::endsWith($host, '.' . $centralDomain);
+        return $host !== $centralDomain && Str::endsWith($host, '.'.$centralDomain);
     }
 
     /**
@@ -70,7 +70,7 @@ class InitializeTenancyForFortify
     protected function applyTenantMiddleware(Request $request, Closure $next): Response
     {
         $pipeline = $this->buildMiddlewarePipeline();
-        
+
         return $this->executeMiddlewarePipeline($pipeline, $request, $next);
     }
 
@@ -81,7 +81,7 @@ class InitializeTenancyForFortify
      */
     protected function buildMiddlewarePipeline(): array
     {
-        return array_map(fn($middlewareClass) => app($middlewareClass), $this->tenantMiddleware);
+        return array_map(fn ($middlewareClass) => app($middlewareClass), $this->tenantMiddleware);
     }
 
     /**
@@ -92,7 +92,7 @@ class InitializeTenancyForFortify
         $finalNext = $next;
 
         foreach (array_reverse($pipeline) as $middleware) {
-            $finalNext = fn($req) => $middleware->handle($req, $finalNext);
+            $finalNext = fn ($req) => $middleware->handle($req, $finalNext);
         }
 
         return $finalNext($request);

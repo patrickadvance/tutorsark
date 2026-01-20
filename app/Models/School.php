@@ -2,22 +2,21 @@
 
 namespace App\Models;
 
-use App\Models\User;
 use App\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Stancl\Tenancy\Contracts\TenantWithDatabase;
-use Stancl\Tenancy\Database\Concerns\HasDomains;
-use Stancl\Tenancy\Database\Concerns\MaintenanceMode;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
-use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
+use Stancl\Tenancy\Database\Concerns\HasDomains;
 use Stancl\Tenancy\Database\Concerns\HasScopedValidationRules;
+use Stancl\Tenancy\Database\Concerns\MaintenanceMode;
+use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 
 class School extends BaseTenant implements TenantWithDatabase
 {
     /** @use HasFactory<\Database\Factories\SchoolFactory> */
-    use HasFactory, SoftDeletes, HasDomains, HasUuids, HasScopedValidationRules, MaintenanceMode, HasDatabase;
+    use HasDatabase, HasDomains, HasFactory, HasScopedValidationRules, HasUuids, MaintenanceMode, SoftDeletes;
 
     /**
      * The table associated with the model.

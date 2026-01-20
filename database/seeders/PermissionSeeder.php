@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Permission;
 use App\Enums\PermissionEnum;
+use App\Models\Permission;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class PermissionSeeder extends Seeder
 {
@@ -27,6 +26,6 @@ class PermissionSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($permissions) . ' permissions.');
+        $this->command->info('Created '.count($permissions).' permissions.');
     }
 }
