@@ -2,8 +2,8 @@
 
 namespace App\Bootstrappers;
 
-use Stancl\Tenancy\Contracts\Tenant;
 use Stancl\Tenancy\Contracts\TenancyBootstrapper;
+use Stancl\Tenancy\Contracts\Tenant;
 
 class CustomTenancyBootstrapper implements TenancyBootstrapper
 {

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Domain;
 use App\Http\Requests\StoreDomainRequest;
 use App\Http\Requests\UpdateDomainRequest;
+use App\Models\Domain;
 
 class DomainController extends Controller
 {

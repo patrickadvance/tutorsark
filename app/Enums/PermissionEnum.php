@@ -10,13 +10,13 @@ enum PermissionEnum: string
     case EDIT_USERS = 'users.edit';
     case DELETE_USERS = 'users.delete';
     case IMPERSONATE_USERS = 'users.impersonate';
-    
+
     // Role Management - roles.*
     case VIEW_ROLES = 'roles.view';
     case CREATE_ROLES = 'roles.create';
     case EDIT_ROLES = 'roles.edit';
     case DELETE_ROLES = 'roles.delete';
-    
+
     // Permission Management - permissions.*
     case VIEW_PERMISSIONS = 'permissions.view';
     case CREATE_PERMISSIONS = 'permissions.create';
@@ -82,71 +82,71 @@ enum PermissionEnum: string
     {
         return match ($this) {
             // User Management
-            static::VIEW_USERS => 'View user profiles and information',
-            static::CREATE_USERS => 'Create new user accounts',
-            static::EDIT_USERS => 'Edit user profiles and information',
-            static::DELETE_USERS => 'Delete user accounts',
-            static::IMPERSONATE_USERS => 'Login as another user',
-            static::VIEW_ROLES => 'View roles and their permissions',
-            static::CREATE_ROLES => 'Create new roles',
-            static::EDIT_ROLES => 'Edit existing roles',
-            static::DELETE_ROLES => 'Delete roles',
-            static::VIEW_PERMISSIONS => 'View permissions list',
-            static::CREATE_PERMISSIONS => 'Create new permissions',
-            static::EDIT_PERMISSIONS => 'Edit existing permissions',
-            static::DELETE_PERMISSIONS => 'Delete permissions',
+            self::VIEW_USERS => 'View user profiles and information',
+            self::CREATE_USERS => 'Create new user accounts',
+            self::EDIT_USERS => 'Edit user profiles and information',
+            self::DELETE_USERS => 'Delete user accounts',
+            self::IMPERSONATE_USERS => 'Login as another user',
+            self::VIEW_ROLES => 'View roles and their permissions',
+            self::CREATE_ROLES => 'Create new roles',
+            self::EDIT_ROLES => 'Edit existing roles',
+            self::DELETE_ROLES => 'Delete roles',
+            self::VIEW_PERMISSIONS => 'View permissions list',
+            self::CREATE_PERMISSIONS => 'Create new permissions',
+            self::EDIT_PERMISSIONS => 'Edit existing permissions',
+            self::DELETE_PERMISSIONS => 'Delete permissions',
 
             // School Management
-            static::VIEW_SCHOOLS => 'View school information',
-            static::CREATE_SCHOOLS => 'Create new schools',
-            static::EDIT_SCHOOLS => 'Edit school information',
-            static::DELETE_SCHOOLS => 'Delete schools',
-            static::MANAGE_SCHOOL_SETTINGS => 'Manage school settings and configuration',
+            self::VIEW_SCHOOLS => 'View school information',
+            self::CREATE_SCHOOLS => 'Create new schools',
+            self::EDIT_SCHOOLS => 'Edit school information',
+            self::DELETE_SCHOOLS => 'Delete schools',
+            self::MANAGE_SCHOOL_SETTINGS => 'Manage school settings and configuration',
 
             // Student Management
-            static::VIEW_STUDENTS => 'View student profiles and information',
-            static::CREATE_STUDENTS => 'Create new student accounts',
-            static::EDIT_STUDENTS => 'Edit student profiles and information',
-            static::DELETE_STUDENTS => 'Delete student accounts',
-            static::VIEW_STUDENT_RECORDS => 'View student academic records',
+            self::VIEW_STUDENTS => 'View student profiles and information',
+            self::CREATE_STUDENTS => 'Create new student accounts',
+            self::EDIT_STUDENTS => 'Edit student profiles and information',
+            self::DELETE_STUDENTS => 'Delete student accounts',
+            self::VIEW_STUDENT_RECORDS => 'View student academic records',
 
             // Teacher Management
-            static::VIEW_TEACHERS => 'View teacher profiles and information',
-            static::CREATE_TEACHERS => 'Create new teacher accounts',
-            static::EDIT_TEACHERS => 'Edit teacher profiles and information',
-            static::DELETE_TEACHERS => 'Delete teacher accounts',
-            static::MANAGE_TEACHER_ASSIGNMENTS => 'Manage teacher class assignments',
+            self::VIEW_TEACHERS => 'View teacher profiles and information',
+            self::CREATE_TEACHERS => 'Create new teacher accounts',
+            self::EDIT_TEACHERS => 'Edit teacher profiles and information',
+            self::DELETE_TEACHERS => 'Delete teacher accounts',
+            self::MANAGE_TEACHER_ASSIGNMENTS => 'Manage teacher class assignments',
 
             // Course Management
-            static::VIEW_COURSES => 'View course information',
-            static::CREATE_COURSES => 'Create new courses',
-            static::EDIT_COURSES => 'Edit course information',
-            static::DELETE_COURSES => 'Delete courses',
-            static::MANAGE_COURSE_CONTENT => 'Manage course content and materials',
+            self::VIEW_COURSES => 'View course information',
+            self::CREATE_COURSES => 'Create new courses',
+            self::EDIT_COURSES => 'Edit course information',
+            self::DELETE_COURSES => 'Delete courses',
+            self::MANAGE_COURSE_CONTENT => 'Manage course content and materials',
 
             // Assessment Management
-            static::VIEW_ASSESSMENTS => 'View assessments and exams',
-            static::CREATE_ASSESSMENTS => 'Create new assessments',
-            static::EDIT_ASSESSMENTS => 'Edit existing assessments',
-            static::DELETE_ASSESSMENTS => 'Delete assessments',
-            static::GRADE_ASSESSMENTS => 'Grade student assessments',
+            self::VIEW_ASSESSMENTS => 'View assessments and exams',
+            self::CREATE_ASSESSMENTS => 'Create new assessments',
+            self::EDIT_ASSESSMENTS => 'Edit existing assessments',
+            self::DELETE_ASSESSMENTS => 'Delete assessments',
+            self::GRADE_ASSESSMENTS => 'Grade student assessments',
 
             // Financial Management
-            static::VIEW_FINANCES => 'View financial information',
-            static::MANAGE_PAYMENTS => 'Manage student payments and fees',
-            static::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
-            static::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
+            self::VIEW_FINANCES => 'View financial information',
+            self::MANAGE_PAYMENTS => 'Manage student payments and fees',
+            self::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
+            self::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
 
             // System Administration
-            static::VIEW_SYSTEM_LOGS => 'View system logs and activities',
-            static::MANAGE_SYSTEM_SETTINGS => 'Manage system configuration',
-            static::BACKUP_SYSTEM => 'Create system backups',
-            static::RESTORE_SYSTEM => 'Restore system from backups',
+            self::VIEW_SYSTEM_LOGS => 'View system logs and activities',
+            self::MANAGE_SYSTEM_SETTINGS => 'Manage system configuration',
+            self::BACKUP_SYSTEM => 'Create system backups',
+            self::RESTORE_SYSTEM => 'Restore system from backups',
 
             // Reporting
-            static::VIEW_REPORTS => 'View system reports',
-            static::CREATE_REPORTS => 'Create custom reports',
-            static::EXPORT_REPORTS => 'Export reports to various formats',
+            self::VIEW_REPORTS => 'View system reports',
+            self::CREATE_REPORTS => 'Create custom reports',
+            self::EXPORT_REPORTS => 'Export reports to various formats',
         };
     }
 
@@ -156,63 +156,63 @@ enum PermissionEnum: string
     public function category(): string
     {
         return match ($this) {
-            static::VIEW_USERS,
-            static::CREATE_USERS,
-            static::EDIT_USERS,
-            static::DELETE_USERS,
-            static::IMPERSONATE_USERS,
-            static::VIEW_ROLES,
-            static::CREATE_ROLES,
-            static::EDIT_ROLES,
-            static::DELETE_ROLES,
-            static::VIEW_PERMISSIONS,
-            static::CREATE_PERMISSIONS,
-            static::EDIT_PERMISSIONS,
-            static::DELETE_PERMISSIONS => 'User Management',
+            self::VIEW_USERS,
+            self::CREATE_USERS,
+            self::EDIT_USERS,
+            self::DELETE_USERS,
+            self::IMPERSONATE_USERS,
+            self::VIEW_ROLES,
+            self::CREATE_ROLES,
+            self::EDIT_ROLES,
+            self::DELETE_ROLES,
+            self::VIEW_PERMISSIONS,
+            self::CREATE_PERMISSIONS,
+            self::EDIT_PERMISSIONS,
+            self::DELETE_PERMISSIONS => 'User Management',
 
-            static::VIEW_SCHOOLS,
-            static::CREATE_SCHOOLS,
-            static::EDIT_SCHOOLS,
-            static::DELETE_SCHOOLS,
-            static::MANAGE_SCHOOL_SETTINGS => 'School Management',
+            self::VIEW_SCHOOLS,
+            self::CREATE_SCHOOLS,
+            self::EDIT_SCHOOLS,
+            self::DELETE_SCHOOLS,
+            self::MANAGE_SCHOOL_SETTINGS => 'School Management',
 
-            static::VIEW_STUDENTS,
-            static::CREATE_STUDENTS,
-            static::EDIT_STUDENTS,
-            static::DELETE_STUDENTS,
-            static::VIEW_STUDENT_RECORDS => 'Student Management',
+            self::VIEW_STUDENTS,
+            self::CREATE_STUDENTS,
+            self::EDIT_STUDENTS,
+            self::DELETE_STUDENTS,
+            self::VIEW_STUDENT_RECORDS => 'Student Management',
 
-            static::VIEW_TEACHERS,
-            static::CREATE_TEACHERS,
-            static::EDIT_TEACHERS,
-            static::DELETE_TEACHERS,
-            static::MANAGE_TEACHER_ASSIGNMENTS => 'Teacher Management',
+            self::VIEW_TEACHERS,
+            self::CREATE_TEACHERS,
+            self::EDIT_TEACHERS,
+            self::DELETE_TEACHERS,
+            self::MANAGE_TEACHER_ASSIGNMENTS => 'Teacher Management',
 
-            static::VIEW_COURSES,
-            static::CREATE_COURSES,
-            static::EDIT_COURSES,
-            static::DELETE_COURSES,
-            static::MANAGE_COURSE_CONTENT => 'Course Management',
+            self::VIEW_COURSES,
+            self::CREATE_COURSES,
+            self::EDIT_COURSES,
+            self::DELETE_COURSES,
+            self::MANAGE_COURSE_CONTENT => 'Course Management',
 
-            static::VIEW_ASSESSMENTS,
-            static::CREATE_ASSESSMENTS,
-            static::EDIT_ASSESSMENTS,
-            static::DELETE_ASSESSMENTS,
-            static::GRADE_ASSESSMENTS => 'Assessment Management',
+            self::VIEW_ASSESSMENTS,
+            self::CREATE_ASSESSMENTS,
+            self::EDIT_ASSESSMENTS,
+            self::DELETE_ASSESSMENTS,
+            self::GRADE_ASSESSMENTS => 'Assessment Management',
 
-            static::VIEW_FINANCES,
-            static::MANAGE_PAYMENTS,
-            static::VIEW_FINANCIAL_REPORTS,
-            static::MANAGE_FEE_STRUCTURE => 'Financial Management',
+            self::VIEW_FINANCES,
+            self::MANAGE_PAYMENTS,
+            self::VIEW_FINANCIAL_REPORTS,
+            self::MANAGE_FEE_STRUCTURE => 'Financial Management',
 
-            static::VIEW_SYSTEM_LOGS,
-            static::MANAGE_SYSTEM_SETTINGS,
-            static::BACKUP_SYSTEM,
-            static::RESTORE_SYSTEM => 'System Administration',
+            self::VIEW_SYSTEM_LOGS,
+            self::MANAGE_SYSTEM_SETTINGS,
+            self::BACKUP_SYSTEM,
+            self::RESTORE_SYSTEM => 'System Administration',
 
-            static::VIEW_REPORTS,
-            static::CREATE_REPORTS,
-            static::EXPORT_REPORTS => 'Reporting',
+            self::VIEW_REPORTS,
+            self::CREATE_REPORTS,
+            self::EXPORT_REPORTS => 'Reporting',
         };
     }
 
@@ -224,9 +224,9 @@ enum PermissionEnum: string
     public static function groupedByCategory(): array
     {
         $grouped = [];
-        foreach (static::cases() as $permission) {
+        foreach (self::cases() as $permission) {
             $category = $permission->category();
-            if (!isset($grouped[$category])) {
+            if (! isset($grouped[$category])) {
                 $grouped[$category] = [];
             }
             $grouped[$category][] = [
@@ -234,6 +234,7 @@ enum PermissionEnum: string
                 'description' => $permission->description(),
             ];
         }
+
         return $grouped;
     }
 
@@ -245,8 +246,8 @@ enum PermissionEnum: string
     public static function toArray(): array
     {
         return array_reduce(
-            static::cases(),
-            fn($carry, $case) => $carry + [$case->value => $case->description()],
+            self::cases(),
+            fn ($carry, $case) => $carry + [$case->value => $case->description()],
             []
         );
     }

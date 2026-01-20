@@ -15,8 +15,8 @@ class BeforeMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-         // Perform action
-         
+        // Perform action
+
         return $next($request);
     }
 }

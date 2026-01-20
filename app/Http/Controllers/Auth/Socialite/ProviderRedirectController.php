@@ -30,9 +30,9 @@ class ProviderRedirectController extends Controller
         Cache::put([$hashedStateQuery => $queryString], now()->addSeconds(3600));
 
         $toProvider = optional(Socialite::driver($provider))->with([
-                    'state' => $hashedStateQuery,
-                    'access_type' => 'offline', // Added cause of Google.
-                ]);
+            'state' => $hashedStateQuery,
+            'access_type' => 'offline', // Added cause of Google.
+        ]);
 
         return $request->wantsJson() ?
             $toProvider->redirect()->getTargetUrl() :

@@ -3,9 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\School;
-use Illuminate\Support\Facades\File;
-use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\File;
 
 class CreateFrameworkDirectoriesForSchool implements ShouldQueue
 {
@@ -24,7 +24,7 @@ class CreateFrameworkDirectoriesForSchool implements ShouldQueue
         $this->school->run(function ($school) {
             // Store current team_id to restore later
             $sessionTeamId = getPermissionsTeamId();
-            
+
             // Set the school's ID as the current team context for permissions
             setPermissionsTeamId($this->school->id);
 
@@ -43,7 +43,7 @@ class CreateFrameworkDirectoriesForSchool implements ShouldQueue
      */
     protected function createDirectories(): void
     {
-        // Directories to create        
+        // Directories to create
         $directories = [
             storage_path('logs'),
             storage_path('app/public'),
@@ -56,7 +56,7 @@ class CreateFrameworkDirectoriesForSchool implements ShouldQueue
         ];
 
         foreach ($directories as $directory) {
-            if (!File::exists($directory)) {
+            if (! File::exists($directory)) {
                 File::makeDirectory($directory, 0777, true);
             }
         }

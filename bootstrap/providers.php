@@ -5,5 +5,7 @@ return [
     App\Providers\FortifyServiceProvider::class,
     App\Providers\GateServiceProvider::class,
     App\Providers\ObserverServiceProvider::class,
+    App\Providers\PassportServiceProvider::class,
+    App\Providers\TelescopeServiceProvider::class,
     App\Providers\TenancyServiceProvider::class,
 ];

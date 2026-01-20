@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\School;
 use App\Http\Requests\StoreSchoolRequest;
 use App\Http\Requests\UpdateSchoolRequest;
+use App\Models\School;
 
 class SchoolController extends Controller
 {

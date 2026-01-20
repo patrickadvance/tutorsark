@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\User;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Auth\MagicLinkRequest;
-use Illuminate\Validation\ValidationException;
+use App\Models\User;
 use App\Notifications\Auth\MagicLinkNotification;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class MagicLinkController extends Controller
 {
@@ -20,16 +20,16 @@ class MagicLinkController extends Controller
         $user = User::where('email', $request->validated('email'))->first();
 
         // If no user is found, return an error message
-        if(!$user) {
+        if (! $user) {
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
         // Generate a magic link token and send it to the user
-        $magicLinkUrl =  $user->createMagicLink();
+        $magicLinkUrl = $user->createMagicLink();
 
-       // Notify the user with the magic link
+        // Notify the user with the magic link
         $user->notify(new MagicLinkNotification($magicLinkUrl));
 
         // Redirect back with a success message

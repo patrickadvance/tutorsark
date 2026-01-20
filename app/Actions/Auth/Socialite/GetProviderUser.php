@@ -10,14 +10,10 @@ class GetProviderUser
     /**
      * Handle the incoming request to get user from socialite provider.
      *
-     * @param string $provider
-     * @param string|null $providerToken
-     * @param string|null $providerSecret
      *
-     * @return User
-     * @param array $data
+     * @param  array  $data
      */
-    public function handle( string $provider, ?string $providerToken = null, ?string $providerSecret = null ): User
+    public function handle(string $provider, ?string $providerToken = null, ?string $providerSecret = null): User
     {
         $socialiteProvider = optional(Socialite::driver($provider))->stateless();
 

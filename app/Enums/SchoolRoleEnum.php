@@ -27,22 +27,22 @@ enum SchoolRoleEnum: string
     public function label(): string
     {
         return match ($this) {
-            static::SUPER_ADMIN => 'Super Admin',
-            static::ADMIN => 'Admin',
-            static::USER => 'User',
-            static::OWNER => 'Owner',
-            static::PRINCIPAL => 'Principal',
-            static::ACCOUNT_OFFICER => 'Account Officer',
-            static::TUTOR => 'Tutor',
-            static::TEACHER => 'Teacher',
-            static::STUDENT => 'Student',
-            static::GUARDIAN => 'Guardian',
-            static::MARKETER => 'Marketer',
-            static::TEAM_LEAD => 'Team Lead',
-            static::TEAM_MEMBER => 'Team Member',
-            static::SECURITY_OFFICER => 'Security Officer',
-            static::DRIVER => 'Driver',
-            static::CLEANER => 'Cleaner',
+            self::SUPER_ADMIN => 'Super Admin',
+            self::ADMIN => 'Admin',
+            self::USER => 'User',
+            self::OWNER => 'Owner',
+            self::PRINCIPAL => 'Principal',
+            self::ACCOUNT_OFFICER => 'Account Officer',
+            self::TUTOR => 'Tutor',
+            self::TEACHER => 'Teacher',
+            self::STUDENT => 'Student',
+            self::GUARDIAN => 'Guardian',
+            self::MARKETER => 'Marketer',
+            self::TEAM_LEAD => 'Team Lead',
+            self::TEAM_MEMBER => 'Team Member',
+            self::SECURITY_OFFICER => 'Security Officer',
+            self::DRIVER => 'Driver',
+            self::CLEANER => 'Cleaner',
         };
     }
 
@@ -54,8 +54,8 @@ enum SchoolRoleEnum: string
     public static function toArray(): array
     {
         return array_reduce(
-            static::cases(),
-            fn($carry, $case) => $carry + [$case->value => $case->label()],
+            self::cases(),
+            fn ($carry, $case) => $carry + [$case->value => $case->label()],
             []
         );
     }

@@ -42,13 +42,13 @@ class MagicLinkNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your Magic Link for ' . config('app.name'))
+            ->subject('Your Magic Link for '.config('app.name'))
             ->greeting('Hello!')
             ->line('You requested a magic link to sign in to your account.')
             ->action('Sign In', $this->magicLinkUrl)
             ->line('This link will expire in 15 minutes for security reasons.')
             ->line('If you did not request this link, please ignore this email.')
-            ->salutation('Regards, ' . config('app.name') . ' Team');
+            ->salutation('Regards, '.config('app.name').' Team');
     }
 
     /**

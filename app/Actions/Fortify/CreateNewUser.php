@@ -2,13 +2,13 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\User;
 use App\Models\Domain;
 use App\Models\School;
-use Illuminate\Validation\Rule;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -24,14 +24,14 @@ class CreateNewUser implements CreatesNewUsers
     {
         // Block registration from school domains
         $host = request()->getHost();
-        
+
         foreach (config('tenancy.central_domains') as $domain) {
             if ($host !== $domain && \Illuminate\Support\Str::endsWith($host, '.'.$domain)) {
                 abort(403, 'Registration is not available on school domains.');
             }
         }
-        
-        $domain = strtolower($input['subdomain'] ?? '') . '.' . config('app.domain', 'localhost');
+
+        $domain = strtolower($input['subdomain'] ?? '').'.'.config('app.domain', 'localhost');
 
         Validator::make($input, [
             // School details
@@ -51,7 +51,7 @@ class CreateNewUser implements CreatesNewUsers
             ],
             'school_phone' => ['required', 'string', 'max:20'],
             'school_email' => ['required', 'string', 'email', 'max:255'],
-            
+
             // Owner details
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],

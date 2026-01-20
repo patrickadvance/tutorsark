@@ -2,18 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
     /**
      * Get a list of categories with filtering options.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function __invoke(Request $request): JsonResponse
     {
@@ -32,9 +29,9 @@ class CategoryController extends Controller
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'LIKE', '%' . $searchTerm . '%')
-                  ->orWhere('description', 'LIKE', '%' . $searchTerm . '%')
-                  ->orWhere('slug', 'LIKE', '%' . $searchTerm . '%');
+                $q->where('name', 'LIKE', '%'.$searchTerm.'%')
+                    ->orWhere('description', 'LIKE', '%'.$searchTerm.'%')
+                    ->orWhere('slug', 'LIKE', '%'.$searchTerm.'%');
             });
         }
 
@@ -45,7 +42,7 @@ class CategoryController extends Controller
 
         // Load relationships
         if ($request->filled('relationship')) {
-            if (!method_exists(Category::class, $request->relationship)) {
+            if (! method_exists(Category::class, $request->relationship)) {
                 return response()->json(['error' => 'Invalid relationship'], 400);
             }
 

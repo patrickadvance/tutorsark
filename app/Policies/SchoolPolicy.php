@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\School;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class SchoolPolicy
 {
@@ -71,13 +70,13 @@ class SchoolPolicy
     {
         // Add your authorization logic here
         // For example: only super admins or school owners can impersonate
-        
+
         // Example: Check if user is a super admin
         // return $user->hasRole('super-admin');
-        
+
         // Example: Check if user owns or manages the school
         // return $user->schools()->where('schools.id', $school->id)->exists();
-        
+
         // For now, return true for authenticated users
         // Update this with your actual authorization logic
         return true;

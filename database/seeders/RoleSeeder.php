@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
 use App\Enums\RoleEnum;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
@@ -26,6 +26,6 @@ class RoleSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($roles) . ' central roles.');
+        $this->command->info('Created '.count($roles).' central roles.');
     }
 }

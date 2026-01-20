@@ -2,16 +2,15 @@
 
 namespace App\Models;
 
-use Spatie\Permission\Models\Role as SpatieRole;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Spatie\Permission\Models\Role as SpatieRole;
+use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 class Role extends SpatieRole
 {
     /** @use HasFactory<\Database\Factories\RoleFactory> */
-    use HasFactory, BelongsToTenant;
+    use BelongsToTenant, HasFactory;
 
     /**
      * Default Guard namespace for roles and permissions check by spatie.be.
@@ -26,7 +25,7 @@ class Role extends SpatieRole
      * @var array
      */
     protected $appends = [
-        'permissions_count'
+        'permissions_count',
     ];
 
     /**
@@ -35,7 +34,7 @@ class Role extends SpatieRole
     protected function permissionsCount(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->permissions()->count(),
+            get: fn () => $this->permissions()->count(),
         );
     }
 }

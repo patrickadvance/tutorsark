@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'tenant_model' => App\Models\School::class,
-    'id_generator' => null, //Stancl\Tenancy\UUIDGenerator::class,
+    'id_generator' => null, // Stancl\Tenancy\UUIDGenerator::class,
 
     'domain_model' => App\Models\Domain::class,
 
@@ -29,7 +29,7 @@ return [
         Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
-    
+
         // Your custom bootstrappers
         App\Bootstrappers\CustomTenancyBootstrapper::class,
     ],

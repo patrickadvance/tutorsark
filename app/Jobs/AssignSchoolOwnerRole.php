@@ -2,9 +2,9 @@
 
 namespace App\Jobs;
 
-use App\Models\User;
-use App\Models\School;
 use App\Enums\SchoolRoleEnum;
+use App\Models\School;
+use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -25,7 +25,7 @@ class AssignSchoolOwnerRole implements ShouldQueue
     public function handle(): void
     {
         // Check if the school has an owner_id
-        if (!$this->school->owner_id) {
+        if (! $this->school->owner_id) {
             return;
         }
 
@@ -55,7 +55,7 @@ class AssignSchoolOwnerRole implements ShouldQueue
                     }
 
                     // Assign the school-owner role to the designated owner
-                    if (!$owner->hasRole(SchoolRoleEnum::OWNER->value)) {
+                    if (! $owner->hasRole(SchoolRoleEnum::OWNER->value)) {
                         $owner->assignRole(SchoolRoleEnum::OWNER->value);
                     }
                 }

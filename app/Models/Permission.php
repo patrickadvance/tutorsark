@@ -9,7 +9,7 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 class Permission extends SpatiePermission
 {
     /** @use HasFactory<\Database\Factories\PermissionFactory> */
-    use HasFactory, HasCategories;
+    use HasCategories, HasFactory;
 
     /**
      * Default Guard namespace for roles and permissions check by spatie.be.

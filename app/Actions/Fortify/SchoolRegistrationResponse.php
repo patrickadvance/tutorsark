@@ -2,8 +2,8 @@
 
 namespace App\Actions\Fortify;
 
-use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Contracts\RegisterResponse;
+use Laravel\Fortify\Fortify;
 
 class SchoolRegistrationResponse implements RegisterResponse
 {
@@ -21,9 +21,9 @@ class SchoolRegistrationResponse implements RegisterResponse
         $subdomain = $request->input('subdomain');
 
         if ($subdomain) {
-            $domain = $subdomain . '.' . config('app.domain', 'localhost');
+            $domain = $subdomain.'.'.config('app.domain', 'localhost');
             $protocol = config('app.secure', false) ? 'https://' : 'http://';
-            $redirectUrl = $protocol . $domain . '/dashboard';
+            $redirectUrl = $protocol.$domain.'/dashboard';
 
             // For Inertia requests, return a response that triggers a full page redirect
             if ($request->header('X-Inertia')) {
