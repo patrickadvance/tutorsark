@@ -33,16 +33,16 @@ Schedule::command('
     ->evenInMaintenanceMode()
     ->runInBackground();
 
-// Schedule::command('pulse:restart')
-//     ->daily()
-//     ->at('00:00')
-//     ->evenInMaintenanceMode()
-//     ->runInBackground();
+Schedule::command('pulse:restart')
+    ->daily()
+    ->at('00:00')
+    ->evenInMaintenanceMode()
+    ->runInBackground();
 
-// Schedule::command('pulse:check')
-//     ->hourly()
-//     ->evenInMaintenanceMode()
-//     ->runInBackground();
+Schedule::command('pulse:check')
+    ->hourly()
+    ->evenInMaintenanceMode()
+    ->runInBackground();
 
 /**
  * Application custom actions.

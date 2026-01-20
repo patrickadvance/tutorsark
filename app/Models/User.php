@@ -74,6 +74,17 @@ class User extends Authenticatable implements OAuthenticatable
     }
 
     /**
+     * Check if the user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return true; // Replace with actual admin check logic
+
+        // Assuming there's a role or permission system in place
+        // return $this->hasRole('admin') || $this->hasPermission('viewPulse');
+    }
+
+    /**
      * Create a magic link for the user.
      */
     public function createMagicLink(int $expiresInMinutes = 60): string
