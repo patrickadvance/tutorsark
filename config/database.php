@@ -29,7 +29,7 @@ return [
     |
     */
 
-    'connections' => [
+    'connections' => array_merge([
 
         'sqlite' => [
             'driver' => 'sqlite',
@@ -113,7 +113,11 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
-    ],
+    ], collect(glob(database_path('connections/*.php')))->mapWithKeys(function ($path) {
+        $name = basename($path, '.php');
+
+        return [$name => require $path];
+    })->toArray()),
 
     /*
     |--------------------------------------------------------------------------

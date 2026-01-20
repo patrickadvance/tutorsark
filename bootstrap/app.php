@@ -10,14 +10,17 @@ use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\TerminatingMiddleware;
 use App\Http\Middleware\SetDefaultLocaleForUrls;
+use Laravel\Passport\Http\Middleware\CheckToken;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use App\Http\Middleware\PreventAccessFromSchoolDomains;
+use Laravel\Passport\Http\Middleware\CheckTokenForAnyScope;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Stancl\Tenancy\Middleware\InitializeTenancyByRequestData;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -83,6 +86,13 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $middleware->alias([
             /**
+             * Laravel Passport
+             */
+            'client' => EnsureClientIsResourceOwner::class,
+            'scopes' => CheckToken::class,
+            'scope' => CheckTokenForAnyScope::class,
+            /**
+            /**
              * Laravel Permissions
              */
             'role' => RoleMiddleware::class,
@@ -98,4 +108,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
-    })->create();
+    })
+    ->withEvents(discover: [
+        __DIR__ . '/../app/Listeners',
+        __DIR__ . '/../app/Subscribers',
+        __DIR__ . '/../app/Modules/*/Listeners',
+        __DIR__ . '/../app/Modules/*/Subscribers',
+    ])
+    ->create();

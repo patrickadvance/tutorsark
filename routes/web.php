@@ -4,6 +4,7 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserImpersonationController;
+use App\Http\Controllers\Auth\Passport\AuthorizationController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -28,6 +29,5 @@ Route::middleware(['auth'])->group(function () {
 
     require __DIR__ . '/settings.php';
 });
-
 
 require __DIR__ . '/auth.php';

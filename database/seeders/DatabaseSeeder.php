@@ -5,9 +5,10 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Database\Seeders\RoleSeeder;
-use Database\Seeders\SchoolSeeder;
+use Database\Seeders\CategorySeeder;
 use Database\Seeders\PermissionSeeder;
 use Spatie\Permission\PermissionRegistrar;
+use Database\Seeders\Auth\Passport\ClientSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,6 +22,9 @@ class DatabaseSeeder extends Seeder
 
         // Create default categories
         $this->call(CategorySeeder::class);
+
+        // Create a personal access client using Laravel Passport if it doesn't exist
+        $this->call(ClientSeeder::class);
         
         // Seeding the default permissions
         $this->call(PermissionSeeder::class);

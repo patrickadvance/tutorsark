@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
-use App\Actions\Auth\Passport\PersonalToken;
 use App\Actions\Auth\Socialite\GetProviderUser;
 
 class ProviderCallbackController extends Controller
