@@ -9,9 +9,63 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /**
+ * Application queue related commands.
+ */
+Schedule::command('queue:restart')
+    ->daily()
+    ->at('00:00')
+    ->evenInMaintenanceMode()
+    ->runInBackground();
+
+Schedule::command('
+    queue:work 
+    database 
+    -v 
+    --queue=default,notifications,emails
+    --max-jobs=10000 
+    --max-time=1800 
+    --timeout=60
+    --sleep=3
+    --tries=3
+    --stop-when-empty
+')
+    ->everyThirtyMinutes()
+    ->evenInMaintenanceMode()
+    ->runInBackground();
+
+// Schedule::command('pulse:restart')
+//     ->daily()
+//     ->at('00:00')
+//     ->evenInMaintenanceMode()
+//     ->runInBackground();
+
+// Schedule::command('pulse:check')
+//     ->hourly()
+//     ->evenInMaintenanceMode()
+//     ->runInBackground();
+
+/**
+ * Application custom actions.
+ */
+// Schedule::call(new UpdateCityWeatherReport())
+//     ->everyFiveMinutes()
+//     ->evenInMaintenanceMode();
+
+/**
  * Application database clean-up commands.
  */
+Schedule::command('telescope:prune --hours=48')
+    ->daily()
+    ->at('04:00')
+    ->evenInMaintenanceMode()
+    ->runInBackground();
+
 Schedule::command('passport:purge')
     ->hourly()
+    ->evenInMaintenanceMode()
+    ->runInBackground();
+
+Schedule::command('queue:prune-batches --hours=48 --unfinished=72 --cancelled=72')
+    ->daily()
     ->evenInMaintenanceMode()
     ->runInBackground();

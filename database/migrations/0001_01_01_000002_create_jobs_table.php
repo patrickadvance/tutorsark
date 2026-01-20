@@ -7,6 +7,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
+     * Get the migration connection name.
+     *
+     * @return string|null
+     */
+    public function getConnection()
+    {
+        return config('queue.connections.database.connection');
+    }
+
+    /**
      * Run the migrations.
      */
     public function up(): void
@@ -50,8 +60,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('jobs');
-        Schema::dropIfExists('job_batches');
-        Schema::dropIfExists('failed_jobs');
+        $schema = Schema::connection($this->getConnection());
+        
+        $schema->dropIfExists('jobs');
+        $schema->dropIfExists('job_batches');
+        $schema->dropIfExists('failed_jobs');
     }
 };
