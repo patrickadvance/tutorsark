@@ -49,6 +49,8 @@ class HandleInertiaRequests extends Middleware
                 'domain' => config('app.domain', 'localhost'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'csrfToken' => csrf_token(),
+            'school' => tenant(),
         ];
     }
 }

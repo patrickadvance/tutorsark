@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
+import NotificationPanel from '@/components/notifications/NotificationPanel.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -9,7 +10,7 @@ import UserMenuContent from '@/layouts/components/UserMenuContent.vue';
 import { useInitials } from '@/composables/useInitials';
 import type { BreadcrumbItem, User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Bell, Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
+import { Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 
 interface Props {
@@ -107,7 +108,7 @@ const handleSearchBlur = () => {
 
 <template>
     <header
-        class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/70 bg-background/95 px-6 backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 supports-[backdrop-filter]:bg-background/60 md:px-4"
+        class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/70 bg-background/95 px-6 backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 supports-backdrop-filter:bg-background/60 md:px-4"
     >
         <div class="flex w-full items-center justify-between gap-4">
             <!-- Left Section: Sidebar Trigger -->
@@ -189,28 +190,9 @@ const handleSearchBlur = () => {
 
                 <!-- Notifications -->
                 <div v-if="showNotifications" class="flex items-center">
-                    <TooltipProvider :delay-duration="300">
-                        <Tooltip>
-                            <TooltipTrigger as-child>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    class="relative h-9 w-9 text-muted-foreground hover:text-foreground"
-                                >
-                                    <Bell class="h-4 w-4" />
-                                    <!-- Notification indicator -->
-                                    <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-destructive text-[10px] font-medium text-destructive-foreground flex items-center justify-center">
-                                        3
-                                    </span>
-                                    <span class="sr-only">Notifications</span>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Notifications (3 new)</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
+                    <NotificationPanel />
                 </div>
+
                 <!-- Theme Switcher -->
                 <ThemeSwitcher />
 

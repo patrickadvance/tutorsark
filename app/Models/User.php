@@ -10,11 +10,11 @@ use App\Concerns\CanBeImpersonated;
 use App\Concerns\HasPermissions;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
+use App\Concerns\SchoolAwareNotifiable;
 use App\Models\Scopes\SchoolScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
@@ -32,7 +32,7 @@ class User extends Authenticatable implements OAuthenticatable
         HasRoles,
         HasSchools,
         HasSocialAccounts,
-        Notifiable,
+        SchoolAwareNotifiable,
         TwoFactorAuthenticatable;
 
     /**
