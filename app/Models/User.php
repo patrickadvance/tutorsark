@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use Laravel\Pennant\Concerns\HasFeatures;
 
 #[ScopedBy([SchoolScope::class])]
 class User extends Authenticatable implements OAuthenticatable
@@ -33,7 +34,8 @@ class User extends Authenticatable implements OAuthenticatable
         HasSchools,
         HasSocialAccounts,
         SchoolAwareNotifiable,
-        TwoFactorAuthenticatable;
+        TwoFactorAuthenticatable,
+        HasFeatures;
 
     /**
      * The attributes that are mass assignable.

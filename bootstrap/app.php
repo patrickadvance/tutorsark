@@ -16,6 +16,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use App\Http\Middleware\PreventAccessFromSchoolDomains;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 use Laravel\Passport\Http\Middleware\CreateFreshApiToken;
 use Laravel\Passport\Http\Middleware\CheckTokenForAnyScope;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -88,6 +89,10 @@ return Application::configure(basePath: dirname(__DIR__))
          * The application's middleware aliases.
          */
         $middleware->alias([
+            /**
+             * Laravel Pennant
+             */
+            'features' => EnsureFeaturesAreActive::class,
             /**
              * Laravel Passport
              */
