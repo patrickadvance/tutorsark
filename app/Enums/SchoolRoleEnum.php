@@ -47,6 +47,31 @@ enum SchoolRoleEnum: string
     }
 
     /**
+     * Get the role description.
+     */
+    public function description(): string
+    {
+        return match ($this) {
+            self::SUPER_ADMIN => 'Full system access with all administrative privileges',
+            self::ADMIN => 'Administrative access to manage school operations and settings',
+            self::USER => 'Basic user access with limited permissions',
+            self::OWNER => 'School owner with full control over school settings and data',
+            self::PRINCIPAL => 'School principal responsible for overall school management',
+            self::ACCOUNT_OFFICER => 'Manages financial records, billing, and payment processing',
+            self::TUTOR => 'Provides tutoring and academic support to students',
+            self::TEACHER => 'Conducts classes, manages curriculum, and assesses students',
+            self::STUDENT => 'Enrolled student with access to learning materials and activities',
+            self::GUARDIAN => 'Parent or guardian with access to student information and updates',
+            self::MARKETER => 'Handles marketing activities and student recruitment',
+            self::TEAM_LEAD => 'Leads a team and coordinates team activities',
+            self::TEAM_MEMBER => 'Member of a team working on assigned tasks',
+            self::SECURITY_OFFICER => 'Responsible for school security and safety',
+            self::DRIVER => 'Manages school transportation and student pickup/dropoff',
+            self::CLEANER => 'Maintains school cleanliness and hygiene',
+        };
+    }
+
+    /**
      * Get all roles as an array.
      *
      * @return array<string, string>

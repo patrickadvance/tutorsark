@@ -17,8 +17,8 @@ class DatabaseSeeder extends Seeder
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create default categories
-        $this->call(CategorySeeder::class);
+        // Create default modules
+        $this->call(ModuleSeeder::class);
 
         // Create a personal access client using Laravel Passport if it doesn't exist
         $this->call(ClientSeeder::class);

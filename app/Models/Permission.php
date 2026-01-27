@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use App\Concerns\HasCategories;
+use App\Concerns\HasModules;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Permission\Models\Permission as SpatiePermission;
 
 class Permission extends SpatiePermission
 {
     /** @use HasFactory<\Database\Factories\PermissionFactory> */
-    use HasCategories, HasFactory;
+    use HasModules, HasFactory;
 
     /**
      * Default Guard namespace for roles and permissions check by spatie.be.

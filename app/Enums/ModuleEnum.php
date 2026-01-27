@@ -2,9 +2,9 @@
 
 namespace App\Enums;
 
-enum CategoryEnum: string
+enum ModuleEnum: string
 {
-    // Main System Categories (aligned with PermissionEnum)
+    // Main System Modules (aligned with PermissionEnum)
     case USER_MANAGEMENT = 'user-management';
     case SCHOOL_MANAGEMENT = 'school-management';
     case STUDENT_MANAGEMENT = 'student-management';
@@ -16,7 +16,7 @@ enum CategoryEnum: string
     case REPORTING = 'reporting';
 
     /**
-     * Get the display label for the category.
+     * Get the display label for the module.
      */
     public function label(): string
     {
@@ -34,7 +34,7 @@ enum CategoryEnum: string
     }
 
     /**
-     * Get the category description.
+     * Get the module description.
      */
     public function description(): string
     {
@@ -52,7 +52,7 @@ enum CategoryEnum: string
     }
 
     /**
-     * Get all categories as an array.
+     * Get all modules as an array.
      *
      * @return array<string, string>
      */
@@ -66,7 +66,7 @@ enum CategoryEnum: string
     }
 
     /**
-     * Get all categories with descriptions.
+     * Get all modules with descriptions.
      *
      * @return array<string, array<string, string>>
      */

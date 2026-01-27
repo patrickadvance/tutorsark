@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Category extends Model
+class Module extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoryFactory> */
+    /** @use HasFactory<\Database\Factories\ModuleFactory> */
     use HasFactory, HasUuids, SoftDeletes;
 
     /**
@@ -39,27 +39,27 @@ class Category extends Model
     protected $with = [];
 
     /**
-     * Get the parent category of this category.
+     * Get the parent module of this module.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Category, Category>
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Module, Module>
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(Category::class, 'parent_id');
+        return $this->belongsTo(Module::class, 'parent_id');
     }
 
     /**
-     * Get the subcategories of this category.
+     * Get the submodules of this module.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Category, Category>
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Module, Module>
      */
-    public function sub_categories(): HasMany
+    public function sub_modules(): HasMany
     {
-        return $this->hasMany(Category::class, 'parent_id');
+        return $this->hasMany(Module::class, 'parent_id');
     }
 
     /**
-     * Scope a query to only include main categories.
+     * Scope a query to only include main modules.
      */
     public function scopeMain($query)
     {
@@ -67,7 +67,7 @@ class Category extends Model
     }
 
     /**
-     * Scope a query to only include active categories.
+     * Scope a query to only include active modules.
      */
     public function scopeActive($query)
     {
@@ -75,7 +75,7 @@ class Category extends Model
     }
 
     /**
-     * Scope a query to only include inactive categories.
+     * Scope a query to only include inactive modules.
      */
     public function scopeInactive($query)
     {
@@ -83,7 +83,7 @@ class Category extends Model
     }
 
     /**
-     * Scope a query to only include categories with a specific parent ID.
+     * Scope a query to only include modules with a specific parent ID.
      */
     public function scopeWithParentId($query, $parentId)
     {

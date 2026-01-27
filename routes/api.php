@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\DatabaseNotificationController;
 use App\Models\Domain;
 use Illuminate\Support\Facades\Route;
@@ -19,8 +19,8 @@ Route::post('check-subdomain', function () {
     return response()->json(['available' => true]);
 })->middleware('guest')->name('check-subdomain');
 
-// Categories listing with optional relationship filtering
-Route::get('/categories', CategoryController::class)->middleware('api')->name('categories.index');
+// Modules listing with optional relationship filtering
+Route::get('/modules', ModuleController::class)->middleware('api')->name('modules.index');
 
 // User Notifications API
 require __DIR__.'/notification.php';
