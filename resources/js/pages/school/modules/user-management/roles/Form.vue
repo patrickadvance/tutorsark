@@ -1,0 +1,150 @@
+<template>
+    <AppLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" class="space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-3xl font-bold tracking-tight">
+                    {{ isEditing ? 'Edit Role' : 'Create Role' }}
+                </h2>
+                <p class="text-muted-foreground">
+                    {{ isEditing ? 'Update the role details and permissions' : 'Fill in the role details and select permissions' }}
+                </p>
+            </div>
+            <Link :href="index.url()">
+                <Button variant="outline">
+                    <ArrowLeft class="mr-2 h-4 w-4" />
+                    Back to Roles
+                </Button>
+            </Link>
+        </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Role Information</CardTitle>
+                <CardDescription>
+                    {{ isEditing ? 'Update the role details and permissions' : 'Fill in the role details and select permissions' }}
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form @submit.prevent="handleSubmit" class="space-y-6">
+                    <div class="space-y-2">
+                        <Label for="name">Role Name</Label>
+                        <Input
+                            id="name"
+                            v-model="localForm.name"
+                            type="text"
+                            placeholder="Enter role name"
+                            :class="{ 'border-red-500': localForm.errors.name }"
+                        />
+                        <div v-if="localForm.errors.name" class="text-sm text-red-500">
+                            {{ localForm.errors.name }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <Label for="description">Description</Label>
+                        <Textarea
+                            id="description"
+                            v-model="localForm.description"
+                            placeholder="Enter role description (optional)"
+                            :class="{ 'border-red-500': localForm.errors.description }"
+                        />
+                        <div v-if="localForm.errors.description" class="text-sm text-red-500">
+                            {{ localForm.errors.description }}
+                        </div>
+                    </div>
+
+                    <ModuleItemsSelector
+                        v-model="localForm.permissions"
+                        relationship="permissions"
+                        title="Permissions"
+                        description="Select permissions to assign to this role"
+                        :class="{ 'border-red-500': localForm.errors.permissions }"
+                        :school="props.school"
+                    />
+
+                    <div v-if="localForm.errors.permissions" class="text-sm text-red-500">
+                        {{ localForm.errors.permissions }}
+                    </div>
+
+                    <div class="flex items-center justify-end space-x-4">
+                        <Link :href="index.url()">
+                            <Button type="button" variant="outline">Cancel</Button>
+                        </Link>
+                        <Button type="submit" :disabled="localForm.processing">
+                            <span v-if="localForm.processing" class="mr-2">
+                                <span class="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></span>
+                            </span>
+                            {{ isEditing ? 'Update Role' : 'Create Role' }}
+                        </Button>
+                    </div>
+                </form>
+            </CardContent>
+        </Card>
+    </AppLayout>
+</template>
+
+<script setup lang="ts">
+import { Link, useForm } from '@inertiajs/vue3';
+import { computed, watch } from 'vue';
+import { index, store, update } from '@/routes/school/user-management/roles';
+
+import ModuleItemsSelector from '@/components/ModuleItemsSelector.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { ArrowLeft } from 'lucide-vue-next';
+
+interface Permission {
+    id: number;
+    name: string;
+    description: string | null;
+}
+
+interface Role {
+    id: number;
+    name: string;
+    description: string | null;
+    permissions: Permission[];
+}
+
+interface Props {
+    role?: Role;
+    school?: any;
+}
+
+const props = defineProps<Props>();
+
+const isEditing = computed(() => !!props.role);
+
+const localForm = useForm({
+    name: props.role?.name || '',
+    description: props.role?.description || '',
+    permissions: props.role?.permissions.map((p) => p.id) || ([] as number[]),
+});
+
+// Watch for role changes (useful if component is reused)
+watch(
+    () => props.role,
+    (newRole) => {
+        if (newRole) {
+            localForm.name = newRole.name;
+            localForm.description = newRole.description || '';
+            localForm.permissions = newRole.permissions.map((p) => p.id);
+        } else {
+            localForm.reset();
+        }
+    },
+    { immediate: true },
+);
+
+const handleSubmit = () => {
+    if (isEditing.value && props.role) {
+        localForm.put(update.url({ role: props.role.id }));
+    } else {
+        localForm.post(store.url());
+    }
+};
+</script>

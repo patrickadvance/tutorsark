@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ModuleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,5 +21,9 @@ Route::get('/', function () {
     return 'This is your multi-tenant application. The id of the current tenant is '.tenant('id');
 })->middleware(['auth']);
 
+// Modules listing with optional relationship filtering
+Route::get('/modules', ModuleController::class)->name('modules.index');
+
 // User Notifications API
 require __DIR__.'/../notification.php';
+require __DIR__.'/modules/user-management/api.php';

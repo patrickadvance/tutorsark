@@ -17,10 +17,6 @@ use Inertia\Inertia;
 | Feel free to customize them however you want. Good luck!
 |
 */
-// Route::get('/', function () {
-//     return 'This is your multi-tenant application. The id of the current tenant is ' . tenant('id');
-// })->name('home');
-
 Route::get('/', function () {
     return Inertia::render('school/Welcome', [
         'canRegister' => false,
@@ -41,3 +37,4 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/../auth.php';
+require __DIR__.'/modules/user-management/web.php';

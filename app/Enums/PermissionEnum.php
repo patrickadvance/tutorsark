@@ -254,4 +254,17 @@ enum PermissionEnum: string
             []
         );
     }
+
+    /**
+     * Determine if the permission is a default permission.
+     */
+    public function isDefault(): bool
+    {
+        $defaultPermissions = [
+            self::VIEW_PERMISSIONS,
+            self::VIEW_ROLES,
+        ];
+
+        return in_array($this, $defaultPermissions, true);
+    }
 }

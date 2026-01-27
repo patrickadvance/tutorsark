@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Modules\School\UserManagement\Http\Controllers;
+
+use Inertia\Inertia;
+use Inertia\Response;
+use App\Enums\ModuleEnum;
+use App\Enums\PermissionEnum;
+use App\Models\Module;
+use App\Models\Permission;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+
+class PermissionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request): Response
+    {
+        $query = Permission::withCount('roles');
+        
+        // Filter by has roles
+        if ($request->filled('has_roles') && $request->has_roles == true) {
+            $query->has('roles');
+        } elseif ($request->filled('has_roles') && $request->has_roles == false) {
+            $query->doesntHave('roles');
+        }
+        
+        // Filter by default/custom permissions
+        if ($request->filled('default_filter') && $request->default_filter == true) {
+            $query->where('is_default', true);
+        } 
+
+        // Filter by module
+        if ($request->filled('module_filter')) {
+            $moduleId = $request->module_filter;
+            $query->whereHas('modules', function ($moduleQuery) use ($moduleId) {
+                $moduleQuery->where('modules.id', $moduleId);
+            });
+        }
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%')
+                  ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // Sorting
+        $sortField = $request->get('sort', 'name');
+        $sortDirection = $request->get('direction', 'asc');
+        $query->orderBy($sortField, $sortDirection);
+
+        $permissions = $query->paginate(10)->withQueryString();
+
+        // Get permissions grouped by module from enum
+        $groupedPermissions = PermissionEnum::groupedByModule();
+
+        return Inertia::render('school/modules/user-management/permissions/Index', [
+            'permissions' => $permissions,
+            'groupedPermissions' => $groupedPermissions,
+            'filters' => $request->only(['search', 'sort', 'direction', 'default_filter', 'has_roles', 'module_filter']),
+            'modules' => Module::active()->orderBy('name')->get(['id', 'name', 'slug']),
+        ]);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Permission $permission): Response
+    {
+        $permission->load(['roles', 'modules']);
+
+        return Inertia::render('school/modules/user-management/permissions/Show', [
+            'permission' => $permission,
+        ]);
+    }
+}

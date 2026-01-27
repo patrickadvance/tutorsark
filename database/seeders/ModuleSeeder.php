@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ModuleEnum;
 use App\Models\Module;
+use App\Enums\ModuleEnum;
+use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 
 class ModuleSeeder extends Seeder
@@ -17,12 +18,13 @@ class ModuleSeeder extends Seeder
         foreach (ModuleEnum::cases() as $moduleEnum) {
             Module::updateOrCreate(
                 [
-                    'slug' => $moduleEnum->value,
+                    'name' => $moduleEnum->label(),
+                    'slug' => Str::slug($moduleEnum->value),
                 ],
                 [
                     'name' => $moduleEnum->label(),
                     'description' => $moduleEnum->description(),
-                    'slug' => $moduleEnum->value,
+                    'slug' => Str::slug($moduleEnum->value),
                     'active' => true,
                     'parent_id' => null,
                     'context' => [

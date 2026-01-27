@@ -22,6 +22,7 @@ class RoleSeeder extends Seeder
                 [
                     'name' => $roleEnum->value,
                     'guard_name' => 'web',
+                    'description' => $roleEnum->description(),
                 ]
             );
         }

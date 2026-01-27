@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use App\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Permission;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Module extends Model
 {
@@ -37,6 +38,14 @@ class Module extends Model
      * @var array
      */
     protected $with = [];
+
+    /**
+     * Get all permissions related to this category.
+     */
+    public function permissions()
+    {
+        return $this->morphedByMany(Permission::class,'modulable')->withTimestamps();
+    }
 
     /**
      * Get the parent module of this module.
