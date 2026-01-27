@@ -9,7 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import AppLogo from '@/components/AppLogo.vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import {
     BookOpen,
     Users,
@@ -22,18 +22,14 @@ import {
 
 interface Props {
     canRegister?: boolean;
+    school?: any
 }
 
 const props = withDefaults(defineProps<Props>(), {
     canRegister: false,
 });
 
-const school = computed(() => {
-
-    console.log(props);
-
-    return (window as any).tenant || null;
-});
+const school = computed(() => props.school || null);
 
 const features = [
     {
@@ -77,12 +73,11 @@ const features = [
         <header class="border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
             <div class="container mx-auto flex h-16 items-center justify-between px-4">
                 <div class="flex items-center gap-3">
-                    <AppLogo class="h-8 w-auto" />
+                    <div class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+                        <AppLogoIcon class="size-5 fill-current text-white dark:text-black" />
+                    </div>
                     <div class="flex flex-col">
-                        <span class="text-lg font-semibold">Tutorsark</span>
-                        <span v-if="school" class="text-xs text-muted-foreground">
-                            {{ school.name }}
-                        </span>
+                        <span class="text-lg font-semibold">{{ school.name }}</span>
                     </div>
                 </div>
 

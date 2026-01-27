@@ -6,6 +6,7 @@ use App\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Pennant\Concerns\HasFeatures;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
@@ -16,7 +17,14 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 class School extends BaseTenant implements TenantWithDatabase
 {
     /** @use HasFactory<\Database\Factories\SchoolFactory> */
-    use HasDatabase, HasDomains, HasFactory, HasScopedValidationRules, HasUuids, MaintenanceMode, SoftDeletes;
+    use HasDatabase, 
+    HasDomains, 
+    HasFactory, 
+    HasScopedValidationRules, 
+    HasUuids, 
+    MaintenanceMode, 
+    SoftDeletes,
+    HasFeatures;
 
     /**
      * The table associated with the model.

@@ -2,13 +2,16 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\User;
 use App\Models\Domain;
 use App\Models\School;
-use App\Models\User;
+use Illuminate\Validation\Rule;
+use App\Events\SchoolRegistered;
+use App\Notifications\SchoolUserNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -87,6 +90,22 @@ class CreateNewUser implements CreatesNewUsers
                     'owner_id' => $owner->id,
                 ]);
             });
+
+            // Dispatch event for the new school registration
+            SchoolRegistered::dispatch($school);
+
+            // Send notification to the owner about successful registration
+            optional($owner)->notify(new SchoolUserNotification(
+                title: 'Welcome to TutorsArk!',
+                message: "Your school '{$school->name}' has been successfully registered. Start exploring your dashboard!",
+                type: 'success',
+                actionUrl: URL::to('https://'.$school->domains->first()->domain.'/dashboard'),
+                actionText: 'Go to Dashboard',
+                additionalData: [
+                    'school_id' => $school->id,
+                    'school_name' => $school->name,
+                ]
+            ));
 
             // Return the owner user for authentication
             return $owner;

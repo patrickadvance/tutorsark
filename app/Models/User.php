@@ -10,15 +10,16 @@ use App\Concerns\CanBeImpersonated;
 use App\Concerns\HasPermissions;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
+use App\Concerns\SchoolAwareNotifiable;
 use App\Models\Scopes\SchoolScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use Laravel\Pennant\Concerns\HasFeatures;
 
 #[ScopedBy([SchoolScope::class])]
 class User extends Authenticatable implements OAuthenticatable
@@ -32,8 +33,9 @@ class User extends Authenticatable implements OAuthenticatable
         HasRoles,
         HasSchools,
         HasSocialAccounts,
-        Notifiable,
-        TwoFactorAuthenticatable;
+        SchoolAwareNotifiable,
+        TwoFactorAuthenticatable,
+        HasFeatures;
 
     /**
      * The attributes that are mass assignable.
@@ -71,6 +73,17 @@ class User extends Authenticatable implements OAuthenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Check if the user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return true; // Replace with actual admin check logic
+
+        // Assuming there's a role or permission system in place
+        // return $this->hasRole('admin') || $this->hasPermission('viewPulse');
     }
 
     /**

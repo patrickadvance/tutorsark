@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Laravel\Pennant\Feature;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -49,6 +50,9 @@ class HandleInertiaRequests extends Middleware
                 'domain' => config('app.domain', 'localhost'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'csrfToken' => csrf_token(),
+            'school' => tenant(),
+            'features' => Feature::all()
         ];
     }
 }

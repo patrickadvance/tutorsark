@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\DatabaseNotificationController;
 use App\Models\Domain;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,6 @@ Route::post('check-subdomain', function () {
 
 // Categories listing with optional relationship filtering
 Route::get('/categories', CategoryController::class)->middleware('api')->name('categories.index');
+
+// User Notifications API
+require __DIR__.'/notification.php';

@@ -193,7 +193,7 @@ class TenancyServiceProvider extends ServiceProvider
                 Route::namespace(static::$controllerNamespace)
                     ->middleware([
                         'api',
-                        InitializeTenancyByRequestData::class,
+                        InitializeTenancyByDomain::class,
                         CheckTenantForMaintenanceMode::class,
                         PreventAccessFromCentralDomains::class,
                     ])

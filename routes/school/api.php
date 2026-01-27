@@ -19,3 +19,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return 'This is your multi-tenant application. The id of the current tenant is '.tenant('id');
 })->middleware(['auth']);
+
+// User Notifications API
+require __DIR__.'/../notification.php';

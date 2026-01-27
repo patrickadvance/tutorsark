@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
+import NotificationPanel from '@/components/notifications/NotificationPanel.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -9,7 +10,7 @@ import SchoolMenuContent from '@/layouts/components/SchoolMenuContent.vue';
 import { useInitials } from '@/composables/useInitials';
 import type { BreadcrumbItem, User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Bell, Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
+import {Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 
 interface Props {
@@ -189,27 +190,7 @@ const handleSearchBlur = () => {
 
                 <!-- Notifications -->
                 <div v-if="showNotifications" class="flex items-center">
-                    <TooltipProvider :delay-duration="300">
-                        <Tooltip>
-                            <TooltipTrigger as-child>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    class="relative h-9 w-9 text-muted-foreground hover:text-foreground"
-                                >
-                                    <Bell class="h-4 w-4" />
-                                    <!-- Notification indicator -->
-                                    <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-destructive text-[10px] font-medium text-destructive-foreground flex items-center justify-center">
-                                        3
-                                    </span>
-                                    <span class="sr-only">Notifications</span>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Notifications (3 new)</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
+                    <NotificationPanel />
                 </div>
                 <!-- Theme Switcher -->
                 <ThemeSwitcher />
