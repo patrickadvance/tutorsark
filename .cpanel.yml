@@ -1,0 +1,36 @@
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/patrlkgz/tutorsark/
+
+    # Ensure deploy path exists
+    - /bin/mkdir -p $DEPLOYPATH
+
+    # Sync project files (exclude sensitive/persistent folders)
+    - /usr/bin/rsync -av --delete \
+        --exclude=".git" \
+        --exclude=".cpanel.yml" \
+        --exclude=".env" \
+        --exclude="storage/" \
+        --exclude="bootstrap/cache/" \
+        --exclude="vendor/" \
+        ./ $DEPLOYPATH
+
+    # Ensure Laravel required folders exist
+    - /bin/mkdir -p $DEPLOYPATH/storage
+    - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
+
+    # Install composer dependencies (production mode)
+    - /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
+
+    # Run migrations
+    - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force
+    
+    # Clear caches
+    - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear
+
+    # Rebuild caches (faster production)
+    - /usr/local/bin/php $DEPLOYPATH/artisan optimize
+
+    # Fix permissions
+    - /bin/chmod -R 775 $DEPLOYPATH/storage
+    - /bin/chmod -R 775 $DEPLOYPATH/bootstrap/cache
