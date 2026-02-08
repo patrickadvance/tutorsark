@@ -6,14 +6,7 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH
 
     # Sync project files (exclude sensitive/persistent folders)
-    - /bin/rsync -av --delete \
-        --exclude=".git" \
-        --exclude=".cpanel.yml" \
-        --exclude=".env" \
-        --exclude="storage/" \
-        --exclude="bootstrap/cache/" \
-        --exclude="vendor/" \
-        ./ $DEPLOYPATH
+    - /bin/rsync -av --delete --exclude=".git" --exclude=".cpanel.yml" --exclude=".env" --exclude="storage/" --exclude="bootstrap/cache/" --exclude="vendor/" ./ $DEPLOYPATH
 
     # Ensure Laravel required folders exist
     - /bin/mkdir -p $DEPLOYPATH/storage
