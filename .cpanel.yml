@@ -6,7 +6,7 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH
 
     # Sync project files (exclude sensitive/persistent folders)
-    - /usr/bin/rsync -av --delete \
+    - /bin/rsync -av --delete \
         --exclude=".git" \
         --exclude=".cpanel.yml" \
         --exclude=".env" \
@@ -24,7 +24,7 @@ deployment:
 
     # Run migrations
     - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force
-    
+
     # Clear caches
     - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear
 
