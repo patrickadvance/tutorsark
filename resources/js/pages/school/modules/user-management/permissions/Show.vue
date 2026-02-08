@@ -1,5 +1,5 @@
 <template>
-    <AppLayout container :title="`Permission: ${permission.name}`" class="space-y-4">
+    <SchoolLayout container :title="`Permission: ${permission.name}`" class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-3xl font-bold tracking-tight">Permission Details</h2>
@@ -112,7 +112,7 @@
                 </div>
             </CardContent>
         </Card>
-    </AppLayout>
+    </SchoolLayout>
 </template>
 
 <script setup lang="ts">
@@ -123,7 +123,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import DateTime from '@/components/DateTime.vue';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { ArrowLeft } from 'lucide-vue-next';
 
 interface Role {

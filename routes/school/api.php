@@ -1,9 +1,10 @@
 <?php
 
 declare(strict_types=1);
-
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\School\Api\ModuleController;
+use App\Http\Controllers\School\Api\ReviewController;
+use App\Http\Controllers\School\Api\ProfileController as SchoolProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +24,8 @@ Route::get('/', function () {
 
 // Modules listing with optional relationship filtering
 Route::get('/modules', ModuleController::class)->name('modules.index');
+Route::apiResource('reviews', ReviewController::class)->except(['store']);
+Route::apiResource('users.profiles', SchoolProfileController::class)->except(['index']);
 
 // User Notifications API
 require __DIR__.'/../notification.php';

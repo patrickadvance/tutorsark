@@ -14,6 +14,9 @@ class UserObserver implements ShouldHandleEventsAfterCommit
     {
         // Automatically attach the current school to the user when created in tenant context
         $user->attachCurrentSchool();
+
+        // Create a profile for the newly created user
+        $user->profile()->create();
     }
 
     /**

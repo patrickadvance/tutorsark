@@ -1,5 +1,5 @@
 <template>
-    <AppLayout container :title="'Permissions'" class="space-y-4">
+    <SchoolLayout container :title="'Permissions'" class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-3xl font-bold tracking-tight">Permissions</h2>
@@ -124,7 +124,7 @@
                 </Button>
             </div>
         </div>
-    </AppLayout>
+    </SchoolLayout>
 </template>
 
 <script setup lang="ts">
@@ -139,7 +139,7 @@ import DateTime from '@/components/DateTime.vue';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import AppLayout from '@/layouts/AppLayout.vue';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { ArrowUpDown, Eye, X } from 'lucide-vue-next';
 
 interface Permission {

@@ -8,12 +8,15 @@ use App\Concerns\Auth\Passport\HasPassportGrant;
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
 use App\Concerns\HasPermissions;
+use App\Concerns\HasReviews;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
 use App\Concerns\SchoolAwareNotifiable;
 use App\Models\Scopes\SchoolScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -35,19 +38,15 @@ class User extends Authenticatable implements OAuthenticatable
         HasSocialAccounts,
         SchoolAwareNotifiable,
         TwoFactorAuthenticatable,
-        HasFeatures;
+        HasFeatures,
+        HasReviews;
 
     /**
-     * The attributes that are mass assignable.
+     * The attributes that are not mass assignable.
      *
-     * @var list<string>
+     * @var array<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'current_school_id',
-    ];
+    protected $guarded = [];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -97,5 +96,25 @@ class User extends Authenticatable implements OAuthenticatable
             now()->addMinutes($expiresInMinutes),
             ['user' => $this->email]
         );
+    }
+
+    /**
+     * Get the avatar URL attribute or return a default if not set.
+     * 
+     * @return Attribute
+     */
+    public function avatarUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $value ?? 'https://www.gravatar.com/avatar/?d=mp',
+        );
+    }
+
+    /**
+     * Get the user's profile.
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
     }
 }

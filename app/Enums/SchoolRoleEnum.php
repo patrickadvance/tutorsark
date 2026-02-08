@@ -20,6 +20,7 @@ enum SchoolRoleEnum: string
     case SECURITY_OFFICER = 'security-officer';
     case DRIVER = 'driver';
     case CLEANER = 'cleaner';
+    case STAFF = 'staff';
 
     /**
      * Get the display label for the role.
@@ -43,6 +44,7 @@ enum SchoolRoleEnum: string
             self::SECURITY_OFFICER => 'Security Officer',
             self::DRIVER => 'Driver',
             self::CLEANER => 'Cleaner',
+            self::STAFF => 'Staff',
         };
     }
 
@@ -68,6 +70,7 @@ enum SchoolRoleEnum: string
             self::SECURITY_OFFICER => 'Responsible for school security and safety',
             self::DRIVER => 'Manages school transportation and student pickup/dropoff',
             self::CLEANER => 'Maintains school cleanliness and hygiene',
+            self::STAFF => 'General staff member with various responsibilities',
         };
     }
 

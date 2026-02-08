@@ -1,5 +1,5 @@
 <template>
-    <AppLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" class="space-y-4">
+    <SchoolLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-3xl font-bold tracking-tight">
@@ -80,7 +80,7 @@
                 </form>
             </CardContent>
         </Card>
-    </AppLayout>
+    </SchoolLayout>
 </template>
 
 <script setup lang="ts">
@@ -94,7 +94,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/AppLayout.vue';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { ArrowLeft } from 'lucide-vue-next';
 
 interface Permission {

@@ -1,5 +1,5 @@
 <template>
-    <AppLayout container title="Roles Management" class="space-y-4">
+    <SchoolLayout container title="Roles Management" class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-3xl font-bold tracking-tight">Roles Management</h2>
@@ -136,7 +136,7 @@
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    </AppLayout>
+    </SchoolLayout>
 </template>
 
 <script setup lang="ts">
@@ -161,7 +161,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import AppLayout from '@/layouts/AppLayout.vue';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { ArrowUpDown, Edit, Eye, Plus, Trash2, X } from 'lucide-vue-next';
 
 interface Role {
