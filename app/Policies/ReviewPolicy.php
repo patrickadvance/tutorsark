@@ -2,25 +2,26 @@
 
 namespace App\Policies;
 
-use App\Models\Category;
+use App\Models\Review;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
-class CategoryPolicy
+class ReviewPolicy
 {
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasRole('admin');
     }
 
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Category $category): bool
+    public function view(User $user, Review $review): bool
     {
-        return false;
+        return $user->hasVerifiedEmail();
     }
 
     /**
@@ -28,38 +29,38 @@ class CategoryPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasVerifiedEmail();
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Category $category): bool
+    public function update(User $user, Review $review): bool
     {
-        return false;
+       return $user->id == $review->reviewer_id || $user->hasRole('admin');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Category $category): bool
+    public function delete(User $user, Review $review): bool
     {
-        return false;
+        return $user->id == $review->reviewer_id || $user->hasRole('admin');
     }
 
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, Category $category): bool
+    public function restore(User $user, Review $review): bool
     {
-        return false;
+        return $user->hasRole('admin');
     }
 
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, Category $category): bool
+    public function forceDelete(User $user, Review $review): bool
     {
-        return false;
+        return $user->hasRole('admin');
     }
 }

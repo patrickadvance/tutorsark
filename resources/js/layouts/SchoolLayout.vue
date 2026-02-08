@@ -83,21 +83,21 @@ useFlashToasts();
 </script>
 
 <template>
-    <div class="h-screen max-h-screen overflow-hidden bg-background">
+    <div class="h-screen overflow-hidden bg-background">
         <!-- Page title -->
         <Head>
             <title v-if="title">{{ title }}</title>
         </Head>
 
         <!-- Toast Notifications -->
-        <Toaster position="top-left" />
+        <Toaster position="top-right" expand richColors />
 
         <!-- Mobile Layout with Traditional Sidebar -->
-        <div v-if="isMobile" class="flex h-full">
+        <div v-if="isMobile" class="flex h-screen flex-col overflow-hidden">
             <!-- Mobile Sidebar: Toggleable overlay -->
             <aside
                 v-if="sidebarOpen"
-                class="fixed inset-y-0 left-0 z-50 w-72 bg-card shadow-2xl"
+                class="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto bg-card shadow-2xl"
             >
                 <AppSidebar @toggle-sidebar="toggleSidebar" />
             </aside>
@@ -105,82 +105,94 @@ useFlashToasts();
             <!-- Mobile Overlay -->
             <div
                 v-if="sidebarOpen"
-                class="fixed inset-0 z-40 bg-black/50"
+                class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
                 @click="toggleSidebar"
             ></div>
 
             <!-- Mobile Main Content -->
-            <main class="h-full min-w-0 flex-1 overflow-y-auto bg-background">
-                <!-- Header -->
-                <SchoolHeader
-                    :breadcrumbs="breadcrumbs"
-                    @toggle-sidebar="toggleSidebar"
-                />
+            <div class="flex h-full min-h-0 flex-1 flex-col">
+                <!-- Sticky Header -->
+                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 border-b">
+                    <SchoolHeader
+                        :breadcrumbs="breadcrumbs"
+                        @toggle-sidebar="toggleSidebar"
+                    />
+                </div>
 
-                <!-- Page Content -->
-                <section
-                    class="min-h-screen py-6"
-                    :class="[
-                        container
-                            ? 'container mx-auto px-4 py-6 sm:px-6 lg:px-8'
-                            : '',
-                        props.class,
-                    ]"
-                >
-                    <slot />
-                </section>
+                <!-- Scrollable Content -->
+                <main class="flex-1 overflow-y-auto">
+                    <!-- Page Content -->
+                    <section
+                        class="min-h-full"
+                        :class="[
+                            container
+                                ? 'container mx-auto px-4 py-6 sm:px-6 lg:px-8'
+                                : '',
+                            props.class,
+                        ]"
+                    >
+                        <slot />
+                    </section>
 
-                <!-- Footer with Weather -->
-                <AppScrollBar />
-            </main>
+                    <!-- Footer with Weather -->
+                    <AppScrollBar />
+                </main>
+            </div>
         </div>
 
         <!-- Desktop Layout with Resizable Panels -->
-        <ResizablePanelGroup v-else direction="horizontal" class="h-full">
+        <ResizablePanelGroup v-else direction="horizontal" class="h-screen">
             <!-- Resizable Sidebar Panel -->
             <ResizablePanel
                 v-if="sidebarOpen"
                 :default-size="sidebarWidth"
                 :min-size="minSidebarWidth"
                 :max-size="maxSidebarWidth"
-                class="bg-card"
+                class="bg-card border-r"
             >
-                <AppSidebar @toggle-sidebar="toggleSidebar" />
+                <div class="sticky top-0 h-screen overflow-y-auto">
+                    <AppSidebar @toggle-sidebar="toggleSidebar" />
+                </div>
             </ResizablePanel>
 
             <!-- Resizable Handle -->
             <ResizableHandle
                 v-if="sidebarOpen"
                 with-handle
-                class="transition-colors duration-200 hover:bg-primary/20"
+                class="transition-colors duration-200 hover:bg-primary/20 active:bg-primary/30"
             />
 
             <!-- Main Content Panel -->
             <ResizablePanel
                 :default-size="sidebarOpen ? 100 - sidebarWidth : 100"
-                class="bg-background h-full"
+                class="bg-background flex flex-col h-screen overflow-hidden"
             >
-                <!-- Header -->
-                <SchoolHeader
-                    :breadcrumbs="breadcrumbs"
-                    @toggle-sidebar="toggleSidebar"
-                />
+                <!-- Sticky Header -->
+                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 border-b">
+                    <SchoolHeader
+                        :breadcrumbs="breadcrumbs"
+                        @toggle-sidebar="toggleSidebar"
+                    />
+                </div>
 
-                <!-- Page Content -->
-                <section
-                    class="h-[calc(100vh-120px)] overflow-y-auto py-6"
-                    :class="[
-                        container
-                            ? 'container mx-auto px-4 py-6 sm:px-6 lg:px-8'
-                            : '',
-                        props.class,
-                    ]"
-                >
-                    <slot/>
-                </section>
+                <!-- Scrollable Content -->
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Page Content -->
+                    <section
+                        class="min-h-full"
+                        :class="[
+                            container
+                                ? 'container mx-auto px-4 py-6 sm:px-6 lg:px-8'
+                                : '',
+                            props.class,
+                        ]"
+                    >
+                        <slot />
+                    </section>
 
-                <!-- Footer with Weather -->
-                <AppScrollBar />
+                    <!-- Footer with Weather -->
+                    <AppScrollBar class="sticky bottom-0"/>
+                </div>
             </ResizablePanel>
         </ResizablePanelGroup>
     </div>

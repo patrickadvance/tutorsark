@@ -2,15 +2,15 @@
 
 namespace Database\Factories;
 
-use App\Enums\CategoryEnum;
+use App\Enums\ModuleEnum;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Category>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Module>
  */
-class CategoryFactory extends Factory
+class ModuleFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -20,7 +20,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $name = Arr::random(CategoryEnum::toArray()),
+            'name' => $name = Arr::random(ModuleEnum::toArray()),
             'description' => $this->faker->sentence(),
             'slug' => Str::slug($name),
             'parent_id' => null,

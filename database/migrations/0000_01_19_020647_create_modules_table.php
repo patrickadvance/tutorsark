@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('categories', function (Blueprint $table) {
+        Schema::create('modules', function (Blueprint $table) {
             $table->id();
             $table->uuid()->unique();
             $table->string('name');
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('slug');
             $table->foreignId('parent_id')
                 ->nullable()
-                ->constrained('categories')
+                ->constrained('modules')
                 ->onDelete('cascade');
             $table->json('context')->nullable();
             $table->boolean('active')->default(true);
@@ -30,13 +30,13 @@ return new class extends Migration
             $table->index('active');
         });
 
-        Schema::create('categorables', function (Blueprint $table) {
+        Schema::create('modulables', function (Blueprint $table) {
             $table->id();
-            $table->morphs('categorable');
-            $table->foreignId('category_id')->references('id')->on('categories')->onDelete('cascade');
+            $table->morphs('modulable');
+            $table->foreignId('module_id')->references('id')->on('modules')->onDelete('cascade');
             $table->timestamps();
 
-            $table->unique(['categorable_type', 'categorable_id', 'category_id']);
+            $table->unique(['modulable_type', 'modulable_id', 'module_id']);
         });
     }
 
@@ -45,7 +45,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('categorables');
-        Schema::dropIfExists('categories');
+        Schema::dropIfExists('modulables');
+        Schema::dropIfExists('modules');
     }
 };

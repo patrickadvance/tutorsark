@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Enums\ModuleEnum;
+
 enum PermissionEnum: string
 {
     // User Management - users.*
@@ -151,9 +153,9 @@ enum PermissionEnum: string
     }
 
     /**
-     * Get the permission category.
+     * Get the permission module.
      */
-    public function category(): string
+    public function module(): ModuleEnum
     {
         return match ($this) {
             self::VIEW_USERS,
@@ -168,68 +170,69 @@ enum PermissionEnum: string
             self::VIEW_PERMISSIONS,
             self::CREATE_PERMISSIONS,
             self::EDIT_PERMISSIONS,
-            self::DELETE_PERMISSIONS => 'User Management',
+            self::DELETE_PERMISSIONS => ModuleEnum::USER_MANAGEMENT,
 
             self::VIEW_SCHOOLS,
             self::CREATE_SCHOOLS,
             self::EDIT_SCHOOLS,
             self::DELETE_SCHOOLS,
-            self::MANAGE_SCHOOL_SETTINGS => 'School Management',
+            self::MANAGE_SCHOOL_SETTINGS => ModuleEnum::SCHOOL_MANAGEMENT,
 
             self::VIEW_STUDENTS,
             self::CREATE_STUDENTS,
             self::EDIT_STUDENTS,
             self::DELETE_STUDENTS,
-            self::VIEW_STUDENT_RECORDS => 'Student Management',
+            self::VIEW_STUDENT_RECORDS => ModuleEnum::STUDENT_MANAGEMENT,
 
             self::VIEW_TEACHERS,
             self::CREATE_TEACHERS,
             self::EDIT_TEACHERS,
             self::DELETE_TEACHERS,
-            self::MANAGE_TEACHER_ASSIGNMENTS => 'Teacher Management',
+            self::MANAGE_TEACHER_ASSIGNMENTS => ModuleEnum::TEACHER_MANAGEMENT,
 
             self::VIEW_COURSES,
             self::CREATE_COURSES,
             self::EDIT_COURSES,
             self::DELETE_COURSES,
-            self::MANAGE_COURSE_CONTENT => 'Course Management',
+            self::MANAGE_COURSE_CONTENT => ModuleEnum::COURSE_MANAGEMENT,
 
             self::VIEW_ASSESSMENTS,
             self::CREATE_ASSESSMENTS,
             self::EDIT_ASSESSMENTS,
             self::DELETE_ASSESSMENTS,
-            self::GRADE_ASSESSMENTS => 'Assessment Management',
+            self::GRADE_ASSESSMENTS => ModuleEnum::ASSESSMENT_MANAGEMENT,
 
             self::VIEW_FINANCES,
             self::MANAGE_PAYMENTS,
             self::VIEW_FINANCIAL_REPORTS,
-            self::MANAGE_FEE_STRUCTURE => 'Financial Management',
+            self::MANAGE_FEE_STRUCTURE => ModuleEnum::FINANCIAL_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,
             self::BACKUP_SYSTEM,
-            self::RESTORE_SYSTEM => 'System Administration',
+            self::RESTORE_SYSTEM => ModuleEnum::SYSTEM_ADMINISTRATION,
 
             self::VIEW_REPORTS,
             self::CREATE_REPORTS,
-            self::EXPORT_REPORTS => 'Reporting',
+            self::EXPORT_REPORTS => ModuleEnum::REPORTING,
         };
     }
 
     /**
-     * Get all permissions grouped by category.
+     * Get all permissions grouped by module.
      *
      * @return array<string, array>
      */
-    public static function groupedByCategory(): array
+    public static function groupedByModule(): array
     {
         $grouped = [];
         foreach (self::cases() as $permission) {
-            $category = $permission->category();
-            if (! isset($grouped[$category])) {
-                $grouped[$category] = [];
+            $module = $permission->module();
+            $moduleKey = $module->label();
+            if (! isset($grouped[$moduleKey])) {
+                $grouped[$moduleKey] = [];
             }
-            $grouped[$category][] = [
+            $grouped[$moduleKey][] = [
                 'name' => $permission->value,
                 'description' => $permission->description(),
             ];
@@ -250,5 +253,18 @@ enum PermissionEnum: string
             fn ($carry, $case) => $carry + [$case->value => $case->description()],
             []
         );
+    }
+
+    /**
+     * Determine if the permission is a default permission.
+     */
+    public function isDefault(): bool
+    {
+        $defaultPermissions = [
+            self::VIEW_PERMISSIONS,
+            self::VIEW_ROLES,
+        ];
+
+        return in_array($this, $defaultPermissions, true);
     }
 }

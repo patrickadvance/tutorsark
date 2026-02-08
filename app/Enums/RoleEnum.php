@@ -102,35 +102,6 @@ enum RoleEnum: string
     }
 
     /**
-     * Get the role category.
-     */
-    public function category(): string
-    {
-        return match ($this) {
-            self::SUPER_ADMIN,
-            self::PLATFORM_ADMIN => 'Platform Administration',
-
-            self::BUSINESS_MANAGER,
-            self::SALES_MANAGER,
-            self::ACCOUNT_MANAGER => 'Business Operations',
-
-            self::TECH_SUPPORT,
-            self::CUSTOMER_SUPPORT,
-            self::DEVELOPER,
-            self::SYSTEM_ADMIN => 'Technical & Support',
-
-            self::CONTENT_MANAGER,
-            self::TRAINING_COORDINATOR => 'Content & Training',
-
-            self::BILLING_MANAGER,
-            self::FINANCIAL_ANALYST => 'Financial & Billing',
-
-            self::COMPLIANCE_OFFICER,
-            self::SECURITY_AUDITOR => 'Compliance & Security',
-        };
-    }
-
-    /**
      * Get all roles as an array.
      *
      * @return array<string, string>
@@ -142,28 +113,5 @@ enum RoleEnum: string
             fn ($carry, $case) => $carry + [$case->value => $case->label()],
             []
         );
-    }
-
-    /**
-     * Get all roles grouped by category.
-     *
-     * @return array<string, array>
-     */
-    public static function groupedByCategory(): array
-    {
-        $grouped = [];
-        foreach (self::cases() as $role) {
-            $category = $role->category();
-            if (! isset($grouped[$category])) {
-                $grouped[$category] = [];
-            }
-            $grouped[$category][] = [
-                'name' => $role->value,
-                'label' => $role->label(),
-                'description' => $role->description(),
-            ];
-        }
-
-        return $grouped;
     }
 }

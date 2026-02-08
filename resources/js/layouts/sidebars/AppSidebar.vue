@@ -71,15 +71,42 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'User Management',
+        title: 'Profile Management',
         icon: UsersRound,
         defaultOpen: true,
         items: [
             {
+                title: 'Admins',
+                href: '/profile-management/admins',
+                icon: Users,
+            },
+            {
                 title: 'Parents',
-                href: '/admin/parents',
+                href: '/profile-management/parents',
                 icon: Shield //UserLock,
             },
+            {
+                title: 'Staff',
+                href: '/profile-management/staff',
+                icon: BookOpen,
+            },
+            {
+                title: 'Students',
+                href: '/profile-management/students',
+                icon: GraduationCap,
+            },
+            {
+                title: 'Teachers',
+                href: '/profile-management/teachers',
+                icon: School,
+            },
+        ]
+    },
+    {
+        title: 'User Management',
+        icon: UsersRound,
+        defaultOpen: true,
+        items: [
             {
                 title: 'Permissions',
                 href: '/user-management/permissions',
@@ -89,16 +116,6 @@ const navGroups: NavGroup[] = [
                 title: 'Roles',
                 href: '/user-management/roles',
                 icon: Shield,
-            },
-            {
-                title: 'Students',
-                href: '/admin/students',
-                icon: GraduationCap,
-            },
-            {
-                title: 'Teachers',
-                href: '/admin/teachers',
-                icon: School,
             },
             {
                 title: 'Users',

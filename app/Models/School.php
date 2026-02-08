@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasReviews;
 use App\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -24,7 +25,8 @@ class School extends BaseTenant implements TenantWithDatabase
     HasUuids, 
     MaintenanceMode, 
     SoftDeletes,
-    HasFeatures;
+    HasFeatures,
+    HasReviews;
 
     /**
      * The table associated with the model.
