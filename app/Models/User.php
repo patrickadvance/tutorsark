@@ -23,6 +23,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Pennant\Concerns\HasFeatures;
+use Illuminate\Support\Uri;
 
 #[ScopedBy([SchoolScope::class])]
 class User extends Authenticatable implements OAuthenticatable
@@ -91,11 +92,12 @@ class User extends Authenticatable implements OAuthenticatable
     public function createMagicLink(int $expiresInMinutes = 60): string
     {
         // Create a new magic link for the user's email
-        return URL::temporarySignedRoute(
+        return url(URL::temporarySignedRoute(
             'passwordless.login',
             now()->addMinutes($expiresInMinutes),
-            ['user' => $this->email]
-        );
+            ['user' => $this->email],
+            absolute: false
+        ));
     }
 
     /**

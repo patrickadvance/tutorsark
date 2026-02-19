@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Chrome, Facebook, Github, Linkedin, Loader2, Twitter } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
 interface Props {
     /** Base tabindex for accessibility */
@@ -17,6 +18,8 @@ interface Props {
     showNames?: boolean;
     /** Layout: 'horizontal' or 'grid' */
     layout?: 'horizontal' | 'grid';
+    /** School ID for SSO authentication */
+    schoolId?: number; 
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -25,9 +28,11 @@ const props = withDefaults(defineProps<Props>(), {
     variant: 'login',
     providers: () => ['google', 'github', 'facebook', 'x', 'linkedin-openid'],
     showNames: false,
-    layout: 'horizontal'
+    layout: 'horizontal',
+    schoolId: 0
 });
 
+const page = usePage();
 const loadingProvider = ref<string | null>(null);
 
 const providerConfig = {
@@ -81,9 +86,22 @@ const handleSocialAuth = (provider: string) => {
     loadingProvider.value = provider;
     
     // Build the URL with optional callback parameter
-    let url = `/login/${provider}`;
+    const appDomain = (page.props.app as any)?.domain || window.location.hostname;
+    let url = `https://${appDomain}/login/${provider}`;
+
+    // Include callback URL and school ID as query parameters if provided
+    const queryParams: Record<string, string> = {};
+
     if (props.callbackUrl) {
-        url += `?callback_url=${encodeURIComponent(props.callbackUrl)}`;
+        queryParams.callback_url = props.callbackUrl;
+    }
+
+    if (props.schoolId) {
+        queryParams.school = props.schoolId.toString();
+    }
+
+    if (Object.keys(queryParams).length > 0) {
+        url += `?${new URLSearchParams(queryParams).toString()}`;
     }
     
     // Navigate to the social auth URL

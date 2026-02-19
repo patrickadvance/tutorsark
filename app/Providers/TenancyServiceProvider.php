@@ -142,8 +142,7 @@ class TenancyServiceProvider extends ServiceProvider
         TenantAssetsController::$tenancyMiddleware = InitializeTenancyByDomain::class;
         UserImpersonation::$ttl = 300; // 5 minutes
         UniversalRoutes::$identificationMiddlewares = [
-            // Middleware\InitializeTenancyByDomain::class,
-            Middleware\InitializeTenancyBySubdomain::class,
+            Middleware\InitializeTenancyByDomain::class,
         ];
         TenantConfig::$storageToConfigMap = [
             'data' => [

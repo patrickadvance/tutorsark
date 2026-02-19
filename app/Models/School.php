@@ -91,4 +91,19 @@ class School extends BaseTenant implements TenantWithDatabase
     {
         return $this->morphedByMany(User::class, 'schoolable')->withTimestamps();
     }
+
+    /**
+     * School user SSO URL generator
+     */
+    public function ssoUrl(User $user): string
+    {
+        $payload = encrypt([
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'school_id' => $this->id,
+        ]);
+
+        return 'https://'.$this->domains()->first()->domain.'/login/sso?payload='.$payload;
+    }
 }

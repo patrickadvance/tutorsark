@@ -21,6 +21,7 @@ class ProviderRedirectController extends Controller
         //  to the state parameter, it will be returned back by all providers.
         $queryString = Arr::query([
             'request_callback_url' => $request->query('callback_url', config('app.url')),
+            'school' => $request->query('school'),
         ]);
 
         // Hash the query string you want to pass as the state parameter

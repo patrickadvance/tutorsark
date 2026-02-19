@@ -1,6 +1,8 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/patrlkgz/tutorsark/
+    - export PHP=/usr/local/bin/php
+    - export COMPOSER=/opt/cpanel/composer/bin/composer
 
     # Ensure deploy path exists
     - /bin/mkdir -p $DEPLOYPATH
@@ -10,20 +12,27 @@ deployment:
 
     # Ensure Laravel required folders exist
     - /bin/mkdir -p $DEPLOYPATH/storage
+    - /bin/mkdir -p $DEPLOYPATH/storage/framework/{sessions,views,cache,testing}
+    - /bin/mkdir -p $DEPLOYPATH/storage/logs
     - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
 
     # Install composer dependencies (production mode)
-    - /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
+    - $COMPOSER install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
 
-    # Run migrations
-    - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force
+    # Create storage symlink if not exists
+    - $PHP $DEPLOYPATH/artisan storage:link 
 
     # Clear caches
-    - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear
-
-    # Rebuild caches (faster production)
-    - /usr/local/bin/php $DEPLOYPATH/artisan optimize
+    - $PHP $DEPLOYPATH/artisan optimize:clear
 
     # Fix permissions
+    - /bin/chmod -R 775 $DEPLOYPATH/public
     - /bin/chmod -R 775 $DEPLOYPATH/storage
     - /bin/chmod -R 775 $DEPLOYPATH/bootstrap/cache
+    
+    # Rebuild caches (faster production)
+    - $PHP $DEPLOYPATH/artisan optimize
+
+    # Restart queue workers if using them
+    - $PHP $DEPLOYPATH/artisan queue:restart
+

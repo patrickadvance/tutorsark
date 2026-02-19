@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Stancl\Tenancy\Middleware\CheckTenantForMaintenanceMode;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -41,27 +40,15 @@ class InitializeTenancyForFortify
 
     /**
      * Determine if the request is for a tenant domain.
+     * For domain-based tenancy, any domain NOT in central domains is a tenant domain.
      */
     protected function isTenantDomain(Request $request): bool
     {
         $host = $request->getHost();
         $centralDomains = config('tenancy.central_domains', []);
 
-        foreach ($centralDomains as $centralDomain) {
-            if ($this->isSubdomainOf($host, $centralDomain)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Check if the host is a subdomain of the given central domain.
-     */
-    protected function isSubdomainOf(string $host, string $centralDomain): bool
-    {
-        return $host !== $centralDomain && Str::endsWith($host, '.'.$centralDomain);
+        // For domain-based tenancy, if the host is not in central domains, it's a tenant domain
+        return !in_array($host, $centralDomains, true);
     }
 
     /**

@@ -179,6 +179,7 @@ const sendMagicLink = () => {
                 variant="login"
                 :base-tab-index="6"
                 :providers="['google', 'github', 'facebook','linkedin-openid', 'x']"
+                :school-id="($page.props.school as any)?.id"
             />
 
             <!-- <div

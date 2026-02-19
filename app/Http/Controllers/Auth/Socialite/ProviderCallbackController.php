@@ -70,6 +70,12 @@ class ProviderCallbackController extends Controller
 
             parse_str($unHashedStateQuery, $state);
 
+            if(!empty($state['school'])) {
+                $school = $user->schools()->find($state['school']);
+
+                return redirect()->away($school->ssoUrl($user));
+            }
+
             if ($state['request_callback_url'] != config(('app.url'))) {
                 // Generate Personal Token and redirect
                 return redirect()->away(
@@ -85,4 +91,4 @@ class ProviderCallbackController extends Controller
 
         return redirect()->intended('dashboard');
     }
-}
+}   

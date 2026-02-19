@@ -1,28 +1,29 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Foundation\Application;
 use App\Http\Middleware\AfterMiddleware;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\BeforeMiddleware;
 use App\Http\Middleware\HandleAppearance;
-use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\TerminatingMiddleware;
+use App\Http\Middleware\InitializeTenancyForFortify;
+use App\Http\Middleware\PreventAccessFromSchoolDomains;
+use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\SetDefaultLocaleForUrls;
-use Laravel\Passport\Http\Middleware\CheckToken;
-use Spatie\Permission\Middleware\RoleMiddleware;
+use App\Http\Middleware\TerminatingMiddleware;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Spatie\Permission\Middleware\PermissionMiddleware;
-use App\Http\Middleware\PreventAccessFromSchoolDomains;
-use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
-use Laravel\Passport\Http\Middleware\CreateFreshApiToken;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Support\Facades\Route;
+use Laravel\Passport\Http\Middleware\CheckToken;
 use Laravel\Passport\Http\Middleware\CheckTokenForAnyScope;
+use Laravel\Passport\Http\Middleware\CreateFreshApiToken;
+use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Stancl\Tenancy\Middleware\InitializeTenancyByRequestData;
-use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
-use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -71,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
+            InitializeTenancyForFortify::class, // Initialize tenancy early for tenant domains
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
