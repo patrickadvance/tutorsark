@@ -2,7 +2,7 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/patrlkgz/tutorsark/
     - export PHP=/usr/local/bin/php
-    - export COMPOSER=/opt/cpanel/composer/bin/composer
+    - export COMPOSER_CMD=/opt/cpanel/composer/bin/composer
 
     # Ensure deploy path exists
     - /bin/mkdir -p $DEPLOYPATH
@@ -17,7 +17,7 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
 
     # Install composer dependencies (production mode)
-    - $COMPOSER install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
+    - $COMPOSER_CMD install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
 
     # Create storage symlink if not exists
     - $PHP $DEPLOYPATH/artisan storage:link 
