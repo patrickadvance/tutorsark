@@ -1,8 +1,8 @@
 deployment:
   tasks:
     - export BASE_PATH=/home/patrlkgz
-    - export RELEASES_PATH=$BASE_PATH/releases
-    - export SHARED_PATH=$BASE_PATH/shared
+    - export RELEASES_PATH=$BASE_PATH/releases/tutorsark
+    - export SHARED_PATH=$BASE_PATH/shared/tutorsark
     - export DEPLOYPATH=$BASE_PATH/tutorsark
     - export PHP=/usr/local/bin/php
     - export COMPOSER_CMD=/opt/cpanel/composer/bin/composer
