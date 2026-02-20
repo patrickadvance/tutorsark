@@ -24,6 +24,9 @@ deployment:
     - /bin/mkdir -p $SHARED_PATH/storage/framework/{sessions,views,cache,testing}
     - /bin/mkdir -p $SHARED_PATH/storage/logs
     
+    # Fix base permissions for web access
+    - /bin/chmod -R 755 $RELEASES_PATH/$RELEASE
+
     # Fix permissions
     - /bin/chmod -R 775 $SHARED_PATH/storage
     - /bin/chmod -R 775 $RELEASES_PATH/$RELEASE/bootstrap/cache
