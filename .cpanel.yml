@@ -45,7 +45,7 @@ deployment:
     - /bin/ln -sfn $RELEASES_PATH/$RELEASE $DEPLOYPATH
 
     # Restart queues
-    - $PHP $DEPLOYPATH/artisan queue:restart
+    - $PHP $RELEASES_PATH/$RELEASE/artisan queue:restart
 
     # Cleanup old releases (keep last 3)
     - cd $RELEASES_PATH && ls -dt */ | tail -n +4 | xargs rm -rf
