@@ -42,7 +42,6 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
         SchoolAwareNotifiable,
         TwoFactorAuthenticatable,
         HasFeatures,
-        Notifiable,
         HasReviews;
 
     /**
