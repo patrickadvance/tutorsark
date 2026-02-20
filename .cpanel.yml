@@ -1,38 +1,51 @@
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/patrlkgz/tutorsark/
+    - export BASE_PATH=/home/patrlkgz
+    - export RELEASES_PATH=$BASE_PATH/releases
+    - export SHARED_PATH=$BASE_PATH/shared
+    - export DEPLOYPATH=$BASE_PATH/tutorsark
     - export PHP=/usr/local/bin/php
     - export COMPOSER_CMD=/opt/cpanel/composer/bin/composer
+    - export RELEASE=$(date +%Y%m%d%H%M%S)
 
-    # Ensure deploy path exists
-    - /bin/mkdir -p $DEPLOYPATH
+    # Create release directory
+    - /bin/mkdir -p $RELEASES_PATH/$RELEASE
+    - /bin/mkdir -p $SHARED_PATH/storage
 
-    # Sync project files (exclude sensitive/persistent folders)
-    - /bin/rsync -av --delete --exclude=".git" --exclude=".cpanel.yml" --exclude=".env" --exclude="storage/" --exclude="bootstrap/cache/" --exclude="vendor/" ./ $DEPLOYPATH
+    # Sync project into new release folder
+    - /bin/rsync -av --delete --exclude=".git" --exclude=".cpanel.yml" --exclude="node_modules" ./ $RELEASES_PATH/$RELEASE
 
-    # Ensure Laravel required folders exist
-    - /bin/mkdir -p $DEPLOYPATH/storage
-    - /bin/mkdir -p $DEPLOYPATH/storage/framework/{sessions,views,cache,testing}
-    - /bin/mkdir -p $DEPLOYPATH/storage/logs
-    - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
+    # Link shared files
+    - /bin/ln -sfn $SHARED_PATH/.env $RELEASES_PATH/$RELEASE/.env
+    - /bin/rm -rf $RELEASES_PATH/$RELEASE/storage
+    - /bin/ln -sfn $SHARED_PATH/storage $RELEASES_PATH/$RELEASE/storage
+
+    # Ensure writable folders
+    - /bin/mkdir -p $SHARED_PATH/storage/framework/{sessions,views,cache,testing}
+    - /bin/mkdir -p $SHARED_PATH/storage/logs
+    
+    # Fix permissions
+    - /bin/chmod -R 775 $SHARED_PATH/storage
+    - /bin/chmod -R 775 $RELEASES_PATH/$RELEASE/bootstrap/cache
 
     # Install composer dependencies (production mode)
-    - $COMPOSER_CMD install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
+    - $COMPOSER_CMD install --no-dev --prefer-dist --optimize-autoloader --working-dir=$RELEASES_PATH/$RELEASE
 
-    # Create storage symlink if not exists
-    - $PHP $DEPLOYPATH/artisan storage:link 
+    # Storage link
+    - $PHP $RELEASES_PATH/$RELEASE/artisan storage:link
 
-    # Clear caches
-    - $PHP $DEPLOYPATH/artisan optimize:clear
-
-    # Fix permissions
-    - /bin/chmod -R 775 $DEPLOYPATH/public
-    - /bin/chmod -R 775 $DEPLOYPATH/storage
-    - /bin/chmod -R 775 $DEPLOYPATH/bootstrap/cache
+    # Run migrations
+    - $PHP $RELEASES_PATH/$RELEASE/artisan migrate --force
     
-    # Rebuild caches (faster production)
-    - $PHP $DEPLOYPATH/artisan optimize
+    # Clear and cache
+    - $PHP $RELEASES_PATH/$RELEASE/artisan optimize:clear
+    - $PHP $RELEASES_PATH/$RELEASE/artisan optimize
 
-    # Restart queue workers if using them
+    # Switch symlink (ZERO DOWNTIME)
+    - /bin/ln -sfn $RELEASES_PATH/$RELEASE $DEPLOYPATH
+
+    # Restart queues
     - $PHP $DEPLOYPATH/artisan queue:restart
 
+    # Cleanup old releases (keep last 3)
+    - cd $RELEASES_PATH && ls -dt */ | tail -n +4 | xargs rm -rf
