@@ -66,6 +66,10 @@ enum PermissionEnum: string
     case VIEW_FINANCIAL_REPORTS = 'finances.reports';
     case MANAGE_FEE_STRUCTURE = 'finances.fees';
 
+    // School System Settings - system-settings.*
+    case VIEW_WEATHER_SETTINGS = 'weather.view';
+    case MANAGE_WEATHER_SETTINGS = 'weather.manage';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -139,6 +143,10 @@ enum PermissionEnum: string
             self::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
             self::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
 
+            // School System Settings
+            self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
+            self::MANAGE_WEATHER_SETTINGS => 'Configure school weather city selections',
+
             // System Administration
             self::VIEW_SYSTEM_LOGS => 'View system logs and activities',
             self::MANAGE_SYSTEM_SETTINGS => 'Manage system configuration',
@@ -206,6 +214,9 @@ enum PermissionEnum: string
             self::MANAGE_PAYMENTS,
             self::VIEW_FINANCIAL_REPORTS,
             self::MANAGE_FEE_STRUCTURE => ModuleEnum::FINANCIAL_MANAGEMENT,
+
+            self::VIEW_WEATHER_SETTINGS,
+            self::MANAGE_WEATHER_SETTINGS => ModuleEnum::SCHOOL_SYSTEM_SETTINGS,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,

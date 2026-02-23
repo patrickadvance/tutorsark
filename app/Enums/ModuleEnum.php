@@ -12,6 +12,7 @@ enum ModuleEnum: string
     case COURSE_MANAGEMENT = 'course-management';
     case ASSESSMENT_MANAGEMENT = 'assessment-management';
     case FINANCIAL_MANAGEMENT = 'financial-management';
+    case SCHOOL_SYSTEM_SETTINGS = 'school-system-settings';
     case SYSTEM_ADMINISTRATION = 'system-administration';
     case REPORTING = 'reporting';
 
@@ -28,6 +29,7 @@ enum ModuleEnum: string
             self::COURSE_MANAGEMENT => 'Course Management',
             self::ASSESSMENT_MANAGEMENT => 'Assessment Management',
             self::FINANCIAL_MANAGEMENT => 'Financial Management',
+            self::SCHOOL_SYSTEM_SETTINGS => 'School System Settings',
             self::SYSTEM_ADMINISTRATION => 'System Administration',
             self::REPORTING => 'Reporting',
         };
@@ -46,6 +48,7 @@ enum ModuleEnum: string
             self::COURSE_MANAGEMENT => 'Courses, lessons, and content',
             self::ASSESSMENT_MANAGEMENT => 'Assessments, exams, and grading',
             self::FINANCIAL_MANAGEMENT => 'Payments, fees, and financial reports',
+            self::SCHOOL_SYSTEM_SETTINGS => 'School-level system configuration and feature settings',
             self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
             self::REPORTING => 'Reports and analytics',
         };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\School\SystemSettings\Actions\GenerateCityWeatherReport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -47,9 +48,9 @@ Schedule::command('pulse:check')
 /**
  * Application custom actions.
  */
-// Schedule::call(new UpdateCityWeatherReport())
-//     ->everyFiveMinutes()
-//     ->evenInMaintenanceMode();
+Schedule::call(new GenerateCityWeatherReport())
+    ->everyFiveMinutes()
+    ->evenInMaintenanceMode();
 
 /**
  * Application database clean-up commands.

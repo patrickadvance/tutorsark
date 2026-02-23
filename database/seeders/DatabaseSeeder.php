@@ -4,6 +4,10 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Database\Seeders\Auth\Passport\ClientSeeder;
+use Database\Seeders\CityWeatherSeeder;
+use Database\Seeders\ModuleSeeder;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -28,5 +32,8 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the default roles
         $this->call(RoleSeeder::class);
+
+        // Seeding the default city weathers
+        $this->call(CityWeatherSeeder::class);
     }
 }
