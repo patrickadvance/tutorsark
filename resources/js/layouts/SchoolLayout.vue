@@ -134,9 +134,12 @@ useFlashToasts();
                         <slot />
                     </section>
 
+                    
+                </main>
+                <div class="sticky left-0 bottom-0 border-t z-20 h-10 py-2">
                     <!-- Footer with Weather -->
                     <AppScrollBar />
-                </main>
+                </div>
             </div>
         </div>
 

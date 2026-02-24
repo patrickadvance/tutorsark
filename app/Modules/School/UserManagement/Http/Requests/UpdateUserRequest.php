@@ -24,9 +24,13 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user->id ?? null)],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
+            'name'            => ['required', 'string', 'max:255'],
+            'email'           => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user->id ?? null)],
+            'password'        => ['nullable', 'confirmed', Password::defaults()],
+            'roles'           => ['nullable', 'array'],
+            'roles.*'         => ['integer', 'exists:roles,id'],
+            'permissions'     => ['nullable', 'array'],
+            'permissions.*'   => ['integer', 'exists:permissions,id'],
         ];
     }
 

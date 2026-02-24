@@ -335,7 +335,7 @@ onUnmounted(() => {
 
     <!-- ── City Detail Dialog ──────────────────────────────────── -->
     <Dialog v-model:open="dialogOpen">
-        <DialogContent class="max-w-md gap-0 p-0 overflow-hidden">
+        <DialogContent class="max-w-sm lg:max-w-md rounded-lg gap-0 p-0 overflow-hidden">
             <DialogHeader class="bg-primary/10 p-4">
                 <DialogTitle class="text-sm font-semibold text-primary">Weather Details</DialogTitle>
             </DialogHeader>

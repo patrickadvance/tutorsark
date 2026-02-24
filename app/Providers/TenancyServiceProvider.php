@@ -136,13 +136,15 @@ class TenancyServiceProvider extends ServiceProvider
         InitializeTenancyByDomain::$onFail = fn () => redirect(config('app.url'));
         InitializeTenancyByRequestData::$onFail = fn () => abort(404, 'School not identified');
         InitializeTenancyByRequestData::$header = 'X-School';
-        InitializeTenancyByRequestData::$queryParameter = 'school_id';
+        // InitializeTenancyByRequestData::$queryParameter = 'school_id';
 
         // Tenancy Features Configuration
         TenantAssetsController::$tenancyMiddleware = InitializeTenancyByDomain::class;
         UserImpersonation::$ttl = 300; // 5 minutes
         UniversalRoutes::$identificationMiddlewares = [
             Middleware\InitializeTenancyByDomain::class,
+            Middleware\InitializeTenancyBySubdomain::class,
+            Middleware\InitializeTenancyByRequestData::class,
         ];
         TenantConfig::$storageToConfigMap = [
             'data' => [
