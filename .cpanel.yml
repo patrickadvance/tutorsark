@@ -29,6 +29,8 @@ deployment:
 
     # Fix permissions
     - /bin/chmod -R 775 $SHARED_PATH/storage
+    - /bin/chmod -R 660 $SHARED_PATH/storage/oauth-public.key
+    - /bin/chmod -R 660 $SHARED_PATH/storage/oauth-private.key
     - /bin/chmod -R 775 $RELEASES_PATH/$RELEASE/bootstrap/cache
 
     # Install composer dependencies (production mode)
