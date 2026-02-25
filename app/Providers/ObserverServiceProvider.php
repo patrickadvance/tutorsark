@@ -2,11 +2,9 @@
 
 namespace App\Providers;
 
-use App\Models\User;
-use App\Observers\UserObserver;
 use App\Models\DatabaseNotification;
-use Illuminate\Support\ServiceProvider;
 use App\Observers\DatabaseNotificationObserver;
+use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -44,12 +42,9 @@ class ObserverServiceProvider extends ServiceProvider
      * @var array
      */
     protected $modelObservers = [
-        User::class => [
-            UserObserver::class,
-        ],
 
         DatabaseNotification::class => [
             DatabaseNotificationObserver::class,
-        ],  
+        ], 
     ];
 }

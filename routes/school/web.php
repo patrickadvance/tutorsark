@@ -39,3 +39,4 @@ Route::middleware(['auth'])->group(function () {
 require __DIR__.'/../auth.php';
 require __DIR__.'/modules/user-management/web.php';
 require __DIR__.'/modules/system-settings/web.php';
+require __DIR__.'/modules/session-management/web.php';

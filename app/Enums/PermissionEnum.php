@@ -70,6 +70,20 @@ enum PermissionEnum: string
     case VIEW_WEATHER_SETTINGS = 'weather.view';
     case MANAGE_WEATHER_SETTINGS = 'weather.manage';
 
+    // Session Management - sessions.*
+    case VIEW_SESSIONS = 'sessions.view';
+    case CREATE_SESSIONS = 'sessions.create';
+    case EDIT_SESSIONS = 'sessions.edit';
+    case DELETE_SESSIONS = 'sessions.delete';
+    case ACTIVATE_SESSIONS = 'sessions.activate';
+
+    // Term Management - terms.*
+    case VIEW_TERMS = 'terms.view';
+    case CREATE_TERMS = 'terms.create';
+    case EDIT_TERMS = 'terms.edit';
+    case DELETE_TERMS = 'terms.delete';
+    case ACTIVATE_TERMS = 'terms.activate';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -142,6 +156,20 @@ enum PermissionEnum: string
             self::MANAGE_PAYMENTS => 'Manage student payments and fees',
             self::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
             self::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
+
+            // Session Management
+            self::VIEW_SESSIONS => 'View academic sessions',
+            self::CREATE_SESSIONS => 'Create new academic sessions',
+            self::EDIT_SESSIONS => 'Edit existing academic sessions',
+            self::DELETE_SESSIONS => 'Delete academic sessions',
+            self::ACTIVATE_SESSIONS => 'Set the active academic session',
+
+            // Term Management
+            self::VIEW_TERMS => 'View terms within a session',
+            self::CREATE_TERMS => 'Create new terms',
+            self::EDIT_TERMS => 'Edit existing terms',
+            self::DELETE_TERMS => 'Delete terms',
+            self::ACTIVATE_TERMS => 'Set the active term',
 
             // School System Settings
             self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
@@ -217,6 +245,17 @@ enum PermissionEnum: string
 
             self::VIEW_WEATHER_SETTINGS,
             self::MANAGE_WEATHER_SETTINGS => ModuleEnum::SCHOOL_SYSTEM_SETTINGS,
+
+            self::VIEW_SESSIONS,
+            self::CREATE_SESSIONS,
+            self::EDIT_SESSIONS,
+            self::DELETE_SESSIONS,
+            self::ACTIVATE_SESSIONS,
+            self::VIEW_TERMS,
+            self::CREATE_TERMS,
+            self::EDIT_TERMS,
+            self::DELETE_TERMS,
+            self::ACTIVATE_TERMS => ModuleEnum::SESSION_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,

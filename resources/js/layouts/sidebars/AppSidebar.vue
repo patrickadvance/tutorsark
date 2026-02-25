@@ -33,6 +33,8 @@ import {
     Zap,
     Github,
     ExternalLink,
+    CalendarDays,
+    CalendarRange,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -121,6 +123,18 @@ const navGroups: NavGroup[] = [
                 title: 'Users',
                 href: '/user-management/users',
                 icon: Users,
+            },
+        ]
+    },
+    {
+        title: 'Session Management',
+        icon: CalendarDays,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Academic Sessions',
+                href: '/session-management/sessions',
+                icon: CalendarRange,
             },
         ]
     },
