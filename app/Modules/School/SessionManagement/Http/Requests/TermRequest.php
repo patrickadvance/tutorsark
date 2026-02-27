@@ -17,29 +17,25 @@ class TermRequest extends FormRequest
 
     public function rules(): array
     {
-        $termId = $this->route('term')?->id; // null if creating
-        
+        $termId = $this->termId();
+
         return [
             'academic_session_id' => [
                 'required',
                 'integer',
                 'exists:academic_sessions,id',
-                function (string $attribute, mixed $value, Closure $fail ) use ($termId) {
+                function (string $attribute, mixed $value, Closure $fail) use ($termId) {
                     $session = AcademicSession::find($value);
-                    
-                    if ($session) {
-                        // Only count existing terms excluding the one being updated
-                        $existingCount = $session->terms()
-                            ->when($termId, fn($q) => $q->where('id', '!=', $termId))
-                            ->count();
+                    $count   = $session->terms()
+                        ->when($termId, fn ($q) => $q->where('id', '!=', $termId))
+                        ->count();
 
-                        if ($existingCount >= $session->max_terms) {
-                            $fail("This session has reached its maximum of {$session->max_terms} term(s).");
-                        }
+                    if ($count >= $session->max_terms) {
+                        $fail("This session has reached its maximum of {$session->max_terms} term(s).");
                     }
                 },
             ],
-            'name'                => [
+            'name' => [
                 'required',
                 'string',
                 'max:100',
@@ -48,12 +44,12 @@ class TermRequest extends FormRequest
                     ->whereNull('deleted_at')
                     ->ignore($termId),
             ],
-            'start_date'  => [
+            'start_date' => [
                 'required',
                 'date',
                 function (string $attribute, mixed $value, Closure $fail) use ($termId) {
                     $prev = Term::where('academic_session_id', $this->academic_session_id)
-                        ->when($termId, fn($q) => $q->where('id', '!=', $termId))  
+                        ->when($termId, fn ($q) => $q->where('id', '!=', $termId))
                         ->where('start_date', '<', $value)
                         ->orderByDesc('start_date')
                         ->first();
@@ -81,16 +77,25 @@ class TermRequest extends FormRequest
         ];
     }
 
-    protected function passedValidation()
+    /**
+     * Append the derived status to the validated payload.
+     * Overriding validated() is the correct way to inject computed fields that
+     * have no corresponding validation rule.
+     */
+    public function validated($key = null, $default = null): array
     {
-        if ($this->filled('start_date') && $this->filled('end_date')) {
-            $this->merge([
-                'status' => Term::deriveStatusFromDates(
-                    $this->start_date,
-                    $this->end_date
-                )->value,
-            ]);
-        }
+        return array_merge(parent::validated($key, $default), [
+            'status' => Term::deriveStatusFromDates($this->start_date, $this->end_date)->value,
+        ]);
+    }
+
+    /**
+     * The ID of the term being updated, or null when creating.
+     * Memoised so the route parameter is read only once.
+     */
+    protected function termId(): ?int
+    {
+        return once(fn () => $this->route('term')?->id);
     }
 }
 
