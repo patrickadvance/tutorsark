@@ -84,14 +84,6 @@
                     />
                 </div>
 
-                <!-- Is Current -->
-                <div class="flex items-center justify-between rounded-lg border p-3">
-                    <div>
-                        <Label class="text-sm font-medium">Set as Current Term</Label>
-                        <p class="text-xs text-muted-foreground">Also promotes this session to current.</p>
-                    </div>
-                    <Switch :checked="isCurrent" @update:checked="(v: boolean) => (isCurrent = v)" />
-                </div>
             </form>
 
             <DialogFooter>
@@ -112,11 +104,10 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@inertiajs/vue3';
 import { ChevronsUpDown, Loader2 } from 'lucide-vue-next';
-import { computed, watch } from 'vue';
+import {watch } from 'vue';
 
 interface Session {
     id: number;
@@ -132,7 +123,6 @@ interface Term {
     start_date: string;
     end_date: string;
     description?: string;
-    is_current: boolean;
 }
 
 const props = defineProps<{
@@ -152,7 +142,6 @@ const form = useForm({
     start_date: props.term?.start_date ?? '',
     end_date: props.term?.end_date ?? '',
     description: props.term?.description ?? '',
-    is_current: props.term?.is_current ?? false,
 });
 
 // Reset / repopulate form whenever the dialog opens or the term changes
@@ -167,16 +156,10 @@ watch(
             form.start_date  = props.term?.start_date ?? '';
             form.end_date    = props.term?.end_date ?? '';
             form.description = props.term?.description ?? '';
-            form.is_current  = props.term?.is_current ?? false;
         }
     },
     { deep: true },
 );
-
-const isCurrent = computed({
-    get: () => form.is_current,
-    set: (v: boolean) => { form.is_current = v; },
-});
 
 const submit = () => {
     if (props.term) {

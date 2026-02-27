@@ -8,7 +8,7 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreTermRequest extends FormRequest
+class TermRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -17,15 +17,25 @@ class StoreTermRequest extends FormRequest
 
     public function rules(): array
     {
+        $termId = $this->route('term')?->id; // null if creating
+        
         return [
             'academic_session_id' => [
                 'required',
                 'integer',
                 'exists:academic_sessions,id',
-                function (string $attribute, mixed $value, Closure $fail) {
+                function (string $attribute, mixed $value, Closure $fail ) use ($termId) {
                     $session = AcademicSession::find($value);
-                    if ($session && $session->terms()->count() >= $session->max_terms) {
-                        $fail("This session has reached its maximum of {$session->max_terms} term(s).");
+                    
+                    if ($session) {
+                        // Only count existing terms excluding the one being updated
+                        $existingCount = $session->terms()
+                            ->when($termId, fn($q) => $q->where('id', '!=', $termId))
+                            ->count();
+
+                        if ($existingCount >= $session->max_terms) {
+                            $fail("This session has reached its maximum of {$session->max_terms} term(s).");
+                        }
                     }
                 },
             ],
@@ -33,13 +43,17 @@ class StoreTermRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('terms')->where('academic_session_id', $this->academic_session_id),
+                Rule::unique('terms')
+                    ->where('academic_session_id', $this->academic_session_id)
+                    ->whereNull('deleted_at')
+                    ->ignore($termId),
             ],
             'start_date'  => [
                 'required',
                 'date',
-                function (string $attribute, mixed $value, Closure $fail) {
+                function (string $attribute, mixed $value, Closure $fail) use ($termId) {
                     $prev = Term::where('academic_session_id', $this->academic_session_id)
+                        ->when($termId, fn($q) => $q->where('id', '!=', $termId))  
                         ->where('start_date', '<', $value)
                         ->orderByDesc('start_date')
                         ->first();
@@ -51,7 +65,6 @@ class StoreTermRequest extends FormRequest
             ],
             'end_date'    => ['required', 'date', 'after:start_date'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'is_current'  => ['nullable', 'boolean'],
         ];
     }
 
@@ -66,6 +79,18 @@ class StoreTermRequest extends FormRequest
             'end_date.required'            => 'The end date is required.',
             'end_date.after'               => 'The end date must be after the start date.',
         ];
+    }
+
+    public function passedValidation()
+    {
+        if ($this->filled('start_date') && $this->filled('end_date')) {
+            $this->merge([
+                'status' => Term::deriveStatusFromDates(
+                    $this->start_date,
+                    $this->end_date
+                )->value,
+            ]);
+        }
     }
 }
 

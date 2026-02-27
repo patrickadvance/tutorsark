@@ -4,10 +4,10 @@ namespace App\Modules\School\SessionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\SessionManagement\Actions\CreateAcademicSession;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Actions\UpdateAcademicSession;
 use App\Modules\School\SessionManagement\Enums\TermEnum;
-use App\Modules\School\SessionManagement\Http\Requests\StoreAcademicSessionRequest;
-use App\Modules\School\SessionManagement\Http\Requests\UpdateAcademicSessionRequest;
+use App\Modules\School\SessionManagement\Http\Requests\AcademicSessionRequest;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +30,7 @@ class AcademicSessionController extends Controller
         }
 
         if ($request->filled('status') && $request->status !== 'all') {
-            $query->where('is_current', $request->status === 'current');
+            $query->where('status', $request->status);
         }
 
         $sortField     = $request->get('sort', 'created_at');
@@ -57,7 +57,7 @@ class AcademicSessionController extends Controller
         return Inertia::render('school/modules/session-management/sessions/Form');
     }
 
-    public function store(StoreAcademicSessionRequest $request, CreateAcademicSession $action): RedirectResponse
+    public function store(AcademicSessionRequest $request, CreateAcademicSession $action): RedirectResponse
     {
         $this->authorize('create', AcademicSession::class);
 
@@ -90,7 +90,7 @@ class AcademicSessionController extends Controller
     }
 
     public function update(
-        UpdateAcademicSessionRequest $request,
+        AcademicSessionRequest $request,
         AcademicSession              $session,
         UpdateAcademicSession        $action
     ): RedirectResponse {
@@ -106,22 +106,13 @@ class AcademicSessionController extends Controller
     {
         $this->authorize('delete', $session);
 
-        if ($session->is_current) {
-            return back()->with('error', 'Cannot delete the current academic session.');
+        if ($session->status === TermStatus::ACTIVE) {
+            return back()->with('error', 'Cannot delete the active academic session.');
         }
 
         $session->delete();
 
         return redirect()->route('school.session-management.sessions.index')
             ->with('success', 'Academic session deleted successfully.');
-    }
-
-    public function setCurrent(AcademicSession $session): RedirectResponse
-    {
-        $this->authorize('activate', $session);
-
-        $session->makeCurrent();
-
-        return back()->with('success', "\u201c{$session->name}\u201d is now the current academic session.");
     }
 }

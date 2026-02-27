@@ -3,13 +3,14 @@
 namespace App\Modules\School\SessionManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
+use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\SessionManagement\Policies\AcademicSessionPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(AcademicSessionPolicy::class)]
@@ -28,7 +29,7 @@ class AcademicSession extends Model
      * @var array
      */
     protected $casts = [
-        'is_current' => 'boolean',
+        'status'     => TermStatus::class,
         'max_terms'  => 'integer',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
@@ -57,7 +58,7 @@ class AcademicSession extends Model
      */
     public function currentTerm(): HasMany
     {
-        return $this->hasMany(Term::class, 'academic_session_id')->where('is_current', true);
+        return $this->hasMany(Term::class, 'academic_session_id')->where('status', TermStatus::ACTIVE);
     }
 
     /**
@@ -80,27 +81,46 @@ class AcademicSession extends Model
      * Scope a query to only include current sessions.
      * @param mixed $query
      */
-    public function scopeCurrent($query)
+    public function scopeActive($query)
     {
-        return $query->where('is_current', true);
+        return $query->where('status', TermStatus::ACTIVE);
     }
 
     /**
-     * Set this session as current, clearing all others (and their terms).
-     * Wrapped in a transaction to guarantee atomicity.
+     * Recalculate and persist this session's status based on the overall date
+     * span of its terms (earliest start_date → latest end_date).
+     * If there are no terms, the status remains unchanged.
      */
-    public function makeCurrent(): void
+    public function syncStatus(): void
     {
-        DB::transaction(function () {
-            // Deactivate every other session
-            static::query()->where('id', '!=', $this->id)->update(['is_current' => false]);
+        $newStatus = $this->deriveStatusFromTerms();
 
-            // Deactivate all terms that belong to other sessions
-            // (uses direct FK column – faster than a whereHas subquery)
-            Term::query()->where('academic_session_id', '!=', $this->id)->update(['is_current' => false]);
+        if ($this->status != $newStatus) {
+            $this->withoutTimestamps(
+                fn () => $this->updateQuietly([
+                    'status' => $newStatus
+                ])
+            );
+        }
+    }
 
-            // Activate this session
-            $this->update(['is_current' => true]);
-        });
+    /**
+     * Derive the session's status based on the date span of its terms.
+     * @return TermStatus
+     */
+    public function deriveStatusFromTerms(): TermStatus
+    {
+        $startDate = $this->terms()->min('start_date');
+        $endDate   = $this->terms()->max('end_date');
+
+        if (! $startDate || ! $endDate) {
+            return $this->status;
+        }
+
+        return match (true) {
+            now()->toDateString() < $startDate => TermStatus::UPCOMING,
+            now()->toDateString() > $endDate   => TermStatus::COMPLETED,
+            default                            => TermStatus::ACTIVE,
+        };
     }
 }

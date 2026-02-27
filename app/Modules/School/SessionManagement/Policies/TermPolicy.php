@@ -3,6 +3,7 @@
 namespace App\Modules\School\SessionManagement\Policies;
 
 use App\Models\User;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 
 class TermPolicy
@@ -44,7 +45,15 @@ class TermPolicy
      */
     public function delete(User $user, Term $term): bool
     {
-        return $user->hasPermissionTo('terms.delete');
+        if(!$user->hasPermissionTo('terms.delete')){
+            return false;
+        }
+
+        if ($term->status === TermStatus::COMPLETED) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

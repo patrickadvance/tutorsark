@@ -53,17 +53,6 @@
                         <p v-if="form.errors.description" class="text-sm text-destructive">{{ form.errors.description }}</p>
                     </div>
 
-                    <!-- Is Current Toggle -->
-                    <div class="flex items-center justify-between rounded-lg border p-4">
-                        <div class="space-y-0.5">
-                            <Label class="text-base">Set as Current Session</Label>
-                            <p class="text-sm text-muted-foreground">
-                                Mark this as the active academic session. Only one session can be current at a time.
-                            </p>
-                        </div>
-                        <Switch v-model:model-value="form.is_current" />
-                    </div>
-
                     <!-- Max Terms -->
                     <div class="space-y-2">
                         <Label for="max_terms">Maximum Terms <span class="text-destructive">*</span></Label>
@@ -102,7 +91,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
@@ -112,7 +100,7 @@ interface AcademicSession {
     uuid: string;
     name: string;
     description?: string;
-    is_current: boolean;
+    status: string;
     max_terms: number;
 }
 
@@ -125,7 +113,6 @@ const props = defineProps<Props>();
 const form = useForm({
     name: props.session?.name || '',
     description: props.session?.description || '',
-    is_current: props.session?.is_current ?? false,
     max_terms: props.session?.max_terms ?? 3,
 });
 

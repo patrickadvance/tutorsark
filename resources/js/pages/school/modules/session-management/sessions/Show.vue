@@ -7,10 +7,6 @@
                 <p class="text-muted-foreground">Academic session overview and terms</p>
             </div>
             <div class="flex items-center space-x-2">
-                <Button v-if="!session.is_current" variant="outline" @click="makeCurrent">
-                    <CheckCircle class="mr-2 h-4 w-4 text-green-600" />
-                    Set as Current
-                </Button>
                 <Link :href="edit.url({ session: session.uuid })">
                     <Button variant="outline">
                         <Edit class="mr-2 h-4 w-4" />
@@ -33,11 +29,16 @@
                     <CardDescription>Status</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Badge v-if="session.is_current" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
+                    <Badge v-if="session.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
                         <CheckCircle class="mr-1 h-3 w-3" />
-                        Current Session
+                        Active Session
                     </Badge>
-                    <Badge v-else variant="secondary">Inactive</Badge>
+                    <Badge v-else-if="session.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
+                        <Clock class="mr-1 h-3 w-3" />
+                        Upcoming
+                    </Badge>
+                    <Badge v-else-if="session.status === 'completed'" variant="secondary">Completed</Badge>
+                    <Badge v-else variant="outline">Draft</Badge>
                 </CardContent>
             </Card>
              <Card>
@@ -122,25 +123,21 @@
                             <TableCell class="text-muted-foreground">{{ term.start_date }}</TableCell>
                             <TableCell class="text-muted-foreground">{{ term.end_date }}</TableCell>
                             <TableCell>
-                                <div class="flex flex-wrap gap-1">
-                                    <Badge v-if="term.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">Upcoming</Badge>
-                                    <Badge v-else-if="term.status === 'ongoing'" class="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100">Ongoing</Badge>
-                                    <Badge v-else-if="term.status === 'completed'" variant="secondary">Completed</Badge>
-                                    <Badge v-else-if="term.status === 'cancelled'" class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100">Cancelled</Badge>
-                                    <Badge v-if="term.is_current" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                        <CheckCircle class="mr-1 h-3 w-3" />Current
-                                    </Badge>
-                                </div>
+                                <Badge v-if="term.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
+                                    <CheckCircle class="mr-1 h-3 w-3" />Active
+                                </Badge>
+                                <Badge v-else-if="term.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
+                                    <Clock class="mr-1 h-3 w-3" />Upcoming
+                                </Badge>
+                                <Badge v-else-if="term.status === 'completed'" variant="secondary">Completed</Badge>
+                                <Badge v-else variant="outline">Draft</Badge>
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end space-x-1">
-                                    <Button v-if="!term.is_current" variant="ghost" size="sm" title="Set as current" @click="makeTermCurrent(term)">
-                                        <CheckCircle class="h-4 w-4 text-green-600" />
-                                    </Button>
                                     <Button variant="ghost" size="sm" title="Edit term" @click="openEdit(term)">
                                         <Edit class="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" title="Delete term" :disabled="term.is_current" @click="deleteTerm(term)">
+                                    <Button variant="ghost" size="sm" title="Delete term" :disabled="term.status === 'active'" @click="deleteTerm(term)">
                                         <Trash2 class="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>
@@ -161,8 +158,8 @@
 </template>
 
 <script setup lang="ts">
-import { index as sessionsIndex, edit, setCurrent } from '@/routes/school/session-management/sessions';
-import { destroy as termDestroy, setCurrent as termSetCurrent } from '@/routes/school/session-management/terms';
+import { index as sessionsIndex, edit } from '@/routes/school/session-management/sessions';
+import { destroy as termDestroy } from '@/routes/school/session-management/terms';
 import TermFormDialog from './partials/TermFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -170,7 +167,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Term {
@@ -182,7 +179,6 @@ interface Term {
     end_date: string;
     description?: string;
     status: string;
-    is_current: boolean;
 }
 
 interface AcademicSession {
@@ -190,7 +186,7 @@ interface AcademicSession {
     uuid: string;
     name: string;
     description?: string;
-    is_current: boolean;
+    status: string;
     max_terms: number;
     start_date?: string;
     end_date?: string;
@@ -202,7 +198,7 @@ interface Props {
     termNames: string[];
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 
 const dialogOpen  = ref(false);
 const editingTerm = ref<Term | null>(null);
@@ -217,20 +213,8 @@ const openEdit = (term: Term) => {
     dialogOpen.value  = true;
 };
 
-const makeCurrent = () => {
-    if (confirm(`Set "${props.session.name}" as the current academic session?`)) {
-        router.patch(setCurrent.url({ session: props.session.uuid }));
-    }
-};
-
-const makeTermCurrent = (term: Term) => {
-    if (confirm(`Set "${term.name}" as the current term?`)) {
-        router.patch(termSetCurrent.url({ term: term.uuid }));
-    }
-};
-
 const deleteTerm = (term: Term) => {
-    if (term.is_current) return;
+    if (term.status === 'active') return;
     if (confirm(`Delete "${term.name}"? This cannot be undone.`)) {
         router.delete(termDestroy.url({ term: term.uuid }));
     }

@@ -70,3 +70,11 @@ Schedule::command('queue:prune-batches --hours=48 --unfinished=72 --cancelled=72
     ->daily()
     ->evenInMaintenanceMode()
     ->runInBackground();
+
+/**
+ * Custom command from modules.
+ */
+Schedule::command('terms:sync-status')
+    ->dailyAt('04:00')
+    ->evenInMaintenanceMode()
+    ->runInBackground();

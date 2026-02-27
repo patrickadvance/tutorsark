@@ -5,8 +5,8 @@ namespace App\Modules\School\SessionManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\School\SessionManagement\Actions\CreateTerm;
 use App\Modules\School\SessionManagement\Actions\UpdateTerm;
-use App\Modules\School\SessionManagement\Http\Requests\StoreTermRequest;
-use App\Modules\School\SessionManagement\Http\Requests\UpdateTermRequest;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
+use App\Modules\School\SessionManagement\Http\Requests\TermRequest;
 use App\Modules\School\SessionManagement\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +15,7 @@ class TermController extends Controller
 {
     use AuthorizesRequests;
 
-    public function store(StoreTermRequest $request, CreateTerm $action): RedirectResponse
+    public function store(TermRequest $request, CreateTerm $action): RedirectResponse
     {
         $this->authorize('create', Term::class);
 
@@ -25,7 +25,7 @@ class TermController extends Controller
     }
 
     public function update(
-        UpdateTermRequest $request,
+        TermRequest $request,
         Term              $term,
         UpdateTerm        $action
     ): RedirectResponse {
@@ -40,21 +40,12 @@ class TermController extends Controller
     {
         $this->authorize('delete', $term);
 
-        if ($term->is_current) {
-            return back()->with('error', 'Cannot delete the current term.');
+        if ($term->status === TermStatus::ACTIVE) {
+            return back()->with('error', 'Cannot delete the active term.');
         }
 
         $term->delete();
 
         return redirect()->back()->with('success', 'Term deleted successfully.');
-    }
-
-    public function setCurrent(Term $term): RedirectResponse
-    {
-        $this->authorize('activate', $term);
-
-        $term->makeCurrent();
-
-        return back()->with('success', "\u201c{$term->name}\u201d is now the current term.");
     }
 }

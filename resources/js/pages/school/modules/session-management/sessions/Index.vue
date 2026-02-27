@@ -24,8 +24,10 @@
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Sessions</SelectItem>
-                    <SelectItem value="current">Current</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="upcoming">Upcoming</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -77,11 +79,14 @@
                                 {{ session.end_date ?? '—' }}
                             </TableCell>
                             <TableCell>
-                                <Badge v-if="session.is_current" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                    <CheckCircle class="mr-1 h-3 w-3" />
-                                    Current
+                                <Badge v-if="session.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
+                                    <CheckCircle class="mr-1 h-3 w-3" />Active
                                 </Badge>
-                                <Badge v-else variant="secondary">Inactive</Badge>
+                                <Badge v-else-if="session.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
+                                    <Clock class="mr-1 h-3 w-3" />Upcoming
+                                </Badge>
+                                <Badge v-else-if="session.status === 'completed'" variant="secondary">Completed</Badge>
+                                <Badge v-else variant="outline">Draft</Badge>
                             </TableCell>
                             <TableCell class="text-sm text-muted-foreground">{{ session.created_at }}</TableCell>
                             <TableCell class="text-right">
@@ -103,12 +108,7 @@
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem v-if="!session.is_current" @click="makeCurrent(session)">
-                                                <CheckCircle class="mr-2 h-4 w-4 text-green-600" />
-                                                Set as Current
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator v-if="!session.is_current" />
-                                            <DropdownMenuItem @click="deleteSession(session)" class="text-red-600" :disabled="session.is_current">
+                                            <DropdownMenuItem @click="deleteSession(session)" class="text-red-600" :disabled="session.status === 'active'">
                                                 <Trash2 class="mr-2 h-4 w-4" />
                                                 Delete
                                             </DropdownMenuItem>
@@ -140,24 +140,24 @@
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy, setCurrent } from '@/routes/school/session-management/sessions';
+import { index, create, show, edit, destroy } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, CheckCircle, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
+import { ArrowUpDown, CheckCircle, Clock, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive } from 'vue';
 
 interface AcademicSession {
     uuid: string;
     name: string;
     description?: string;
-    is_current: boolean;
+    status: string;
     start_date?: string;
     end_date?: string;
     terms_count: number;
@@ -221,14 +221,8 @@ const goToPage = (page: number) => {
     router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
-const makeCurrent = (session: AcademicSession) => {
-    if (confirm(`Set "${session.name}" as the current academic session?`)) {
-        router.patch(setCurrent.url({ session: session.uuid }), {}, { preserveState: false });
-    }
-};
-
 const deleteSession = (session: AcademicSession) => {
-    if (session.is_current) return;
+    if (session.status === 'active') return;
     if (confirm(`Are you sure you want to delete "${session.name}"? This action cannot be undone.`)) {
         router.delete(destroy.url({ session: session.uuid }));
     }

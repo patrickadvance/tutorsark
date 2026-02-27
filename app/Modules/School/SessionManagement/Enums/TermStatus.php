@@ -2,12 +2,12 @@
 
 namespace App\Modules\School\SessionManagement\Enums;
 
-enum TermStatusEnum: string
+enum TermStatus: string
 {
+    case DRAFT     = 'draft';
     case UPCOMING  = 'upcoming';
-    case ONGOING   = 'ongoing';
+    case ACTIVE    = 'active';
     case COMPLETED = 'completed';
-    case CANCELLED = 'cancelled';
 
     /**
      * Human-readable label.
@@ -15,10 +15,10 @@ enum TermStatusEnum: string
     public function label(): string
     {
         return match ($this) {
+            self::DRAFT     => 'Draft',
             self::UPCOMING  => 'Upcoming',
-            self::ONGOING   => 'Ongoing',
+            self::ACTIVE    => 'Active',
             self::COMPLETED => 'Completed',
-            self::CANCELLED => 'Cancelled',
         };
     }
 

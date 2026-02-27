@@ -21,7 +21,7 @@ return new class extends Migration
             $table->integer('position')->default(0);
             $table->date('start_date');
             $table->date('end_date');
-            $table->boolean('is_current')->default(false);
+            $table->string('status')->default('draft');
             $table->timestamps();
             $table->softDeletes();
         });

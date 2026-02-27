@@ -13,11 +13,7 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(SessionMan
 
         // ── Academic Sessions ──────────────────────────────────────────────────
         Route::resource('sessions', AcademicSessionController::class);
-        Route::patch('sessions/{session}/set-current', [AcademicSessionController::class, 'setCurrent'])
-            ->name('sessions.set-current');
 
         // ── Terms (managed via dialog on session Show page) ────────────────────
         Route::resource('terms', TermController::class)->only(['store', 'update', 'destroy']);
-        Route::patch('terms/{term}/set-current', [TermController::class, 'setCurrent'])
-            ->name('terms.set-current');
     });

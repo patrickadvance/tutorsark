@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('description')->nullable();
-            $table->boolean('is_current')->default(false);
-             $table->unsignedTinyInteger('max_terms')->default(3);
+            $table->string('status')->default('draft');
+            $table->unsignedTinyInteger('max_terms')->default(3);
             $table->timestamps();
             $table->softDeletes();
         });

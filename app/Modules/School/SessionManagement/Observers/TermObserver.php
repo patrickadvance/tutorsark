@@ -4,7 +4,6 @@ namespace App\Modules\School\SessionManagement\Observers;
 
 use App\Modules\School\SessionManagement\Models\Term;
 
-
 class TermObserver
 {
     /**
@@ -12,8 +11,8 @@ class TermObserver
      */
     public function created(Term $term): void
     {
-        // Recalculate positions for all terms in this session
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncStatus();
     }
 
     /**
@@ -21,8 +20,8 @@ class TermObserver
      */
     public function updated(Term $term): void
     {
-        // Recalculate positions for all terms in this session
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncStatus();
     }
 
     /**
@@ -30,8 +29,8 @@ class TermObserver
      */
     public function deleted(Term $term): void
     {
-        // Recalculate positions for all terms in this session
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncStatus();
     }
 
     /**
@@ -39,8 +38,8 @@ class TermObserver
      */
     public function restored(Term $term): void
     {
-        // Recalculate positions for all terms in this session
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncStatus();
     }
 
     /**
@@ -48,7 +47,7 @@ class TermObserver
      */
     public function forceDeleted(Term $term): void
     {
-        // Recalculate positions for all terms in this session
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncStatus();
     }
 }

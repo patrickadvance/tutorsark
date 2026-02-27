@@ -144,14 +144,24 @@ const navGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             {
+                title: 'Divisions',
+                href: '/class-management/divisions',
+                icon: LayoutGrid,
+            },
+            {
                 title: 'Classes',
-                href: '/admin/classes',
+                href: '/class-management/classes',
                 icon: BookOpenCheck,
             },
             {
-                title: 'Assessments',
-                href: '/admin/assessments',
+                title: 'Arms',
+                href: '/class-management/arms',
                 icon: Award,
+            },
+            {
+                title: 'Class Rooms',
+                href: '/class-management/class-rooms',
+                icon: School,
             },
         ]
     },

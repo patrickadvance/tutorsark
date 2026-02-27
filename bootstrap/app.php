@@ -23,7 +23,6 @@ use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
-use Stancl\Tenancy\Middleware\InitializeTenancyByRequestData;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -120,9 +119,10 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withEvents(discover: [
-        __DIR__.'/../app/Listeners',
-        __DIR__.'/../app/Subscribers',
-        __DIR__.'/../app/Modules/*/Listeners',
-        __DIR__.'/../app/Modules/*/Subscribers',
+        ...(glob(__DIR__.'/../app/Modules/*/*/Listeners', GLOB_ONLYDIR) ?: []),
+        ...(glob(__DIR__.'/../app/Modules/*/*/Subscribers', GLOB_ONLYDIR) ?: []),
+    ])
+    ->withCommands(commands: [
+        ...(glob(__DIR__.'/../app/Modules/*/*/Console/Commands', GLOB_ONLYDIR) ?: []),
     ])
     ->create();
