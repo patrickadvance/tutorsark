@@ -81,7 +81,7 @@ class TermRequest extends FormRequest
         ];
     }
 
-    public function passedValidation()
+    protected function passedValidation()
     {
         if ($this->filled('start_date') && $this->filled('end_date')) {
             $this->merge([
