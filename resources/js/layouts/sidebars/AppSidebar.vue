@@ -28,7 +28,7 @@ import {
     CreditCard,
     TrendingUp,
     FileSpreadsheet,
-    Award,
+    // Award,
     Building2,
     Zap,
     Github,
@@ -150,13 +150,8 @@ const navGroups: NavGroup[] = [
             },
             {
                 title: 'Classes',
-                href: '/class-management/classes',
+                href: '/class-management/school-classes',
                 icon: BookOpenCheck,
-            },
-            {
-                title: 'Arms',
-                href: '/class-management/arms',
-                icon: Award,
             },
             {
                 title: 'Class Rooms',

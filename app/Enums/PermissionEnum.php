@@ -77,6 +77,30 @@ enum PermissionEnum: string
     case DELETE_SESSIONS = 'sessions.delete';
     case ACTIVATE_SESSIONS = 'sessions.activate';
 
+    // Division Management - divisions.*
+    case VIEW_DIVISIONS = 'divisions.view';
+    case CREATE_DIVISIONS = 'divisions.create';
+    case EDIT_DIVISIONS = 'divisions.edit';
+    case DELETE_DIVISIONS = 'divisions.delete';
+
+    // Class Management - classes.*
+    case VIEW_CLASSES = 'classes.view';
+    case CREATE_CLASSES = 'classes.create';
+    case EDIT_CLASSES = 'classes.edit';
+    case DELETE_CLASSES = 'classes.delete';
+
+    // Class Arm Management - class_arms.*
+    case VIEW_CLASS_ARMS = 'class_arms.view';
+    case CREATE_CLASS_ARMS = 'class_arms.create';
+    case EDIT_CLASS_ARMS = 'class_arms.edit';
+    case DELETE_CLASS_ARMS = 'class_arms.delete';
+
+    // Class Room Management - class_rooms.*
+    case VIEW_CLASS_ROOMS = 'class_rooms.view';
+    case CREATE_CLASS_ROOMS = 'class_rooms.create';
+    case EDIT_CLASS_ROOMS = 'class_rooms.edit';
+    case DELETE_CLASS_ROOMS = 'class_rooms.delete';
+
     // Term Management - terms.*
     case VIEW_TERMS = 'terms.view';
     case CREATE_TERMS = 'terms.create';
@@ -156,6 +180,30 @@ enum PermissionEnum: string
             self::MANAGE_PAYMENTS => 'Manage student payments and fees',
             self::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
             self::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
+
+            // Division Management
+            self::VIEW_DIVISIONS => 'View school divisions',
+            self::CREATE_DIVISIONS => 'Create new divisions',
+            self::EDIT_DIVISIONS => 'Edit existing divisions',
+            self::DELETE_DIVISIONS => 'Delete divisions',
+
+            // Class Management
+            self::VIEW_CLASSES => 'View school classes',
+            self::CREATE_CLASSES => 'Create new school classes',
+            self::EDIT_CLASSES => 'Edit existing school classes',
+            self::DELETE_CLASSES => 'Delete school classes',
+
+            // Class Arm Management
+            self::VIEW_CLASS_ARMS => 'View class arms/sections',
+            self::CREATE_CLASS_ARMS => 'Create new class arms/sections',
+            self::EDIT_CLASS_ARMS => 'Edit existing class arms/sections',
+            self::DELETE_CLASS_ARMS => 'Delete class arms/sections',
+
+            // Class Room Management
+            self::VIEW_CLASS_ROOMS => 'View classrooms',
+            self::CREATE_CLASS_ROOMS => 'Create new classrooms',
+            self::EDIT_CLASS_ROOMS => 'Edit existing classrooms',
+            self::DELETE_CLASS_ROOMS => 'Delete classrooms',
 
             // Session Management
             self::VIEW_SESSIONS => 'View academic sessions',
@@ -245,6 +293,23 @@ enum PermissionEnum: string
 
             self::VIEW_WEATHER_SETTINGS,
             self::MANAGE_WEATHER_SETTINGS => ModuleEnum::SCHOOL_SYSTEM_SETTINGS,
+
+            self::VIEW_DIVISIONS,
+            self::CREATE_DIVISIONS,
+            self::EDIT_DIVISIONS,
+            self::DELETE_DIVISIONS,
+            self::VIEW_CLASSES,
+            self::CREATE_CLASSES,
+            self::EDIT_CLASSES,
+            self::DELETE_CLASSES,
+            self::VIEW_CLASS_ARMS,
+            self::CREATE_CLASS_ARMS,
+            self::EDIT_CLASS_ARMS,
+            self::DELETE_CLASS_ARMS,
+            self::VIEW_CLASS_ROOMS,
+            self::CREATE_CLASS_ROOMS,
+            self::EDIT_CLASS_ROOMS,
+            self::DELETE_CLASS_ROOMS => ModuleEnum::CLASS_MANAGEMENT,
 
             self::VIEW_SESSIONS,
             self::CREATE_SESSIONS,

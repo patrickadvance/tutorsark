@@ -1,0 +1,160 @@
+<template>
+    <SchoolLayout container :title="division.name" class="space-y-4">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-3xl font-bold tracking-tight">{{ division.name }}</h2>
+                <p class="text-muted-foreground">Division overview and classes</p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <Link :href="edit.url({ division: division.uuid })">
+                    <Button variant="outline">
+                        <Edit class="mr-2 h-4 w-4" />
+                        Edit
+                    </Button>
+                </Link>
+                <Link :href="divisionsIndex.url()">
+                    <Button variant="ghost">
+                        <ArrowLeft class="mr-2 h-4 w-4" />
+                        Back
+                    </Button>
+                </Link>
+            </div>
+        </div>
+
+        <!-- Stats cards -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Card>
+                <CardHeader class="pb-2">
+                    <CardDescription>Code</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p class="text-2xl font-semibold">{{ division.code }}</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader class="pb-2">
+                    <CardDescription>Total Classes</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p class="text-2xl font-semibold">{{ division.classes_count }}</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader class="pb-2">
+                    <CardDescription>Total Classrooms</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p class="text-2xl font-semibold">{{ division.class_rooms_count }}</p>
+                </CardContent>
+            </Card>
+        </div>
+
+        <!-- Description -->
+        <Card v-if="division.description">
+            <CardHeader>
+                <CardTitle class="text-base">Description</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p class="text-muted-foreground">{{ division.description }}</p>
+            </CardContent>
+        </Card>
+
+        <!-- Classes list -->
+        <Card>
+            <CardHeader>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <CardTitle>Classes</CardTitle>
+                        <CardDescription>Classes belonging to this division</CardDescription>
+                    </div>
+                    <Link :href="createClass.url()">
+                        <Button size="sm">
+                            <Plus class="mr-2 h-4 w-4" />
+                            Add Class
+                        </Button>
+                    </Link>
+                </div>
+            </CardHeader>
+            <CardContent class="p-0">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Code</TableHead>
+                            <TableHead>Level</TableHead>
+                            <TableHead>Arms</TableHead>
+                            <TableHead class="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow v-if="division.classes.length === 0">
+                            <TableCell colspan="5" class="py-8 text-center text-muted-foreground">
+                                No classes yet. Add one to get started.
+                            </TableCell>
+                        </TableRow>
+                        <TableRow v-for="cls in division.classes" :key="cls.uuid">
+                            <TableCell class="font-medium">{{ cls.name }}</TableCell>
+                            <TableCell>
+                                <Badge variant="outline">{{ cls.code }}</Badge>
+                            </TableCell>
+                            <TableCell class="text-muted-foreground">{{ cls.level }}</TableCell>
+                            <TableCell>
+                                <Badge variant="secondary">{{ cls.arms.length }}</Badge>
+                            </TableCell>
+                            <TableCell class="text-right">
+                                <Link :href="showClass.url({ school_class: cls.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    </SchoolLayout>
+</template>
+
+<script setup lang="ts">
+import { index as divisionsIndex, edit } from '@/routes/school/class-management/divisions';
+import { create as createClass, show as showClass } from '@/routes/school/class-management/school-classes';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, Edit, Eye, Plus } from 'lucide-vue-next';
+
+interface ClassArm {
+    uuid: string;
+    name: string;
+}
+
+interface SchoolClass {
+    uuid: string;
+    name: string;
+    code: string;
+    level: number;
+    arms: ClassArm[];
+}
+
+interface Division {
+    uuid: string;
+    name: string;
+    code: string;
+    description?: string;
+    order: number;
+    classes_count: number;
+    class_rooms_count: number;
+    classes: SchoolClass[];
+}
+
+interface Props {
+    division: Division;
+}
+
+defineProps<Props>();
+</script>
