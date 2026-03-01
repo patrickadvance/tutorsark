@@ -33,16 +33,6 @@ class UpdateClassArmRequest extends FormRequest
 
         return [
             'school_class_id' => ['required', 'integer', Rule::exists('school_classes', 'id')->where('school_id', tenant('id'))],
-            'class_room_id'   => [
-                'nullable',
-                'integer',
-                Rule::exists('class_rooms', 'id')->where('school_id', tenant('id')),
-                Rule::unique('class_arms', 'class_room_id')
-                    ->where('school_id', tenant('id'))
-                    ->whereNotNull('class_room_id')
-                    ->whereNull('deleted_at')
-                    ->ignore($armId),
-            ],
             'name'            => ['required', 'string', 'max:100'],
             'code'            => [
                 'required',
@@ -63,8 +53,6 @@ class UpdateClassArmRequest extends FormRequest
         return [
             'school_class_id.required' => 'Please select a class.',
             'school_class_id.exists'   => 'The selected class is invalid.',
-            'class_room_id.exists'     => 'The selected classroom is invalid.',
-            'class_room_id.unique'     => 'This classroom is already assigned to another arm.',
             'name.required'            => 'The arm name is required.',
             'code.unique'              => 'An arm starting with this letter already exists in this class.',
         ];

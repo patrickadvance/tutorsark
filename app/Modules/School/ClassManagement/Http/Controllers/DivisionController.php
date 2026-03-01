@@ -65,7 +65,7 @@ class DivisionController extends Controller
         $this->authorize('view', $division);
 
         $division->load(['classes.arms']);
-        $division->loadCount(['classes']);
+        $division->loadCount(['classes', 'arms']);
 
         return Inertia::render('school/modules/class-management/divisions/Show', [
             'division' => $division,

@@ -56,14 +56,5 @@ class ClassArm extends Model
     {
         return $this->belongsTo(SchoolClass::class, 'school_class_id');
     }
-
-    /**
-     * The classroom assigned to this arm.
-     * @return BelongsTo<ClassRoom, ClassArm>
-     */
-    public function classRoom(): BelongsTo
-    {
-        return $this->belongsTo(ClassRoom::class, 'class_room_id');
-    }
 }
 

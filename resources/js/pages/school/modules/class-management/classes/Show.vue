@@ -88,14 +88,13 @@
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Code</TableHead>
-                            <TableHead>Classroom</TableHead>
                             <TableHead>Description</TableHead>
                             <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="schoolClass.arms.length === 0">
-                            <TableCell colspan="5" class="py-8 text-center text-muted-foreground">
+                            <TableCell colspan="4" class="py-8 text-center text-muted-foreground">
                                 No arms yet. Click "Add Arm" to create one.
                             </TableCell>
                         </TableRow>
@@ -103,9 +102,6 @@
                             <TableCell class="font-medium">{{ arm.name }}</TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ arm.code }}</Badge>
-                            </TableCell>
-                            <TableCell class="text-muted-foreground">
-                                {{ arm.class_room?.name || '—' }}
                             </TableCell>
                             <TableCell class="max-w-[300px] truncate text-muted-foreground">
                                 {{ arm.description || '—' }}
@@ -136,7 +132,6 @@
             v-model:open="dialogOpen"
             :school-class="schoolClass"
             :arm="editingArm"
-            :rooms="props.rooms"
         />
     </SchoolLayout>
 </template>
@@ -164,8 +159,6 @@ interface ClassArm {
     name: string;
     code: string;
     description?: string;
-    class_room_id?: number | null;
-    class_room?: { id: number; name: string; code: string } | null;
 }
 
 interface SchoolClass {
@@ -182,7 +175,6 @@ interface SchoolClass {
 
 interface Props {
     schoolClass: SchoolClass;
-    rooms: { id: number; name: string; code: string }[];
 }
 
 const props = defineProps<Props>();

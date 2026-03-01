@@ -16,7 +16,6 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained()->onDelete('cascade');
             $table->foreignId('school_class_id')->constrained()->onDelete('cascade');
-            $table->foreignId('class_room_id')->nullable()->constrained()->nullOnDelete();
             $table->string('name');
             $table->string('code');
             $table->text('description')->nullable();
@@ -24,7 +23,6 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['school_id', 'school_class_id', 'code']);
-            $table->index(['school_id', 'class_room_id']);
         });
     }
 

@@ -7,8 +7,6 @@ use App\Modules\School\ClassManagement\Actions\CreateSchoolClass;
 use App\Modules\School\ClassManagement\Actions\UpdateSchoolClass;
 use App\Modules\School\ClassManagement\Http\Requests\StoreSchoolClassRequest;
 use App\Modules\School\ClassManagement\Http\Requests\UpdateSchoolClassRequest;
-use App\Modules\School\ClassManagement\Models\ClassArm;
-use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\Division;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -77,19 +75,11 @@ class SchoolClassController extends Controller
     {
         $this->authorize('view', $school_class);
 
-        $school_class->load(['division', 'arms.classRoom']);
+        $school_class->load(['division', 'arms']);
         $school_class->loadCount('arms');
-
-        $assignedRoomIds = ClassArm::whereNotNull('class_room_id')
-            ->pluck('class_room_id');
-
-        $rooms = ClassRoom::orderBy('name')
-            ->whereNotIn('id', $assignedRoomIds)
-            ->get(['id', 'name', 'code']);
 
         return Inertia::render('school/modules/class-management/classes/Show', [
             'schoolClass' => $school_class,
-            'rooms'       => $rooms,
         ]);
     }
 

@@ -42,10 +42,10 @@
             </Card>
             <Card>
                 <CardHeader class="pb-2">
-                    <CardDescription>Total Classrooms</CardDescription>
+                    <CardDescription>Total Arms</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p class="text-2xl font-semibold">{{ division.class_rooms_count }}</p>
+                    <p class="text-2xl font-semibold">{{ division.arms_count }}</p>
                 </CardContent>
             </Card>
         </div>
@@ -148,7 +148,7 @@ interface Division {
     description?: string;
     order: number;
     classes_count: number;
-    class_rooms_count: number;
+    arms_count: number;
     classes: SchoolClass[];
 }
 

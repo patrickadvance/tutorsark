@@ -8,7 +8,6 @@ use App\Modules\School\ClassManagement\Actions\UpdateClassArm;
 use App\Modules\School\ClassManagement\Http\Requests\StoreClassArmRequest;
 use App\Modules\School\ClassManagement\Http\Requests\UpdateClassArmRequest;
 use App\Modules\School\ClassManagement\Models\ClassArm;
-use App\Modules\School\ClassManagement\Models\ClassRoom;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -22,19 +21,13 @@ class ClassArmController extends Controller
     {
         $this->authorize('view', $class_arm);
 
-        $class_arm->load(['schoolClass.division', 'classRoom']);
-
-        $assignedRoomIds = ClassArm::whereNotNull('class_room_id')
-            ->where('id', '!=', $class_arm->id)
-            ->pluck('class_room_id');
-
-        $rooms = ClassRoom::orderBy('name')
-            ->whereNotIn('id', $assignedRoomIds)
-            ->get(['id', 'name', 'code']);
+        $class_arm->load([
+            'schoolClass.division',
+            'termAssignments' => fn ($q) => $q->with('term.session', 'classRoom')->orderByDesc('created_at'),
+        ]);
 
         return Inertia::render('school/modules/class-management/arms/Show', [
-            'arm'   => $class_arm,
-            'rooms' => $rooms,
+            'arm' => $class_arm,
         ]);
     }
 

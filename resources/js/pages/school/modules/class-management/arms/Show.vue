@@ -50,19 +50,6 @@
                     </p>
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Classroom</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">
-                        {{ arm.class_room?.name || '—' }}
-                    </p>
-                    <p v-if="arm.class_room" class="text-sm text-muted-foreground">
-                        {{ arm.class_room.code }}
-                    </p>
-                </CardContent>
-            </Card>
         </div>
 
         <!-- Description -->
@@ -80,7 +67,6 @@
             v-model:open="dialogOpen"
             :school-class="arm.school_class!"
             :arm="armForDialog"
-            :rooms="rooms"
         />
     </SchoolLayout>
 </template>
@@ -110,25 +96,17 @@ interface SchoolClass {
     division?: Division;
 }
 
-interface ClassRoom {
-    id: number;
-    name: string;
-    code: string;
-}
 
 interface ClassArm {
     uuid: string;
     name: string;
     code: string;
     description?: string;
-    class_room_id?: number | null;
-    class_room?: ClassRoom | null;
     school_class?: SchoolClass;
 }
 
 interface Props {
     arm: ClassArm;
-    rooms: { id: number; name: string; code: string }[];
 }
 
 const props = defineProps<Props>();
@@ -136,11 +114,10 @@ const props = defineProps<Props>();
 const dialogOpen = ref(false);
 
 const armForDialog = computed(() => ({
-    uuid:          props.arm.uuid,
-    name:          props.arm.name,
-    code:          props.arm.code,
-    description:   props.arm.description,
-    class_room_id: props.arm.class_room_id,
+    uuid:        props.arm.uuid,
+    name:        props.arm.name,
+    code:        props.arm.code,
+    description: props.arm.description,
 }));
 
 const openEdit = () => {
