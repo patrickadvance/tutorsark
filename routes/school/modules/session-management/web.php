@@ -1,6 +1,7 @@
 <?php
 
 use App\Features\SessionManagement;
+use App\Modules\School\SessionManagement\Http\Controllers\AcademicClassController;
 use App\Modules\School\SessionManagement\Http\Controllers\AcademicSessionController;
 use App\Modules\School\SessionManagement\Http\Controllers\TermController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,11 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(SessionMan
         // ── Academic Sessions ──────────────────────────────────────────────────
         Route::resource('sessions', AcademicSessionController::class);
 
-        // ── Terms (managed via dialog on session Show page) ────────────────────
-        Route::resource('terms', TermController::class)->only(['store', 'update', 'destroy']);
+        // ── Terms ────────────────────────────────────────────────────────────────
+        Route::resource('sessions.terms', TermController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+
+        // ── Academic Classes ──────────────────────────────────────────────────────
+        Route::resource('sessions.academic-classes', AcademicClassController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
     });

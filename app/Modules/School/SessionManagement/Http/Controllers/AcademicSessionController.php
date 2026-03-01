@@ -4,9 +4,8 @@ namespace App\Modules\School\SessionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\SessionManagement\Actions\CreateAcademicSession;
-use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Actions\UpdateAcademicSession;
-use App\Modules\School\SessionManagement\Enums\TermEnum;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Http\Requests\AcademicSessionRequest;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -71,12 +70,19 @@ class AcademicSessionController extends Controller
     {
         $this->authorize('view', $session);
 
-        $session->load('terms');
+        $session->loadCount(['terms', 'academicClasses']);
         $session->append(['start_date', 'end_date']);
 
         return Inertia::render('school/modules/session-management/sessions/Show', [
-            'session'   => $session,
-            'termNames' => TermEnum::names(),
+            'session' => array_merge(
+                $session->only(['id', 'uuid', 'name', 'description', 'status', 'max_terms']),
+                [
+                    'start_date'             => $session->start_date,
+                    'end_date'               => $session->end_date,
+                    'terms_count'            => $session->terms_count,
+                    'academic_classes_count' => $session->academic_classes_count,
+                ]
+            ),
         ]);
     }
 

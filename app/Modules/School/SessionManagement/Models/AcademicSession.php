@@ -87,6 +87,15 @@ class AcademicSession extends Model
     }
 
     /**
+     * The academic classes in this session.
+     * @return HasMany<AcademicClass>
+     */
+    public function academicClasses(): HasMany
+    {
+        return $this->hasMany(AcademicClass::class, 'academic_session_id');
+    }
+
+    /**
      * Recalculate and persist this session's status based on the overall date
      * span of its terms (earliest start_date → latest end_date).
      * If there are no terms, the status remains unchanged.

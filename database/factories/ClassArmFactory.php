@@ -26,7 +26,6 @@ class ClassArmFactory extends Factory
 
         return [
             'school_class_id' => SchoolClass::factory(),
-            'class_room_id'   => null,
             'name'            => $name,
             'code'            => 'ARM-' . strtoupper(substr($name, 0, 1)),  // overwritten in afterCreating
             'description'     => $this->faker->optional(0.4)->sentence(),

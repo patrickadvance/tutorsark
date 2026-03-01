@@ -5,15 +5,32 @@ namespace App\Modules\School\SessionManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\School\SessionManagement\Actions\CreateTerm;
 use App\Modules\School\SessionManagement\Actions\UpdateTerm;
+use App\Modules\School\SessionManagement\Enums\TermEnum;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Http\Requests\TermRequest;
+use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TermController extends Controller
 {
     use AuthorizesRequests;
+
+    public function index(AcademicSession $session): Response
+    {
+        $this->authorize('viewAny', Term::class);
+
+        $session->append(['start_date', 'end_date']);
+
+        return Inertia::render('school/modules/session-management/sessions/terms/Index', [
+            'session'   => $session->only(['id', 'uuid', 'name', 'status', 'max_terms']),
+            'terms'     => $session->terms()->orderBy('position')->get(),
+            'termNames' => TermEnum::names(),
+        ]);
+    }
 
     public function store(TermRequest $request, CreateTerm $action): RedirectResponse
     {

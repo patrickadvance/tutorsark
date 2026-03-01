@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { store, update } from '@/routes/school/session-management/terms';
+import { store, update } from '@/routes/school/session-management/sessions/terms';
 import { Combobox, ComboboxAnchor, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from '@/components/ui/combobox';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -163,11 +163,11 @@ watch(
 
 const submit = () => {
     if (props.term) {
-        form.put(update.url({ term: props.term.uuid }), {
+        form.put(update.url({ session: props.session.uuid, term: props.term.uuid }), {
             onSuccess: () => emit('update:open', false),
         });
     } else {
-        form.post(store.url(), {
+        form.post(store.url({ session: props.session.uuid }), {
             onSuccess: () => emit('update:open', false),
         });
     }

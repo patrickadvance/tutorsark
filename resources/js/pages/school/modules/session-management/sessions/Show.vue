@@ -4,9 +4,9 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-3xl font-bold tracking-tight">{{ session.name }}</h2>
-                <p class="text-muted-foreground">Academic session overview and terms</p>
+                <p class="text-muted-foreground">Academic session overview</p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center gap-2">
                 <Link :href="edit.url({ session: session.uuid })">
                     <Button variant="outline">
                         <Edit class="mr-2 h-4 w-4" />
@@ -22,32 +22,30 @@
             </div>
         </div>
 
-        <!-- Session details cards -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <!-- Stats -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card>
                 <CardHeader class="pb-2">
                     <CardDescription>Status</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Badge v-if="session.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                        <CheckCircle class="mr-1 h-3 w-3" />
-                        Active Session
+                        <CheckCircle class="mr-1 h-3 w-3" />Active Session
                     </Badge>
                     <Badge v-else-if="session.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
-                        <Clock class="mr-1 h-3 w-3" />
-                        Upcoming
+                        <Clock class="mr-1 h-3 w-3" />Upcoming
                     </Badge>
                     <Badge v-else-if="session.status === 'completed'" variant="secondary">Completed</Badge>
                     <Badge v-else variant="outline">Draft</Badge>
                 </CardContent>
             </Card>
-             <Card>
+            <Card>
                 <CardHeader class="pb-2">
                     <CardDescription>Max. Terms</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <p class="text-2xl font-semibold">{{ session.max_terms ?? '—' }}</p>
-                    <p class="text-xs text-muted-foreground">Maximum number of terms allowed</p>
+                    <p class="text-xs text-muted-foreground">Maximum terms allowed</p>
                 </CardContent>
             </Card>
             <Card>
@@ -80,106 +78,75 @@
             </CardContent>
         </Card>
 
-        <!-- Terms -->
-        <Card>
-            <CardHeader>
-                <div class="flex items-center justify-between">
-                    <div>
-                        <CardTitle>Terms</CardTitle>
-                        <CardDescription>All terms in this academic session</CardDescription>
-                    </div>
-                    <div class="flex flex-col items-end gap-1">
-                        <Button size="sm" :disabled="session.terms.length >= session.max_terms" @click="openCreate">
-                            <Plus class="mr-2 h-4 w-4" />
-                            Add Term
-                        </Button>
-                        <p v-if="session.terms.length >= session.max_terms" class="text-xs text-muted-foreground">
-                            Maximum of {{ session.max_terms }} term(s) reached.
-                        </p>
-                    </div>
-                </div>
-            </CardHeader>
-            <CardContent class="p-0">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Position</TableHead>
-                            <TableHead>Start Date</TableHead>
-                            <TableHead>End Date</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead class="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        <TableRow v-if="session.terms.length === 0">
-                            <TableCell colspan="6" class="py-10 text-center text-muted-foreground">
-                                No terms yet. Add the first term to this session.
-                            </TableCell>
-                        </TableRow>
-                        <TableRow v-for="term in session.terms" :key="term.uuid">
-                            <TableCell class="font-medium">{{ term.name }}</TableCell>
-                            <TableCell class="text-muted-foreground">{{ term.position }}</TableCell>
-                            <TableCell class="text-muted-foreground">{{ term.start_date }}</TableCell>
-                            <TableCell class="text-muted-foreground">{{ term.end_date }}</TableCell>
-                            <TableCell>
-                                <Badge v-if="term.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                    <CheckCircle class="mr-1 h-3 w-3" />Active
-                                </Badge>
-                                <Badge v-else-if="term.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
-                                    <Clock class="mr-1 h-3 w-3" />Upcoming
-                                </Badge>
-                                <Badge v-else-if="term.status === 'completed'" variant="secondary">Completed</Badge>
-                                <Badge v-else variant="outline">Draft</Badge>
-                            </TableCell>
-                            <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Button variant="ghost" size="sm" title="Edit term" @click="openEdit(term)">
-                                        <Edit class="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="sm" title="Delete term" :disabled="term.status === 'active'" @click="deleteTerm(term)">
-                                        <Trash2 class="h-4 w-4 text-destructive" />
-                                    </Button>
+        <!-- Navigation cards -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <!-- Terms card -->
+            <Link :href="termsIndex.url({ session: session.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                    <CalendarDays class="h-5 w-5 text-primary" />
                                 </div>
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </CardContent>
-        </Card>
-    </SchoolLayout>
+                                <div>
+                                    <CardTitle>Terms</CardTitle>
+                                    <CardDescription>Manage academic terms</CardDescription>
+                                </div>
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-3xl font-bold">{{ session.terms_count }}</p>
+                        <p class="text-sm text-muted-foreground">
+                            <span v-if="session.terms_count === 0">No terms added yet</span>
+                            <span v-else>term{{ session.terms_count !== 1 ? 's' : '' }} of {{ session.max_terms }} max</span>
+                        </p>
+                    </CardContent>
+                </Card>
+            </Link>
 
-    <TermFormDialog
-        v-model:open="dialogOpen"
-        :session="{ id: session.id, uuid: session.uuid, name: session.name, max_terms: session.max_terms }"
-        :term="editingTerm ?? undefined"
-        :term-names="termNames"
-    />
+            <!-- Classes card -->
+            <Link :href="classesIndex.url({ session: session.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                    <GraduationCap class="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                    <CardTitle>Academic Classes</CardTitle>
+                                    <CardDescription>Manage assigned classes</CardDescription>
+                                </div>
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-3xl font-bold">{{ session.academic_classes_count }}</p>
+                        <p class="text-sm text-muted-foreground">
+                            <span v-if="session.academic_classes_count === 0">No classes assigned yet</span>
+                            <span v-else>class{{ session.academic_classes_count !== 1 ? 'es' : '' }} assigned</span>
+                        </p>
+                    </CardContent>
+                </Card>
+            </Link>
+        </div>
+    </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index as sessionsIndex, edit } from '@/routes/school/session-management/sessions';
-import { destroy as termDestroy } from '@/routes/school/session-management/terms';
-import TermFormDialog from './partials/TermFormDialog.vue';
+import { edit, index as sessionsIndex } from '@/routes/school/session-management/sessions';
+import { index as classesIndex } from '@/routes/school/session-management/sessions/academic-classes';
+import { index as termsIndex } from '@/routes/school/session-management/sessions/terms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
-
-interface Term {
-    uuid: string;
-    name: string;
-    academic_session_id: number;
-    position: number;
-    start_date: string;
-    end_date: string;
-    description?: string;
-    status: string;
-}
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, CalendarDays, CheckCircle, ChevronRight, Clock, Edit, GraduationCap } from 'lucide-vue-next';
 
 interface AcademicSession {
     id: number;
@@ -190,33 +157,10 @@ interface AcademicSession {
     max_terms: number;
     start_date?: string;
     end_date?: string;
-    terms: Term[];
+    terms_count: number;
+    academic_classes_count: number;
 }
 
-interface Props {
-    session: AcademicSession;
-    termNames: string[];
-}
-
-defineProps<Props>();
-
-const dialogOpen  = ref(false);
-const editingTerm = ref<Term | null>(null);
-
-const openCreate = () => {
-    editingTerm.value = null;
-    dialogOpen.value  = true;
-};
-
-const openEdit = (term: Term) => {
-    editingTerm.value = term;
-    dialogOpen.value  = true;
-};
-
-const deleteTerm = (term: Term) => {
-    if (term.status === 'active') return;
-    if (confirm(`Delete "${term.name}"? This cannot be undone.`)) {
-        router.delete(termDestroy.url({ term: term.uuid }));
-    }
-};
+defineProps<{ session: AcademicSession }>();
 </script>
+

@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('academic_classes', function (Blueprint $table) {
+            $table->id();
+            $table->uuid('uuid')->unique();
+            $table->foreignId('school_id')->constrained()->onDelete('cascade');
+            $table->foreignId('academic_session_id')->constrained()->onDelete('cascade');
+            $table->foreignId('class_arm_id')->constrained()->onDelete('cascade');
+            $table->foreignId('class_room_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('name');
+            $table->string('status')->default('draft'); 
+            $table->timestamps();
+            $table->softDeletes();
+
+
+            $table->index(['school_id', 'academic_session_id', 'class_arm_id', 'class_room_id'], 'academic_classes_index');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('academic_classes');
+    }
+};

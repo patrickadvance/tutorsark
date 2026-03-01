@@ -108,6 +108,12 @@ enum PermissionEnum: string
     case DELETE_TERMS = 'terms.delete';
     case ACTIVATE_TERMS = 'terms.activate';
 
+    // Academic Class Management - academic_classes.*
+    case VIEW_ACADEMIC_CLASSES = 'academic_classes.view';
+    case CREATE_ACADEMIC_CLASSES = 'academic_classes.create';
+    case EDIT_ACADEMIC_CLASSES = 'academic_classes.edit';
+    case DELETE_ACADEMIC_CLASSES = 'academic_classes.delete';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -219,6 +225,12 @@ enum PermissionEnum: string
             self::DELETE_TERMS => 'Delete terms',
             self::ACTIVATE_TERMS => 'Set the active term',
 
+            // Academic Class Management
+            self::VIEW_ACADEMIC_CLASSES => 'View academic classes assigned to a session',
+            self::CREATE_ACADEMIC_CLASSES => 'Assign classes to an academic session',
+            self::EDIT_ACADEMIC_CLASSES => 'Edit academic class assignments within a session',
+            self::DELETE_ACADEMIC_CLASSES => 'Remove classes from an academic session',
+
             // School System Settings
             self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
             self::MANAGE_WEATHER_SETTINGS => 'Configure school weather city selections',
@@ -320,7 +332,11 @@ enum PermissionEnum: string
             self::CREATE_TERMS,
             self::EDIT_TERMS,
             self::DELETE_TERMS,
-            self::ACTIVATE_TERMS => ModuleEnum::SESSION_MANAGEMENT,
+            self::ACTIVATE_TERMS,
+            self::VIEW_ACADEMIC_CLASSES,
+            self::CREATE_ACADEMIC_CLASSES,
+            self::EDIT_ACADEMIC_CLASSES,
+            self::DELETE_ACADEMIC_CLASSES => ModuleEnum::SESSION_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,
