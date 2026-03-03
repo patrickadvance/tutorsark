@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Modules\School\UserManagement\Http\Requests;
+namespace App\Modules\School\AuthorizationManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateRoleRequest extends FormRequest
 {

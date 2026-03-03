@@ -142,7 +142,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
-import { index, create, show, edit, destroy } from '@/routes/school/user-management/roles';
+import { index, create, show, edit, destroy } from '@/routes/school/authorization-management/roles';
 import DateTime from '@/components/DateTime.vue';
 
 import {

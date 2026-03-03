@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
-import { index, store, update } from '@/routes/school/user-management/roles';
+import { index, store, update } from '@/routes/school/authorization-management/roles';
 
 import ModuleItemsSelector from '@/components/ModuleItemsSelector.vue';
 import { Button } from '@/components/ui/button';

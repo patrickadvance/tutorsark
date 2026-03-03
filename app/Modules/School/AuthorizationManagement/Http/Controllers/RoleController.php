@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\UserManagement\Http\Controllers;
+namespace App\Modules\School\AuthorizationManagement\Http\Controllers;
 
 use App\Models\Role;
 use Inertia\Inertia;
@@ -8,8 +8,8 @@ use Inertia\Response;
 use App\Models\Module;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Modules\School\UserManagement\Http\Requests\StoreRoleRequest;
-use App\Modules\School\UserManagement\Http\Requests\UpdateRoleRequest;
+use App\Modules\School\AuthorizationManagement\Http\Requests\StoreRoleRequest;
+use App\Modules\School\AuthorizationManagement\Http\Requests\UpdateRoleRequest;
 
 class RoleController extends Controller
 {
@@ -55,7 +55,7 @@ class RoleController extends Controller
 
         $roles = $query->paginate(10)->withQueryString();
 
-        return Inertia::render('school/modules/user-management/roles/Index', [
+        return Inertia::render('school/modules/authorization-management/roles/Index', [
             'roles' => $roles,
             'filters' => $request->only(['search', 'sort', 'direction', 'permissions_filter', 'module_filter']),
             'modules' => Module::active()
@@ -69,7 +69,7 @@ class RoleController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('school/modules/user-management/roles/Form');
+        return Inertia::render('school/modules/authorization-management/roles/Form');
     }
 
     /**
@@ -84,7 +84,7 @@ class RoleController extends Controller
         }
 
         return redirect()
-            ->route('school.user-management.roles.index')
+            ->route('school.authorization-management.roles.index')
             ->with('success', 'Role created successfully.');
     }
 
@@ -95,7 +95,7 @@ class RoleController extends Controller
     {
         $role->load('permissions');
 
-        return Inertia::render('school/modules/user-management/roles/Show', [
+        return Inertia::render('school/modules/authorization-management/roles/Show', [
             'role' => $role,
         ]);
     }
@@ -107,7 +107,7 @@ class RoleController extends Controller
     {
         $role->load('permissions');
 
-        return Inertia::render('school/modules/user-management/roles/Form', [
+        return Inertia::render('school/modules/authorization-management/roles/Form', [
             'role' => [
                 'id' => $role->id,
                 'name' => $role->name,
@@ -132,7 +132,7 @@ class RoleController extends Controller
         }
 
         return redirect()
-            ->route('school.user-management.roles.index')
+            ->route('school.authorization-management.roles.index')
             ->with('success', 'Role updated successfully.');
     }
 

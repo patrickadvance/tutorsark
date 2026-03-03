@@ -6,6 +6,7 @@ enum ModuleEnum: string
 {
     // Main System Modules (aligned with PermissionEnum)
     case USER_MANAGEMENT = 'user-management';
+    case AUTHORIZATION_MANAGEMENT = 'authorization-management';
     case SCHOOL_MANAGEMENT = 'school-management';
     case STUDENT_MANAGEMENT = 'student-management';
     case TEACHER_MANAGEMENT = 'teacher-management';
@@ -25,6 +26,7 @@ enum ModuleEnum: string
     {
         return match ($this) {
             self::USER_MANAGEMENT => 'User Management',
+            self::AUTHORIZATION_MANAGEMENT => 'Authorization Management',
             self::SCHOOL_MANAGEMENT => 'School Management',
             self::STUDENT_MANAGEMENT => 'Student Management',
             self::TEACHER_MANAGEMENT => 'Teacher Management',
@@ -45,7 +47,8 @@ enum ModuleEnum: string
     public function description(): string
     {
         return match ($this) {
-            self::USER_MANAGEMENT => 'User accounts, roles, and permissions',
+            self::USER_MANAGEMENT => 'User accounts and invitations',
+            self::AUTHORIZATION_MANAGEMENT => 'Roles and permissions management',
             self::SCHOOL_MANAGEMENT => 'School information and settings',
             self::STUDENT_MANAGEMENT => 'Student profiles and academic records',
             self::TEACHER_MANAGEMENT => 'Teacher profiles and assignments',

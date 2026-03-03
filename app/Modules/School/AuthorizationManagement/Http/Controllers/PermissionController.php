@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Modules\School\UserManagement\Http\Controllers;
+namespace App\Modules\School\AuthorizationManagement\Http\Controllers;
 
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Enums\ModuleEnum;
 use App\Enums\PermissionEnum;
 use App\Models\Module;
 use App\Models\Permission;
@@ -58,7 +57,7 @@ class PermissionController extends Controller
         // Get permissions grouped by module from enum
         $groupedPermissions = PermissionEnum::groupedByModule();
 
-        return Inertia::render('school/modules/user-management/permissions/Index', [
+        return Inertia::render('school/modules/authorization-management/permissions/Index', [
             'permissions' => $permissions,
             'groupedPermissions' => $groupedPermissions,
             'filters' => $request->only(['search', 'sort', 'direction', 'default_filter', 'has_roles', 'module_filter']),
@@ -73,7 +72,7 @@ class PermissionController extends Controller
     {
         $permission->load(['roles', 'modules']);
 
-        return Inertia::render('school/modules/user-management/permissions/Show', [
+        return Inertia::render('school/modules/authorization-management/permissions/Show', [
             'permission' => $permission,
         ]);
     }

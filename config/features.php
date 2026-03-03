@@ -11,4 +11,9 @@ return [
         'description' => 'Allow schools to configure weather cities for their dashboard.',
         'default' => true,
     ],
+
+    'authorization-management' => [
+        'description' => 'Enable role and permission management module for schools.',
+        'default' => true,
+    ],
 ];

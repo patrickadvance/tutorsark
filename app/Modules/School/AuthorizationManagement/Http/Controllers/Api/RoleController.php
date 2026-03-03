@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\UserManagement\Http\Controllers\Api;
+namespace App\Modules\School\AuthorizationManagement\Http\Controllers\Api;
 
 use App\Models\Role;
 use Illuminate\Http\Request;

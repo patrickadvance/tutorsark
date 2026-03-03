@@ -115,7 +115,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { index, edit } from '@/routes/school/user-management/roles';
+import { index, edit } from '@/routes/school/authorization-management/roles';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

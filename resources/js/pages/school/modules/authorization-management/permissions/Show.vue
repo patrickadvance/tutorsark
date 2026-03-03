@@ -117,7 +117,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { index } from '@/routes/school/user-management/permissions';
+import { index } from '@/routes/school/authorization-management/permissions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

@@ -116,19 +116,26 @@ const navGroups: NavGroup[] = [
                 icon: Mail,
             },
             {
+                title: 'Users',
+                href: '/user-management/users',
+                icon: Users,
+            },
+        ]
+    },
+    {
+        title: 'Authorization Management',
+        icon: Shield,
+        defaultOpen: true,
+        items: [
+            {
                 title: 'Permissions',
-                href: '/user-management/permissions',
+                href: '/authorization-management/permissions',
                 icon: Key,
             },
             {
                 title: 'Roles',
-                href: '/user-management/roles',
+                href: '/authorization-management/roles',
                 icon: Shield,
-            },
-            {
-                title: 'Users',
-                href: '/user-management/users',
-                icon: Users,
             },
         ]
     },

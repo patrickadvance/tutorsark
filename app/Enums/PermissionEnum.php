@@ -275,7 +275,8 @@ enum PermissionEnum: string
             self::VIEW_INVITATIONS,
             self::SEND_INVITATIONS,
             self::CANCEL_INVITATIONS,
-            self::RESEND_INVITATIONS,
+            self::RESEND_INVITATIONS => ModuleEnum::USER_MANAGEMENT,
+
             self::VIEW_ROLES,
             self::CREATE_ROLES,
             self::EDIT_ROLES,
@@ -283,7 +284,7 @@ enum PermissionEnum: string
             self::VIEW_PERMISSIONS,
             self::CREATE_PERMISSIONS,
             self::EDIT_PERMISSIONS,
-            self::DELETE_PERMISSIONS => ModuleEnum::USER_MANAGEMENT,
+            self::DELETE_PERMISSIONS => ModuleEnum::AUTHORIZATION_MANAGEMENT,
 
             self::VIEW_SCHOOLS,
             self::CREATE_SCHOOLS,

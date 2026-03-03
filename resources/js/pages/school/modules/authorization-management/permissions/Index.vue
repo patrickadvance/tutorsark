@@ -130,7 +130,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
-import { index, show } from '@/routes/school/user-management/permissions';
+import { index, show } from '@/routes/school/authorization-management/permissions';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
