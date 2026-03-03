@@ -2,19 +2,19 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
-import { 
-    BookOpen, 
-    LayoutGrid, 
-    Users, 
-    Shield, 
-    Key, 
-    FileText, 
-    School, 
-    GraduationCap, 
-    BookOpenCheck, 
-    Calculator, 
-    DollarSign, 
-    BarChart3, 
+import {
+    BookOpen,
+    LayoutGrid,
+    Users,
+    Shield,
+    Key,
+    FileText,
+    School,
+    GraduationCap,
+    BookOpenCheck,
+    Calculator,
+    DollarSign,
+    BarChart3,
     ChevronRight,
     Globe,
     KeyRound,
@@ -23,6 +23,7 @@ import {
     Cloud,
     Menu,
     Home,
+    Mail,
     UsersRound,
     Settings,
     CreditCard,
@@ -109,6 +110,11 @@ const navGroups: NavGroup[] = [
         icon: UsersRound,
         defaultOpen: true,
         items: [
+            {
+                title: 'Invitations',
+                href: '/user-management/user-invitations',
+                icon: Mail,
+            },
             {
                 title: 'Permissions',
                 href: '/user-management/permissions',

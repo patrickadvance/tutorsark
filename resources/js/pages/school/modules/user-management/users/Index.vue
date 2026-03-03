@@ -5,10 +5,10 @@
                 <h2 class="text-3xl font-bold tracking-tight">Users Management</h2>
                 <p class="text-muted-foreground">Manage system users and their access levels</p>
             </div>
-            <Link :href="create.url()">
+            <Link :href="'/user-management/user-invitations'">
                 <Button>
-                    <Plus class="mr-2 h-4 w-4" />
-                    Create User
+                    <Mail class="mr-2 h-4 w-4" />
+                    Invite User
                 </Button>
             </Link>
         </div>
@@ -173,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy, toggleVerification, impersonate } from '@/routes/school/user-management/users';
+import { index, show, edit, destroy, toggleVerification, impersonate } from '@/routes/school/user-management/users';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -183,7 +183,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, CheckCircle, Edit, Eye, MoreHorizontal, Plus, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
+import { ArrowUpDown, CheckCircle, Edit, Eye, Mail, MoreHorizontal, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
 import { reactive } from 'vue';
 
 interface Role {

@@ -39,10 +39,6 @@ class CreateDefaultRolesForSchool implements ShouldQueue
 
                 // Create each role for the school
                 foreach ($roles as $roleEnum) {
-                    // Skip super-admin role as it's typically for the main application
-                    if ($roleEnum === SchoolRoleEnum::SUPER_ADMIN) {
-                        continue;
-                    }
 
                     Role::firstOrCreate(
                         [

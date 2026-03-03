@@ -75,10 +75,10 @@ class CreateNewUser implements CreatesNewUsers
                 'domain' => $domain,
             ]);
 
-            // Create owner user within tenant context
-            $owner = null;
-            $school->run(function () use ($input, $school, &$owner) {
-                $owner = User::create([
+            // Create super-admin user within tenant context
+            $superAdmin = null;
+            $school->run(function () use ($input, $school, &$superAdmin) {
+                $superAdmin = User::create([
                     'name' => $input['name'],
                     'email' => $input['email'],
                     'password' => Hash::make($input['password']),
@@ -86,17 +86,17 @@ class CreateNewUser implements CreatesNewUsers
                     'current_school_id' => $school->id,
                 ]);
 
-                // Store owner ID in school data
+                // Store super-admin ID in school data
                 $school->update([
-                    'owner_id' => $owner->id,
+                    'super_admin_id' => $superAdmin->id,
                 ]);
             });
 
             // Dispatch event for the new school registration
             SchoolRegistered::dispatch($school);
 
-            // Send notification to the owner about successful registration
-            optional($owner)->notify(new SchoolUserNotification(
+            // Send notification to the super-admin about successful registration
+            optional($superAdmin)->notify(new SchoolUserNotification(
                 title: 'Welcome to TutorsArk!',
                 message: "Your school '{$school->name}' has been successfully registered. Start exploring your dashboard!",
                 type: NotificationType::SUCCESS,
@@ -107,8 +107,8 @@ class CreateNewUser implements CreatesNewUsers
                 ]
             ));
 
-            // Return the owner user for authentication
-            return $owner;
+            // Return the super-admin user for authentication
+            return $superAdmin;
         });
     }
 }

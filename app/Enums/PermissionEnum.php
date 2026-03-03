@@ -13,6 +13,12 @@ enum PermissionEnum: string
     case DELETE_USERS = 'users.delete';
     case IMPERSONATE_USERS = 'users.impersonate';
 
+    // Invitation Management - invitations.*
+    case VIEW_INVITATIONS = 'invitations.view';
+    case SEND_INVITATIONS = 'invitations.send';
+    case CANCEL_INVITATIONS = 'invitations.cancel';
+    case RESEND_INVITATIONS = 'invitations.resend';
+
     // Role Management - roles.*
     case VIEW_ROLES = 'roles.view';
     case CREATE_ROLES = 'roles.create';
@@ -137,6 +143,13 @@ enum PermissionEnum: string
             self::EDIT_USERS => 'Edit user profiles and information',
             self::DELETE_USERS => 'Delete user accounts',
             self::IMPERSONATE_USERS => 'Login as another user',
+
+            // Invitation Management
+            self::VIEW_INVITATIONS => 'View all sent invitations',
+            self::SEND_INVITATIONS => 'Send new invitations to join the school',
+            self::CANCEL_INVITATIONS => 'Cancel pending invitations',
+            self::RESEND_INVITATIONS => 'Resend pending invitations',
+
             self::VIEW_ROLES => 'View roles and their permissions',
             self::CREATE_ROLES => 'Create new roles',
             self::EDIT_ROLES => 'Edit existing roles',
@@ -259,6 +272,10 @@ enum PermissionEnum: string
             self::EDIT_USERS,
             self::DELETE_USERS,
             self::IMPERSONATE_USERS,
+            self::VIEW_INVITATIONS,
+            self::SEND_INVITATIONS,
+            self::CANCEL_INVITATIONS,
+            self::RESEND_INVITATIONS,
             self::VIEW_ROLES,
             self::CREATE_ROLES,
             self::EDIT_ROLES,

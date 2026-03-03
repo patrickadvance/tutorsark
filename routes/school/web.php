@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\School\ImpersonationController;
+use App\Modules\School\UserManagement\Http\Controllers\UserInvitationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -35,6 +36,20 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/impersonate/{token}', ImpersonationController::class)
         ->name('impersonate');
 });
+
+// ─── Public Invitation Routes ─────────────────────────────────────────────────
+Route::get('invitations/{token}', [UserInvitationController::class, 'show'])
+    ->name('invitations.show');
+
+Route::post('invitations/{token}/accept', [UserInvitationController::class, 'accept'])
+    ->middleware('auth')
+    ->name('invitations.accept');
+
+Route::post('invitations/{token}/register', [UserInvitationController::class, 'register'])
+    ->name('invitations.register');
+
+Route::post('invitations/{token}/decline', [UserInvitationController::class, 'decline'])
+    ->name('invitations.decline');
 
 require __DIR__.'/../auth.php';
 require __DIR__.'/modules/user-management/web.php';

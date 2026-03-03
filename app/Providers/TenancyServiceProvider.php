@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Jobs\AssignSchoolOwnerRole;
+use App\Jobs\AssignSchoolSuperAdmin;
+use App\Jobs\AssignSuperAdminPermissionsForSchool;
 use App\Jobs\CreateDefaultRolesForSchool;
 use App\Jobs\CreateFrameworkDirectoriesForSchool;
 use Illuminate\Support\Facades\Event;
@@ -48,7 +49,8 @@ class TenancyServiceProvider extends ServiceProvider
 
                     CreateFrameworkDirectoriesForSchool::class,
                     CreateDefaultRolesForSchool::class,
-                    AssignSchoolOwnerRole::class,
+                    AssignSuperAdminPermissionsForSchool::class,
+                    AssignSchoolSuperAdmin::class,
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;
                 })->shouldBeQueued(true), // `false` by default, but you probably want to make this `true` for production.
@@ -58,7 +60,7 @@ class TenancyServiceProvider extends ServiceProvider
             Events\UpdatingTenant::class => [],
             Events\TenantUpdated::class => [
                 JobPipeline::make([
-                    AssignSchoolOwnerRole::class,
+                    AssignSchoolSuperAdmin::class,
                 ])->send(function (Events\TenantUpdated $event) {
                     return $event->tenant;
                 })->shouldBeQueued(true),
