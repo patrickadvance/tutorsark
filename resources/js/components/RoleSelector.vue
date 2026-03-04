@@ -134,7 +134,7 @@ const fetchRoles = async (): Promise<void> => {
     loading.value = true
     fetchError.value = null
     
-    roles.value = await get<Role[]>('/api/roles')
+    roles.value = await get<Role[]>('/api/authorization-management/roles')
   } catch (error) {
     console.error('Error fetching roles:', error)
     fetchError.value = 'Failed to load roles'

@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Modules\School\AuthorizationManagement\Http\Controllers\RoleController;
+use App\Features\AuthorizationManagement;
 use App\Modules\School\AuthorizationManagement\Http\Controllers\PermissionController;
+use App\Modules\School\AuthorizationManagement\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Route;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(AuthorizationManagement::class) ])
 ->prefix('authorization-management')
 ->name('authorization-management.')
 ->group(function () {

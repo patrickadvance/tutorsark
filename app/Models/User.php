@@ -19,7 +19,10 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Modules\School\StaffManagement\Models\Department;
+use App\Modules\School\StaffManagement\Models\StaffProfile;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -121,5 +124,22 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
+    }
+
+    /**
+     * Get the user's staff profile.
+     */
+    public function staffProfile(): HasOne
+    {
+        return $this->hasOne(StaffProfile::class);
+    }
+
+    /**
+     * Departments the user belongs to (morph many-to-many).
+     */
+    public function departments(): MorphToMany
+    {
+        return $this->morphToMany(Department::class, 'departmentable')
+            ->withTimestamps();
     }
 }

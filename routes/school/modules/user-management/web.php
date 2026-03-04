@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Features\UserManagement;
 use App\Modules\School\UserManagement\Http\Controllers\UserController;
 use App\Modules\School\UserManagement\Http\Controllers\UserInvitationController;
+use Illuminate\Support\Facades\Route;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(UserManagement::class)])
 ->prefix('user-management')
 ->name('user-management.')
 ->group(function () {

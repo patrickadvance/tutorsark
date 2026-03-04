@@ -36,6 +36,8 @@ import {
     ExternalLink,
     CalendarDays,
     CalendarRange,
+    UserLock,
+    ShieldUser,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -74,34 +76,53 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'Profile Management',
-        icon: UsersRound,
+        title: 'Authorization Management',
+        icon: Shield,
         defaultOpen: true,
         items: [
             {
-                title: 'Admins',
-                href: '/profile-management/admins',
+                title: 'Permissions',
+                href: '/authorization-management/permissions',
+                icon: Key,
+            },
+            {
+                title: 'Roles',
+                href: '/authorization-management/roles',
+                icon: Shield,
+            },
+        ]
+    },
+    {
+        title: 'Staff Management',
+        icon: UserCheck,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Departments',
+                href: '/staff-management/departments',
+                icon: Building2,
+            },
+            {
+                title: 'Staff Profiles',
+                href: '/staff-management/staff',
                 icon: Users,
             },
-            {
-                title: 'Parents',
-                href: '/profile-management/parents',
-                icon: Shield //UserLock,
-            },
-            {
-                title: 'Staff',
-                href: '/profile-management/staff',
-                icon: BookOpen,
-            },
+        ]
+    },
+    {
+        title: 'Student Management',
+        icon: UserLock,
+        defaultOpen: true,
+        items: [
             {
                 title: 'Students',
-                href: '/profile-management/students',
+                href: '/student-management/students',
                 icon: GraduationCap,
             },
             {
-                title: 'Teachers',
-                href: '/profile-management/teachers',
-                icon: School,
+                title: 'Guardians',
+                href: '/student-management/guardians',
+                icon: ShieldUser,
             },
         ]
     },
@@ -119,23 +140,6 @@ const navGroups: NavGroup[] = [
                 title: 'Users',
                 href: '/user-management/users',
                 icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Authorization Management',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Permissions',
-                href: '/authorization-management/permissions',
-                icon: Key,
-            },
-            {
-                title: 'Roles',
-                href: '/authorization-management/roles',
-                icon: Shield,
             },
         ]
     },

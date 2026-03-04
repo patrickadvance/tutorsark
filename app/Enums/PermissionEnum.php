@@ -120,6 +120,18 @@ enum PermissionEnum: string
     case EDIT_ACADEMIC_CLASSES = 'academic_classes.edit';
     case DELETE_ACADEMIC_CLASSES = 'academic_classes.delete';
 
+    // Department Management - departments.*
+    case VIEW_DEPARTMENTS = 'departments.view';
+    case CREATE_DEPARTMENTS = 'departments.create';
+    case EDIT_DEPARTMENTS = 'departments.edit';
+    case DELETE_DEPARTMENTS = 'departments.delete';
+
+    // Staff Profile Management - staff.*
+    case VIEW_STAFF = 'staff.view';
+    case CREATE_STAFF = 'staff.create';
+    case EDIT_STAFF = 'staff.edit';
+    case DELETE_STAFF = 'staff.delete';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -244,6 +256,18 @@ enum PermissionEnum: string
             self::EDIT_ACADEMIC_CLASSES => 'Edit academic class assignments within a session',
             self::DELETE_ACADEMIC_CLASSES => 'Remove classes from an academic session',
 
+            // Department Management
+            self::VIEW_DEPARTMENTS => 'View departments',
+            self::CREATE_DEPARTMENTS => 'Create new departments',
+            self::EDIT_DEPARTMENTS => 'Edit existing departments',
+            self::DELETE_DEPARTMENTS => 'Delete departments',
+
+            // Staff Profile Management
+            self::VIEW_STAFF => 'View staff profiles',
+            self::CREATE_STAFF => 'Create new staff profiles',
+            self::EDIT_STAFF => 'Edit existing staff profiles',
+            self::DELETE_STAFF => 'Delete staff profiles',
+
             // School System Settings
             self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
             self::MANAGE_WEATHER_SETTINGS => 'Configure school weather city selections',
@@ -355,6 +379,15 @@ enum PermissionEnum: string
             self::CREATE_ACADEMIC_CLASSES,
             self::EDIT_ACADEMIC_CLASSES,
             self::DELETE_ACADEMIC_CLASSES => ModuleEnum::SESSION_MANAGEMENT,
+
+            self::VIEW_DEPARTMENTS,
+            self::CREATE_DEPARTMENTS,
+            self::EDIT_DEPARTMENTS,
+            self::DELETE_DEPARTMENTS,
+            self::VIEW_STAFF,
+            self::CREATE_STAFF,
+            self::EDIT_STAFF,
+            self::DELETE_STAFF => ModuleEnum::STAFF_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,
