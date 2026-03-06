@@ -49,12 +49,9 @@ deployment:
     # Switch symlink (ZERO DOWNTIME)
     - /bin/ln -sfn $RELEASES_PATH/$RELEASE $DEPLOYPATH
 
-    # Restart queues
-    - $PHP $RELEASES_PATH/$RELEASE/artisan queue:restart
-
     # Cleanup old releases (keep last 3)
     - cd $RELEASES_PATH && ls -dt */ | tail -n +4 | xargs rm -rf
 
-    # Start queue workers (if not using a process manager like Supervisor)
-    - $PHP $RELEASES_PATH/$RELEASE/artisan queue:work
+    # Restart queues
+    - $PHP $RELEASES_PATH/$RELEASE/artisan queue:restart
 
