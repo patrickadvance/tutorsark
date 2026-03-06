@@ -2,9 +2,10 @@
 
 namespace App\Concerns;
 
-use App\Models\ModelRole;
 use App\Models\Role;
+use App\Models\ScopedRole;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
@@ -12,10 +13,10 @@ use Illuminate\Support\Collection;
  * Attach this trait to the **User** model to enable model-scoped roles.
  *
  * A user can hold different Spatie roles in the context of different models:
- *   $user->assignModelRole('teacher', $department);
- *   $user->assignModelRole('hod',     $otherDepartment);
- *   $user->hasModelRole('teacher', $department);          // true
- *   $user->hasModelPermission('edit articles', $department); // checks via role→permissions
+ *   $user->assignScopedRole('teacher', $department);
+ *   $user->assignScopedRole('hod',     $otherDepartment);
+ *   $user->hasScopedRole('teacher', $department);          // true
+ *   $user->hasScopedPermission('edit articles', $department); // checks via role→permissions
  *
  * The target model **must** use Spatie's HasRoles trait so that it can
  * own a set of roles. Only roles the model itself holds (via Spatie)
@@ -24,18 +25,28 @@ use Illuminate\Support\Collection;
  * Role assignments are never hard-deleted — they are deactivated
  * (is_active = false) so the full history is preserved.
  */
-trait HasModelRoles
+trait HasScopedRoles
 {
     // ──────────────────────────────────────────────
     // Relationships
     // ──────────────────────────────────────────────
 
     /**
-     * All model-scoped role assignments for this user (active and inactive).
+     * All scoped role assignments for this user (active and inactive).
      */
-    public function modelRoleEntries(): HasMany
+    public function scopedRoleEntries(): HasMany
     {
-        return $this->hasMany(ModelRole::class);
+        return $this->hasMany(ScopedRole::class);
+    }
+
+    /**
+     * Active Spatie roles through the scoped_roles pivot table.
+     */
+    public function scopedRoles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'scoped_roles')
+            ->withPivot(['roleable_type', 'roleable_id', 'is_active', 'status'])
+            ->wherePivot('is_active', true);
     }
 
     // ──────────────────────────────────────────────
@@ -56,7 +67,7 @@ trait HasModelRoles
      * @throws \LogicException          If the model does not use HasRoles.
      * @throws \InvalidArgumentException If a role is not held by the model.
      */
-    public function assignModelRole(string|int|Role|array $roles, Model $model): static
+    public function assignScopedRole(string|int|Role|array $roles, Model $model): static
     {
         $this->ensureModelSupportsRoles($model);
 
@@ -68,7 +79,7 @@ trait HasModelRoles
                 );
             }
 
-            $entry = ModelRole::firstOrCreate([
+            $entry = ScopedRole::firstOrCreate([
                 'user_id'       => $this->getKey(),
                 'role_id'       => $role->getKey(),
                 'roleable_type' => $model->getMorphClass(),
@@ -78,7 +89,7 @@ trait HasModelRoles
             if (! $entry->is_active) {
                 $entry->update([
                     'is_active' => true,
-                    'status' => \App\Enums\ModelRoleStatus::ACTIVE,
+                    'status' => \App\Enums\ScopedRoleStatus::ACTIVE,
                     'status_by' => null,
                     'status_at' => now(),
                 ]);
@@ -89,7 +100,7 @@ trait HasModelRoles
     }
 
     /**
-     * Revoke (deactivate) one or more model-scoped roles from the user.
+     * Revoke (deactivate) one or more scoped roles from the user.
      *
      * The record is preserved for audit — only is_active is set to false.
      *
@@ -97,11 +108,11 @@ trait HasModelRoles
      * @param  Model                  $model
      * @return $this
      */
-    public function revokeModelRole(string|int|Role|array $roles, Model $model): static
+    public function revokeScopedRole(string|int|Role|array $roles, Model $model): static
     {
         $roleIds = $this->resolveRoles($roles)->pluck('id');
 
-        ModelRole::where('user_id', $this->getKey())
+        ScopedRole::where('user_id', $this->getKey())
             ->where('roleable_type', $model->getMorphClass())
             ->where('roleable_id', $model->getKey())
             ->whereIn('role_id', $roleIds)
@@ -112,13 +123,13 @@ trait HasModelRoles
     }
 
     /**
-     * Sync model-scoped roles: activate the supplied set, revoke the rest.
+     * Sync scoped roles: activate the supplied set, revoke the rest.
      *
      * @param  string|int|Role|array  $roles
      * @param  Model                  $model
      * @return $this
      */
-    public function syncModelRoles(string|int|Role|array $roles, Model $model): static
+    public function syncScopedRoles(string|int|Role|array $roles, Model $model): static
     {
         $this->ensureModelSupportsRoles($model);
 
@@ -127,7 +138,7 @@ trait HasModelRoles
             : $this->resolveRoles($roles)->pluck('id');
 
         // Revoke any currently active roles that are NOT in the desired set
-        ModelRole::where('user_id', $this->getKey())
+        ScopedRole::where('user_id', $this->getKey())
             ->where('roleable_type', $model->getMorphClass())
             ->where('roleable_id', $model->getKey())
             ->active()
@@ -136,7 +147,7 @@ trait HasModelRoles
 
         // Assign (create or reactivate) the desired roles
         if ($desiredRoleIds->isNotEmpty()) {
-            $this->assignModelRole(
+            $this->assignScopedRole(
                 Role::whereIn('id', $desiredRoleIds)->get()->all(),
                 $model
             );
@@ -155,15 +166,12 @@ trait HasModelRoles
      * @param  Model  $model
      * @return Collection<int, Role>
      */
-    public function getModelRoles(Model $model): Collection
+    public function getScopedRoles(Model $model): Collection
     {
-        return Role::whereIn('id',
-            ModelRole::where('user_id', $this->getKey())
-                ->where('roleable_type', $model->getMorphClass())
-                ->where('roleable_id', $model->getKey())
-                ->active()
-                ->pluck('role_id')
-        )->get();
+        return $this->scopedRoles()
+            ->wherePivot('roleable_type', $model->getMorphClass())
+            ->wherePivot('roleable_id', $model->getKey())
+            ->get();
     }
 
     /**
@@ -173,11 +181,11 @@ trait HasModelRoles
      * @param  Model                  $model
      * @return bool
      */
-    public function hasModelRole(string|int|Role|array $roles, Model $model): bool
+    public function hasScopedRole(string|int|Role|array $roles, Model $model): bool
     {
         $roleIds = $this->resolveRoles($roles)->pluck('id');
 
-        return ModelRole::where('user_id', $this->getKey())
+        return ScopedRole::where('user_id', $this->getKey())
             ->where('roleable_type', $model->getMorphClass())
             ->where('roleable_id', $model->getKey())
             ->whereIn('role_id', $roleIds)
@@ -192,11 +200,11 @@ trait HasModelRoles
      * @param  Model  $model
      * @return bool
      */
-    public function hasAllModelRoles(array $roles, Model $model): bool
+    public function hasAllScopedRoles(array $roles, Model $model): bool
     {
         $roleIds = $this->resolveRoles($roles)->pluck('id');
 
-        $assignedCount = ModelRole::where('user_id', $this->getKey())
+        $assignedCount = ScopedRole::where('user_id', $this->getKey())
             ->where('roleable_type', $model->getMorphClass())
             ->where('roleable_id', $model->getKey())
             ->whereIn('role_id', $roleIds)
@@ -209,35 +217,28 @@ trait HasModelRoles
 
     /**
      * Check whether the user has a permission (through any of their
-     * active model-scoped roles) for a specific model.
+     * active scoped roles) for a specific model.
      *
      * @param  string  $permission  Permission name (or wildcard)
      * @param  Model   $model
      * @return bool
      */
-    public function hasModelPermission(string $permission, Model $model): bool
+    public function hasScopedPermission(string $permission, Model $model): bool
     {
-        $modelRoles = $this->getModelRoles($model);
-
-        foreach ($modelRoles as $role) {
-            if ($role->hasPermissionTo($permission)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->getScopedRoles($model)
+            ->contains(fn (Role $role) => $role->hasPermissionTo($permission));
     }
 
     /**
      * Get all model instances (of a given class) where this user holds an active role.
      *
-     * Usage: $user->getModelsWithRole('hod', Department::class)
+     * Usage: $user->getModelsWithScopedRole('hod', Department::class)
      *
      * @param  string|int|Role  $role
      * @param  string           $modelClass  Fully-qualified class name
      * @return Collection
      */
-    public function getModelsWithRole(string|int|Role $role, string $modelClass): Collection
+    public function getModelsWithScopedRole(string|int|Role $role, string $modelClass): Collection
     {
         $role = $this->resolveRoles($role)->first();
 
@@ -245,7 +246,7 @@ trait HasModelRoles
             return collect();
         }
 
-        $ids = ModelRole::where('user_id', $this->getKey())
+        $ids = ScopedRole::where('user_id', $this->getKey())
             ->where('role_id', $role->getKey())
             ->where('roleable_type', (new $modelClass)->getMorphClass())
             ->active()
@@ -268,7 +269,7 @@ trait HasModelRoles
         if (! method_exists($model, 'hasRole')) {
             throw new \LogicException(
                 class_basename($model)
-                . ' must use the HasRoles trait to support model-scoped role assignment.'
+                . ' must use the HasRoles trait to support scoped role assignment.'
             );
         }
     }

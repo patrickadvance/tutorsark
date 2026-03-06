@@ -2,9 +2,9 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
-use App\Enums\ModelRoleStatus;
+use App\Enums\ScopedRoleStatus;
 use App\Http\Controllers\Controller;
-use App\Models\ModelRole;
+use App\Models\ScopedRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Models\Department;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -20,25 +20,25 @@ class DepartmentStaffRoleStatusController extends Controller
     /**
      * Change the status of a model-scoped role assignment.
      */
-    public function update(Request $request, Department $department, User $user, ModelRole $modelRole): RedirectResponse
+    public function update(Request $request, Department $department, User $user, ScopedRole $scopedRole): RedirectResponse
     {
         $this->authorize('update', $department);
 
-        // Ensure the model role belongs to this department and user
+        // Ensure the scoped role belongs to this department and user
         abort_unless(
-            $modelRole->user_id === $user->id
-            && $modelRole->roleable_type === $department->getMorphClass()
-            && $modelRole->roleable_id === $department->getKey(),
+            $scopedRole->user_id === $user->id
+            && $scopedRole->roleable_type === $department->getMorphClass()
+            && $scopedRole->roleable_id === $department->getKey(),
             404,
             'Role assignment not found for this department and user.'
         );
 
         $validated = $request->validate([
-            'status' => ['required', Rule::enum(ModelRoleStatus::class)],
+            'status' => ['required', Rule::enum(ScopedRoleStatus::class)],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $modelRole->changeStatus($validated['status'], Auth::user(), $validated['reason'] ?? null);
+        $scopedRole->changeStatus($validated['status'], Auth::user(), $validated['reason'] ?? null);
 
         return redirect()->back()->with('success', 'Role status updated successfully.');
     }

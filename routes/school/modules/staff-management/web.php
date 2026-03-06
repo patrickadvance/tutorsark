@@ -40,7 +40,7 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(StaffManag
             ->name('departments.staff.roles.destroy');
 
         // Department Staff Model-Scoped Role Status
-        Route::patch('departments/{department}/staff/{user}/roles/{modelRole}/status', [DepartmentStaffRoleStatusController::class, 'update'])
+        Route::patch('departments/{department}/staff/{user}/roles/{scopedRole}/status', [DepartmentStaffRoleStatusController::class, 'update'])
             ->name('departments.staff.roles.status.update');
 
         // Staff Profile Management (dialog-only — no create/edit pages)

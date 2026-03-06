@@ -105,7 +105,7 @@
                             <TableCell>
                                 <div class="flex flex-wrap gap-1">
                                     <Badge
-                                        v-for="entry in getUserModelRoles(sp.user?.id)"
+                                        v-for="entry in getUserScopedRoles(sp.user?.id)"
                                         :key="entry.id"
                                         :variant="roleStatusBadgeVariant(entry.status)"
                                         class="cursor-pointer text-xs"
@@ -114,7 +114,7 @@
                                     >
                                         {{ entry.role?.name ?? entry.role_id }}
                                     </Badge>
-                                    <span v-if="getUserModelRoles(sp.user?.id).length === 0" class="text-xs text-muted-foreground">—</span>
+                                    <span v-if="getUserScopedRoles(sp.user?.id).length === 0" class="text-xs text-muted-foreground">—</span>
                                 </div>
                             </TableCell>
                             <TableCell class="text-sm text-muted-foreground">
@@ -170,7 +170,7 @@
         <AttachStaffDialog v-model:open="attachDialogOpen" :department="department" />
 
         <!-- Model Role Assign Dialog -->
-        <AssignModelRoleDialog
+        <AssignScopedRoleDialog
             v-model:open="roleDialogOpen"
             :submit-url="roleSubmitUrl"
             :roles="roles"
@@ -183,10 +183,10 @@
         <ChangeStatusDialog
             v-model:open="roleStatusDialogOpen"
             :submit-url="roleStatusSubmitUrl"
-            :current-status="roleStatusTarget?.modelRole?.status ?? ''"
-            :statuses="modelRoleStatuses"
+            :current-status="roleStatusTarget?.scopedRole?.status ?? ''"
+            :statuses="scopedRoleStatuses"
             title="Change Role Status"
-            :description="`Update the status of <strong>${roleStatusTarget?.modelRole?.role?.name ?? 'this role'}</strong> for <strong>${roleStatusTarget?.user?.name ?? 'this user'}</strong>.`"
+            :description="`Update the status of <strong>${roleStatusTarget?.scopedRole?.role?.name ?? 'this role'}</strong> for <strong>${roleStatusTarget?.user?.name ?? 'this user'}</strong>.`"
         />
 
         <!-- Staff Profile Status Dialog -->
@@ -209,7 +209,7 @@ import { update as updateRoleStatus } from '@/routes/school/staff-management/dep
 import { show as staffShow } from '@/routes/school/staff-management/staff';
 import { changeStatus } from '@/routes/school/staff-management/staff';
 import AttachStaffDialog from './partials/AttachStaffDialog.vue';
-import AssignModelRoleDialog from '@/components/AssignModelRoleDialog.vue';
+import AssignScopedRoleDialog from '@/components/AssignScopedRoleDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -263,7 +263,7 @@ interface RoleOption {
     name: string;
 }
 
-interface ModelRoleEntry {
+interface ScopedRoleEntry {
     id: number;
     role_id: number;
     status: string;
@@ -283,11 +283,11 @@ interface Props {
     staffProfiles: PaginatedStaffProfiles;
     statuses: SelectOption[];
     employmentTypes: SelectOption[];
-    modelRoleStatuses: SelectOption[];
+    scopedRoleStatuses: SelectOption[];
     filters: Filters;
     roles: RoleOption[];
     activeRolesByUser: Record<number, number[]>;
-    modelRolesByUser: Record<number, ModelRoleEntry[]>;
+    scopedRolesByUser: Record<number, ScopedRoleEntry[]>;
 }
 
 const props = defineProps<Props>();
@@ -299,7 +299,7 @@ const statusTarget = ref<StaffProfile | null>(null);
 const roleDialogOpen = ref(false);
 const roleTarget = ref<StaffProfile | null>(null);
 const roleStatusDialogOpen = ref(false);
-const roleStatusTarget = ref<{ modelRole: { id: number; status: string; role?: { id: number; name: string }; user?: { id: number; name: string } }; user: User } | null>(null);
+const roleStatusTarget = ref<{ scopedRole: { id: number; status: string; role?: { id: number; name: string }; user?: { id: number; name: string } }; user: User } | null>(null);
 
 const roleTargetAssignedIds = computed(() => {
     const userId = roleTarget.value?.user?.id;
@@ -323,9 +323,9 @@ const openRoleDialog = (sp: StaffProfile) => {
     roleDialogOpen.value = true;
 };
 
-const openRoleStatusDialog = (entry: ModelRoleEntry, user: User) => {
+const openRoleStatusDialog = (entry: ScopedRoleEntry, user: User) => {
     roleStatusTarget.value = {
-        modelRole: {
+        scopedRole: {
             id: entry.id,
             status: entry.status,
             role: entry.role ?? undefined,
@@ -339,7 +339,7 @@ const openRoleStatusDialog = (entry: ModelRoleEntry, user: User) => {
 const roleStatusSubmitUrl = computed(() => {
     const t = roleStatusTarget.value;
     if (!t) return '';
-    return updateRoleStatus.url({ department: props.department.uuid, user: t.user.id, modelRole: t.modelRole.id });
+    return updateRoleStatus.url({ department: props.department.uuid, user: t.user.id, scopedRole: t.scopedRole.id });
 });
 
 const staffStatusSubmitUrl = computed(() => {
@@ -402,9 +402,9 @@ const employmentLabel = (type: string) => {
 };
 
 // ─── Role helpers ─────────────────────────────────────────────
-const getUserModelRoles = (userId?: number): ModelRoleEntry[] => {
+const getUserScopedRoles = (userId?: number): ScopedRoleEntry[] => {
     if (!userId) return [];
-    return props.modelRolesByUser[userId] ?? [];
+    return props.scopedRolesByUser[userId] ?? [];
 };
 
 const roleStatusBadgeVariant = (status: string): 'default' | 'outline' | 'destructive' | 'secondary' => {

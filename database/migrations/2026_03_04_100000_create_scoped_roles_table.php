@@ -19,7 +19,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('model_roles', function (Blueprint $table) {
+        Schema::create('scoped_roles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
@@ -33,13 +33,13 @@ return new class extends Migration
             // A user can only hold a given role once per model instance
             $table->unique(
                 ['user_id', 'role_id', 'roleable_type', 'roleable_id'],
-                'model_roles_unique'
+                'scoped_roles_unique'
             );
 
             // Fast look-ups: "all users with role X in model Y"
             $table->index(
                 ['roleable_type', 'roleable_id', 'role_id'],
-                'model_roles_roleable_role'
+                'scoped_roles_roleable_role'
             );
         });
     }
@@ -49,6 +49,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('model_roles');
+        Schema::dropIfExists('scoped_roles');
     }
 };

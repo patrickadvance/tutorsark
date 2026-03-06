@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ModelRoleStatus: string
+enum ScopedRoleStatus: string
 {
     case ACTIVE = 'active';
     case REVOKED = 'revoked';

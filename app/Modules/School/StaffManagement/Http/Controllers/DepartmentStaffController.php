@@ -2,9 +2,9 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
-use App\Enums\ModelRoleStatus;
+use App\Enums\ScopedRoleStatus;
 use App\Http\Controllers\Controller;
-use App\Models\ModelRole;
+use App\Models\ScopedRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
@@ -33,7 +33,7 @@ class DepartmentStaffController extends Controller
 
         $query = StaffProfile::with([
                 'user',
-                'user.modelRoleEntries' => fn ($q) => $q
+                'user.scopedRoleEntries' => fn ($q) => $q
                     ->where('roleable_type', $department->getMorphClass())
                     ->where('roleable_id', $department->getKey())
                     ->with('role:id,name'),
@@ -71,10 +71,10 @@ class DepartmentStaffController extends Controller
         $staffProfiles = $query->paginate(15)->withQueryString();
 
         // Extract model-scoped role data from eager-loaded relationships
-        $modelRolesByUser = $staffProfiles->getCollection()
+        $scopedRolesByUser = $staffProfiles->getCollection()
             ->filter(fn ($sp) => $sp->user)
             ->mapWithKeys(fn ($sp) => [
-                $sp->user->id => $sp->user->modelRoleEntries->map(fn (ModelRole $mr) => [
+                $sp->user->id => $sp->user->scopedRoleEntries->map(fn (ScopedRole $mr) => [
                     'id' => $mr->id,
                     'role_id' => $mr->role_id,
                     'status' => $mr->status->value,
@@ -84,7 +84,7 @@ class DepartmentStaffController extends Controller
             ->filter(fn ($entries) => $entries->isNotEmpty());
 
         // Active role IDs for filtering in the assign dialog
-        $activeRolesByUser = $modelRolesByUser->map(
+        $activeRolesByUser = $scopedRolesByUser->map(
             fn ($entries) => $entries->where('status', 'active')->pluck('role_id')->values(),
         );
 
@@ -96,11 +96,11 @@ class DepartmentStaffController extends Controller
             'staffProfiles' => $staffProfiles,
             'statuses' => StaffProfileStatus::options(),
             'employmentTypes' => EmploymentType::options(),
-            'modelRoleStatuses' => ModelRoleStatus::options(),
+            'scopedRoleStatuses' => ScopedRoleStatus::options(),
             'filters' => $request->only(['search', 'status', 'employment_type', 'sort', 'direction']),
             'roles' => $roles,
             'activeRolesByUser' => $activeRolesByUser,
-            'modelRolesByUser' => $modelRolesByUser,
+            'scopedRolesByUser' => $scopedRolesByUser,
         ]);
     }
 

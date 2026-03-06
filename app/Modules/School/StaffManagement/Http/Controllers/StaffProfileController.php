@@ -110,7 +110,7 @@ class StaffProfileController extends Controller
     {
         $this->authorize('view', $staff);
 
-        $staff->load(['user.departments', 'statusBy']);
+        $staff->load(['user.departments', 'statusChangedBy']);
 
         return Inertia::render('school/modules/staff-management/staff/Show', [
             'staffProfile' => $staff,

@@ -3,7 +3,7 @@
 namespace App\Modules\School\StaffManagement\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelRole;
+use App\Models\ScopedRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Models\Department;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +20,7 @@ class DepartmentStaffRoleController extends Controller
      */
     public function __invoke(Request $request, Department $department, User $user): JsonResponse
     {
-        $entries = ModelRole::where('roleable_type', $department->getMorphClass())
+        $entries = ScopedRole::where('roleable_type', $department->getMorphClass())
             ->where('roleable_id', $department->getKey())
             ->where('user_id', $user->id)
             ->get();

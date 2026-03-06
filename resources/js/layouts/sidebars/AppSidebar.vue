@@ -298,7 +298,7 @@ const isActive = (href: string) => {
                     <!-- Collapsible Group -->
                     <Collapsible :default-open="group.defaultOpen" class="group/collapsible">
                         <!-- Group Header -->
-                        <CollapsibleTrigger class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30">
+                        <CollapsibleTrigger class="text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30">
                             <div class="flex items-center space-x-2.5">
                                 <component 
                                     :is="group.icon" 

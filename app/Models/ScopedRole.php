@@ -3,16 +3,16 @@
 namespace App\Models;
 
 use App\Concerns\HasStatusTracking;
-use App\Enums\ModelRoleStatus;
+use App\Enums\ScopedRoleStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-class ModelRole extends Model
+class ScopedRole extends Model
 {
     use HasStatusTracking;
 
-    protected $table = 'model_roles';
+    protected $table = 'scoped_roles';
 
     protected $guarded = [];
 
@@ -23,7 +23,7 @@ class ModelRole extends Model
     {
         return [
             'is_active' => 'boolean',
-            'status' => ModelRoleStatus::class,
+            'status' => ScopedRoleStatus::class,
             'status_at' => 'datetime',
         ];
     }
@@ -51,7 +51,7 @@ class ModelRole extends Model
     /**
      * Filter by a specific status.
      */
-    public function scopeWithStatus($query, ModelRoleStatus $status)
+    public function scopeWithStatus($query, ScopedRoleStatus $status)
     {
         return $query->where('status', $status);
     }

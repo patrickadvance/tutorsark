@@ -46,7 +46,7 @@ class DepartmentStaffRoleController extends Controller
         // Resolve Role models from validated IDs
         $roles = Role::whereIn('id', $validated['roles'])->get()->all();
 
-        $user->assignModelRole($roles, $department);
+        $user->assignScopedRole($roles, $department);
 
         // Notify the user about their new role(s)
         $roleNames = collect($roles)->pluck('name')->join(', ');
@@ -73,7 +73,7 @@ class DepartmentStaffRoleController extends Controller
             'Staff member is not assigned to this department.'
         );
 
-        $user->syncModelRoles([], $department);
+        $user->syncScopedRoles([], $department);
 
         return redirect()->back()->with('success', 'All department roles revoked.');
     }
