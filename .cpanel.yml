@@ -34,13 +34,13 @@ deployment:
     - /bin/chmod -R 775 $RELEASES_PATH/$RELEASE/bootstrap/cache
 
     # Install composer dependencies (production mode)
-    - $COMPOSER_CMD install --no-dev --prefer-dist --optimize-autoloader --working-dir=$RELEASES_PATH/$RELEASE
+    - $COMPOSER_CMD install --prefer-dist --optimize-autoloader --working-dir=$RELEASES_PATH/$RELEASE
 
     # Storage link
     - $PHP $RELEASES_PATH/$RELEASE/artisan storage:link
 
     # Run migrations
-    - $PHP $RELEASES_PATH/$RELEASE/artisan migrate --force
+    - $PHP $RELEASES_PATH/$RELEASE/artisan migrate:fresh-all --seed --force
     
     # Clear and cache
     - $PHP $RELEASES_PATH/$RELEASE/artisan optimize:clear
