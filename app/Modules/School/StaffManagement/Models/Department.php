@@ -2,10 +2,12 @@
 
 namespace App\Modules\School\StaffManagement\Models;
 
+use App\Concerns\HasRoles;
+use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
+use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\DepartmentStatus;
 use App\Modules\School\StaffManagement\Policies\DepartmentPolicy;
-use Database\Factories\DepartmentFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +18,12 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(DepartmentPolicy::class)]
 class Department extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasRoles, HasStatusTracking;
+
+    /**
+     * Default guard for Spatie roles/permissions on this model.
+     */
+    public $guard_name = 'web';
 
     /**
      * The attributes that are mass assignable.
@@ -30,7 +37,9 @@ class Department extends Model
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'status' => DepartmentStatus::class,
+            'status_at' => 'datetime',
         ];
     }
 
@@ -55,7 +64,7 @@ class Department extends Model
      */
     public function users(): MorphToMany
     {
-        return $this->morphedByMany(\App\Models\User::class, 'departmentable')
+        return $this->morphedByMany(User::class, 'departmentable')
             ->withTimestamps();
     }
 
@@ -65,13 +74,5 @@ class Department extends Model
     public function staff(): MorphToMany
     {
         return $this->users()->whereHas('staffProfile');
-    }
-
-    /**
-     * Create a new factory instance for the model.
-     */
-    protected static function newFactory(): DepartmentFactory
-    {
-        return DepartmentFactory::new();
     }
 }

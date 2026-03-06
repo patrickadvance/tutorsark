@@ -12,6 +12,8 @@ use App\Modules\School\StaffManagement\Models\Department;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -80,6 +82,7 @@ class DepartmentController extends Controller
         return Inertia::render('school/modules/staff-management/departments/Show', [
             'department' => $department,
             'statuses' => DepartmentStatus::options(),
+            'activeRoleIds' => $department->roles->pluck('id')->values(),
         ]);
     }
 
@@ -96,15 +99,19 @@ class DepartmentController extends Controller
     }
 
     /**
-     * Remove the specified department (soft delete).
+     * Change the status of the specified department.
      */
-    public function destroy(Department $department): RedirectResponse
+    public function changeStatus(Request $request, Department $department): RedirectResponse
     {
-        $this->authorize('delete', $department);
+        $this->authorize('update', $department);
 
-        $department->delete();
+        $validated = $request->validate([
+            'status' => ['required', Rule::enum(DepartmentStatus::class)],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
 
-        return redirect()->route('school.staff-management.departments.index')
-            ->with('success', 'Department deleted successfully.');
+        $department->changeStatus($validated['status'], Auth::user(), $validated['reason'] ?? null);
+
+        return redirect()->back()->with('success', 'Department status updated successfully.');
     }
 }

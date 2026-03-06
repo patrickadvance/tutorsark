@@ -30,50 +30,52 @@
 
         <!-- Details Card -->
         <div class="grid gap-6 md:grid-cols-3">
-            <Card class="md:col-span-2">
-                <CardHeader>
-                    <CardTitle>Staff Details</CardTitle>
-                </CardHeader>
-                <CardContent class="space-y-4">
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Name</p>
-                            <p class="text-sm">{{ staffProfile.user?.name ?? '—' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Email</p>
-                            <p class="text-sm">{{ staffProfile.user?.email ?? '—' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Staff No</p>
-                            <Badge variant="outline" class="font-mono">{{ staffProfile.staff_no || '—' }}</Badge>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Employment Type</p>
-                            <Badge variant="secondary">{{ employmentLabel(staffProfile.employment_type) }}</Badge>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Status</p>
-                            <Badge :variant="statusVariant(staffProfile.status)">
-                                {{ statusLabel(staffProfile.status) }}
-                            </Badge>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Date Employed</p>
-                            <p class="text-sm">{{ staffProfile.date_employed ? new Date(staffProfile.date_employed).toLocaleDateString() : '—' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Probation Ends</p>
-                            <p class="text-sm">{{ staffProfile.probation_ends_at ? new Date(staffProfile.probation_ends_at).toLocaleDateString() : '—' }}</p>
-                        </div>
+            <div class="md:col-span-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Staff Details</CardTitle>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Name</p>
+                                <p class="text-sm">{{ staffProfile.user?.name ?? '—' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Email</p>
+                                <p class="text-sm">{{ staffProfile.user?.email ?? '—' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Staff No</p>
+                                <Badge variant="outline" class="font-mono">{{ staffProfile.staff_no || '—' }}</Badge>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Employment Type</p>
+                                <Badge variant="secondary">{{ employmentLabel(staffProfile.employment_type) }}</Badge>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Status</p>
+                                <Badge :variant="statusVariant(staffProfile.status)">
+                                    {{ statusLabel(staffProfile.status) }}
+                                </Badge>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Date Employed</p>
+                                <p class="text-sm">{{ staffProfile.date_employed ? new Date(staffProfile.date_employed).toLocaleDateString() : '—' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Probation Ends</p>
+                                <p class="text-sm">{{ staffProfile.probation_ends_at ? new Date(staffProfile.probation_ends_at).toLocaleDateString() : '—' }}</p>
+                            </div>
 
-                    </div>
-                    <div v-if="staffProfile.notes">
-                        <p class="text-sm font-medium text-muted-foreground">Notes</p>
-                        <p class="text-sm whitespace-pre-line">{{ staffProfile.notes }}</p>
-                    </div>
-                </CardContent>
-            </Card>
+                        </div>
+                        <div v-if="staffProfile.notes">
+                            <p class="text-sm font-medium text-muted-foreground">Notes</p>
+                            <p class="text-sm whitespace-pre-line">{{ staffProfile.notes }}</p>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             <!-- Sidebar -->
             <div class="space-y-6">
@@ -132,17 +134,21 @@
     />
 
     <!-- Status change dialog -->
-    <StatusChangeDialog
+    <ChangeStatusDialog
         v-model:open="statusDialogOpen"
+        :submit-url="changeStatus.url({ staff: staffProfile.uuid })"
+        :current-status="staffProfile.status"
         :statuses="statuses"
-        :staff-profile="staffProfile"
+        title="Change Staff Status"
+        :description="`Update the status for <strong>${staffProfile.user?.name ?? 'this staff member'}</strong>.`"
     />
 </template>
 
 <script setup lang="ts">
 import { index as staffIndex } from '@/routes/school/staff-management/staff';
+import { changeStatus } from '@/routes/school/staff-management/staff';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
-import StatusChangeDialog from './partials/StatusChangeDialog.vue';
+import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

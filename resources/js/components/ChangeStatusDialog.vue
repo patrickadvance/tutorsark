@@ -2,29 +2,29 @@
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
         <DialogContent class="max-w-md">
             <DialogHeader>
-                <DialogTitle>Change Staff Status</DialogTitle>
-                <DialogDescription>
-                    Update the status for <strong>{{ staffProfile?.user?.name ?? 'this staff member' }}</strong>.
+                <DialogTitle>{{ title }}</DialogTitle>
+                <DialogDescription v-if="description">
+                    <span v-html="description" />
                 </DialogDescription>
             </DialogHeader>
 
-            <form id="status-change-form" @submit.prevent="submit" class="space-y-4">
+            <form id="change-status-form" class="space-y-4" @submit.prevent="submit">
                 <!-- Current Status -->
                 <div class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
                     <span class="text-muted-foreground">Current status:</span>
-                    <Badge :variant="statusVariant(staffProfile?.status ?? '')">
+                    <Badge :variant="resolveVariant(currentStatus)">
                         {{ currentStatusLabel }}
                     </Badge>
                 </div>
 
                 <!-- New Status -->
                 <div class="space-y-2">
-                    <Label for="dialog-new-status">New Status <span class="text-destructive">*</span></Label>
+                    <Label for="change-status-select">New Status <span class="text-destructive">*</span></Label>
                     <Select
                         :model-value="form.status"
                         @update:model-value="(v) => form.status = String(v)"
                     >
-                        <SelectTrigger id="dialog-new-status" :class="{ 'border-destructive': form.errors.status }">
+                        <SelectTrigger id="change-status-select" :class="{ 'border-destructive': form.errors.status }">
                             <SelectValue placeholder="Select a status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -42,9 +42,9 @@
 
                 <!-- Reason -->
                 <div class="space-y-2">
-                    <Label for="dialog-reason">Reason</Label>
+                    <Label for="change-status-reason">Reason</Label>
                     <Textarea
-                        id="dialog-reason"
+                        id="change-status-reason"
                         v-model="form.reason"
                         placeholder="Optional reason for the status change…"
                         rows="3"
@@ -58,8 +58,8 @@
                 <Button type="button" variant="outline" @click="$emit('update:open', false)">Cancel</Button>
                 <Button
                     type="submit"
-                    form="status-change-form"
-                    :disabled="form.processing || !form.status || form.status === staffProfile?.status"
+                    form="change-status-form"
+                    :disabled="form.processing || !form.status || form.status === currentStatus"
                     :variant="isDestructiveStatus ? 'destructive' : 'default'"
                 >
                     <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
@@ -71,7 +71,6 @@
 </template>
 
 <script setup lang="ts">
-import { changeStatus } from '@/routes/school/staff-management/staff-management/staff';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -82,30 +81,35 @@ import { useForm } from '@inertiajs/vue3';
 import { Loader2 } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
 
-interface User {
-    id: number;
-    name: string;
-    email: string;
-}
-
-interface StaffProfile {
-    uuid: string;
-    status: string;
-    user?: User;
-}
-
-interface SelectOption {
+export interface StatusOption {
     value: string;
     label: string;
+    /** Badge variant for this status. Falls back to 'outline' if not provided. */
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+    /** Whether selecting this status should show a destructive submit button. */
+    destructive?: boolean;
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     open: boolean;
-    statuses: SelectOption[];
-    staffProfile?: StaffProfile;
-    /** Optionally pre-select a status when opening */
+    /** The PATCH endpoint URL to submit the status change to. */
+    submitUrl: string;
+    /** Current status value of the entity. */
+    currentStatus: string;
+    /** Available status options. */
+    statuses: StatusOption[];
+    /** Dialog title. */
+    title?: string;
+    /** Dialog description (supports HTML). */
+    description?: string;
+    /** HTTP method to use for the submission. */
+    method?: 'patch' | 'put' | 'post';
+    /** Optionally pre-select a status when opening. */
     initialStatus?: string;
-}>();
+}>(), {
+    title: 'Change Status',
+    method: 'patch',
+});
 
 const emit = defineEmits<{
     (e: 'update:open', v: boolean): void;
@@ -116,49 +120,46 @@ const form = useForm({
     reason: '',
 });
 
-// Filter out the current status from selectable options
+/** Statuses excluding the current one. */
 const availableStatuses = computed(() =>
-    props.statuses.filter(s => s.value !== props.staffProfile?.status),
+    props.statuses.filter(s => s.value !== props.currentStatus),
 );
 
+/** Human-readable label for the current status. */
 const currentStatusLabel = computed(() => {
-    const s = props.statuses.find(opt => opt.value === props.staffProfile?.status);
-    return s?.label ?? props.staffProfile?.status ?? '—';
+    const s = props.statuses.find(opt => opt.value === props.currentStatus);
+    return s?.label ?? props.currentStatus ?? '—';
 });
 
-const isDestructiveStatus = computed(() =>
-    ['terminated', 'resigned', 'suspended'].includes(form.status),
-);
+/** Whether the submit button should be destructive. */
+const isDestructiveStatus = computed(() => {
+    const selected = props.statuses.find(s => s.value === form.status);
+    return selected?.destructive ?? false;
+});
 
-const statusVariant = (status: string) => {
-    const map: Record<string, string> = {
-        active: 'default',
-        'on-leave': 'secondary',
-        suspended: 'destructive',
-        terminated: 'outline',
-        resigned: 'outline',
-    };
-    return (map[status] ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline';
+/** Resolve badge variant for a given status value. */
+const resolveVariant = (status: string) => {
+    const s = props.statuses.find(opt => opt.value === status);
+    return s?.variant ?? 'outline';
 };
 
-// Reset form when dialog opens or staffProfile changes
+/** Reset form when dialog opens. */
 watch(
-    () => [props.open, props.staffProfile],
-    () => {
-        if (props.open) {
+    () => props.open,
+    (isOpen) => {
+        if (isOpen) {
             form.reset();
             form.clearErrors();
             form.status = props.initialStatus ?? '';
             form.reason = '';
         }
     },
-    { deep: true },
 );
 
 const submit = () => {
-    if (!props.staffProfile) return;
+    if (!props.submitUrl) return;
 
-    form.patch(changeStatus.url({ staff: props.staffProfile.uuid }), {
+    form[props.method](props.submitUrl, {
         preserveScroll: true,
         onSuccess: () => emit('update:open', false),
     });

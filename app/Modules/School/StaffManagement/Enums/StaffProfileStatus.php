@@ -39,6 +39,14 @@ enum StaffProfileStatus: string
     }
 
     /**
+     * Whether this status counts as "active".
+     */
+    public function isActive(): bool
+    {
+        return ! in_array($this, [self::TERMINATED, self::RESIGNED, self::SUSPENDED]);
+    }
+
+    /**
      * Get all status values.
      */
     public static function values(): array
@@ -54,6 +62,8 @@ enum StaffProfileStatus: string
         return collect(self::cases())->map(fn ($s) => [
             'value' => $s->value,
             'label' => $s->label(),
+            'variant' => $s->badgeVariant(),
+            'destructive' => ! $s->isActive(),
         ])->all();
     }
 }

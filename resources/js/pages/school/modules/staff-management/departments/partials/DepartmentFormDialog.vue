@@ -24,7 +24,7 @@
 
                 <!-- Code -->
                 <div class="space-y-2">
-                    <Label for="dialog-code">Code (3 letters)</Label>
+                    <Label for="dialog-code">Code (3 letters) <span class="text-destructive">*</span></Label>
                     <div class="flex items-center gap-2">
                         <Input
                             id="dialog-code"
@@ -34,6 +34,7 @@
                             class="uppercase"
                             :class="{ 'border-destructive': form.errors.code }"
                             :disabled="!!department"
+                            :required="!department"
                             @input="sanitizeCode"
                         />
                         <Button
@@ -50,25 +51,6 @@
                     </div>
                     <p v-if="department" class="text-xs text-muted-foreground">Code cannot be changed after creation.</p>
                     <p v-if="form.errors.code" class="text-sm text-destructive">{{ form.errors.code }}</p>
-                </div>
-
-                <!-- Status -->
-                <div class="space-y-2">
-                    <Label for="dialog-status">Status <span class="text-destructive">*</span></Label>
-                    <Select
-                        :model-value="form.status"
-                        @update:model-value="(v) => form.status = String(v ?? 'active')"
-                    >
-                        <SelectTrigger id="dialog-status" :class="{ 'border-destructive': form.errors.status }">
-                            <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">
-                                {{ s.label }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="form.errors.status" class="text-sm text-destructive">{{ form.errors.status }}</p>
                 </div>
 
                 <!-- Description -->
@@ -101,7 +83,6 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@inertiajs/vue3';
 import { Loader2, Wand2 } from 'lucide-vue-next';
@@ -115,14 +96,8 @@ interface Department {
     status: string;
 }
 
-interface StatusOption {
-    value: string;
-    label: string;
-}
-
 const props = defineProps<{
     open: boolean;
-    statuses: StatusOption[];
     department?: Department;
 }>();
 
@@ -134,7 +109,6 @@ const form = useForm({
     name: props.department?.name ?? '',
     code: props.department?.code ?? '',
     description: props.department?.description ?? '',
-    status: props.department?.status ?? 'active',
 });
 
 // Reset / repopulate when dialog opens or department changes
@@ -147,7 +121,6 @@ watch(
             form.name = props.department?.name ?? '';
             form.code = props.department?.code ?? '';
             form.description = props.department?.description ?? '';
-            form.status = props.department?.status ?? 'active';
         }
     },
     { deep: true },

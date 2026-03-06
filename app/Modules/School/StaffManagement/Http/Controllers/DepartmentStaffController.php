@@ -2,7 +2,9 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
+use App\Enums\ModelRoleStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ModelRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
@@ -18,6 +20,9 @@ class DepartmentStaffController extends Controller
 {
     use AuthorizesRequests;
 
+    /** Sortable columns on staff_profiles. */
+    private const SORTABLE = ['staff_no', 'date_employed', 'created_at'];
+
     /**
      * Display staff members belonging to a department.
      */
@@ -26,18 +31,23 @@ class DepartmentStaffController extends Controller
         $this->authorize('view', $department);
         $this->authorize('viewAny', StaffProfile::class);
 
-        $query = StaffProfile::with(['user.departments'])
-            ->whereHas('user.departments', fn ($q) => $q->where('departments.id', $department->id));
+        $query = StaffProfile::with([
+                'user',
+                'user.modelRoleEntries' => fn ($q) => $q
+                    ->where('roleable_type', $department->getMorphClass())
+                    ->where('roleable_id', $department->getKey())
+                    ->with('role:id,name'),
+            ])
+            ->whereIn('user_id', $department->staff()->select('users.id'));
 
         // Search
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('staff_no', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('email', 'like', "%{$search}%");
-                  });
+                  ->orWhereHas('user', fn ($uq) => $uq
+                      ->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%"));
             });
         }
 
@@ -51,19 +61,46 @@ class DepartmentStaffController extends Controller
             $query->where('employment_type', $request->employment_type);
         }
 
-        // Sorting
-        $sortField = $request->get('sort', 'created_at');
-        $sortDirection = $request->get('direction', 'desc');
+        // Sorting — only allow known columns to prevent SQL injection
+        $sortField = in_array($request->get('sort'), self::SORTABLE, true)
+            ? $request->get('sort')
+            : 'created_at';
+        $sortDirection = $request->get('direction') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortField, $sortDirection);
 
         $staffProfiles = $query->paginate(15)->withQueryString();
+
+        // Extract model-scoped role data from eager-loaded relationships
+        $modelRolesByUser = $staffProfiles->getCollection()
+            ->filter(fn ($sp) => $sp->user)
+            ->mapWithKeys(fn ($sp) => [
+                $sp->user->id => $sp->user->modelRoleEntries->map(fn (ModelRole $mr) => [
+                    'id' => $mr->id,
+                    'role_id' => $mr->role_id,
+                    'status' => $mr->status->value,
+                    'role' => $mr->role ? ['id' => $mr->role->id, 'name' => $mr->role->name] : null,
+                ])->values(),
+            ])
+            ->filter(fn ($entries) => $entries->isNotEmpty());
+
+        // Active role IDs for filtering in the assign dialog
+        $activeRolesByUser = $modelRolesByUser->map(
+            fn ($entries) => $entries->where('status', 'active')->pluck('role_id')->values(),
+        );
+
+        // Only the department's own Spatie roles are assignable
+        $roles = $department->roles()->select('roles.id', 'roles.name')->orderBy('roles.name')->get();
 
         return Inertia::render('school/modules/staff-management/departments/staff/Index', [
             'department' => $department,
             'staffProfiles' => $staffProfiles,
             'statuses' => StaffProfileStatus::options(),
             'employmentTypes' => EmploymentType::options(),
+            'modelRoleStatuses' => ModelRoleStatus::options(),
             'filters' => $request->only(['search', 'status', 'employment_type', 'sort', 'direction']),
+            'roles' => $roles,
+            'activeRolesByUser' => $activeRolesByUser,
+            'modelRolesByUser' => $modelRolesByUser,
         ]);
     }
 
@@ -80,12 +117,15 @@ class DepartmentStaffController extends Controller
 
         $user = User::findOrFail($validated['user_id']);
 
-        // Ensure the user has a staff profile
         abort_unless($user->staffProfile, 422, 'User does not have a staff profile.');
 
-        $department->users()->syncWithoutDetaching([$user->id]);
+        // Prevent re-attaching if already in department
+        if ($department->users()->where('users.id', $user->id)->exists()) {
+            return redirect()->back()->with('info', 'Staff member is already in this department.');
+        }
+
+        $department->users()->attach($user->id);
 
         return redirect()->back()->with('success', 'Staff member added to department.');
     }
-
 }

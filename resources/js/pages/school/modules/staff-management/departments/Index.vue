@@ -90,19 +90,10 @@
                                     <Button variant="ghost" size="sm" title="Edit" @click="openEdit(dept)">
                                         <Edit class="h-4 w-4" />
                                     </Button>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem class="text-destructive" @click="deleteDept(dept)">
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    <Button variant="ghost" size="sm" title="Change status" @click="openStatusDialog(dept)">
+                                        <RefreshCw class="h-4 w-4" />
+                                    </Button>
+
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -130,24 +121,34 @@
     <!-- Dialog for create / edit -->
     <DepartmentFormDialog
         v-model:open="dialogOpen"
-        :statuses="statuses"
         :department="editingDept ?? undefined"
+    />
+
+    <!-- Status Change Dialog -->
+    <ChangeStatusDialog
+        v-model:open="statusDialogOpen"
+        :submit-url="changeStatus.url({ department: statusTarget?.uuid ?? '' })"
+        :current-status="statusTarget?.status ?? ''"
+        :statuses="statuses"
+        title="Change Department Status"
+        :description="`Update the status for <strong>${statusTarget?.name ?? 'this department'}</strong>.`"
     />
 </template>
 
 <script setup lang="ts">
-import { index, show, destroy } from '@/routes/school/staff-management/departments';
+import { index, show, changeStatus } from '@/routes/school/staff-management/departments';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
+import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
+import { ArrowUpDown, Edit, Eye, Plus, RefreshCw } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface Department {
@@ -228,6 +229,8 @@ const goToPage = (page: number) => {
 // ─── Dialog ───────────────────────────────────────────────────
 const dialogOpen = ref(false);
 const editingDept = ref<Department | null>(null);
+const statusDialogOpen = ref(false);
+const statusTarget = ref<Department | null>(null);
 
 const openCreate = () => {
     editingDept.value = null;
@@ -239,11 +242,9 @@ const openEdit = (dept: Department) => {
     dialogOpen.value = true;
 };
 
-// ─── Delete ───────────────────────────────────────────────────
-const deleteDept = (dept: Department) => {
-    if (confirm(`Delete "${dept.name}"? This action can be undone by an administrator.`)) {
-        router.delete(destroy.url({ department: dept.uuid }), { preserveScroll: true });
-    }
+const openStatusDialog = (dept: Department) => {
+    statusTarget.value = dept;
+    statusDialogOpen.value = true;
 };
 
 // ─── Status helpers ───────────────────────────────────────────

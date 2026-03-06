@@ -2,7 +2,6 @@
 
 namespace App\Modules\School\StaffManagement\Http\Requests;
 
-use App\Modules\School\StaffManagement\Enums\DepartmentStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,7 +29,6 @@ class UpdateDepartmentRequest extends FormRequest
             ],
             // Code cannot be changed after creation
             'description' => ['nullable', 'string', 'max:1000'],
-            'status' => ['required', 'string', Rule::in(DepartmentStatus::values())],
         ];
     }
 }

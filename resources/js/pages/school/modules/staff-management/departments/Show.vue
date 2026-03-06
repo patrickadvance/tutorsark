@@ -15,10 +15,6 @@
                     <Edit class="mr-2 h-4 w-4" />
                     Edit
                 </Button>
-                <Button variant="destructive" @click="deleteDept">
-                    <Trash2 class="mr-2 h-4 w-4" />
-                    Delete
-                </Button>
                 <Link :href="deptIndex.url()">
                     <Button variant="ghost">
                         <ArrowLeft class="mr-2 h-4 w-4" />
@@ -86,6 +82,14 @@
                     </div>
                     <Separator />
                     <div class="flex items-center justify-between">
+                        <span class="text-sm text-muted-foreground">Roles</span>
+                        <Button variant="ghost" size="sm" class="h-auto p-0 text-primary" @click="roleDialogOpen = true">
+                            <Shield class="mr-1 h-3.5 w-3.5" />
+                            {{ activeRoleIds.length }} role{{ activeRoleIds.length !== 1 ? 's' : '' }}
+                        </Button>
+                    </div>
+                    <Separator />
+                    <div class="flex items-center justify-between">
                         <span class="text-sm text-muted-foreground">Last Updated</span>
                         <span class="text-sm">{{ new Date(department.updated_at).toLocaleDateString() }}</span>
                     </div>
@@ -126,22 +130,32 @@
     <!-- Edit dialog -->
     <DepartmentFormDialog
         v-model:open="dialogOpen"
-        :statuses="statuses"
         :department="department"
+    />
+
+    <!-- Role selector dialog -->
+    <RoleSelectorDialog
+        v-model:open="roleDialogOpen"
+        :submit-url="updateDeptRoles.url({ department: department.uuid })"
+        :active-role-ids="activeRoleIds"
+        :title="`Manage Roles — ${department.name}`"
+        description="Select the roles available for assignment within this department."
     />
 </template>
 
 <script setup lang="ts">
-import { index as deptIndex, destroy } from '@/routes/school/staff-management/departments';
+import { index as deptIndex } from '@/routes/school/staff-management/departments';
+import { update as updateDeptRoles } from '@/routes/school/staff-management/departments/roles';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
+import RoleSelectorDialog from '@/components/RoleSelectorDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, ChevronRight, Edit, Trash2, Users } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Department {
@@ -164,20 +178,16 @@ interface StatusOption {
 interface Props {
     department: Department;
     statuses: StatusOption[];
+    activeRoleIds: number[];
 }
 
 const props = defineProps<Props>();
 
 const dialogOpen = ref(false);
+const roleDialogOpen = ref(false);
 
 const openEdit = () => {
     dialogOpen.value = true;
-};
-
-const deleteDept = () => {
-    if (confirm(`Delete "${props.department.name}"? This action can be undone by an administrator.`)) {
-        router.delete(destroy.url({ department: props.department.uuid }));
-    }
 };
 
 const statusVariant = (status: string) => {

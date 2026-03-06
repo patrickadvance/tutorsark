@@ -4,6 +4,7 @@ namespace App\Concerns;
 
 use App\Models\StatusChange;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,6 +17,14 @@ trait HasStatusTracking
     {
         return $this->morphMany(StatusChange::class, 'statusable')
             ->orderByDesc('changed_at');
+    }
+
+    /**
+     * The user who last changed the status.
+     */
+    public function statusChangedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'status_by');
     }
 
     /**
@@ -32,11 +41,24 @@ trait HasStatusTracking
         $userId = $changedBy?->id ?? Auth::id();
 
         // Update the model's status columns
-        $this->update([
+        $attributes = [
             'status' => $resolvedStatus,
             'status_by' => $userId,
             'status_at' => now(),
-        ]);
+        ];
+
+        // Sync is_active if the model supports it
+        if ($this->getConnection()->getSchemaBuilder()->hasColumn($this->getTable(), 'is_active')) {
+            if ($newStatus instanceof \BackedEnum) {
+                $attributes['is_active'] = method_exists($newStatus, 'isActive')
+                    ? call_user_func([$newStatus, 'isActive'])
+                    : $newStatus->value === 'active';
+            } else {
+                $attributes['is_active'] = $newStatus === 'active';
+            }
+        }
+
+        $this->update($attributes);
 
         // Record the status change
         return $this->statusChanges()->create([

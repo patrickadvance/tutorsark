@@ -33,6 +33,14 @@ enum DepartmentStatus: string
     }
 
     /**
+     * Whether this status counts as "active".
+     */
+    public function isActive(): bool
+    {
+        return ! in_array($this, [self::INACTIVE, self::ARCHIVED]);
+    }
+
+    /**
      * Get all status values.
      */
     public static function values(): array
@@ -48,6 +56,8 @@ enum DepartmentStatus: string
         return collect(self::cases())->map(fn ($s) => [
             'value' => $s->value,
             'label' => $s->label(),
+            'variant' => $s->badgeVariant(),
+            'destructive' => ! $s->isActive(),
         ])->all();
     }
 }

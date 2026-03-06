@@ -165,18 +165,22 @@
     />
 
     <!-- Status change dialog -->
-    <StatusChangeDialog
+    <ChangeStatusDialog
         v-model:open="statusDialogOpen"
+        :submit-url="changeStatus.url({ staff: statusStaff?.uuid ?? '' })"
+        :current-status="statusStaff?.status ?? ''"
         :statuses="statuses"
-        :staff-profile="statusStaff ?? undefined"
         :initial-status="statusInitial"
+        title="Change Staff Status"
+        :description="`Update the status for <strong>${statusStaff?.user?.name ?? 'this staff member'}</strong>.`"
     />
 </template>
 
 <script setup lang="ts">
 import { index, show } from '@/routes/school/staff-management/staff';
+import { changeStatus } from '@/routes/school/staff-management/staff';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
-import StatusChangeDialog from './partials/StatusChangeDialog.vue';
+import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

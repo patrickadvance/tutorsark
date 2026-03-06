@@ -19,6 +19,12 @@ return new class extends Migration
             $table->char('code', 3)->nullable()->unique();
             $table->text('description')->nullable();
             $table->string('status')->default('active');
+            $table->boolean('is_active')->default(true);
+            $table->foreignId('status_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+            $table->timestamp('status_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

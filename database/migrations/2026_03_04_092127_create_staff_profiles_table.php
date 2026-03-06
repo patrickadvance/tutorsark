@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('staff_no')->nullable(); // Unique staff number per school
             $table->string('employment_type')->default('full-time'); // full-time, part-time, contract
             
-            $table->string('status')->default('active'); // active, on-leave, suspended, terminated
+            $table->boolean('is_active')->default(true);
+            $table->string('status')->default('active'); // active, on-leave, suspended, terminated, resigned
             $table->foreignId('status_by')
             ->nullable()
             ->constrained('users')

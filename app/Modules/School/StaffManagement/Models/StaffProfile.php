@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
 use App\Modules\School\StaffManagement\Policies\StaffProfilePolicy;
-use Database\Factories\StaffProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +33,7 @@ class StaffProfile extends Model
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'status' => StaffProfileStatus::class,
             'employment_type' => EmploymentType::class,
             'status_at' => 'datetime',
@@ -62,14 +62,6 @@ class StaffProfile extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * The user who last changed this profile's status.
-     */
-    public function statusBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'status_by');
-    }
-
     // ──────────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────────
@@ -82,15 +74,4 @@ class StaffProfile extends Model
         return $query->where('status', StaffProfileStatus::ACTIVE);
     }
 
-    // ──────────────────────────────────────────────
-    // Factory
-    // ──────────────────────────────────────────────
-
-    /**
-     * Create a new factory instance for the model.
-     */
-    protected static function newFactory(): StaffProfileFactory
-    {
-        return StaffProfileFactory::new();
-    }
 }
