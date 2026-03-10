@@ -29,7 +29,7 @@ Route::apiResource('users.profiles', SchoolProfileController::class)->except(['i
 
 // User Notifications API
 require __DIR__.'/../notification.php';
-require __DIR__.'/modules/authorization-management/api.php';
-require __DIR__.'/modules/user-management/api.php';
-require __DIR__.'/modules/staff-management/api.php';
-require __DIR__.'/modules/system-settings/api.php';
+require __DIR__.'/../modules/school/authorization-management/api.php';
+require __DIR__.'/../modules/school/user-management/api.php';
+require __DIR__.'/../modules/school/staff-management/api.php';
+require __DIR__.'/../modules/school/system-settings/api.php';

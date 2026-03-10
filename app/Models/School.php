@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\HasReviews;
 use App\Concerns\HasUuids;
+use App\Modules\Universal\FormManagement\Concerns\HasForms;
 use App\Modules\School\SystemSettings\Concerns\HasWeatherReports;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -27,6 +28,7 @@ class School extends BaseTenant implements TenantWithDatabase
     MaintenanceMode, 
     SoftDeletes,
     HasFeatures,
+    HasForms,
     HasWeatherReports,
     HasReviews;
 

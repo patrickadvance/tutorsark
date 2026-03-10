@@ -54,10 +54,11 @@ class HandleInertiaRequests extends Middleware
             'school' => tenant(),
             'features' => Feature::all(),
             'flash' => [
-                'success' => $request->session()->get('success'),
-                'error'   => $request->session()->get('error'),
-                'message' => $request->session()->get('message'),
-                'status'  => $request->session()->get('status'),
+                'success'        => $request->session()->get('success'),
+                'error'          => $request->session()->get('error'),
+                'message'        => $request->session()->get('message'),
+                'status'         => $request->session()->get('status'),
+                'reference_code' => $request->session()->get('reference_code'),
             ],
         ];
     }

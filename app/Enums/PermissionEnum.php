@@ -132,6 +132,18 @@ enum PermissionEnum: string
     case EDIT_STAFF = 'staff.edit';
     case DELETE_STAFF = 'staff.delete';
 
+    // Form Management - forms.*
+    case VIEW_FORMS = 'forms.view';
+    case CREATE_FORMS = 'forms.create';
+    case EDIT_FORMS = 'forms.edit';
+    case DELETE_FORMS = 'forms.delete';
+
+    // Form Submission Management - form_submissions.*
+    case VIEW_FORM_SUBMISSIONS = 'form_submissions.view';
+    case CREATE_FORM_SUBMISSIONS = 'form_submissions.create';
+    case EDIT_FORM_SUBMISSIONS = 'form_submissions.edit';
+    case DELETE_FORM_SUBMISSIONS = 'form_submissions.delete';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -268,6 +280,18 @@ enum PermissionEnum: string
             self::EDIT_STAFF => 'Edit existing staff profiles',
             self::DELETE_STAFF => 'Delete staff profiles',
 
+            // Form Management
+            self::VIEW_FORMS => 'View forms and input types',
+            self::CREATE_FORMS => 'Create new forms and input types',
+            self::EDIT_FORMS => 'Edit existing forms, fields, and input types',
+            self::DELETE_FORMS => 'Delete forms and input types',
+
+            // Form Submission Management
+            self::VIEW_FORM_SUBMISSIONS => 'View form submissions and responses',
+            self::CREATE_FORM_SUBMISSIONS => 'Submit forms',
+            self::EDIT_FORM_SUBMISSIONS => 'Review and update submission statuses',
+            self::DELETE_FORM_SUBMISSIONS => 'Delete form submissions',
+
             // School System Settings
             self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
             self::MANAGE_WEATHER_SETTINGS => 'Configure school weather city selections',
@@ -388,6 +412,15 @@ enum PermissionEnum: string
             self::CREATE_STAFF,
             self::EDIT_STAFF,
             self::DELETE_STAFF => ModuleEnum::STAFF_MANAGEMENT,
+
+            self::VIEW_FORMS,
+            self::CREATE_FORMS,
+            self::EDIT_FORMS,
+            self::DELETE_FORMS,
+            self::VIEW_FORM_SUBMISSIONS,
+            self::CREATE_FORM_SUBMISSIONS,
+            self::EDIT_FORM_SUBMISSIONS,
+            self::DELETE_FORM_SUBMISSIONS => ModuleEnum::FORM_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,

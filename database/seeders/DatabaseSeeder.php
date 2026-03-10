@@ -35,5 +35,8 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the default city weathers
         $this->call(CityWeatherSeeder::class);
+
+        // Seeding the default input types for form management
+        $this->call(InputTypeSeeder::class);
     }
 }

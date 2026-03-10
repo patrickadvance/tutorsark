@@ -52,9 +52,10 @@ Route::post('invitations/{token}/decline', [UserInvitationController::class, 'de
     ->name('invitations.decline');
 
 require __DIR__.'/../auth.php';
-require __DIR__.'/modules/user-management/web.php';
-require __DIR__.'/modules/authorization-management/web.php';
-require __DIR__.'/modules/system-settings/web.php';
-require __DIR__.'/modules/session-management/web.php';
-require __DIR__.'/modules/class-management/web.php';
-require __DIR__.'/modules/staff-management/web.php';
+require __DIR__.'/../modules/school/user-management/web.php';
+require __DIR__.'/../modules/school/authorization-management/web.php';
+require __DIR__.'/../modules/school/system-settings/web.php';
+require __DIR__.'/../modules/school/session-management/web.php';
+require __DIR__.'/../modules/school/class-management/web.php';
+require __DIR__.'/../modules/school/staff-management/web.php';
+require __DIR__.'/../modules/universal/form-management/web.php';

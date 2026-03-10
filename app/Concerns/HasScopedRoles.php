@@ -230,6 +230,14 @@ trait HasScopedRoles
     }
 
     /**
+     * Alias for hasScopedPermission.
+     */
+    public function hasPermissionFor(string $permission, Model $model): bool
+    {
+        return $this->hasScopedPermission($permission, $model);
+    }
+
+    /**
      * Get all model instances (of a given class) where this user holds an active role.
      *
      * Usage: $user->getModelsWithScopedRole('hod', Department::class)
