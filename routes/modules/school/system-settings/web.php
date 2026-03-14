@@ -1,15 +1,24 @@
 <?php
 
+use App\Modules\School\SystemSettings\Http\Controllers\SchoolConfigurationController;
 use App\Modules\School\SystemSettings\Http\Controllers\WeatherController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-Route::middleware(['auth', EnsureFeaturesAreActive::using('weather-settings')])
+Route::middleware('auth')
     ->prefix('system-settings')
     ->name('system-settings.')
     ->group(function () {
 
-        Route::prefix('weather')
+        Route::resource('configurations', SchoolConfigurationController::class)
+            ->only(['index', 'store'])
+            ->middleware([
+                'index'  => 'permission:school-configuration.view',
+                'store'  => 'permission:school-configuration.manage',
+            ]);
+
+        Route::middleware(EnsureFeaturesAreActive::using('weather-settings'))
+            ->prefix('weather')
             ->name('weather.')
             ->group(function () {
 

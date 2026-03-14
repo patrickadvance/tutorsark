@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Universal\FormManagement\Enums;
+namespace App\Enums;
 
 enum InputTypeEnum: string
 {

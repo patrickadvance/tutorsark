@@ -251,6 +251,11 @@ const navGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             {
+                title: 'Configurations',
+                href: '/system-settings/configurations',
+                icon: Settings,
+            },
+            {
                 title: 'Weather',
                 href: '/system-settings/weather',
                 icon: Cloud,

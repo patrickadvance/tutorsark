@@ -73,6 +73,8 @@ enum PermissionEnum: string
     case MANAGE_FEE_STRUCTURE = 'finances.fees';
 
     // School System Settings - system-settings.*
+    case VIEW_SCHOOL_CONFIGURATION = 'school-configuration.view';
+    case MANAGE_SCHOOL_CONFIGURATION = 'school-configuration.manage';
     case VIEW_WEATHER_SETTINGS = 'weather.view';
     case MANAGE_WEATHER_SETTINGS = 'weather.manage';
 
@@ -293,6 +295,8 @@ enum PermissionEnum: string
             self::DELETE_FORM_SUBMISSIONS => 'Delete form submissions',
 
             // School System Settings
+            self::VIEW_SCHOOL_CONFIGURATION => 'View school configuration settings',
+            self::MANAGE_SCHOOL_CONFIGURATION => 'Update school configuration settings',
             self::VIEW_WEATHER_SETTINGS => 'View and browse available weather cities',
             self::MANAGE_WEATHER_SETTINGS => 'Configure school weather city selections',
 
@@ -369,6 +373,8 @@ enum PermissionEnum: string
             self::VIEW_FINANCIAL_REPORTS,
             self::MANAGE_FEE_STRUCTURE => ModuleEnum::FINANCIAL_MANAGEMENT,
 
+            self::VIEW_SCHOOL_CONFIGURATION,
+            self::MANAGE_SCHOOL_CONFIGURATION,
             self::VIEW_WEATHER_SETTINGS,
             self::MANAGE_WEATHER_SETTINGS => ModuleEnum::SCHOOL_SYSTEM_SETTINGS,
 

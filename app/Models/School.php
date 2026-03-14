@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasConfigurations;
 use App\Concerns\HasReviews;
 use App\Concerns\HasUuids;
 use App\Modules\Universal\FormManagement\Concerns\HasForms;
@@ -27,6 +28,7 @@ class School extends BaseTenant implements TenantWithDatabase
     HasUuids, 
     MaintenanceMode, 
     SoftDeletes,
+    HasConfigurations,
     HasFeatures,
     HasForms,
     HasWeatherReports,

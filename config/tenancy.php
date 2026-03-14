@@ -31,7 +31,7 @@ return [
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
 
         // Your custom bootstrappers
-        App\Bootstrappers\CustomTenancyBootstrapper::class,
+        App\Bootstrappers\SchoolConfigurationBootstrapper::class,
     ],
 
     /**

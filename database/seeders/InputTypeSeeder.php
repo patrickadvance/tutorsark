@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Universal\FormManagement\Enums\InputTypeEnum;
+use App\Enums\InputTypeEnum;
 use App\Modules\Universal\FormManagement\Models\InputType;
 use Illuminate\Database\Seeder;
 
