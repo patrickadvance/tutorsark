@@ -1,0 +1,1 @@
+import{a0 as r}from"./index-D8akpvwn.js";import{d as s,m as t,u as n,E as p,G as i,w as l,z as c,o as m}from"./app-Oq5SyQKM.js";const _=s({__name:"DialogTrigger",props:{asChild:{type:Boolean},as:{}},setup(a){const e=a;return(o,u)=>(m(),t(n(r),p(i(e)),{default:l(()=>[c(o.$slots,"default")]),_:3},16))}});export{_};
