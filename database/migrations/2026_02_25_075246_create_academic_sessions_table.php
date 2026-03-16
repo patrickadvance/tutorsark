@@ -18,9 +18,17 @@ return new class extends Migration
             $table->string('name');
             $table->string('description')->nullable();
             $table->string('status')->default('draft');
+            $table->string('code', 20)->nullable();
+            $table->unsignedSmallInteger('year')->default(now()->year);
+            $table->char('batch', 1)->nullable();
+
             $table->unsignedTinyInteger('max_terms')->default(3);
             $table->timestamps();
             $table->softDeletes();
+            $table->unique(
+                ['school_id', 'year', 'batch'],
+                'academic_sessions_school_year_batch_unique'
+            );
         });
     }
 

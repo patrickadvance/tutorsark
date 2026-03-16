@@ -13,7 +13,7 @@ return [
     */
     'default_theme' => env('SCHOOL_DEFAULT_THEME', 'light'), // Default theme
     'max_students_per_class' => env('SCHOOL_MAX_STUDENTS_PER_CLASS', 30), // Maximum number of students allowed in a class
-    'multiple_academic_sessions' => env('SCHOOL_MULTIPLE_ACADEMIC_SESSIONS', false), // Whether the school runs multiple academic sessions per year
+    'multiple_academic_sessions' => env('SCHOOL_MULTIPLE_ACADEMIC_SESSIONS', false), // Allow multiple academic sessions per year
     'enable_notifications' => env('SCHOOL_ENABLE_NOTIFICATIONS', true), // Enable or disable notifications
     'notification_channels' => [ 'email', 'sms', 'push'], // Available notification channels
     'social_media_links' => [

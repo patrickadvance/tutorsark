@@ -12,6 +12,7 @@ class TermObserver
     public function created(Term $term): void
     {
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncCode();
         $term->session->syncStatus();
     }
 
@@ -21,6 +22,7 @@ class TermObserver
     public function updated(Term $term): void
     {
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncCode();
         $term->session->syncStatus();
     }
 
@@ -30,6 +32,7 @@ class TermObserver
     public function deleted(Term $term): void
     {
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncCode();
         $term->session->syncStatus();
     }
 
@@ -39,6 +42,7 @@ class TermObserver
     public function restored(Term $term): void
     {
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncCode();
         $term->session->syncStatus();
     }
 
@@ -48,6 +52,7 @@ class TermObserver
     public function forceDeleted(Term $term): void
     {
         Term::reorderWithinSession($term->academic_session_id);
+        $term->session->syncCode();
         $term->session->syncStatus();
     }
 }

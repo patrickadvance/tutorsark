@@ -29,10 +29,11 @@ class AcademicSession extends Model
      * @var array
      */
     protected $casts = [
-        'status'     => TermStatus::class,
-        'max_terms'  => 'integer',
-        'created_at' => 'datetime:Y-m-d H:i:s',
-        'updated_at' => 'datetime:Y-m-d H:i:s',
+        'year'         => 'integer',
+        'status'       => TermStatus::class,
+        'max_terms'    => 'integer',
+        'created_at'   => 'datetime:Y-m-d H:i:s',
+        'updated_at'   => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
@@ -111,6 +112,35 @@ class AcademicSession extends Model
                 ])
             );
         }
+    }
+
+    /**
+     * Recalculate and persist this session's code from its year and mode.
+     * Can be called immediately after creation — no terms required.
+     */
+    public function syncCode(): void
+    {
+        $newCode = $this->generateCode();
+
+        if ($this->code !== $newCode) {
+            $this->withoutTimestamps(
+                fn () => $this->updateQuietly(['code' => $newCode])
+            );
+        }
+    }
+
+    /**
+     * Derive the session code.
+     * - Without batch (single-session schools): YYYY/(YYYY+1)  e.g. 2026/2027
+     * - With batch (multiple-session schools):  YYYY/Batch    e.g. 2026/A
+     */
+    private function generateCode(): string
+    {
+        if ($this->batch) {
+            return $this->year . '/' . $this->batch;
+        }
+
+        return $this->year . '/' . ($this->year + 1);
     }
 
     /**

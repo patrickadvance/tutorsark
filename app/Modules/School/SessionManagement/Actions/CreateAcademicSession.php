@@ -8,6 +8,9 @@ class CreateAcademicSession
 {
     public function handle(array $data): AcademicSession
     {
-        return AcademicSession::create($data);
+        $session = AcademicSession::create($data);
+        $session->syncCode();
+
+        return $session->fresh();
     }
 }

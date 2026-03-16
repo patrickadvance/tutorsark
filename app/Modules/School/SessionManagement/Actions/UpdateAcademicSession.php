@@ -10,6 +10,8 @@ class UpdateAcademicSession
     {
         $session->update($data);
 
+        $session->syncCode();
+
         return $session->fresh();
     }
 }

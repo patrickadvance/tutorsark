@@ -45,6 +45,7 @@
                                 </Button>
                             </TableHead>
                             <TableHead>Description</TableHead>
+                            <TableHead>Code</TableHead>
                             <TableHead>Terms</TableHead>
                             <TableHead>Start Date</TableHead>
                             <TableHead>End Date</TableHead>
@@ -60,7 +61,7 @@
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="sessions.data.length === 0">
-                            <TableCell colspan="8" class="py-10 text-center text-muted-foreground">
+                            <TableCell colspan="9" class="py-10 text-center text-muted-foreground">
                                 No academic sessions found.
                             </TableCell>
                         </TableRow>
@@ -68,6 +69,10 @@
                             <TableCell class="font-medium">{{ session.name }}</TableCell>
                             <TableCell class="max-w-[200px] truncate text-muted-foreground">
                                 {{ session.description || '—' }}
+                            </TableCell>
+                            <TableCell>
+                                <Badge v-if="session.code" variant="outline" class="font-mono text-xs">{{ session.code }}</Badge>
+                                <span v-else class="text-muted-foreground">—</span>
                             </TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ session.terms_count }} term{{ session.terms_count !== 1 ? 's' : '' }}</Badge>
@@ -157,6 +162,7 @@ interface AcademicSession {
     uuid: string;
     name: string;
     description?: string;
+    code?: string;
     status: string;
     start_date?: string;
     end_date?: string;

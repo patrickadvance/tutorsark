@@ -22,10 +22,17 @@
                 <CardHeader>
                     <CardTitle>Session Details</CardTitle>
                     <CardDescription>
-                        Session dates are computed automatically from the start and end dates of its terms.
+                        The session code is derived from the start year,
+                        e.g. <span class="font-mono font-medium text-foreground">2026/2027</span>.
+                        <template v-if="multiple_academic_sessions">
+                            With multiple sessions enabled, a batch letter is appended:
+                            <span class="font-mono font-medium text-foreground">2026/A</span>,
+                            <span class="font-mono font-medium text-foreground">2026/B</span>, etc.
+                        </template>
                     </CardDescription>
                 </CardHeader>
                 <CardContent class="space-y-6">
+
                     <!-- Name -->
                     <div class="space-y-2">
                         <Label for="name">Name <span class="text-destructive">*</span></Label>
@@ -33,7 +40,7 @@
                             id="name"
                             v-model="form.name"
                             type="text"
-                            placeholder="e.g. 2024/2025 Academic Session"
+                            placeholder="e.g. 2026 Full-Time Cohort A"
                             :class="{ 'border-destructive': form.errors.name }"
                             required
                         />
@@ -46,11 +53,60 @@
                         <Textarea
                             id="description"
                             v-model="form.description"
-                            placeholder="Optional notes about this session..."
+                            placeholder="Optional notes about this session…"
                             rows="3"
                             :class="{ 'border-destructive': form.errors.description }"
                         />
                         <p v-if="form.errors.description" class="text-sm text-destructive">{{ form.errors.description }}</p>
+                    </div>
+
+                    <!-- Year + Batch -->
+                    <div :class="multiple_academic_sessions ? 'grid grid-cols-2 gap-4' : ''">
+                        <!-- Year -->
+                        <div class="space-y-2">
+                            <Label for="year">Academic Year <span class="text-destructive">*</span></Label>
+                            <template v-if="session">
+                                <div class="border-input bg-muted/50 flex h-9 items-center rounded-md border px-3 text-sm">
+                                    {{ session.year }}
+                                </div>
+                                <p class="text-muted-foreground text-xs">Cannot be changed.</p>
+                            </template>
+                            <template v-else>
+                                <Input
+                                    id="year"
+                                    v-model.number="form.year"
+                                    type="number"
+                                    min="2000"
+                                    max="2100"
+                                    :class="{ 'border-destructive': form.errors.year }"
+                                    required
+                                />
+                                <p v-if="form.errors.year" class="text-sm text-destructive">{{ form.errors.year }}</p>
+                            </template>
+                        </div>
+
+                        <!-- Batch (only when multiple sessions are allowed) -->
+                        <div v-if="multiple_academic_sessions" class="space-y-2">
+                            <Label for="batch">Batch <span class="text-destructive">*</span></Label>
+                            <Input
+                                id="batch"
+                                v-model="form.batch"
+                                type="text"
+                                maxlength="1"
+                                placeholder="A"
+                                class="uppercase"
+                                :class="{ 'border-destructive': form.errors.batch }"
+                                @input="form.batch = (form.batch as string).toUpperCase().replace(/[^A-Z]/g, '')"
+                                required
+                            />
+                            <p v-if="form.errors.batch" class="text-sm text-destructive">{{ form.errors.batch }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Code preview -->
+                    <div class="bg-muted/50 rounded-lg border px-4 py-3">
+                        <p class="text-muted-foreground mb-1 text-xs font-medium uppercase tracking-wide">Session code preview</p>
+                        <span class="font-mono text-lg font-semibold tracking-widest">{{ codePreview }}</span>
                     </div>
 
                     <!-- Max Terms -->
@@ -68,6 +124,7 @@
                         <p class="text-xs text-muted-foreground">How many terms are allowed in this session (1–10).</p>
                         <p v-if="form.errors.max_terms" class="text-sm text-destructive">{{ form.errors.max_terms }}</p>
                     </div>
+
                 </CardContent>
             </Card>
 
@@ -86,6 +143,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { index, store, update } from '@/routes/school/session-management/sessions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,20 +158,33 @@ interface AcademicSession {
     uuid: string;
     name: string;
     description?: string;
+    year: number;
+    batch?: string;
+    code: string;
     status: string;
     max_terms: number;
 }
 
 interface Props {
     session?: AcademicSession;
+    multiple_academic_sessions: boolean;
 }
 
 const props = defineProps<Props>();
 
 const form = useForm({
-    name: props.session?.name || '',
-    description: props.session?.description || '',
-    max_terms: props.session?.max_terms ?? 3,
+    name:        props.session?.name ?? '',
+    description: props.session?.description ?? '',
+    year:        props.session?.year ?? new Date().getFullYear(),
+    batch:       props.session?.batch ?? 'A',
+    max_terms:   props.session?.max_terms ?? 3,
+});
+
+const codePreview = computed(() => {
+    if (props.multiple_academic_sessions) {
+        return `${form.year} / ${form.batch || '?'}`;
+    }
+    return `${form.year} / ${Number(form.year) + 1}`;
 });
 
 const submit = () => {

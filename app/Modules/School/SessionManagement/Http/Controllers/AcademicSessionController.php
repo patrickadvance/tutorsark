@@ -53,7 +53,9 @@ class AcademicSessionController extends Controller
     {
         $this->authorize('create', AcademicSession::class);
 
-        return Inertia::render('school/modules/session-management/sessions/Form');
+        return Inertia::render('school/modules/session-management/sessions/Form', [
+            'multiple_academic_sessions' => (bool) config('school.multiple_academic_sessions', false),
+        ]);
     }
 
     public function store(AcademicSessionRequest $request, CreateAcademicSession $action): RedirectResponse
@@ -75,7 +77,7 @@ class AcademicSessionController extends Controller
 
         return Inertia::render('school/modules/session-management/sessions/Show', [
             'session' => array_merge(
-                $session->only(['id', 'uuid', 'name', 'description', 'status', 'max_terms']),
+                $session->only(['id', 'uuid', 'name', 'code', 'description', 'status', 'max_terms']),
                 [
                     'start_date'             => $session->start_date,
                     'end_date'               => $session->end_date,
@@ -91,7 +93,8 @@ class AcademicSessionController extends Controller
         $this->authorize('update', $session);
 
         return Inertia::render('school/modules/session-management/sessions/Form', [
-            'session' => $session,
+            'session'                    => $session,
+            'multiple_academic_sessions' => (bool) config('school.multiple_academic_sessions', false),
         ]);
     }
 

@@ -108,8 +108,8 @@ class SchoolConfigurationSchema
                     ->order(2),
 
                 ConfigurationField::make('school.multiple_academic_sessions')
-                    ->label('Multiple Academic Sessions per Year')
-                    ->description('Enable if the school runs more than one academic session per calendar year (e.g. two semesters or three terms).')
+                    ->label('Allow Multiple Academic Sessions per Year')
+                    ->description('When enabled, multiple sessions can run in the same year using batch letters (A, B, C…).')
                     ->type(InputTypeEnum::CHECKBOX)
                     ->default(config('school.multiple_academic_sessions'))
                     ->rules(['boolean'])

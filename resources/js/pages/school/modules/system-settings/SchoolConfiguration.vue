@@ -142,13 +142,22 @@ const sectionIconMap: Record<string, unknown> = {
                                     <p v-if="form.errors['school.max_students_per_class']" class="text-destructive text-xs">{{ form.errors['school.max_students_per_class'] }}</p>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between rounded-lg border p-4">
-                                <div class="space-y-0.5">
-                                    <Label>Multiple Academic Sessions per Year</Label>
-                                    <p class="text-muted-foreground text-sm">Enable if the school runs more than one academic session per calendar year.</p>
+
+                            <Separator />
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-sm">Multiple Academic Sessions per Year</p>
+                                    <p class="text-muted-foreground text-xs">
+                                        When enabled, multiple sessions can run in the same year using batch letters
+                                        (e.g. <span class="font-mono">2026/A</span>, <span class="font-mono">2026/B</span>).
+                                        When disabled, each year has one session coded as
+                                        <span class="font-mono">2026/2027</span>.
+                                    </p>
                                 </div>
                                 <Switch v-model:model-value="form.school.multiple_academic_sessions as boolean" />
                             </div>
+                            <p v-if="form.errors['school.multiple_academic_sessions']" class="text-destructive text-xs">{{ form.errors['school.multiple_academic_sessions'] }}</p>
                         </CardContent>
                     </Card>
                 </TabsContent>
