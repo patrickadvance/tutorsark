@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('first_name')->nullable();
+            $table->string('last_name')->nullable();
+            $table->string('other_names')->nullable();
             $table->string('bio')->nullable();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();

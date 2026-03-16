@@ -5,9 +5,9 @@ import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { type BreadcrumbItem } from '@/types';
 
-import AppLayout from '@/layouts/AppLayout.vue';
+import AppLayout from '@/layouts/SchoolLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
-import { edit } from '@/routes/appearance';
+import { edit } from '@/routes/school/appearance';
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {

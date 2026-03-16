@@ -20,6 +20,9 @@ class Profile extends Model
      */
     protected $fillable = [
         'user_id',
+        'first_name',
+        'last_name',
+        'other_names',
         'bio',
         'phone',
         'address',
@@ -31,6 +34,11 @@ class Profile extends Model
         'avatar',
     ];
 
+
+    protected $casts = [
+        'date_of_birth' => 'date:Y-m-d',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -39,7 +47,7 @@ class Profile extends Model
     protected function casts(): array
     {
         return [
-            'date_of_birth' => 'date',
+            'date_of_birth' => 'date:Y-m-d',
         ];
     }
 

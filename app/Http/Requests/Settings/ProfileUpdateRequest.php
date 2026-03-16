@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -16,15 +14,18 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            'name'         => ['required', 'string', 'max:255'],
+            'first_name'   => ['nullable', 'string', 'max:255'],
+            'last_name'    => ['nullable', 'string', 'max:255'],
+            'other_names'  => ['nullable', 'string', 'max:255'],
+            'bio'          => ['nullable', 'string', 'max:1000'],
+            'phone'        => ['nullable', 'string', 'max:50'],
+            'address'      => ['nullable', 'string', 'max:255'],
+            'city'         => ['nullable', 'string', 'max:100'],
+            'state'        => ['nullable', 'string', 'max:100'],
+            'country'      => ['nullable', 'string', 'max:100'],
+            'postal_code'  => ['nullable', 'string', 'max:20'],
+            'date_of_birth'=> ['nullable', 'date'],
         ];
     }
 }

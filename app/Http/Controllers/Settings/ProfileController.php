@@ -21,6 +21,7 @@ class ProfileController extends Controller
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'profile' => $request->user()->load('profile')->profile,
         ]);
     }
 
@@ -29,15 +30,26 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
+        // Update the user's display name
+        $request->user()->fill(['name' => $validated['name']]);
         $request->user()->save();
 
-        return to_route('profile.edit');
+        // Upsert the extended profile
+        $profileFields = array_filter(
+            array_intersect_key($validated, array_flip([
+                'first_name', 'last_name', 'other_names',
+                'bio', 'phone', 'address', 'city', 'state',
+                'country', 'postal_code', 'date_of_birth',
+            ])),
+            fn ($v) => $v !== null,
+        );
+
+        $request->user()->profile()
+            ->updateOrCreate(['user_id' => $request->user()->id], $profileFields);
+
+        return back();
     }
 
     /**

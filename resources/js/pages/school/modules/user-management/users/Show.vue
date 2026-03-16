@@ -85,8 +85,7 @@
                     </CardContent>
                 </Card>
 
-                <!-- Profile Information -->
-                <ProfileCard :profile="user.profile" :user-id="user.id" />
+                <!-- No ProfileCard here -->
             </div>
 
             <!-- Roles & Permissions -->
@@ -157,7 +156,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import ProfileCard from '@/components/school/ProfileCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowLeft, Edit, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
