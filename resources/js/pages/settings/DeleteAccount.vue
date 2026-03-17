@@ -35,7 +35,7 @@ const passwordInput = useTemplateRef('passwordInput');
         <Head title="Account settings" />
 
         <SettingsLayout>
-            <div class="space-y-6">
+            <div class="space-y-6 max-w-xl">
                 <HeadingSmall
                     title="Delete account"
                     description="Delete your account and all of its resources"

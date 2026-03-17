@@ -20,6 +20,7 @@ enum ModuleEnum: string
     case FORM_MANAGEMENT = 'form-management';
     case SYSTEM_ADMINISTRATION = 'system-administration';
     case REPORTING = 'reporting';
+    case DEVELOPER_ACCESS = 'developer-access';
 
     /**
      * Get the display label for the module.
@@ -42,6 +43,7 @@ enum ModuleEnum: string
             self::FORM_MANAGEMENT => 'Form Management',
             self::SYSTEM_ADMINISTRATION => 'System Administration',
             self::REPORTING => 'Reporting',
+            self::DEVELOPER_ACCESS => 'Developer Access',
         };
     }
 
@@ -66,6 +68,7 @@ enum ModuleEnum: string
             self::FORM_MANAGEMENT => 'Custom form builder, submissions, and response management',
             self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
             self::REPORTING => 'Reports and analytics',
+            self::DEVELOPER_ACCESS => 'OAuth applications, personal access tokens, and API integrations',
         };
     }
 

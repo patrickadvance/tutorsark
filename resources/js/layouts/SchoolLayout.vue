@@ -11,7 +11,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { useFlashToasts } from '@/composables/useFlashToasts';
 import SchoolHeader from '@/layouts/headers/SchoolHeader.vue';
 import AppScrollBar from '@/layouts/scrollbars/AppScrollBar.vue';
-import AppSidebar from '@/layouts/sidebars/AppSidebar.vue';
+import SchoolSidebar from '@/layouts/sidebars/SchoolSidebar.vue';
 import type { BreadcrumbItemType } from '@/types';
 import 'vue-sonner/style.css'; // vue-sonner v2 requires this import
 
@@ -99,7 +99,7 @@ useFlashToasts();
                 v-if="sidebarOpen"
                 class="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto bg-card shadow-2xl"
             >
-                <AppSidebar @toggle-sidebar="toggleSidebar" />
+                <SchoolSidebar @toggle-sidebar="toggleSidebar" />
             </aside>
 
             <!-- Mobile Overlay -->
@@ -154,7 +154,7 @@ useFlashToasts();
                 class="bg-card border-r"
             >
                 <div class="sticky top-0 h-screen overflow-y-auto">
-                    <AppSidebar @toggle-sidebar="toggleSidebar" />
+                    <SchoolSidebar @toggle-sidebar="toggleSidebar" />
                 </div>
             </ResizablePanel>
 

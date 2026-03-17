@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import SchoolMenuContent from '@/layouts/components/SchoolMenuContent.vue';
 import { useInitials } from '@/composables/useInitials';
 import type { BreadcrumbItem, User } from '@/types';
@@ -123,6 +124,9 @@ const handleSearchBlur = () => {
                     <Menu class="h-4 w-4" />
                     <span class="sr-only">Toggle sidebar</span>
                 </Button>
+
+                <!-- Breadcrumbs -->
+                <Breadcrumbs v-if="breadcrumbs.length" :breadcrumbs="breadcrumbs" />
             </div>
 
             <!-- Center Section: Search -->

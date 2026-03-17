@@ -69,7 +69,7 @@ const submit = () => {
         <Head title="Profile settings" />
 
         <SettingsLayout>
-            <form @submit.prevent="submit" class="flex flex-col space-y-6">
+            <form @submit.prevent="submit" class="flex flex-col space-y-6 max-w-xl">
 
                 <!-- Account info -->
                 <HeadingSmall

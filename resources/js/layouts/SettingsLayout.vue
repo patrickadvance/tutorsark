@@ -8,6 +8,7 @@ import { edit as editAppearance } from '@/routes/school/appearance';
 import { edit as editProfile } from '@/routes/school/profile';
 import { show } from '@/routes/school/two-factor';
 import { edit as editPassword } from '@/routes/school/user-password';
+import { index as developerIndex } from '@/routes/school/settings/developer';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 
@@ -31,6 +32,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Account',
         href: showAccount(),
+    },
+    {
+        title: 'Developer Access',
+        href: developerIndex.url(),
     },
 ];
 
@@ -67,8 +72,8 @@ const currentPath = typeof window !== 'undefined' ? window.location.pathname : '
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="flex-1">
+                <section class="space-y-12">
                     <slot />
                 </section>
             </div>

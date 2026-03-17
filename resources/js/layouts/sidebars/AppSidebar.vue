@@ -5,39 +5,12 @@ import { Button } from '@/components/ui/button';
 import {
     BookOpen,
     LayoutGrid,
-    Users,
-    Shield,
-    Key,
-    FileText,
-    School,
-    GraduationCap,
-    BookOpenCheck,
-    Calculator,
-    DollarSign,
-    BarChart3,
     ChevronRight,
-    Globe,
-    KeyRound,
     UserCheck,
-    // UserLock,
-    Cloud,
     Menu,
     Home,
-    Mail,
-    UsersRound,
-    Settings,
-    CreditCard,
-    TrendingUp,
-    FileSpreadsheet,
-    // Award,
-    Building2,
-    Zap,
     Github,
     ExternalLink,
-    CalendarDays,
-    CalendarRange,
-    UserLock,
-    ShieldUser,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -76,189 +49,14 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'Authorization Management',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Permissions',
-                href: '/authorization-management/permissions',
-                icon: Key,
-            },
-            {
-                title: 'Roles',
-                href: '/authorization-management/roles',
-                icon: Shield,
-            },
-        ]
-    },
-    {
-        title: 'Staff Management',
-        icon: UserCheck,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Departments',
-                href: '/staff-management/departments',
-                icon: Building2,
-            },
-            {
-                title: 'Staff Profiles',
-                href: '/staff-management/staff',
-                icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Student Management',
-        icon: UserLock,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Students',
-                href: '/student-management/students',
-                icon: GraduationCap,
-            },
-            {
-                title: 'Guardians',
-                href: '/student-management/guardians',
-                icon: ShieldUser,
-            },
-        ]
-    },
-    {
-        title: 'User Management',
-        icon: UsersRound,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Invitations',
-                href: '/user-management/user-invitations',
-                icon: Mail,
-            },
-            {
-                title: 'Users',
-                href: '/user-management/users',
-                icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Session Management',
-        icon: CalendarDays,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Academic Sessions',
-                href: '/session-management/sessions',
-                icon: CalendarRange,
-            },
-        ]
-    },
-    {
-        title: 'Class Management',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Divisions',
-                href: '/class-management/divisions',
-                icon: LayoutGrid,
-            },
-            {
-                title: 'Classes',
-                href: '/class-management/school-classes',
-                icon: BookOpenCheck,
-            },
-            {
-                title: 'Class Rooms',
-                href: '/class-management/class-rooms',
-                icon: School,
-            },
-        ]
-    },
-    {
         title: 'Developer Access',
-        icon: Zap,
+        icon: Github,
         defaultOpen: true,
         items: [
             {
-                title: 'OAuth Applications',
-                href: '/developer-access/oauth-clients',
-                icon: Globe,
-            },
-            {
-                title: 'Personal Access Tokens',
-                href: '/developer-access/personal-access-tokens',
-                icon: KeyRound,
-            },
-            {
-                title: 'Authorized Applications',
-                href: '/developer-access/authorized-clients',
+                title: 'Applications',
+                href: '/admin/developer-access-applications',
                 icon: UserCheck,
-            },
-        ]
-    },
-    {
-        title: 'Form Management',
-        icon: FileSpreadsheet,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Forms',
-                href: '/form-management/forms',
-                icon: FileText,
-            },
-        ]
-    },
-    {
-        title: 'Financial Management',
-        icon: CreditCard,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Payments',
-                href: '/admin/payments',
-                icon: DollarSign,
-            },
-            {
-                title: 'Fee Structure',
-                href: '/admin/fee-structure',
-                icon: Calculator,
-            },
-        ]
-    },
-    {
-        title: 'Reports & Analytics',
-        icon: TrendingUp,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Reports',
-                href: '/admin/reports',
-                icon: BarChart3,
-            },
-            {
-                title: 'Analytics',
-                href: '/admin/analytics',
-                icon: TrendingUp,
-            },
-        ]
-    },
-    {
-        title: 'System Settings',
-        icon: Settings,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Configurations',
-                href: '/system-settings/configurations',
-                icon: Settings,
-            },
-            {
-                title: 'Weather',
-                href: '/system-settings/weather',
-                icon: Cloud,
             },
         ]
     },

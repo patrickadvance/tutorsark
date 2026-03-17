@@ -157,6 +157,11 @@ enum PermissionEnum: string
     case CREATE_REPORTS = 'reports.create';
     case EXPORT_REPORTS = 'reports.export';
 
+    // Developer Access Management - developer-access.*
+    case MANAGE_DEVELOPER_ACCESS = 'developer-access.manage';
+    case GRANT_DEVELOPER_ACCESS = 'developer-access.grant';
+    case REVOKE_DEVELOPER_ACCESS = 'developer-access.revoke';
+
     /**
      * Get the permission description.
      */
@@ -310,6 +315,11 @@ enum PermissionEnum: string
             self::VIEW_REPORTS => 'View system reports',
             self::CREATE_REPORTS => 'Create custom reports',
             self::EXPORT_REPORTS => 'Export reports to various formats',
+
+            // Developer Access Management
+            self::MANAGE_DEVELOPER_ACCESS => 'View and manage developer access configurations',
+            self::GRANT_DEVELOPER_ACCESS => 'Grant developer access to users',
+            self::REVOKE_DEVELOPER_ACCESS => 'Revoke developer access from users',
         };
     }
 
@@ -436,6 +446,10 @@ enum PermissionEnum: string
             self::VIEW_REPORTS,
             self::CREATE_REPORTS,
             self::EXPORT_REPORTS => ModuleEnum::REPORTING,
+
+            self::MANAGE_DEVELOPER_ACCESS,
+            self::GRANT_DEVELOPER_ACCESS,
+            self::REVOKE_DEVELOPER_ACCESS => ModuleEnum::DEVELOPER_ACCESS,
         };
     }
 

@@ -3,6 +3,7 @@
 use App\Http\Middleware\AfterMiddleware;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\BeforeMiddleware;
+use App\Http\Middleware\EnsureDeveloperAccess;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForFortify;
@@ -113,6 +114,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'after' => AfterMiddleware::class,
             'before' => BeforeMiddleware::class,
             'set_default_locale' => SetDefaultLocaleForUrls::class,
+            'developer-access' => EnsureDeveloperAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

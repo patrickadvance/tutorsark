@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\URL;
@@ -134,6 +135,14 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     public function staffProfile(): HasOne
     {
         return $this->hasOne(StaffProfile::class);
+    }
+
+    /**
+     * Get the OAuth client applications owned by the user.
+     */
+    public function oauthApps(): MorphMany
+    {
+        return $this->morphMany(\App\Models\Auth\Passport\Client::class, 'owner');
     }
 
     /**
