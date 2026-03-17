@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container title="Roles Management" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Roles Management" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Roles Management</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Roles Management</h2>
                 <p class="text-muted-foreground">Manage user roles and their permissions</p>
             </div>
             <Link :href="create.url()">
@@ -13,12 +13,12 @@
             </Link>
         </div>
 
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search roles..." class="max-w-sm" @input="search" />
-            </div>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search roles..." class="col-span-2 w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.permissions_filter" @update:model-value="filter">
-                <SelectTrigger class="w-[200px]">
+                <SelectTrigger class="w-full sm:w-[200px]">
                     <SelectValue placeholder="Filter by permissions" />
                 </SelectTrigger>
                 <SelectContent>
@@ -29,7 +29,7 @@
                 </SelectContent>
             </Select>
             <Select v-model="filters.module_filter" @update:model-value="filter">
-                <SelectTrigger class="w-[250px]">
+                <SelectTrigger class="w-full sm:w-[250px]">
                     <SelectValue placeholder="Filter by permission module" />
                 </SelectTrigger>
                 <SelectContent>
@@ -162,6 +162,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { ArrowUpDown, Edit, Eye, Plus, Trash2, X } from 'lucide-vue-next';
 
 interface Role {
@@ -198,6 +199,11 @@ interface Props {
     };
     modules: Module[];
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Roles', href: '/authorization-management/roles' },
+];
 
 const props = defineProps<Props>();
 

@@ -1,12 +1,12 @@
 <template>
-    <SchoolLayout container :title="schoolClass.name" class="space-y-4">
+    <SchoolLayout container :title="schoolClass.name" :breadcrumbs="breadcrumbs" class="space-y-4">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">{{ schoolClass.name }}</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ schoolClass.name }}</h2>
                 <p class="text-muted-foreground">Class overview and arms</p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                 <Link :href="edit.url({ school_class: schoolClass.uuid })">
                     <Button variant="outline">
                         <Edit class="mr-2 h-4 w-4" />
@@ -71,7 +71,7 @@
         <!-- Arms list -->
         <Card>
             <CardHeader>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <CardTitle>Class Arms</CardTitle>
                         <CardDescription>Sections/streams within this class</CardDescription>
@@ -144,9 +144,10 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowLeft, Edit, Eye, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import ClassArmDialog from './partials/ClassArmDialog.vue';
 
 interface Division {
@@ -178,6 +179,12 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Classes', href: '/class-management/school-classes' },
+    { title: props.schoolClass.name, href: '#' },
+]);
 
 const dialogOpen = ref(false);
 const editingArm = ref<ClassArm | undefined>(undefined);

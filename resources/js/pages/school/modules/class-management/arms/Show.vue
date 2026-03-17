@@ -1,12 +1,12 @@
 <template>
-    <SchoolLayout container :title="arm.name" class="space-y-4">
+    <SchoolLayout container :title="arm.name" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">{{ arm.name }}</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ arm.name }}</h2>
                 <p class="text-muted-foreground">Class arm details</p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                 <Button variant="outline" @click="openEdit">
                     <Edit class="mr-2 h-4 w-4" />
                     Edit
@@ -15,12 +15,6 @@
                     <Trash2 class="mr-2 h-4 w-4" />
                     Delete
                 </Button>
-                <Link :href="showClass.url({ school_class: arm.school_class!.uuid })">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back to Class
-                    </Button>
-                </Link>
             </div>
         </div>
 
@@ -79,8 +73,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, Edit, Trash2 } from 'lucide-vue-next';
+import { Edit, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 import ClassArmDialog from '@/pages/school/modules/class-management/classes/partials/ClassArmDialog.vue';
 
 interface Division {
@@ -111,13 +106,20 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Classes', href: '/class-management/school-classes' },
+    { title: props.arm.school_class?.name ?? 'Class', href: props.arm.school_class?.uuid ? showClass.url({ school_class: props.arm.school_class.uuid }) : '#' },
+    { title: props.arm.name, href: '#' },
+]);
+
 const dialogOpen = ref(false);
 
 const armForDialog = computed(() => ({
     uuid:        props.arm.uuid,
     name:        props.arm.name,
     code:        props.arm.code,
-    description: props.arm.description,
+    description: props.arm.description
 }));
 
 const openEdit = () => {
@@ -127,7 +129,7 @@ const openEdit = () => {
 const deleteArm = () => {
     if (!confirm(`Delete arm "${props.arm.name}"? This cannot be undone.`)) return;
         router.delete(destroyArm.url({ class_arm: props.arm.uuid }), {
-            onSuccess: () => router.visit(showClass.url({ school_class: props.arm.school_class!.uuid })),
+            onSuccess: () => router.visit(showClass.url({ school_class: props.arm.school_class!.uuid }))
     });
 };
 </script>

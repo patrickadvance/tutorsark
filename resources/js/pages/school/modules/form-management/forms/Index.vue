@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container title="Forms" class="space-y-6">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Forms" class="space-y-6" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Forms</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Forms</h2>
                 <p class="text-muted-foreground">Create and manage forms for data collection</p>
             </div>
             <Link :href="formsCreate.url()">
@@ -14,10 +14,10 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <Input v-model="filters.search" placeholder="Search forms..." class="max-w-sm" @input="search" />
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+            <Input v-model="filters.search" placeholder="Search forms..." class="w-full sm:max-w-sm" @input="search" />
             <Select v-model="filters.status" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -166,6 +166,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, Copy, Edit2, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface FormItem {
     uuid: string;
@@ -195,6 +196,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+];
 
 const filters = reactive({
     search: props.filters?.search || '',

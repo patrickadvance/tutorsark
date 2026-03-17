@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container title="Invitations" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Invitations" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Invitations</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Invitations</h2>
                 <p class="text-muted-foreground">Invite users to join this school by email</p>
             </div>
             <Dialog v-model:open="showDialog">
@@ -79,12 +79,12 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search by email or name..." class="max-w-sm" @input="search" />
-            </div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search by email or name..." class="w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.status" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -189,6 +189,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 import { index, store, destroy, resend } from '@/routes/school/user-management/user-invitations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -242,6 +243,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Invitations', href: '/user-management/user-invitations' },
+];
 
 const showDialog = ref(false);
 

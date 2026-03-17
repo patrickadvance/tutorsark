@@ -1,14 +1,14 @@
 <template>
-    <SchoolLayout container :title="`Submission ${submission.reference_code}`" class="space-y-6">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="`Submission ${submission.reference_code}`" class="space-y-6" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <div class="flex items-center gap-3">
-                    <h2 class="text-3xl font-bold tracking-tight">{{ submission.reference_code }}</h2>
+                    <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ submission.reference_code }}</h2>
                     <Badge :variant="statusVariant(submission.status)">{{ capitalize(submission.status) }}</Badge>
                 </div>
                 <p class="text-muted-foreground">Submission for <strong>{{ submission.form?.title }}</strong></p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <a :href="submissionsExportCsv.url({ formSubmission: submission.uuid })">
                     <Button variant="outline" size="sm">
                         <Download class="mr-2 h-4 w-4" />Export CSV
@@ -208,7 +208,8 @@ import ReviewCard from '@/components/ReviewCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Check, Copy, Download, FileDown, History, RefreshCw } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface ResponseItem {
     uuid: string;
@@ -273,6 +274,13 @@ const props = defineProps<{
 }>();
 
 void props; // props are used in the template
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+    { title: props.submission.form?.title ?? 'Form', href: props.submission.form ? formsShow.url({ form: props.submission.form.uuid }) : '#' },
+    { title: props.submission.reference_code, href: '#' },
+]);
 
 const statusDialogOpen = ref(false);
 

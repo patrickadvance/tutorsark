@@ -1,20 +1,14 @@
 <template>
-    <SchoolLayout container :title="room ? 'Edit Classroom' : 'New Classroom'" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="room ? 'Edit Classroom' : 'New Classroom'" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
                     {{ room ? 'Edit Classroom' : 'New Classroom' }}
                 </h2>
                 <p class="text-muted-foreground">
                     {{ room ? 'Update classroom details' : 'Add a new classroom to the school' }}
                 </p>
             </div>
-            <Link :href="roomsIndex.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Classrooms
-                </Button>
-            </Link>
         </div>
 
         <form @submit.prevent="submit" class="space-y-6">
@@ -120,7 +114,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Loader2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface ClassRoom {
     uuid: string;
@@ -137,12 +133,18 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Classrooms', href: '/class-management/class-rooms' },
+    { title: props.room ? 'Edit Classroom' : 'New Classroom', href: '#' },
+]);
+
 const form = useForm({
     name:         props.room?.name || '',
     code:         props.room?.code || '',
     description:  props.room?.description || '',
     location:     props.room?.location || '',
-    capacity:     props.room?.capacity ?? 0,
+    capacity:     props.room?.capacity ?? 0
 });
 
 const submit = () => {

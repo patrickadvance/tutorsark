@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/resizable';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToasts } from '@/composables/useFlashToasts';
+import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import SchoolHeader from '@/layouts/headers/SchoolHeader.vue';
 import AppScrollBar from '@/layouts/scrollbars/AppScrollBar.vue';
 import SchoolSidebar from '@/layouts/sidebars/SchoolSidebar.vue';
@@ -112,11 +113,11 @@ useFlashToasts();
             <!-- Mobile Main Content -->
             <div class="flex h-full min-h-0 flex-1 flex-col">
                 <!-- Sticky Header -->
-                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 border-b">
-                    <SchoolHeader
-                        :breadcrumbs="breadcrumbs"
-                        @toggle-sidebar="toggleSidebar"
-                    />
+                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
+                    <SchoolHeader @toggle-sidebar="toggleSidebar" />
+                    <div v-if="breadcrumbs.length" class="px-4 py-2">
+                        <Breadcrumbs :breadcrumbs="breadcrumbs" />
+                    </div>
                 </div>
 
                 <!-- Scrollable Content -->
@@ -171,11 +172,11 @@ useFlashToasts();
                 class="bg-background flex flex-col h-screen overflow-hidden"
             >
                 <!-- Sticky Header -->
-                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 border-b">
-                    <SchoolHeader
-                        :breadcrumbs="breadcrumbs"
-                        @toggle-sidebar="toggleSidebar"
-                    />
+                <div class="sticky top-0 z-30 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
+                    <SchoolHeader @toggle-sidebar="toggleSidebar" />
+                    <div v-if="breadcrumbs.length" class="px-4 py-2">
+                        <Breadcrumbs :breadcrumbs="breadcrumbs" />
+                    </div>
                 </div>
 
                 <!-- Scrollable Content -->

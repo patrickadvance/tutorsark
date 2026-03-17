@@ -207,7 +207,7 @@ const iconUrl = (code?: string) =>
                 </div>
 
                 <!-- Search + bulk actions -->
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                     <div class="relative min-w-0 flex-1">
                         <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input

@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container title="Classes" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Classes" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">School Classes</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">School Classes</h2>
                 <p class="text-muted-foreground">Manage all classes across divisions</p>
             </div>
             <Link :href="create.url()">
@@ -14,10 +14,10 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <Input v-model="filters.search" placeholder="Search classes..." class="max-w-sm" @input="search" />
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+            <Input v-model="filters.search" placeholder="Search classes..." class="w-full sm:max-w-sm" @input="search" />
             <Select v-model="filters.division" @update:model-value="filter">
-                <SelectTrigger class="w-[200px]">
+                <SelectTrigger class="w-full sm:w-[200px]">
                     <SelectValue placeholder="Filter by division" />
                 </SelectTrigger>
                 <SelectContent>
@@ -129,6 +129,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, Edit2, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive } from 'vue';
@@ -161,6 +162,11 @@ interface Props {
     divisions: Division[];
     filters: { search?: string; division?: string; sort?: string; direction?: string };
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Classes', href: '/class-management/school-classes' },
+];
 
 const props = defineProps<Props>();
 

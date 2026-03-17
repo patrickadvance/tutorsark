@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container :title="`Role: ${role.name}`" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="`Role: ${role.name}`" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Role Details</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Role Details</h2>
                 <p class="text-muted-foreground">View role information and assigned permissions</p>
             </div>
             <div class="flex space-x-2">
@@ -10,12 +10,6 @@
                     <Button>
                         <Edit class="mr-2 h-4 w-4" />
                         Edit Role
-                    </Button>
-                </Link>
-                <Link :href="index.url()">
-                    <Button variant="outline">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back to Roles
                     </Button>
                 </Link>
             </div>
@@ -115,6 +109,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { index, edit } from '@/routes/school/authorization-management/roles';
 
 import { Badge } from '@/components/ui/badge';
@@ -123,7 +118,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import DateTime from '@/components/DateTime.vue';
 import { Label } from '@/components/ui/label';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { ArrowLeft, Edit } from 'lucide-vue-next';
+import { type BreadcrumbItem } from '@/types';
+import { Edit } from 'lucide-vue-next';
 
 interface Permission {
     id: number;
@@ -144,5 +140,11 @@ interface Props {
     role: Role;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Roles', href: '/authorization-management/roles' },
+    { title: props.role.name, href: '#' },
+]);
 </script>

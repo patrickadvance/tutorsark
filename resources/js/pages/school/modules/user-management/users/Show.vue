@@ -1,5 +1,5 @@
 <template>
-    <SchoolLayout container :title="`User: ${user.name}`" class="space-y-4">
+    <SchoolLayout container :title="`User: ${user.name}`" class="space-y-4" :breadcrumbs="breadcrumbs">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">User Details</h2>
@@ -10,12 +10,6 @@
                     <Button class="w-full sm:w-auto">
                         <Edit class="mr-2 h-4 w-4" />
                         Edit User
-                    </Button>
-                </Link>
-                <Link :href="index.url()" class="w-full sm:w-auto">
-                    <Button variant="outline" class="w-full sm:w-auto">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back to Users
                     </Button>
                 </Link>
             </div>
@@ -151,15 +145,16 @@
 </template>
 
 <script setup lang="ts">
-import { index, edit, impersonate, destroy } from '@/routes/school/user-management/users';
+import {edit, impersonate, destroy } from '@/routes/school/user-management/users';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, Edit, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Edit, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Role {
     id: number;
@@ -209,6 +204,12 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Users', href: '/user-management/users' },
+    { title: props.user.name, href: '#' },
+]);
+
 const processing = ref(false);
 
 const formatDate = (date: string) => {
@@ -217,7 +218,7 @@ const formatDate = (date: string) => {
         month: 'long',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit',
+        minute: '2-digit'
     });
 };
 
@@ -230,7 +231,7 @@ const impersonateUser = () => {
             {
                 onFinish: () => {
                     processing.value = false;
-                },
+                }
             },
         );
     }
@@ -242,7 +243,7 @@ const deleteUser = () => {
         router.delete(destroy.url({ user: props.user.id }), {
             onFinish: () => {
                 processing.value = false;
-            },
+            }
         });
     }
 };

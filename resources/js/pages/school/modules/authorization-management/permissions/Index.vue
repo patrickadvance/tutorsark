@@ -1,18 +1,18 @@
 <template>
-    <SchoolLayout container :title="'Permissions'" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="'Permissions'" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Permissions</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Permissions</h2>
                 <p class="text-muted-foreground">View system permissions</p>
             </div>
         </div>
 
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search permissions..." class="max-w-sm" @input="search" />
-            </div>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search permissions..." class="col-span-2 w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.default_filter" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -22,7 +22,7 @@
                 </SelectContent>
             </Select>
             <Select v-model="filters.has_roles" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by roles" />
                 </SelectTrigger>
                 <SelectContent>
@@ -32,7 +32,7 @@
                 </SelectContent>
             </Select>
             <Select v-model="filters.module_filter" @update:model-value="filter">
-                <SelectTrigger class="w-[250px]">
+                <SelectTrigger class="w-full sm:w-[250px]">
                     <SelectValue placeholder="Filter by module" />
                 </SelectTrigger>
                 <SelectContent>
@@ -140,6 +140,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { ArrowUpDown, Eye, X } from 'lucide-vue-next';
 
 interface Permission {
@@ -178,6 +179,11 @@ interface Props {
     };
     modules: Module[];
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Permissions', href: '/authorization-management/permissions' },
+];
 
 const props = defineProps<Props>();
 

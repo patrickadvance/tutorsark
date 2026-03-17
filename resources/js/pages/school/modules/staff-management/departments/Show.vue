@@ -1,26 +1,15 @@
 <template>
-    <SchoolLayout container :title="department.name" class="space-y-6">
+    <SchoolLayout container :title="department.name" class="space-y-6" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-muted-foreground">
-                    <Link :href="deptIndex.url()" class="hover:underline">Departments</Link>
-                    <span class="mx-1">/</span>
-                    <span>{{ department.name }}</span>
-                </p>
-                <h2 class="text-3xl font-bold tracking-tight">{{ department.name }}</h2>
-            </div>
-            <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
+                {{ department.name }}
+            </h2>
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button variant="outline" @click="openEdit">
                     <Edit class="mr-2 h-4 w-4" />
                     Edit
                 </Button>
-                <Link :href="deptIndex.url()">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
-                </Link>
             </div>
         </div>
 
@@ -144,7 +133,6 @@
 </template>
 
 <script setup lang="ts">
-import { index as deptIndex } from '@/routes/school/staff-management/departments';
 import { update as updateDeptRoles } from '@/routes/school/staff-management/departments/roles';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
@@ -155,8 +143,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Department {
     uuid: string;
@@ -182,6 +171,12 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Departments', href: '/staff-management/departments' },
+    { title: props.department.name, href: '#' },
+]);
 
 const dialogOpen = ref(false);
 const roleDialogOpen = ref(false);

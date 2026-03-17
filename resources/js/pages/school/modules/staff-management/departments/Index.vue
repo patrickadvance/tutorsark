@@ -1,9 +1,9 @@
 <template>
-    <SchoolLayout container title="Departments" class="space-y-4">
+    <SchoolLayout container title="Departments" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Departments</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Departments</h2>
                 <p class="text-muted-foreground">Manage school departments</p>
             </div>
             <Button @click="openCreate">
@@ -13,12 +13,12 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search departments…" class="max-w-sm" @input="search" />
-            </div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search departments…" class="w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.status" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,6 +150,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, Edit, Eye, Plus, RefreshCw } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Department {
     uuid: string;
@@ -191,6 +192,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Departments', href: '/staff-management/departments' },
+];
 
 // ─── Filters ──────────────────────────────────────────────────
 const filters = reactive({

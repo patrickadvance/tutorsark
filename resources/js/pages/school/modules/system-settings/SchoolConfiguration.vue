@@ -81,7 +81,7 @@ const sectionIconMap: Record<string, unknown> = {
 <template>
     <SchoolLayout container :breadcrumbs="breadcrumbItems" title="Configurations">
         <div class="space-y-6">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight">Configurations</h1>
                     <p class="text-muted-foreground text-sm mt-1">

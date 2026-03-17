@@ -1,13 +1,10 @@
 <template>
-    <SchoolLayout container :title="`${form.title} — Submissions`" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="`${form.title} — Submissions`" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Submissions</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Submissions</h2>
                 <p class="text-muted-foreground">Submissions for <strong>{{ form.title }}</strong></p>
             </div>
-            <Link :href="formsShow.url({ form: form.uuid })">
-                <Button variant="outline"><ArrowLeft class="mr-2 h-4 w-4" />Back to Form</Button>
-            </Link>
         </div>
 
         <!-- Stats -->
@@ -189,10 +186,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
 } from '@/components/ui/dialog';
 import {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -203,8 +200,9 @@ import { Textarea } from '@/components/ui/textarea';
 import DateTime from '@/components/DateTime.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle, Eye, ListChecks, MoreHorizontal, Search, XCircle } from 'lucide-vue-next';
+import { CheckCircle, Eye, ListChecks, MoreHorizontal, Search, XCircle } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 import { useDebounceFn } from '@vueuse/core';
 
 interface StatusOption { value: string; label: string; }
@@ -231,12 +229,19 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+    { title: props.form.title, href: formsShow.url({ form: props.form.uuid }) },
+    { title: 'Submissions', href: '#' },
+]);
+
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 
 const submissionStatusVariant = (status: string) => {
     const map: Record<string, string> = {
         submitted: 'secondary', in_review: 'default', reviewed: 'outline',
-        accepted: 'default', rejected: 'destructive',
+        accepted: 'default', rejected: 'destructive'
     };
     return (map[status] ?? 'secondary') as 'default' | 'secondary' | 'destructive' | 'outline';
 };
@@ -247,7 +252,7 @@ const statusFilter = ref(props.filters.status || 'all');
 const applyFilters = useDebounceFn(() => {
     router.get(submissionsIndex.url({ form: props.form.uuid }), {
         search: search.value || undefined,
-        status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
+        status: statusFilter.value !== 'all' ? statusFilter.value : undefined
     }, { preserveState: true, replace: true });
 }, 300);
 
@@ -291,14 +296,14 @@ const submitBulkUpdate = () => {
     router.patch(submissionsBulkUpdate.url({ form: props.form.uuid }), {
         submission_ids: selectedIds.value,
         status: bulkStatus.value,
-        status_reason: bulkReason.value || undefined,
+        status_reason: bulkReason.value || undefined
     }, {
         onSuccess: () => {
             bulkDialogOpen.value = false;
             selectedIds.value = [];
             bulkProcessing.value = false;
         },
-        onError: () => { bulkProcessing.value = false; },
+        onError: () => { bulkProcessing.value = false; }
     });
 };
 
@@ -306,7 +311,7 @@ const submitBulkUpdate = () => {
 const quickStatusChange = (sub: SubmissionItem, status: string) => {
     router.patch(submissionsBulkUpdate.url({ form: props.form.uuid }), {
         submission_ids: [sub.uuid],
-        status,
+        status
     });
 };
 

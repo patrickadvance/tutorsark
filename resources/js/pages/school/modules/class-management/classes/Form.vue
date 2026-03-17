@@ -2,23 +2,18 @@
     <SchoolLayout
         container
         :title="schoolClass ? 'Edit Class' : 'New Class'"
+        :breadcrumbs="breadcrumbs"
         class="space-y-4"
     >
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
                     {{ schoolClass ? 'Edit Class' : 'New Class' }}
                 </h2>
                 <p class="text-muted-foreground">
                     {{ schoolClass ? 'Update class details' : 'Create a new school class' }}
                 </p>
             </div>
-            <Link :href="classesIndex.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Classes
-                </Button>
-            </Link>
         </div>
 
         <form @submit.prevent="submit" class="space-y-6">
@@ -111,8 +106,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Loader2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface Division {
     id: number;
@@ -134,11 +131,17 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Classes', href: '/class-management/school-classes' },
+    { title: props.schoolClass ? 'Edit Class' : 'New Class', href: '#' },
+]);
+
 const form = useForm({
     division_id:  props.schoolClass?.division_id ? String(props.schoolClass.division_id) : '',
     name:         props.schoolClass?.name || '',
     description:  props.schoolClass?.description || '',
-    level:        props.schoolClass?.level ?? 1,
+    level:        props.schoolClass?.level ?? 1
 });
 
 const submit = () => {

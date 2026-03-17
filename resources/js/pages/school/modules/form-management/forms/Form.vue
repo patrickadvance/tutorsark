@@ -1,14 +1,11 @@
 <template>
-    <SchoolLayout container :title="isEditing ? 'Edit Form' : 'New Form'" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="isEditing ? 'Edit Form' : 'New Form'" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">{{ isEditing ? 'Edit Form' : 'New Form' }}</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ isEditing ? 'Edit Form' : 'New Form' }}</h2>
                 <p class="text-muted-foreground">{{ isEditing ? 'Configure form settings' : 'Create a new form' }}</p>
             </div>
             <div class="flex items-center gap-2">
-                <Link :href="formsIndex.url()">
-                    <Button variant="outline"><ArrowLeft class="mr-2 h-4 w-4" />Back to Forms</Button>
-                </Link>
                 <Link v-if="isEditing" :href="fieldsIndex.url({ form: form!.uuid! })">
                     <Button variant="outline"><LayoutList class="mr-2 h-4 w-4" />Manage Fields</Button>
                 </Link>
@@ -146,9 +143,10 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, LayoutList, Loader2, Save } from 'lucide-vue-next';
+import { LayoutList, Loader2, Save } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { index as formsIndex, store, update } from '@/routes/school/form-management/forms';
+import { type BreadcrumbItem } from '@/types';
+import { store, update } from '@/routes/school/form-management/forms';
 import { index as fieldsIndex } from '@/routes/school/form-management/forms/fields';
 
 interface SettingDefinition {
@@ -179,10 +177,16 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    form: () => ({}) as FormItem,
+    form: () => ({}) as FormItem
 });
 
 const isEditing = computed(() => !!props.form?.uuid);
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+    { title: isEditing.value ? 'Edit Form' : 'New Form', href: '#' },
+]);
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 const formatLabel = (key: string) => capitalize(key.replace(/_/g, ' '));
@@ -206,7 +210,7 @@ const formData = useForm({
     opens_at: props.form?.opens_at || '',
     closes_at: props.form?.closes_at || '',
     max_submissions: props.form?.max_submissions ?? null,
-    settings: buildSettingsDefaults(),
+    settings: buildSettingsDefaults()
 });
 
 const saveForm = (status?: string) => {

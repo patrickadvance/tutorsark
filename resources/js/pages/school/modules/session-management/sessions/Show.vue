@@ -1,22 +1,16 @@
 <template>
-    <SchoolLayout container :title="session.name" class="space-y-4">
+    <SchoolLayout container :title="session.name" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">{{ session.name }}</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ session.name }}</h2>
                 <p class="text-muted-foreground">Academic session overview</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <Link :href="edit.url({ session: session.uuid })">
                     <Button variant="outline">
                         <Edit class="mr-2 h-4 w-4" />
                         Edit
-                    </Button>
-                </Link>
-                <Link :href="sessionsIndex.url()">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
                     </Button>
                 </Link>
             </div>
@@ -84,7 +78,7 @@
             <Link :href="termsIndex.url({ session: session.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
                     <CardHeader>
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                                     <CalendarDays class="h-5 w-5 text-primary" />
@@ -111,7 +105,7 @@
             <Link :href="classesIndex.url({ session: session.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
                     <CardHeader>
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                                     <GraduationCap class="h-5 w-5 text-primary" />
@@ -138,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { edit, index as sessionsIndex } from '@/routes/school/session-management/sessions';
+import { edit} from '@/routes/school/session-management/sessions';
 import { index as classesIndex } from '@/routes/school/session-management/sessions/academic-classes';
 import { index as termsIndex } from '@/routes/school/session-management/sessions/terms';
 import { Badge } from '@/components/ui/badge';
@@ -146,7 +140,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, CalendarDays, CheckCircle, ChevronRight, Clock, Edit, GraduationCap } from 'lucide-vue-next';
+import { CalendarDays, CheckCircle, ChevronRight, Clock, Edit, GraduationCap } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface AcademicSession {
     id: number;
@@ -161,6 +157,12 @@ interface AcademicSession {
     academic_classes_count: number;
 }
 
-defineProps<{ session: AcademicSession }>();
+const props = defineProps<{ session: AcademicSession }>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Academic Sessions', href: '/session-management/sessions' },
+    { title: props.session.name, href: '#' },
+]);
 </script>
 

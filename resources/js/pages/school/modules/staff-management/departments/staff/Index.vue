@@ -1,7 +1,7 @@
 <template>
-    <SchoolLayout container :title="`${department.name} — Staff`" class="space-y-4">
+    <SchoolLayout container :title="`${department.name} — Staff`" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-sm text-muted-foreground">
                     <Link :href="deptIndex.url()" class="hover:underline">Departments</Link>
@@ -10,7 +10,7 @@
                     <span class="mx-1">/</span>
                     <span>Staff</span>
                 </p>
-                <h2 class="text-3xl font-bold tracking-tight">{{ department.name }} — Staff</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ department.name }} — Staff</h2>
                 <p class="text-muted-foreground">Staff members assigned to this department</p>
             </div>
             <div class="flex items-center gap-2">
@@ -18,22 +18,16 @@
                     <UserPlus class="mr-2 h-4 w-4" />
                     Add Staff
                 </Button>
-                <Link :href="deptShow.url({ department: department.uuid })">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back to Department
-                    </Button>
-                </Link>
             </div>
         </div>
 
         <!-- Filters -->
-        <div class="flex flex-wrap items-center gap-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search by name, email, or staff no…" class="max-w-sm" @input="search" />
-            </div>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search by name, email, or staff no…" class="col-span-2 w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.status" @update:model-value="filter">
-                <SelectTrigger class="w-40">
+                <SelectTrigger class="w-full sm:w-40">
                     <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -44,7 +38,7 @@
                 </SelectContent>
             </Select>
             <Select v-model="filters.employment_type" @update:model-value="filter">
-                <SelectTrigger class="w-40">
+                <SelectTrigger class="w-full sm:w-40">
                     <SelectValue placeholder="Employment" />
                 </SelectTrigger>
                 <SelectContent>
@@ -219,8 +213,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, ArrowUpDown, Eye, RefreshCw, Shield, UserPlus } from 'lucide-vue-next';
+import { ArrowUpDown, Eye, RefreshCw, Shield, UserPlus } from 'lucide-vue-next';
 import { reactive, ref, computed } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface User {
     id: number;
@@ -292,6 +287,13 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Departments', href: '/staff-management/departments' },
+    { title: props.department.name, href: deptShow.url({ department: props.department.uuid }) },
+    { title: 'Staff', href: '#' },
+]);
+
 // ─── Dialog state ─────────────────────────────────────────────
 const attachDialogOpen = ref(false);
 const statusDialogOpen = ref(false);
@@ -329,9 +331,9 @@ const openRoleStatusDialog = (entry: ScopedRoleEntry, user: User) => {
             id: entry.id,
             status: entry.status,
             role: entry.role ?? undefined,
-            user: { id: user.id, name: user.name },
+            user: { id: user.id, name: user.name }
         },
-        user,
+        user
     };
     roleStatusDialogOpen.value = true;
 };
@@ -354,7 +356,7 @@ const filters = reactive({
     status: props.filters?.status || 'all',
     employment_type: props.filters?.employment_type || 'all',
     sort: props.filters?.sort || 'created_at',
-    direction: props.filters?.direction || 'desc',
+    direction: props.filters?.direction || 'desc'
 });
 
 const currentUrl = () => deptStaffIndex.url({ department: props.department.uuid });
@@ -411,7 +413,7 @@ const roleStatusBadgeVariant = (status: string): 'default' | 'outline' | 'destru
     const map: Record<string, 'default' | 'outline' | 'destructive' | 'secondary'> = {
         active: 'secondary',
         revoked: 'outline',
-        suspended: 'destructive',
+        suspended: 'destructive'
     };
     return map[status] ?? 'outline';
 };

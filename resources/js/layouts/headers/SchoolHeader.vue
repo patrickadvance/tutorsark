@@ -6,23 +6,20 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import SchoolMenuContent from '@/layouts/components/SchoolMenuContent.vue';
 import { useInitials } from '@/composables/useInitials';
-import type { BreadcrumbItem, User } from '@/types';
+import type { User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import {Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 
 interface Props {
-    breadcrumbs?: BreadcrumbItem[];
     showSearch?: boolean;
     showNotifications?: boolean;
     showQuickActions?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-    breadcrumbs: () => [],
     showSearch: true,
     showNotifications: true,
     showQuickActions: true,
@@ -125,8 +122,6 @@ const handleSearchBlur = () => {
                     <span class="sr-only">Toggle sidebar</span>
                 </Button>
 
-                <!-- Breadcrumbs -->
-                <Breadcrumbs v-if="breadcrumbs.length" :breadcrumbs="breadcrumbs" />
             </div>
 
             <!-- Center Section: Search -->

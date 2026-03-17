@@ -1,12 +1,12 @@
 <template>
-    <SchoolLayout container :title="division.name" class="space-y-4">
+    <SchoolLayout container :title="division.name" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">{{ division.name }}</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ division.name }}</h2>
                 <p class="text-muted-foreground">Division overview and classes</p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                 <Link :href="edit.url({ division: division.uuid })">
                     <Button variant="outline">
                         <Edit class="mr-2 h-4 w-4" />
@@ -63,7 +63,7 @@
         <!-- Classes list -->
         <Card>
             <CardHeader>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <CardTitle>Classes</CardTitle>
                         <CardDescription>Classes belonging to this division</CardDescription>
@@ -127,6 +127,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, Edit, Eye, Plus } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface ClassArm {
     uuid: string;
@@ -156,5 +158,11 @@ interface Props {
     division: Division;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Divisions', href: '/class-management/divisions' },
+    { title: props.division.name, href: '#' },
+]);
 </script>

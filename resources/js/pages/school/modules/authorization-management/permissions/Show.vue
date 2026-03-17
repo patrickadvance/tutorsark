@@ -1,17 +1,9 @@
 <template>
-    <SchoolLayout container :title="`Permission: ${permission.name}`" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="`Permission: ${permission.name}`" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Permission Details</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Permission Details</h2>
                 <p class="text-muted-foreground">View permission information and assigned roles</p>
-            </div>
-            <div class="flex space-x-2">
-                <Link :href="index.url()">
-                    <Button variant="outline">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back to Permissions
-                    </Button>
-                </Link>
             </div>
         </div>
 
@@ -116,15 +108,13 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { index } from '@/routes/school/authorization-management/permissions';
+import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import DateTime from '@/components/DateTime.vue';
 import { Label } from '@/components/ui/label';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { ArrowLeft } from 'lucide-vue-next';
+import { type BreadcrumbItem } from '@/types';
 
 interface Role {
     id: number;
@@ -146,5 +136,11 @@ interface Props {
     permission: Permission;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Permissions', href: '/authorization-management/permissions' },
+    { title: props.permission.name, href: '#' },
+]);
 </script>

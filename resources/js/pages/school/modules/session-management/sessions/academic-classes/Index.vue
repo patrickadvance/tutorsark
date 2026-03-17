@@ -1,19 +1,12 @@
 <template>
-    <SchoolLayout container :title="`${session.name} – Classes`" class="space-y-4">
+    <SchoolLayout container :title="`${session.name} – Classes`" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-sm text-muted-foreground">
-                    <Link :href="sessionShow.url({ session: session.uuid })" class="hover:underline">
-                        {{ session.name }}
-                    </Link>
-                    <span class="mx-1">/</span>
-                    <span>Classes</span>
-                </p>
-                <h2 class="text-3xl font-bold tracking-tight">Academic Classes</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Academic Classes</h2>
                 <p class="text-muted-foreground">Classes assigned to this academic session</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button
                     :disabled="availableArms.length === 0 || availableRooms.length === 0"
                     @click="openCreate"
@@ -21,12 +14,6 @@
                     <Plus class="mr-2 h-4 w-4" />
                     Add Class
                 </Button>
-                <Link :href="sessionShow.url({ session: session.uuid })">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
-                </Link>
             </div>
         </div>
 
@@ -102,9 +89,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Arm {
     id: number;
@@ -139,6 +127,13 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Academic Sessions', href: '/session-management/sessions' },
+    { title: props.session.name, href: sessionShow.url({ session: props.session.uuid }) },
+    { title: 'Classes', href: '#' },
+]);
 
 const dialogOpen   = ref(false);
 const editingClass = ref<AcademicClass | null>(null);

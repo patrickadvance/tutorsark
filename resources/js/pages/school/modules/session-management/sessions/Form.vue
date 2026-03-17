@@ -1,20 +1,14 @@
 <template>
-    <SchoolLayout container class="space-y-4" :title="session ? 'Edit Academic Session' : 'New Academic Session'">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container class="space-y-4" :title="session ? 'Edit Academic Session' : 'New Academic Session'" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
                     {{ session ? 'Edit Academic Session' : 'New Academic Session' }}
                 </h2>
                 <p class="text-muted-foreground">
                     {{ session ? 'Update session details' : 'Create a new academic year session' }}
                 </p>
             </div>
-            <Link :href="index.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Sessions
-                </Button>
-            </Link>
         </div>
 
         <form @submit.prevent="submit" class="space-y-6">
@@ -144,6 +138,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 import { index, store, update } from '@/routes/school/session-management/sessions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -152,7 +147,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Loader2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
 
 interface AcademicSession {
     uuid: string;
@@ -172,12 +167,18 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Academic Sessions', href: '/session-management/sessions' },
+    { title: props.session ? 'Edit Session' : 'New Session', href: '#' },
+]);
+
 const form = useForm({
     name:        props.session?.name ?? '',
     description: props.session?.description ?? '',
     year:        props.session?.year ?? new Date().getFullYear(),
     batch:       props.session?.batch ?? 'A',
-    max_terms:   props.session?.max_terms ?? 3,
+    max_terms:   props.session?.max_terms ?? 3
 });
 
 const codePreview = computed(() => {

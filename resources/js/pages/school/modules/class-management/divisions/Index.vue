@@ -1,8 +1,8 @@
 <template>
-    <SchoolLayout container title="Divisions" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Divisions" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Divisions</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Divisions</h2>
                 <p class="text-muted-foreground">Manage school divisions (e.g. Primary, Secondary)</p>
             </div>
             <Link :href="create.url()">
@@ -14,8 +14,8 @@
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <Input v-model="filters.search" placeholder="Search divisions..." class="max-w-sm" @input="search" />
+        <div class="flex items-center gap-2">
+            <Input v-model="filters.search" placeholder="Search divisions..." class="w-full sm:max-w-sm" @input="search" />
         </div>
 
         <!-- Table -->
@@ -126,6 +126,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Division {
     uuid: string;
@@ -154,6 +155,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Divisions', href: '/class-management/divisions' },
+];
 
 const filters = reactive({
     search: props.filters?.search || '',

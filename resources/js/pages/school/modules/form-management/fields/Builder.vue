@@ -1,16 +1,13 @@
 <template>
-    <SchoolLayout container :title="`${form.title} — Field Builder`" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="`${form.title} — Field Builder`" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Field Builder</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Field Builder</h2>
                 <p class="text-muted-foreground">Design fields for <strong>{{ form.title }}</strong></p>
             </div>
             <div class="flex items-center gap-2">
                 <Link :href="formsEdit.url({ form: form.uuid })">
                     <Button variant="outline"><Settings class="mr-2 h-4 w-4" />Form Settings</Button>
-                </Link>
-                <Link :href="formsShow.url({ form: form.uuid })">
-                    <Button variant="outline"><ArrowLeft class="mr-2 h-4 w-4" />Back to Form</Button>
                 </Link>
                 <Button :disabled="fieldsForm.processing" @click="save">
                     <Loader2 v-if="fieldsForm.processing" class="mr-2 h-4 w-4 animate-spin" />
@@ -80,8 +77,9 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Loader2, Save, Settings } from 'lucide-vue-next';
+import { Loader2, Save, Settings } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface InputType {
     id: number;
@@ -122,6 +120,13 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+    { title: props.form.title, href: formsShow.url({ form: props.form.uuid }) },
+    { title: 'Field Builder', href: '#' },
+]);
+
 const selectedFieldIndex = ref<number | null>(null);
 
 const buildFieldsList = (): BuilderField[] => {
@@ -141,12 +146,12 @@ const buildFieldsList = (): BuilderField[] => {
         multiple: f.multiple ?? false,
         max_files: f.max_files ?? undefined,
         max_size: f.max_size ?? undefined,
-        allowed_types: f.allowed_types || [],
+        allowed_types: f.allowed_types || []
     }));
 };
 
 const fieldsForm = useForm({
-    fields: buildFieldsList(),
+    fields: buildFieldsList()
 });
 
 const selectedField = computed(() =>
@@ -169,7 +174,7 @@ const addField = (type: InputType) => {
         multiple: false,
         max_files: undefined,
         max_size: undefined,
-        allowed_types: [],
+        allowed_types: []
     });
     selectedFieldIndex.value = fieldsForm.fields.length - 1;
 };
@@ -214,7 +219,7 @@ const save = () => {
                 const { input_type: _it, ...rest } = field;
                 void _it;
                 return { ...rest, order: index };
-            }),
+            })
     }));
     fieldsForm.put(sync.url({ form: props.form.uuid }), { preserveScroll: true });
 };

@@ -1,24 +1,27 @@
 <template>
-    <SchoolLayout container title="Users Management" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Users Management" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Users Management</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Users Management</h2>
                 <p class="text-muted-foreground">Manage system users and their access levels</p>
             </div>
-            <Link :href="'/user-management/user-invitations'">
-                <Button>
-                    <Mail class="mr-2 h-4 w-4" />
-                    Invite User
-                </Button>
-            </Link>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <Link :href="'/user-management/user-invitations'">
+                    <Button>
+                        <Mail class="mr-2 h-4 w-4" />
+                        Invite User
+                    </Button>
+                </Link>
+            </div>
+            
         </div>
 
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search users..." class="max-w-sm" @input="search" />
-            </div>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search users..." class="col-span-2 w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.role" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -29,7 +32,7 @@
                 </SelectContent>
             </Select>
             <Select v-model="filters.verified" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -85,7 +88,7 @@
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <div class="flex items-center space-x-2">
+                                <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                                     <span>{{ user.email }}</span>
                                     <Badge v-if="user.email_verified_at" variant="secondary" class="text-xs">
                                         <CheckCircle class="mr-1 h-3 w-3" />
@@ -185,6 +188,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, CheckCircle, Edit, Eye, Mail, MoreHorizontal, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
 import { reactive } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Role {
     id: number;
@@ -228,6 +232,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Users', href: '/user-management/users' },
+];
 
 const filters = reactive({
     search: props.filters?.search || '',

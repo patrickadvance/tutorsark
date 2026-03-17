@@ -1,20 +1,14 @@
 <template>
-    <SchoolLayout container :title="division ? 'Edit Division' : 'New Division'" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="division ? 'Edit Division' : 'New Division'" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
                     {{ division ? 'Edit Division' : 'New Division' }}
                 </h2>
                 <p class="text-muted-foreground">
                     {{ division ? 'Update division details' : 'Create a new school division' }}
                 </p>
             </div>
-            <Link :href="divisionsIndex.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Divisions
-                </Button>
-            </Link>
         </div>
 
         <form @submit.prevent="submit" class="space-y-6">
@@ -128,8 +122,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Loader2, RefreshCw } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { Loader2, RefreshCw } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface Division {
     uuid: string;
@@ -145,11 +140,17 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Divisions', href: '/class-management/divisions' },
+    { title: props.division ? 'Edit Division' : 'New Division', href: '#' },
+]);
+
 const form = useForm({
     name:        props.division?.name || '',
     code:        props.division?.code || '',
     description: props.division?.description || '',
-    order:       props.division?.order ?? 1,
+    order:       props.division?.order ?? 1
 });
 
 const genDivisionCode = (name: string): string => {

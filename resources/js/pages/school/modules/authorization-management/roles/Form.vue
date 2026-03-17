@@ -1,20 +1,14 @@
 <template>
-    <SchoolLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" :breadcrumbs="breadcrumbs" class="space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
                     {{ isEditing ? 'Edit Role' : 'Create Role' }}
                 </h2>
                 <p class="text-muted-foreground">
                     {{ isEditing ? 'Update the role details and permissions' : 'Fill in the role details and select permissions' }}
                 </p>
             </div>
-            <Link :href="index.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Roles
-                </Button>
-            </Link>
         </div>
 
         <Card>
@@ -95,7 +89,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { ArrowLeft } from 'lucide-vue-next';
+import { type BreadcrumbItem } from '@/types';
 
 interface Permission {
     id: number;
@@ -119,10 +113,16 @@ const props = defineProps<Props>();
 
 const isEditing = computed(() => !!props.role);
 
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Roles', href: '/authorization-management/roles' },
+    { title: props.role ? `Edit: ${props.role.name}` : 'Create Role', href: '#' },
+]);
+
 const localForm = useForm({
     name: props.role?.name || '',
     description: props.role?.description || '',
-    permissions: props.role?.permissions.map((p) => p.id) || ([] as number[]),
+    permissions: props.role?.permissions.map((p) => p.id) || ([] as number[])
 });
 
 // Watch for role changes (useful if component is reused)

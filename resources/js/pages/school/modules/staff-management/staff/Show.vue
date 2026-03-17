@@ -1,16 +1,11 @@
 <template>
-    <SchoolLayout container :title="staffProfile.user?.name ?? 'Staff Profile'" class="space-y-6">
+    <SchoolLayout container :title="staffProfile.user?.name ?? 'Staff Profile'" class="space-y-6" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-muted-foreground">
-                    <Link :href="staffIndex.url()" class="hover:underline">Staff Profiles</Link>
-                    <span class="mx-1">/</span>
-                    <span>{{ staffProfile.user?.name ?? 'Staff' }}</span>
-                </p>
-                <h2 class="text-3xl font-bold tracking-tight">{{ staffProfile.user?.name ?? 'Staff Profile' }}</h2>
-            </div>
-            <div class="flex items-center gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
+                {{ staffProfile.user?.name ?? 'Staff Profile' }}
+            </h2>
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button variant="outline" @click="openEdit">
                     <Edit class="mr-2 h-4 w-4" />
                     Edit
@@ -19,12 +14,6 @@
                     <RefreshCw class="mr-2 h-4 w-4" />
                     Change Status
                 </Button>
-                <Link :href="staffIndex.url()">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
-                </Link>
             </div>
         </div>
 
@@ -145,7 +134,6 @@
 </template>
 
 <script setup lang="ts">
-import { index as staffIndex } from '@/routes/school/staff-management/staff';
 import { changeStatus } from '@/routes/school/staff-management/staff';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
@@ -154,9 +142,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, Edit, RefreshCw } from 'lucide-vue-next';
-import { ref } from 'vue';
+import {Edit, RefreshCw } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface User {
     id: number;
@@ -200,6 +188,12 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Staff', href: '/staff-management/staff' },
+    { title: props.staffProfile.user?.name ?? 'Staff Profile', href: '#' },
+]);
 
 const dialogOpen = ref(false);
 const statusDialogOpen = ref(false);

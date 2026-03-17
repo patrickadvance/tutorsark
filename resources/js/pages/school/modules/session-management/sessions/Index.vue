@@ -1,25 +1,28 @@
 <template>
-    <SchoolLayout container title="Academic Sessions" class="space-y-4">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container title="Academic Sessions" class="space-y-4" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Academic Sessions</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Academic Sessions</h2>
                 <p class="text-muted-foreground">Manage academic years and their terms</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
-                    <Plus class="mr-2 h-4 w-4" />
-                    New Session
-                </Button>
-            </Link>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <Link :href="create.url()">
+                    <Button>
+                        <Plus class="mr-2 h-4 w-4" />
+                        New Session
+                    </Button>
+                </Link>
+            </div>
+            
         </div>
 
         <!-- Filters -->
-        <div class="flex items-center space-x-2">
-            <div class="flex-1">
-                <Input v-model="filters.search" placeholder="Search sessions..." class="max-w-sm" @input="search" />
-            </div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+            
+                <Input v-model="filters.search" placeholder="Search sessions..." class="w-full sm:max-w-sm" @input="search" />
+            
             <Select v-model="filters.status" @update:model-value="filter">
-                <SelectTrigger class="w-[180px]">
+                <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -132,7 +135,7 @@
             <div class="flex-1 text-sm text-muted-foreground">
                 Showing {{ sessions.from }} to {{ sessions.to }} of {{ sessions.total }} sessions
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                 <Button variant="outline" size="sm" :disabled="!sessions.prev_page_url" @click="goToPage(sessions.current_page - 1)">
                     Previous
                 </Button>
@@ -157,6 +160,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowUpDown, CheckCircle, Clock, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface AcademicSession {
     uuid: string;
@@ -193,6 +197,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Academic Sessions', href: '/session-management/sessions' },
+];
 
 const filters = reactive({
     search: props.filters?.search || '',

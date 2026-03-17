@@ -1,16 +1,10 @@
 <template>
-    <SchoolLayout container class="space-y-4" title="Edit User">
-        <div class="flex items-center justify-between">
+    <SchoolLayout container class="space-y-4" title="Edit User" :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-3xl font-bold tracking-tight">Edit User</h2>
+                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Edit User</h2>
                 <p class="text-muted-foreground">Update user account information</p>
             </div>
-            <Link :href="index.url()">
-                <Button variant="outline">
-                    <ArrowLeft class="mr-2 h-4 w-4" />
-                    Back to Users
-                </Button>
-            </Link>
         </div>
 
         <form @submit.prevent="submit" class="space-y-6">
@@ -93,11 +87,11 @@
             <!-- Submit Actions Card -->
             <Card>
                 <CardContent class="pt-6">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="text-sm text-muted-foreground">
                             <span v-if="user">Last updated: {{ new Date(user.updated_at || '').toLocaleDateString() }}</span>
                         </div>
-                        <div class="flex items-center space-x-2">
+                        <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
                             <Link :href="index.url()">
                                 <Button variant="outline" type="button" :disabled="form.processing"> Cancel </Button>
                             </Link>
@@ -123,7 +117,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft } from 'lucide-vue-next';
+import { type BreadcrumbItem } from '@/types';
 
 interface User {
     id: number;
@@ -138,11 +132,17 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Users', href: '/user-management/users' },
+    { title: 'Edit User', href: '#' },
+];
+
 const form = useForm({
     name: props.user.name,
     email: props.user.email,
     password: '',
-    password_confirmation: '',
+    password_confirmation: ''
 });
 
 const submit = (): void => {

@@ -1,10 +1,10 @@
 <template>
-    <SchoolLayout container :title="form.title" class="space-y-6">
+    <SchoolLayout container :title="form.title" class="space-y-6" :breadcrumbs="breadcrumbs">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <div class="flex items-center gap-3">
-                    <h2 class="text-3xl font-bold tracking-tight">{{ form.title }}</h2>
+                    <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ form.title }}</h2>
                     <Badge :variant="statusVariant(form.status)">{{ capitalize(form.status) }}</Badge>
                 </div>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -12,7 +12,7 @@
                     <span v-if="form.description"> &mdash; {{ form.description }}</span>
                 </p>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center md:justify-end w-full gap-2 overflow-x-auto py-2">
                 <Link :href="formsEdit.url({ form: form.uuid })">
                     <Button variant="outline"><Edit class="mr-2 h-4 w-4" />Edit</Button>
                 </Link>
@@ -36,9 +36,6 @@
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Link :href="formsIndex.url()">
-                    <Button variant="ghost"><ArrowLeft class="mr-2 h-4 w-4" />Back</Button>
-                </Link>
             </div>
         </div>
 
@@ -227,7 +224,6 @@
 
 <script setup lang="ts">
 import {
-    index as formsIndex,
     edit as formsEdit,
     destroy as formsDestroy,
     duplicate as formsDuplicate,
@@ -261,8 +257,9 @@ import {
 import DateTime from '@/components/DateTime.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, Check, Clipboard, Copy, Edit, ExternalLink, FileText, LayoutList, MoreHorizontal, RefreshCw, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import {Check, Clipboard, Copy, Edit, ExternalLink, FileText, LayoutList, MoreHorizontal, RefreshCw, Trash2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { type BreadcrumbItem } from '@/types';
 
 interface FormData {
     uuid: string;
@@ -298,6 +295,12 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Forms', href: '/form-management/forms' },
+    { title: props.form.title, href: '#' },
+]);
 
 const publicFormUrl = window.location.origin + publicFormShow.url({ uuid: props.form.uuid });
 
