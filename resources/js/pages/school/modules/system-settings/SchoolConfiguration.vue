@@ -91,7 +91,7 @@ const sectionIconMap: Record<string, unknown> = {
             </div>
 
             <Tabs v-model="activeTab" class="space-y-4">
-                <TabsList class="flex flex-wrap h-auto gap-4 p-2">
+                <TabsList class="flex h-auto gap-2 overflow-x-auto">
                     <TabsTrigger
                         v-for="section in schema"
                         :key="section.key"

@@ -27,6 +27,7 @@ import {
     TrendingUp,
     FileSpreadsheet,
     Building2,
+    BookMarked,
     Github,
     ExternalLink,
     CalendarDays,
@@ -169,6 +170,18 @@ const navGroups: NavGroup[] = [
                 title: 'Class Rooms',
                 href: '/class-management/class-rooms',
                 icon: School,
+            },
+        ]
+    },
+    {
+        title: 'Subject Management',
+        icon: BookMarked,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Subjects',
+                href: '/subject-management/subjects',
+                icon: BookOpen,
             },
         ]
     },

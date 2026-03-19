@@ -56,6 +56,11 @@
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
+                                    <Link :href="classShow.url({ session: session.uuid, academic_class: cls.uuid })" title="View class">
+                                        <Button variant="ghost" size="sm">
+                                            <Eye class="h-4 w-4" />
+                                        </Button>
+                                    </Link>
                                     <Button variant="ghost" size="sm" title="Edit class" @click="openEdit(cls)">
                                         <Edit class="h-4 w-4" />
                                     </Button>
@@ -82,15 +87,15 @@
 
 <script setup lang="ts">
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
-import { destroy } from '@/routes/school/session-management/sessions/academic-classes';
+import { destroy, show as classShow } from '@/routes/school/session-management/sessions/academic-classes';
 import AcademicClassFormDialog from '../partials/AcademicClassFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { router } from '@inertiajs/vue3';
-import { CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Link, router } from '@inertiajs/vue3';
+import { CheckCircle, Clock, Edit, Eye, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 

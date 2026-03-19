@@ -51,13 +51,13 @@ const currentPath = typeof window !== 'undefined' ? window.location.pathname : '
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">
             <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-y-1 space-x-0">
+                <nav class="flex flex-row md:flex-col gap-2 overflow-x-auto">
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="toUrl(item.href)"
                         variant="ghost"
                         :class="[
-                            'w-full justify-start',
+                            'md:w-full justify-start',
                             { 'bg-muted': urlIsActive(item.href, currentPath) },
                         ]"
                         as-child

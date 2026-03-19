@@ -22,8 +22,7 @@ class ClassArmController extends Controller
         $this->authorize('view', $class_arm);
 
         $class_arm->load([
-            'schoolClass.division',
-            'termAssignments' => fn ($q) => $q->with('term.session', 'classRoom')->orderByDesc('created_at'),
+            'schoolClass.division'
         ]);
 
         return Inertia::render('school/modules/class-management/arms/Show', [

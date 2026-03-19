@@ -7,10 +7,12 @@ use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Policies\AcademicClassPolicy;
+use App\Modules\School\SubjectManagement\Models\Subject;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -56,5 +58,17 @@ class AcademicClass extends Model
     public function classRoom(): BelongsTo
     {
         return $this->belongsTo(ClassRoom::class, 'class_room_id');
+    }
+
+    /**
+     * Subjects assigned to this academic class via the subject_allocations pivot.
+     * Each subject carries a SubjectAllocation pivot with teacher() and term().
+     * @return BelongsToMany<Subject>
+     */
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Subject::class, 'subject_allocations', 'academic_class_id', 'subject_id')
+            ->withPivot(['uuid', 'teacher_id'])
+            ->withTimestamps();
     }
 }
