@@ -119,6 +119,30 @@
                         <p v-if="form.errors.max_terms" class="text-sm text-destructive">{{ form.errors.max_terms }}</p>
                     </div>
 
+                    <!-- Admission Window -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="space-y-2">
+                            <Label for="admission_opens_at">Admission Opens At</Label>
+                            <Input
+                                id="admission_opens_at"
+                                v-model="form.admission_opens_at"
+                                type="datetime-local"
+                                :class="{ 'border-destructive': form.errors.admission_opens_at }"
+                            />
+                            <p v-if="form.errors.admission_opens_at" class="text-sm text-destructive">{{ form.errors.admission_opens_at }}</p>
+                        </div>
+                        <div class="space-y-2">
+                            <Label for="admission_closes_at">Admission Closes At</Label>
+                            <Input
+                                id="admission_closes_at"
+                                v-model="form.admission_closes_at"
+                                type="datetime-local"
+                                :class="{ 'border-destructive': form.errors.admission_closes_at }"
+                            />
+                            <p v-if="form.errors.admission_closes_at" class="text-sm text-destructive">{{ form.errors.admission_closes_at }}</p>
+                        </div>
+                    </div>
+
                 </CardContent>
             </Card>
 
@@ -158,6 +182,8 @@ interface AcademicSession {
     code: string;
     status: string;
     max_terms: number;
+    admission_opens_at?: string | null;
+    admission_closes_at?: string | null;
 }
 
 interface Props {
@@ -174,11 +200,13 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 ]);
 
 const form = useForm({
-    name:        props.session?.name ?? '',
-    description: props.session?.description ?? '',
-    year:        props.session?.year ?? new Date().getFullYear(),
-    batch:       props.session?.batch ?? 'A',
-    max_terms:   props.session?.max_terms ?? 3
+    name:                 props.session?.name ?? '',
+    description:          props.session?.description ?? '',
+    year:                 props.session?.year ?? new Date().getFullYear(),
+    batch:                props.session?.batch ?? 'A',
+    max_terms:            props.session?.max_terms ?? 3,
+    admission_opens_at:   props.session?.admission_opens_at ?? '',
+    admission_closes_at:  props.session?.admission_closes_at ?? '',
 });
 
 const codePreview = computed(() => {

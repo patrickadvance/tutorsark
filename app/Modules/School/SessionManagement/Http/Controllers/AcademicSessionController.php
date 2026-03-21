@@ -77,7 +77,7 @@ class AcademicSessionController extends Controller
 
         return Inertia::render('school/modules/session-management/sessions/Show', [
             'session' => array_merge(
-                $session->only(['id', 'uuid', 'name', 'code', 'description', 'status', 'max_terms']),
+                $session->only(['id', 'uuid', 'name', 'code', 'description', 'status', 'max_terms', 'admission_opens_at', 'admission_closes_at']),
                 [
                     'start_date'             => $session->start_date,
                     'end_date'               => $session->end_date,

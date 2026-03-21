@@ -28,8 +28,10 @@ class AcademicSessionRequest extends FormRequest
                     ->ignore($sessionId),
             ],
             'year'        => ['required', 'integer', 'min:2000', 'max:2100'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'max_terms'   => ['required', 'integer', 'min:1', 'max:10'],
+            'description'         => ['nullable', 'string', 'max:1000'],
+            'max_terms'           => ['required', 'integer', 'min:1', 'max:10'],
+            'admission_opens_at'  => ['nullable', 'date'],
+            'admission_closes_at' => ['nullable', 'date', 'after_or_equal:admission_opens_at'],
         ];
 
         if ($multipleAllowed) {
@@ -65,6 +67,7 @@ class AcademicSessionRequest extends FormRequest
             'max_terms.required' => 'The maximum number of terms is required.',
             'max_terms.min'      => 'There must be at least 1 term allowed.',
             'max_terms.max'      => 'The maximum number of terms cannot exceed 10.',
+            'admission_closes_at.after_or_equal' => 'The admission close date must be on or after the open date.',
         ];
     }
 }
