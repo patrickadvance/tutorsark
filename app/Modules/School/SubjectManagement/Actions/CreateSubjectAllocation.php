@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\SubjectManagement\Actions;
 
-use App\Modules\School\SessionManagement\Models\AcademicClass;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 
 class CreateSubjectAllocation

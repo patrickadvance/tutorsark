@@ -33,7 +33,6 @@ import {
     CalendarDays,
     CalendarRange,
     UserLock,
-    ShieldUser,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -114,11 +113,6 @@ const navGroups: NavGroup[] = [
                 title: 'Students',
                 href: '/student-management/students',
                 icon: GraduationCap,
-            },
-            {
-                title: 'Guardians',
-                href: '/student-management/guardians',
-                icon: ShieldUser,
             },
         ]
     },

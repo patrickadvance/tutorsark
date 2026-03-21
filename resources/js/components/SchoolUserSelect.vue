@@ -78,6 +78,9 @@ const props = withDefaults(defineProps<{
     error?: string;
     required?: boolean;
     excludeStaff?: boolean;
+    excludeStudents?: boolean;
+    excludeEnrolledInSession?: number;
+    excludeIds?: number[];
     /** Custom API URL to fetch users from. Defaults to /api/users. A ?search= param will be appended. */
     fetchUrl?: string;
 }>(), {
@@ -86,6 +89,9 @@ const props = withDefaults(defineProps<{
     id: 'school-user-select',
     required: false,
     excludeStaff: false,
+    excludeStudents: false,
+    excludeEnrolledInSession: undefined,
+    excludeIds: undefined,
 });
 
 const emit = defineEmits<{
@@ -133,6 +139,11 @@ const fetchUsers = async (search?: string) => {
         const params = new URLSearchParams();
         if (search) params.set('search', search);
         if (!props.fetchUrl && props.excludeStaff) params.set('exclude_staff', '1');
+        if (!props.fetchUrl && props.excludeStudents) params.set('exclude_students', '1');
+        if (!props.fetchUrl && props.excludeEnrolledInSession) params.set('exclude_enrolled_in_session', String(props.excludeEnrolledInSession));
+        if (!props.fetchUrl && props.excludeIds?.length) {
+            props.excludeIds.forEach(id => params.append('exclude_ids[]', String(id)));
+        }
         const qs = params.toString();
 
         const baseUrl = props.fetchUrl ?? Api.UserController.url();

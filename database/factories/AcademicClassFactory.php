@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Modules\School\ClassManagement\Models\AcademicClass;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AcademicClass>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<AcademicClass>
  */
 class AcademicClassFactory extends Factory
 {

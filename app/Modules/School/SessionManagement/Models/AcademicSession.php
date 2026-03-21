@@ -5,6 +5,7 @@ namespace App\Modules\School\SessionManagement\Models;
 use App\Concerns\HasUuids;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SessionManagement\Policies\AcademicSessionPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

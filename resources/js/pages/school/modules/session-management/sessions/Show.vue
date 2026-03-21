@@ -132,8 +132,8 @@
 </template>
 
 <script setup lang="ts">
-import { edit} from '@/routes/school/session-management/sessions';
-import { index as classesIndex } from '@/routes/school/session-management/sessions/academic-classes';
+import { edit } from '@/routes/school/session-management/sessions';
+import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
 import { index as termsIndex } from '@/routes/school/session-management/sessions/terms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

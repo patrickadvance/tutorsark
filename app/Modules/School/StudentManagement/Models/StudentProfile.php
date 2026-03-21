@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Modules\School\StudentManagement\Models;
+
+use App\Concerns\HasStatusTracking;
+use App\Concerns\HasUuids;
+use App\Models\User;
+use App\Modules\School\StudentManagement\Enums\Gender;
+use App\Modules\School\StudentManagement\Enums\StudentProfileStatus;
+use App\Modules\School\StudentManagement\Policies\StudentProfilePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
+
+#[UsePolicy(StudentProfilePolicy::class)]
+class StudentProfile extends Model
+{
+    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active'     => 'boolean',
+            'status'        => StudentProfileStatus::class,
+            'gender'        => Gender::class,
+            'status_at'     => 'datetime',
+            'date_of_birth' => 'date',
+            'admission_date' => 'date',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    // ── Relationships ───
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function guardians(): HasMany
+    {
+        return $this->hasMany(Guardian::class, 'student_id', 'user_id');
+    }
+
+    public function academicStudents(): HasMany
+    {
+        return $this->hasMany(AcademicStudent::class, 'user_id', 'user_id');
+    }
+
+    // ── Scopes ───
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', StudentProfileStatus::ACTIVE);
+    }
+}

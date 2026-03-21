@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Concerns\Auth\Passport\HasPassportGrant;
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
+use App\Concerns\HasProfiles;
 use App\Concerns\HasScopedRoles;
 use App\Concerns\HasPermissions;
 use App\Concerns\HasReviews;
@@ -21,8 +22,6 @@ use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Modules\School\StaffManagement\Models\Department;
-use App\Modules\School\StaffManagement\Models\StaffProfile;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -40,6 +39,7 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     use CanBeImpersonated,
         HasApiTokens,
         HasFactory,
+        HasProfiles,
         HasScopedRoles,
         HasPassportGrant,
         HasPermissions,
@@ -119,22 +119,6 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
         return Attribute::make(
             get: fn ($value) => $value ?? 'https://www.gravatar.com/avatar/?d=mp',
         );
-    }
-
-    /**
-     * Get the user's profile.
-     */
-    public function profile(): HasOne
-    {
-        return $this->hasOne(Profile::class);
-    }
-
-    /**
-     * Get the user's staff profile.
-     */
-    public function staffProfile(): HasOne
-    {
-        return $this->hasOne(StaffProfile::class);
     }
 
     /**

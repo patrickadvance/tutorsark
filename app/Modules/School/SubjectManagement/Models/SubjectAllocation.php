@@ -4,7 +4,7 @@ namespace App\Modules\School\SubjectManagement\Models;
 
 use App\Concerns\HasUuids;
 use App\Models\User;
-use App\Modules\School\SessionManagement\Models\AcademicClass;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SubjectManagement\Policies\SubjectAllocationPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
