@@ -52,6 +52,13 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'csrfToken' => csrf_token(),
             'school' => tenant(),
+            'school_social_links' => [
+                'facebook'  => config('school.social_media_links.facebook'),
+                'twitter'   => config('school.social_media_links.twitter'),
+                'instagram' => config('school.social_media_links.instagram'),
+                'linkedin'  => config('school.social_media_links.linkedin'),
+                'youtube'   => config('school.social_media_links.youtube'),
+            ],
             'features' => Feature::all(),
             'flash' => [
                 'success'        => $request->session()->get('success'),

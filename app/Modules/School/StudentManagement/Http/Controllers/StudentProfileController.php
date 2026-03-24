@@ -5,9 +5,9 @@ namespace App\Modules\School\StudentManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
-use App\Modules\School\StudentManagement\Enums\Gender;
-use App\Modules\School\StudentManagement\Enums\GuardianRelationship;
-use App\Modules\School\StudentManagement\Enums\StudentProfileStatus;
+use App\Enums\Gender;
+use App\Enums\GuardianRelationship;
+use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Http\Requests\StoreStudentProfileRequest;
 use App\Modules\School\StudentManagement\Http\Requests\UpdateStudentProfileRequest;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
@@ -56,7 +56,7 @@ class StudentProfileController extends Controller
 
         return Inertia::render('school/modules/student-management/students/Index', [
             'studentProfiles' => $studentProfiles,
-            'statuses'        => StudentProfileStatus::options(),
+            'statuses'        => StudentStandingStatus::options(),
             'genders'         => Gender::options(),
             'filters'         => $request->only(['search', 'status', 'gender', 'sort', 'direction']),
         ]);
@@ -67,7 +67,7 @@ class StudentProfileController extends Controller
         $this->authorize('create', StudentProfile::class);
 
         $validated = $request->validated();
-        $validated['status']    = StudentProfileStatus::ACTIVE->value;
+        $validated['status']    = StudentStandingStatus::ACTIVE->value;
         $validated['status_by'] = Auth::id();
         $validated['status_at'] = now();
 
@@ -86,7 +86,7 @@ class StudentProfileController extends Controller
 
         return Inertia::render('school/modules/student-management/students/Show', [
             'studentProfile'        => $student,
-            'statuses'              => StudentProfileStatus::options(),
+            'statuses'              => StudentStandingStatus::options(),
             'genders'               => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
         ]);
@@ -106,7 +106,7 @@ class StudentProfileController extends Controller
         $this->authorize('update', $student);
 
         $validated = $request->validate([
-            'status' => ['required', Rule::enum(StudentProfileStatus::class)],
+            'status' => ['required', Rule::enum(StudentStandingStatus::class)],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 

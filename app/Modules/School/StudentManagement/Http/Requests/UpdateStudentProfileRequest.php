@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Http\Requests;
 
-use App\Modules\School\StudentManagement\Enums\Gender;
+use App\Enums\Gender;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

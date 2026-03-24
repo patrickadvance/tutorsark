@@ -4,7 +4,7 @@ namespace App\Modules\School\StudentManagement\Models;
 
 use App\Concerns\HasUuids;
 use App\Models\User;
-use App\Modules\School\StudentManagement\Enums\GuardianRelationship;
+use App\Enums\GuardianRelationship;
 use App\Modules\School\StudentManagement\Policies\GuardianPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

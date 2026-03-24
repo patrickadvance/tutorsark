@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -28,11 +29,15 @@ import {
     FileSpreadsheet,
     Building2,
     BookMarked,
-    Github,
-    ExternalLink,
     CalendarDays,
     CalendarRange,
     UserLock,
+    ClipboardList,
+    Facebook,
+    Twitter,
+    Instagram,
+    Linkedin,
+    Youtube,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -58,6 +63,7 @@ const page = usePage();
 
 // Define navigation groups
 const navGroups: NavGroup[] = [
+    // ── 1. Overview ───────────────────────────────────────────────
     {
         title: 'Main',
         icon: Home,
@@ -70,49 +76,39 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
+
+    // ── 2. School Setup ────────────────────────────────────────────
+    {
+        title: 'System Settings',
+        icon: Settings,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Configurations',
+                href: '/system-settings/configurations',
+                icon: Settings,
+            },
+            {
+                title: 'Weather',
+                href: '/system-settings/weather',
+                icon: Cloud,
+            },
+        ]
+    },
     {
         title: 'Authorization Management',
         icon: Shield,
         defaultOpen: true,
         items: [
             {
-                title: 'Permissions',
-                href: '/authorization-management/permissions',
-                icon: Key,
-            },
-            {
                 title: 'Roles',
                 href: '/authorization-management/roles',
                 icon: Shield,
             },
-        ]
-    },
-    {
-        title: 'Staff Management',
-        icon: UserCheck,
-        defaultOpen: true,
-        items: [
             {
-                title: 'Departments',
-                href: '/staff-management/departments',
-                icon: Building2,
-            },
-            {
-                title: 'Staff Profiles',
-                href: '/staff-management/staff',
-                icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Student Management',
-        icon: UserLock,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Students',
-                href: '/student-management/students',
-                icon: GraduationCap,
+                title: 'Permissions',
+                href: '/authorization-management/permissions',
+                icon: Key,
             },
         ]
     },
@@ -134,17 +130,24 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'Session Management',
-        icon: CalendarDays,
+        title: 'Staff Management',
+        icon: UserCheck,
         defaultOpen: true,
         items: [
             {
-                title: 'Academic Sessions',
-                href: '/session-management/sessions',
-                icon: CalendarRange,
+                title: 'Departments',
+                href: '/staff-management/departments',
+                icon: Building2,
+            },
+            {
+                title: 'Staff Profiles',
+                href: '/staff-management/staff',
+                icon: Users,
             },
         ]
     },
+
+    // ── 3. Academic Structure ──────────────────────────────────────
     {
         title: 'Class Management',
         icon: Building2,
@@ -180,6 +183,51 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
+        title: 'Session Management',
+        icon: CalendarDays,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Academic Sessions',
+                href: '/session-management/sessions',
+                icon: CalendarRange,
+            },
+        ]
+    },
+
+    // ── 4. Admissions & Students ───────────────────────────────────
+    {
+        title: 'Admission Management',
+        icon: ClipboardList,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Applications',
+                href: '/admission-management/applications',
+                icon: FileText,
+            },
+            {
+                title: 'Admissions',
+                href: '/admission-management/admissions',
+                icon: GraduationCap,
+            },
+        ]
+    },
+    {
+        title: 'Student Management',
+        icon: UserLock,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Students',
+                href: '/student-management/students',
+                icon: GraduationCap,
+            },
+        ]
+    },
+
+    // ── 5. Operations ──────────────────────────────────────────────
+    {
         title: 'Form Management',
         icon: FileSpreadsheet,
         defaultOpen: true,
@@ -208,6 +256,8 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
+
+    // ── 6. Insights ────────────────────────────────────────────────
     {
         title: 'Reports & Analytics',
         icon: TrendingUp,
@@ -225,41 +275,59 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
-    {
-        title: 'System Settings',
-        icon: Settings,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Configurations',
-                href: '/system-settings/configurations',
-                icon: Settings,
-            },
-            {
-                title: 'Weather',
-                href: '/system-settings/weather',
-                icon: Cloud,
-            },
-        ]
-    },
 ];
 
-const footerNavItems = [
-    {
-        title: 'Github Repo',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Github,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+const socialLinkMeta: Record<string, { label: string; icon: any }> = {
+    facebook:  { label: 'Facebook',    icon: Facebook  },
+    twitter:   { label: 'Twitter / X', icon: Twitter   },
+    instagram: { label: 'Instagram',   icon: Instagram },
+    linkedin:  { label: 'LinkedIn',    icon: Linkedin  },
+    youtube:   { label: 'YouTube',     icon: Youtube   },
+};
+
+const socialLinks = computed(() => {
+    const links = page.props.school_social_links ?? {};
+    return Object.entries(links)
+        .filter(([, url]) => !!url)
+        .map(([platform, url]) => ({
+            title: socialLinkMeta[platform]?.label ?? platform,
+            icon:  socialLinkMeta[platform]?.icon,
+            href:  url as string,
+        }));
+});
 
 const isActive = (href: string) => {
     return page.url === href || page.url.startsWith(href + '/');
 };
+
+const isGroupActive = (group: NavGroup) =>
+    group.items.some(item => isActive(item.href));
+
+const findActiveGroupTitle = (url: string) =>
+    navGroups.find(g => g.items.some(i => url === i.href || url.startsWith(i.href + '/')))?.title;
+
+// Controlled open state — only the active group is open by default
+const openGroups = ref<Record<string, boolean>>(
+    Object.fromEntries(
+        navGroups.map(g => [
+            g.title,
+            findActiveGroupTitle(page.url) ? g.title === findActiveGroupTitle(page.url) : g.defaultOpen,
+        ])
+    )
+);
+
+const navRef = ref<HTMLElement | null>(null);
+
+watch(() => page.url, (url) => {
+    const activeTitle = findActiveGroupTitle(url);
+    if (activeTitle) {
+        openGroups.value[activeTitle] = true;
+    }
+    nextTick(() => {
+        const active = navRef.value?.querySelector<HTMLElement>('[data-active="true"]');
+        active?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+});
 </script>
 
 <template>
@@ -277,17 +345,25 @@ const isActive = (href: string) => {
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 overflow-y-auto py-4 px-2">
+        <nav ref="navRef" class="flex-1 overflow-y-auto py-4 px-2">
             <div class="space-y-3">
                 <div v-for="group in navGroups" :key="group.title" class="space-y-2">
                     <!-- Collapsible Group -->
-                    <Collapsible :default-open="group.defaultOpen" class="group/collapsible">
+                    <Collapsible :open="openGroups[group.title]" @update:open="val => openGroups[group.title] = val" class="group/collapsible">
                         <!-- Group Header -->
-                        <CollapsibleTrigger class="text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30">
+                        <CollapsibleTrigger :class="[
+                            'text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 group border',
+                            isGroupActive(group)
+                                ? 'text-primary bg-primary/8 border-primary/20'
+                                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent hover:border-border/30'
+                        ]">
                             <div class="flex items-center space-x-2.5">
                                 <component 
                                     :is="group.icon" 
-                                    class="h-4 w-4 shrink-0 text-primary/70 group-hover:text-primary transition-all duration-200 group-hover:scale-110" 
+                                    :class="[
+                                        'h-4 w-4 shrink-0 transition-all duration-200 group-hover:scale-110',
+                                        isGroupActive(group) ? 'text-primary' : 'text-primary/70 group-hover:text-primary'
+                                    ]"
                                 />
                                 <span class="font-medium">{{ group.title }}</span>
                             </div>
@@ -301,6 +377,7 @@ const isActive = (href: string) => {
                                     v-for="item in group.items"
                                     :key="item.title"
                                     :href="item.href"
+                                    :data-active="isActive(item.href) ? 'true' : undefined"
                                     @click="$emit('navigate')"
                                     :class="[
                                         'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
@@ -327,23 +404,19 @@ const isActive = (href: string) => {
             </div>
         </nav>
 
-        <!-- Footer -->
+        <!-- Footer: School Social Media Links -->
         <div class="border-t border-border/50 p-4 bg-background/30">
-            <div class="space-y-1">
+            <div v-if="socialLinks.length" class="flex flex-row justify-center items-center gap-2 px-1">
                 <a
-                    v-for="item in footerNavItems"
-                    :key="item.title"
-                    :href="item.href"
+                    v-for="link in socialLinks"
+                    :key="link.title"
+                    :href="link.href"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30"
+                    :title="link.title"
+                    class="flex items-center justify-center rounded-md p-2 text-muted-foreground/70 hover:bg-muted/70 hover:text-foreground transition-all duration-200 hover:scale-110"
                 >
-                    <component 
-                        :is="item.icon" 
-                        class="h-4 w-4 shrink-0 text-muted-foreground/70 group-hover:text-foreground group-hover:scale-110 transition-all duration-200" 
-                    />
-                    <span class="truncate">{{ item.title }}</span>
-                    <ExternalLink class="h-3 w-3 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors ml-auto" />
+                    <component :is="link.icon" class="h-4 w-4 shrink-0" />
                 </a>
             </div>
         </div>

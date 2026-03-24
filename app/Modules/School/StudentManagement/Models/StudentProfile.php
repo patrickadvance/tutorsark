@@ -5,8 +5,8 @@ namespace App\Modules\School\StudentManagement\Models;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\User;
-use App\Modules\School\StudentManagement\Enums\Gender;
-use App\Modules\School\StudentManagement\Enums\StudentProfileStatus;
+use App\Enums\Gender;
+use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Policies\StudentProfilePolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,7 +27,7 @@ class StudentProfile extends Model
     {
         return [
             'is_active'     => 'boolean',
-            'status'        => StudentProfileStatus::class,
+            'status'        => StudentStandingStatus::class,
             'gender'        => Gender::class,
             'status_at'     => 'datetime',
             'date_of_birth' => 'date',
@@ -61,6 +61,17 @@ class StudentProfile extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', StudentProfileStatus::ACTIVE);
+        return $query->where('status', StudentStandingStatus::ACTIVE);
+    }
+
+    // ── Helpers ───
+
+    public static function generateStudentNo(): string
+    {
+        do {
+            $no = 'STU/' . now()->format('Y') . '/' . str_pad(random_int(1, 99999), 5, '0', STR_PAD_LEFT);
+        } while (self::where('student_no', $no)->exists());
+
+        return $no;
     }
 }

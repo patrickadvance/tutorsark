@@ -18,6 +18,7 @@ enum ModuleEnum: string
     case SCHOOL_SYSTEM_SETTINGS = 'school-system-settings';
     case STAFF_MANAGEMENT = 'staff-management';
     case FORM_MANAGEMENT = 'form-management';
+    case ADMISSION_MANAGEMENT = 'admission-management';
     case SYSTEM_ADMINISTRATION = 'system-administration';
     case REPORTING = 'reporting';
     case DEVELOPER_ACCESS = 'developer-access';
@@ -41,6 +42,7 @@ enum ModuleEnum: string
             self::SCHOOL_SYSTEM_SETTINGS => 'School System Settings',
             self::STAFF_MANAGEMENT => 'Staff Management',
             self::FORM_MANAGEMENT => 'Form Management',
+            self::ADMISSION_MANAGEMENT => 'Admission Management',
             self::SYSTEM_ADMINISTRATION => 'System Administration',
             self::REPORTING => 'Reporting',
             self::DEVELOPER_ACCESS => 'Developer Access',
@@ -66,6 +68,7 @@ enum ModuleEnum: string
             self::SCHOOL_SYSTEM_SETTINGS => 'School-level system configuration and feature settings',
             self::STAFF_MANAGEMENT => 'Staff profiles, departments, and role assignments',
             self::FORM_MANAGEMENT => 'Custom form builder, submissions, and response management',
+            self::ADMISSION_MANAGEMENT => 'Admission applications, reviews, and enrolment processing',
             self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
             self::REPORTING => 'Reports and analytics',
             self::DEVELOPER_ACCESS => 'OAuth applications, personal access tokens, and API integrations',

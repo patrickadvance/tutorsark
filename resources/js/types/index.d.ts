@@ -33,6 +33,13 @@ export type AppPageProps<
         reference_code?: string;
     };
     weatherReports?: WeatherData[];
+    school_social_links?: {
+        facebook?: string | null;
+        twitter?: string | null;
+        instagram?: string | null;
+        linkedin?: string | null;
+        youtube?: string | null;
+    };
 };
 
 export interface User {

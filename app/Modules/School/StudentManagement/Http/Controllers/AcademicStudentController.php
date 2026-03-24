@@ -4,7 +4,7 @@ namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\StudentManagement\Actions\EnrolStudent;
-use App\Modules\School\StudentManagement\Enums\AcademicStudentStatus;
+use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Http\Requests\StoreAcademicStudentRequest;
 use App\Modules\School\StudentManagement\Http\Requests\UpdateAcademicStudentRequest;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AcademicStudentController extends Controller
 {
@@ -23,7 +25,7 @@ class AcademicStudentController extends Controller
         $this->authorize('create', AcademicStudent::class);
 
         $validated                 = $request->validated();
-        $validated['status']       = AcademicStudentStatus::ENROLLED->value;
+        $validated['status']       = EnrollmentStatus::ENROLLED->value;
         $validated['status_by']    = Auth::id();
         $validated['status_at']    = now();
         $validated['enrolled_by']  = Auth::id();
@@ -42,7 +44,7 @@ class AcademicStudentController extends Controller
 
         return Inertia::render('school/modules/student-management/academic-students/Show', [
             'enrollment' => $academicStudent,
-            'statuses'   => AcademicStudentStatus::options(),
+            'statuses'   => EnrollmentStatus::options(),
         ]);
     }
 
@@ -60,7 +62,7 @@ class AcademicStudentController extends Controller
         $this->authorize('update', $academicStudent);
 
         $validated = $request->validate([
-            'status' => ['required', Rule::enum(AcademicStudentStatus::class)],
+            'status' => ['required', Rule::enum(EnrollmentStatus::class)],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 

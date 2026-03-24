@@ -4,7 +4,7 @@ namespace App\Modules\School\ClassManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\StudentManagement\Enums\AcademicStudentStatus;
+use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Inertia\Inertia;
@@ -48,7 +48,7 @@ class AcademicClassStudentsController extends Controller
                 ] : null,
             ],
             'enrollments'       => $enrollments,
-            'enrollmentStatuses' => AcademicStudentStatus::options(),
+            'enrollmentStatuses' => EnrollmentStatus::options(),
         ]);
     }
 }

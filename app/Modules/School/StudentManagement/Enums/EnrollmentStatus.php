@@ -2,45 +2,39 @@
 
 namespace App\Modules\School\StudentManagement\Enums;
 
-enum StudentProfileStatus: string
+enum EnrollmentStatus: string
 {
-    case ACTIVE = 'active';
-    case ON_LEAVE = 'on-leave';
-    case SUSPENDED = 'suspended';
-    case EXPELLED = 'expelled';
-    case GRADUATED = 'graduated';
+    case ENROLLED    = 'enrolled';
+    case WITHDRAWN   = 'withdrawn';
     case TRANSFERRED = 'transferred';
-    case WITHDRAWN = 'withdrawn';
+    case PROMOTED    = 'promoted';
+    case GRADUATED   = 'graduated';
 
     public function label(): string
     {
         return match ($this) {
-            self::ACTIVE      => 'Active',
-            self::ON_LEAVE    => 'On Leave',
-            self::SUSPENDED   => 'Suspended',
-            self::EXPELLED    => 'Expelled',
-            self::GRADUATED   => 'Graduated',
-            self::TRANSFERRED => 'Transferred',
+            self::ENROLLED    => 'Enrolled',
             self::WITHDRAWN   => 'Withdrawn',
+            self::TRANSFERRED => 'Transferred',
+            self::PROMOTED    => 'Promoted',
+            self::GRADUATED   => 'Graduated',
         };
     }
 
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::ACTIVE      => 'default',
-            self::ON_LEAVE    => 'secondary',
-            self::SUSPENDED   => 'destructive',
-            self::EXPELLED    => 'destructive',
+            self::ENROLLED    => 'default',
+            self::WITHDRAWN   => 'destructive',
+            self::TRANSFERRED => 'secondary',
+            self::PROMOTED    => 'outline',
             self::GRADUATED   => 'outline',
-            self::TRANSFERRED => 'outline',
-            self::WITHDRAWN   => 'outline',
         };
     }
 
     public function isActive(): bool
     {
-        return in_array($this, [self::ACTIVE, self::ON_LEAVE]);
+        return $this === self::ENROLLED;
     }
 
     public static function values(): array

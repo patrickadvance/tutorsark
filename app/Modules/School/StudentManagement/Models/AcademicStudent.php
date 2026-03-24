@@ -6,7 +6,7 @@ use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\StudentManagement\Enums\AcademicStudentStatus;
+use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Policies\AcademicStudentPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,7 +27,7 @@ class AcademicStudent extends Model
     {
         return [
             'is_active'   => 'boolean',
-            'status'      => AcademicStudentStatus::class,
+            'status'      => EnrollmentStatus::class,
             'status_at'   => 'datetime',
             'enrolled_at' => 'date',
         ];
@@ -71,6 +71,6 @@ class AcademicStudent extends Model
 
     public function scopeEnrolled($query)
     {
-        return $query->where('status', AcademicStudentStatus::ENROLLED);
+        return $query->where('status', EnrollmentStatus::ENROLLED);
     }
 }

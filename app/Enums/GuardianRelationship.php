@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\StudentManagement\Enums;
+namespace App\Enums;
 
 enum GuardianRelationship: string
 {

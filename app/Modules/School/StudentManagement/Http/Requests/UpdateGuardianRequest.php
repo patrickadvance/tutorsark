@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Http\Requests;
 
-use App\Modules\School\StudentManagement\Enums\GuardianRelationship;
+use App\Enums\GuardianRelationship;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -90,26 +89,24 @@ const sectionIconMap: Record<string, unknown> = {
                 </div>
             </div>
 
-            <Tabs v-model="activeTab" class="space-y-4">
-                <TabsList class="flex h-auto gap-2 overflow-x-auto">
-                    <TabsTrigger
-                        v-for="section in schema"
-                        :key="section.key"
-                        :value="section.key"
-                        class="flex items-center gap-4"
-                    >
-                        <component :is="sectionIconMap[section.key]" class="h-4 w-4 inline" />
-                        {{ section.label }}
-                    </TabsTrigger>
-                </TabsList>
+            <Tabs v-model="activeTab" class="space-y-0">
+                <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="border-b px-1">
+                        <TabsList class="h-11 gap-0 bg-transparent p-0">
+                            <TabsTrigger
+                                v-for="section in schema"
+                                :key="section.key"
+                                :value="section.key"
+                                class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                            >
+                                <component :is="sectionIconMap[section.key]" class="mr-1.5 h-3.5 w-3.5 inline" />
+                                {{ section.label }}
+                            </TabsTrigger>
+                        </TabsList>
+                    </div>
 
-                <TabsContent value="general">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>General</CardTitle>
-                            <CardDescription>Basic school settings.</CardDescription>
-                        </CardHeader>
-                        <CardContent class="space-y-6">
+                <TabsContent value="general" class="m-0 p-5">
+                    <div class="space-y-6">
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div class="space-y-1.5">
                                     <Label for="default_theme">Default Theme</Label>
@@ -158,17 +155,11 @@ const sectionIconMap: Record<string, unknown> = {
                                 <Switch v-model:model-value="form.school.multiple_academic_sessions as boolean" />
                             </div>
                             <p v-if="form.errors['school.multiple_academic_sessions']" class="text-destructive text-xs">{{ form.errors['school.multiple_academic_sessions'] }}</p>
-                        </CardContent>
-                    </Card>
+                    </div>
                 </TabsContent>
 
-                <TabsContent value="notifications">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Notifications</CardTitle>
-                            <CardDescription>Control how and when the school sends notifications.</CardDescription>
-                        </CardHeader>
-                        <CardContent class="space-y-6">
+                <TabsContent value="notifications" class="m-0 p-5">
+                    <div class="space-y-6">
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="font-medium text-sm">Enable Notifications</p>
@@ -203,17 +194,11 @@ const sectionIconMap: Record<string, unknown> = {
                                 </div>
                                 <p v-if="form.errors['school.notification_channels']" class="text-destructive text-xs">{{ form.errors['school.notification_channels'] }}</p>
                             </div>
-                        </CardContent>
-                    </Card>
+                    </div>
                 </TabsContent>
 
-                <TabsContent value="social_media">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Social Media</CardTitle>
-                            <CardDescription>Link your school social media profiles.</CardDescription>
-                        </CardHeader>
-                        <CardContent class="space-y-4">
+                <TabsContent value="social_media" class="m-0 p-5">
+                    <div class="space-y-4">
                             <div class="space-y-1.5">
                                 <Label for="sm_facebook">Facebook</Label>
                                 <Input id="sm_facebook" type="url" v-model="form.school.social_media_links.facebook as string" placeholder="https://facebook.com/yourschool" class="max-w-lg" />
@@ -239,9 +224,9 @@ const sectionIconMap: Record<string, unknown> = {
                                 <Input id="sm_youtube" type="url" v-model="form.school.social_media_links.youtube as string" placeholder="https://youtube.com/@yourschool" class="max-w-lg" />
                                 <p v-if="form.errors['school.social_media_links.youtube']" class="text-destructive text-xs">{{ form.errors['school.social_media_links.youtube'] }}</p>
                             </div>
-                        </CardContent>
-                    </Card>
+                    </div>
                 </TabsContent>
+                </div>
             </Tabs>
 
             <div v-if="form.isDirty" class="sticky bottom-4 flex justify-end">

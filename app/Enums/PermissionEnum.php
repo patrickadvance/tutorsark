@@ -146,6 +146,14 @@ enum PermissionEnum: string
     case EDIT_FORM_SUBMISSIONS = 'form_submissions.edit';
     case DELETE_FORM_SUBMISSIONS = 'form_submissions.delete';
 
+    // Admission Management - admissions.*
+    case VIEW_ADMISSIONS = 'admissions.view';
+    case CREATE_ADMISSIONS = 'admissions.create';
+    case EDIT_ADMISSIONS = 'admissions.edit';
+    case DELETE_ADMISSIONS = 'admissions.delete';
+    case REVIEW_ADMISSIONS = 'admissions.review';
+    case GRANT_ADMISSIONS = 'admissions.grant';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -299,6 +307,14 @@ enum PermissionEnum: string
             self::EDIT_FORM_SUBMISSIONS => 'Review and update submission statuses',
             self::DELETE_FORM_SUBMISSIONS => 'Delete form submissions',
 
+            // Admission Management
+            self::VIEW_ADMISSIONS => 'View admission applications and their details',
+            self::CREATE_ADMISSIONS => 'Create and submit new admission applications',
+            self::EDIT_ADMISSIONS => 'Edit admission application information',
+            self::DELETE_ADMISSIONS => 'Delete admission applications',
+            self::REVIEW_ADMISSIONS => 'Review, approve, or reject admission applications',
+            self::GRANT_ADMISSIONS => 'Grant and issue formal admissions to accepted applicants',
+
             // School System Settings
             self::VIEW_SCHOOL_CONFIGURATION => 'View school configuration settings',
             self::MANAGE_SCHOOL_CONFIGURATION => 'Update school configuration settings',
@@ -437,6 +453,13 @@ enum PermissionEnum: string
             self::CREATE_FORM_SUBMISSIONS,
             self::EDIT_FORM_SUBMISSIONS,
             self::DELETE_FORM_SUBMISSIONS => ModuleEnum::FORM_MANAGEMENT,
+
+            self::VIEW_ADMISSIONS,
+            self::CREATE_ADMISSIONS,
+            self::EDIT_ADMISSIONS,
+            self::DELETE_ADMISSIONS,
+            self::REVIEW_ADMISSIONS,
+            self::GRANT_ADMISSIONS => ModuleEnum::ADMISSION_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,
