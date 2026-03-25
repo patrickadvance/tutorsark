@@ -92,7 +92,18 @@ class MigrateFreshAll extends Command
             $config = Config::get("database.connections.{$connection}");
             
             // Skip if no database is configured or if it's sqlite :memory:
-            return !empty($config['database']) && $config['database'] !== ':memory:';
+            if (empty($config['database']) || $config['database'] === ':memory:') {
+                return false;
+            }
+
+            // Skip sqlite connections whose database value is not a valid .sqlite
+            // file path. This prevents creating a stray empty file when DB_DATABASE
+            // is set to a MySQL database name (e.g. "tutorsark") rather than a path.
+            if (($config['driver'] ?? '') === 'sqlite' && ! str_ends_with($config['database'], '.sqlite')) {
+                return false;
+            }
+
+            return true;
         });
     }
 

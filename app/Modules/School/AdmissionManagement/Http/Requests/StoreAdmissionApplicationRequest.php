@@ -36,6 +36,10 @@ class StoreAdmissionApplicationRequest extends FormRequest
             'previous_class'         => ['nullable', 'string', 'max:100'],
             'previous_school_address' => ['nullable', 'string', 'max:1000'],
             'notes'                  => ['nullable', 'string', 'max:2000'],
+            // Documents — optional array of files keyed by requirement UUID
+            'document_files'         => ['nullable', 'array'],
+            'document_files.*'       => ['nullable', 'array'],
+            'document_files.*.*'     => ['nullable', 'file', 'max:20480'],
         ];
     }
 }

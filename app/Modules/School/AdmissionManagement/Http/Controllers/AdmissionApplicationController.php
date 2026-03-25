@@ -3,9 +3,11 @@
 namespace App\Modules\School\AdmissionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Actions\Documents\UploadDocument;
 use App\Modules\School\AdmissionManagement\Actions\CreateAdmissionApplication;
 use App\Modules\School\AdmissionManagement\Enums\ApplicationStatus;
 use App\Enums\GuardianRelationship;
+use App\Models\DocumentRequirement;
 use App\Modules\School\AdmissionManagement\Http\Requests\StoreAdmissionApplicationRequest;
 use App\Modules\School\AdmissionManagement\Models\AdmissionApplication;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
@@ -65,7 +67,7 @@ class AdmissionApplicationController extends Controller
     /**
      * Handle public admission form submission (no auth required).
      */
-    public function store(StoreAdmissionApplicationRequest $request, CreateAdmissionApplication $action): RedirectResponse
+    public function store(StoreAdmissionApplicationRequest $request, CreateAdmissionApplication $action, UploadDocument $uploadDocument): RedirectResponse
     {
         $validated               = $request->validated();
         $validated['status']     = ApplicationStatus::PENDING->value;
@@ -74,7 +76,26 @@ class AdmissionApplicationController extends Controller
         $validated['submitted_by'] = null;
         $validated['submitted_at'] = now();
 
+        $documentFiles = $validated['document_files'] ?? null;
+        unset($validated['document_files']);
+
         $application = $action->handle($validated);
+
+        if ($documentFiles) {
+            foreach ($documentFiles as $requirementUuid => $files) {
+                $requirement = DocumentRequirement::where('uuid', $requirementUuid)->first();
+                $fileArray   = is_array($files) ? $files : [$files];
+                foreach ($fileArray as $file) {
+                    if ($file instanceof \Illuminate\Http\UploadedFile && $file->isValid()) {
+                        $uploadDocument->handle($application, $file, [
+                            'document_requirement_id' => $requirement?->id,
+                            'category'   => $requirement?->category?->value ?? \App\Enums\DocumentCategory::GENERAL->value,
+                            'visibility' => \App\Enums\DocumentVisibility::PRIVATE->value,
+                        ]);
+                    }
+                }
+            }
+        }
 
         return redirect()->route('school.admission-management.applications.apply')
             ->with('success', 'Your application has been submitted successfully!')
@@ -85,7 +106,11 @@ class AdmissionApplicationController extends Controller
     {
         $this->authorize('view', $application);
 
-        $application->load(['academicSession', 'schoolClass', 'submittedBy', 'studentProfile', 'statusChangedBy', 'reviews', 'admission']);
+        $application->load([
+            'academicSession', 'schoolClass', 'submittedBy', 'studentProfile',
+            'statusChangedBy', 'reviews.reviewer', 'admission',
+            'documents.requirement', 'documents.uploader',
+        ]);
 
         $academicClasses = AcademicClass::with('classRoom')
             ->where('academic_session_id', $application->academic_session_id)
@@ -106,6 +131,10 @@ class AdmissionApplicationController extends Controller
             'genders'               => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
             'academicClasses'       => $academicClasses,
+            'requirements'          => DocumentRequirement::forModel(AdmissionApplication::class)
+                ->active()->orderBy('sort_order')->orderBy('name')
+                ->get(['id', 'uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
+            'documentableType'      => AdmissionApplication::class,
         ]);
     }
 
@@ -160,6 +189,9 @@ class AdmissionApplicationController extends Controller
             'guardianRelationships' => GuardianRelationship::options(),
             'academicSessions'      => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
             'schoolClasses'         => SchoolClass::orderBy('level')->get(['id', 'name', 'code']),
+            'requirements'          => DocumentRequirement::forModel(AdmissionApplication::class)
+                ->active()->orderBy('sort_order')->orderBy('name')
+                ->get(['uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
         ]);
     }
 

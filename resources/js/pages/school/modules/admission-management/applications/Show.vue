@@ -237,6 +237,13 @@
                                 >
                                     Admission
                                 </TabsTrigger>
+                                <TabsTrigger
+                                    value="documents"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    Documents
+                                    <span v-if="(application.documents?.length ?? 0) > 0" class="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">{{ application.documents!.length }}</span>
+                                </TabsTrigger>
                             </TabsList>
                         </div>
 
@@ -338,6 +345,19 @@
                                 </dl>
                             </template>
                         </TabsContent>
+
+                        <!-- Documents tab -->
+                        <TabsContent value="documents" class="m-0 p-5">
+                            <EntityDocuments
+                                :documents="application.documents ?? []"
+                                :requirements="requirements"
+                                :documentable-type="documentableType"
+                                :documentable-id="application.id"
+                                :can-manage="true"
+                                :can-upload="true"
+                                :show-header="false"
+                            />
+                        </TabsContent>
                     </div>
                 </Tabs>
 
@@ -423,6 +443,7 @@
 import applications, { index, changeStatus } from '@/routes/school/admission-management/applications';
 import { show as admissionShow, grant } from '@/routes/school/admission-management/admissions';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
+import EntityDocuments from '@/components/EntityDocuments.vue';
 import ReviewCard from '@/components/ReviewCard.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -459,7 +480,40 @@ interface StudentProfile {
     uuid: string;
 }
 
+interface AppDocument {
+    id: number;
+    uuid: string;
+    name: string;
+    original_name: string;
+    mime_type: string;
+    extension: string;
+    size: number;
+    human_size: string;
+    category: string;
+    visibility: string;
+    description?: string;
+    is_active: boolean;
+    uploaded_by?: number;
+    uploader?: { name: string };
+    requirement?: { uuid: string; name: string };
+    document_requirement_id?: number | null;
+    created_at: string;
+}
+
+interface AppDocumentRequirement {
+    id: number;
+    uuid: string;
+    name: string;
+    description?: string;
+    category: string;
+    is_required: boolean;
+    allow_multiple: boolean;
+    accepted_types?: string[];
+    max_size_kb?: number;
+}
+
 interface AdmissionApplication {
+    id: number;
     uuid: string;
     reference_code: string;
     first_name: string;
@@ -489,6 +543,7 @@ interface AdmissionApplication {
     student_profile?: StudentProfile;
     admission?: { uuid: string; admission_number: string };
     reviews?: { id?: number; uuid?: string; rating: number; message: string; created_at: string; reviewer?: { name?: string; avatar_url?: string } }[];
+    documents?: AppDocument[];
 }
 
 interface SelectOption {
@@ -504,6 +559,8 @@ interface Props {
     guardianRelationships: SelectOption[];
     academicClasses: { id: number; name: string; capacity: number; enrolled_count: number }[];
     schoolClasses: { id: number; name: string; code: string }[];
+    requirements: AppDocumentRequirement[];
+    documentableType: string;
 }
 
 const props = defineProps<Props>();

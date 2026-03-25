@@ -82,13 +82,21 @@ class StudentProfileController extends Controller
     {
         $this->authorize('view', $student);
 
-        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass']);
+        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass', 'documents.requirement', 'documents.uploader']);
+
+        $documentRequirements = \App\Models\DocumentRequirement::query()
+            ->active()
+            ->forModel(StudentProfile::class)
+            ->orderBy('sort_order')
+            ->get();
 
         return Inertia::render('school/modules/student-management/students/Show', [
             'studentProfile'        => $student,
             'statuses'              => StudentStandingStatus::options(),
             'genders'               => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
+            'documents'             => $student->documents,
+            'documentRequirements'  => $documentRequirements,
         ]);
     }
 

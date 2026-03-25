@@ -34,6 +34,8 @@ import {
     UserLock,
     ClipboardList,
     Facebook,
+    FolderOpen,
+    Paperclip,
     Twitter,
     Instagram,
     Linkedin,
@@ -227,6 +229,18 @@ const navGroups: NavGroup[] = [
     },
 
     // ── 5. Operations ──────────────────────────────────────────────
+    {
+        title: 'Document Management',
+        icon: FolderOpen,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Document Requirements',
+                href: '/document-management/document-requirements',
+                icon: Paperclip,
+            },
+        ]
+    },
     {
         title: 'Form Management',
         icon: FileSpreadsheet,

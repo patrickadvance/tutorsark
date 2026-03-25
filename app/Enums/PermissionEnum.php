@@ -154,6 +154,12 @@ enum PermissionEnum: string
     case REVIEW_ADMISSIONS = 'admissions.review';
     case GRANT_ADMISSIONS = 'admissions.grant';
 
+    // Document Management - documents.*
+    case VIEW_DOCUMENTS = 'documents.view';
+    case UPLOAD_DOCUMENTS = 'documents.upload';
+    case DELETE_DOCUMENTS = 'documents.delete';
+    case MANAGE_DOCUMENT_REQUIREMENTS = 'documents.manage-requirements';
+
     // System Administration - system.*
     case VIEW_SYSTEM_LOGS = 'system.logs';
     case MANAGE_SYSTEM_SETTINGS = 'system.settings';
@@ -315,6 +321,12 @@ enum PermissionEnum: string
             self::REVIEW_ADMISSIONS => 'Review, approve, or reject admission applications',
             self::GRANT_ADMISSIONS => 'Grant and issue formal admissions to accepted applicants',
 
+            // Document Management
+            self::VIEW_DOCUMENTS => 'View uploaded documents and files',
+            self::UPLOAD_DOCUMENTS => 'Upload documents for any entity',
+            self::DELETE_DOCUMENTS => 'Delete uploaded documents',
+            self::MANAGE_DOCUMENT_REQUIREMENTS => 'Create, edit, and delete document requirements',
+
             // School System Settings
             self::VIEW_SCHOOL_CONFIGURATION => 'View school configuration settings',
             self::MANAGE_SCHOOL_CONFIGURATION => 'Update school configuration settings',
@@ -460,6 +472,11 @@ enum PermissionEnum: string
             self::DELETE_ADMISSIONS,
             self::REVIEW_ADMISSIONS,
             self::GRANT_ADMISSIONS => ModuleEnum::ADMISSION_MANAGEMENT,
+
+            self::VIEW_DOCUMENTS,
+            self::UPLOAD_DOCUMENTS,
+            self::DELETE_DOCUMENTS,
+            self::MANAGE_DOCUMENT_REQUIREMENTS => ModuleEnum::DOCUMENT_MANAGEMENT,
 
             self::VIEW_SYSTEM_LOGS,
             self::MANAGE_SYSTEM_SETTINGS,

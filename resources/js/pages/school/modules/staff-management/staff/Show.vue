@@ -17,9 +17,10 @@
             </div>
         </div>
 
-        <!-- Details Card -->
+        <!-- Main grid -->
         <div class="grid gap-6 md:grid-cols-3">
-            <div class="md:col-span-2">
+            <!-- Left: Details + Documents -->
+            <div class="space-y-6 md:col-span-2">
                 <Card>
                     <CardHeader>
                         <CardTitle>Staff Details</CardTitle>
@@ -56,7 +57,6 @@
                                 <p class="text-sm font-medium text-muted-foreground">Probation Ends</p>
                                 <p class="text-sm">{{ staffProfile.probation_ends_at ? new Date(staffProfile.probation_ends_at).toLocaleDateString() : '—' }}</p>
                             </div>
-
                         </div>
                         <div v-if="staffProfile.notes">
                             <p class="text-sm font-medium text-muted-foreground">Notes</p>
@@ -64,6 +64,15 @@
                         </div>
                     </CardContent>
                 </Card>
+
+                <!-- Documents -->
+                <EntityDocuments
+                    :documents="documents"
+                    :requirements="documentRequirements"
+                    :documentable-type="'App\\Modules\\School\\StaffManagement\\Models\\StaffProfile'"
+                    :documentable-id="staffProfile.id"
+                    :can-manage="true"
+                />
             </div>
 
             <!-- Sidebar -->
@@ -142,6 +151,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import EntityDocuments from '@/components/EntityDocuments.vue';
 import {Edit, RefreshCw } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
@@ -161,6 +171,7 @@ interface Department {
 }
 
 interface StaffProfile {
+    id: number;
     uuid: string;
     user_id: number;
     staff_no?: string;
@@ -180,11 +191,37 @@ interface SelectOption {
     label: string;
 }
 
+interface EntityDocument {
+    id: number;
+    uuid: string;
+    name: string;
+    original_name: string;
+    mime_type: string;
+    extension: string;
+    size: number;
+    human_size: string;
+    document_requirement_id?: number;
+    created_at: string;
+    uploader?: { name: string };
+}
+
+interface DocumentRequirement {
+    id: number;
+    uuid: string;
+    name: string;
+    description?: string;
+    is_required: boolean;
+    allow_multiple: boolean;
+    category: string;
+}
+
 interface Props {
     staffProfile: StaffProfile;
     statuses: SelectOption[];
     employmentTypes: SelectOption[];
     departments: Department[];
+    documents: EntityDocument[];
+    documentRequirements: DocumentRequirement[];
 }
 
 const props = defineProps<Props>();

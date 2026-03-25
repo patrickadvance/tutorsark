@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AdmissionManagement\Models;
 
+use App\Concerns\HasDocuments;
 use App\Concerns\HasReviews;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
@@ -24,7 +25,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AdmissionApplicationPolicy::class)]
 class AdmissionApplication extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking, HasReviews;
+    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking, HasReviews, HasDocuments;
 
     protected $table = 'admission_applications';
 

@@ -144,6 +144,15 @@
                         </Table>
                     </CardContent>
                 </Card>
+
+                <!-- Documents -->
+                <EntityDocuments
+                    :documents="documents"
+                    :requirements="documentRequirements"
+                    :documentable-type="'App\\Modules\\School\\StudentManagement\\Models\\StudentProfile'"
+                    :documentable-id="studentProfile.id"
+                    :can-manage="true"
+                />
             </div>
 
             <!-- Sidebar -->
@@ -206,6 +215,7 @@
 import { changeStatus } from '@/routes/school/student-management/students';
 import { show } from '@/routes/school/user-management/users';
 import { destroy as destroyGuardian } from '@/routes/school/student-management/guardians';
+import EntityDocuments from '@/components/EntityDocuments.vue';
 import StudentFormDialog from './partials/StudentFormDialog.vue';
 import GuardianDialog from './partials/GuardianDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
@@ -233,6 +243,7 @@ interface Guardian {
 interface AcademicClass { uuid: string; name: string; }
 interface AcademicStudent { uuid: string; status: string; enrolled_at?: string; academic_class?: AcademicClass; }
 interface StudentProfile {
+    id: number;
     uuid: string;
     user_id: number;
     student_no?: string;
@@ -249,11 +260,37 @@ interface StudentProfile {
 
 interface SelectOption { value: string; label: string; variant?: 'default' | 'secondary' | 'destructive' | 'outline'; }
 
+interface EntityDocument {
+    id: number;
+    uuid: string;
+    name: string;
+    original_name: string;
+    mime_type: string;
+    extension: string;
+    size: number;
+    human_size: string;
+    document_requirement_id?: number;
+    created_at: string;
+    uploader?: { name: string };
+}
+
+interface DocumentRequirement {
+    id: number;
+    uuid: string;
+    name: string;
+    description?: string;
+    is_required: boolean;
+    allow_multiple: boolean;
+    category: string;
+}
+
 interface Props {
     studentProfile: StudentProfile;
     statuses: SelectOption[];
     genders: SelectOption[];
     guardianRelationships: SelectOption[];
+    documents: EntityDocument[];
+    documentRequirements: DocumentRequirement[];
 }
 
 const props = defineProps<Props>();

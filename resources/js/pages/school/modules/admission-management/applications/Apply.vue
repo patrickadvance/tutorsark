@@ -281,8 +281,29 @@
                         </div>
                     </div>
 
-                    <!-- Step 4: Review & Submit -->
+                    <!-- Step 4: Documents -->
                     <div v-show="currentStep === 4" class="space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Documents</h2>
+                            <p class="mt-1 text-muted-foreground">Upload any required supporting documents.</p>
+                        </div>
+
+                        <RequiredDocumentInputs
+                            :requirements="requirements"
+                            :model-value="documentFiles"
+                            :errors="form.errors as Record<string, string>"
+                            @update:model-value="documentFiles = $event"
+                        />
+
+                        <!-- Tip card (only shown when there are requirements) -->
+                        <div v-if="requirements.length > 0" class="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300">
+                            <Info class="mt-0.5 h-4 w-4 shrink-0" />
+                            <p>Accepted file types and size limits are listed for each document. Ensure all required documents are uploaded before submitting.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Review & Submit -->
+                    <div v-show="currentStep === 5" class="space-y-6">
                         <div>
                             <h2 class="text-2xl font-bold tracking-tight">Review & Submit</h2>
                             <p class="mt-1 text-muted-foreground">Please review your details before submitting.</p>
@@ -333,6 +354,24 @@
                                     <div><dt class="text-muted-foreground">Guardian Email</dt><dd>{{ form.guardian_email || '—' }}</dd></div>
                                     <div v-if="form.address" class="sm:col-span-2"><dt class="text-muted-foreground">Address</dt><dd>{{ form.address }}</dd></div>
                                 </dl>
+                            </div>
+
+                            <!-- Documents -->
+                            <div v-if="requirements.length > 0" class="rounded-xl border bg-card p-5 shadow-sm">
+                                <div class="mb-3 flex items-center justify-between">
+                                    <h3 class="font-semibold flex items-center gap-2"><Paperclip class="h-4 w-4 text-muted-foreground" /> Documents</h3>
+                                    <button type="button" class="text-xs text-primary hover:underline" @click="goToStep(4)">Edit</button>
+                                </div>
+                                <ul class="space-y-1 text-sm">
+                                    <li v-for="req in requirements" :key="req.uuid" class="flex items-center justify-between gap-2">
+                                        <span class="text-muted-foreground">{{ req.name }}</span>
+                                        <span v-if="(documentFiles[req.uuid] ?? []).length > 0" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                            {{ (documentFiles[req.uuid] ?? []).length }} file{{ (documentFiles[req.uuid] ?? []).length > 1 ? 's' : '' }}
+                                        </span>
+                                        <span v-else-if="req.is_required" class="text-xs font-medium text-destructive">Required — missing</span>
+                                        <span v-else class="text-xs text-muted-foreground">Not provided</span>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
 
@@ -401,23 +440,25 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import RequiredDocumentInputs from '@/components/RequiredDocumentInputs.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
     BookOpen,
+    CheckCircle2,
     ChevronLeft,
     ChevronRight,
-    CheckCircle2,
     GraduationCap,
     Info,
     Loader2,
+    Paperclip,
     Plus,
     Search,
     Send,
     User,
     Users,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 
 interface SelectOption {
     value: string;
@@ -436,12 +477,24 @@ interface SchoolClassOption {
     code: string;
 }
 
+interface DocumentRequirement {
+    uuid: string;
+    name: string;
+    description?: string;
+    category: string;
+    is_required: boolean;
+    allow_multiple: boolean;
+    accepted_types?: string[];
+    max_size_kb?: number;
+}
+
 interface Props {
     submitUrl: string;
     genders: SelectOption[];
     guardianRelationships: SelectOption[];
     academicSessions: AcademicSessionOption[];
     schoolClasses: SchoolClassOption[];
+    requirements: DocumentRequirement[];
 }
 
 const props = defineProps<Props>();
@@ -455,7 +508,8 @@ const steps = [
     { id: 1, title: 'Personal', icon: User },
     { id: 2, title: 'Academic', icon: BookOpen },
     { id: 3, title: 'Guardian', icon: Users },
-    { id: 4, title: 'Review', icon: CheckCircle2 },
+    { id: 4, title: 'Documents', icon: Paperclip },
+    { id: 5, title: 'Review', icon: CheckCircle2 },
 ];
 const totalSteps = steps.length;
 const currentStep = ref(1);
@@ -469,6 +523,7 @@ const nextStep = () => {
     if (currentStep.value === 1 && !validateStep1()) return;
     if (currentStep.value === 2 && !validateStep2()) return;
     if (currentStep.value === 3 && !validateStep3()) return;
+    if (currentStep.value === 4 && !validateStep4()) return;
     goToStep(Math.min(currentStep.value + 1, totalSteps));
 };
 const prevStep = () => goToStep(Math.max(currentStep.value - 1, 1));
@@ -493,6 +548,9 @@ const form = useForm({
     guardian_email: '',
     address: '',
 });
+
+// Document files kept outside useForm to avoid Vue proxy issues with File objects
+const documentFiles = shallowRef<Record<string, File[]>>({});
 
 // Client-side per-step validation
 const injectErrors = (errors: Record<string, string>) => {
@@ -536,8 +594,24 @@ const validateStep3 = (): boolean => {
     return true;
 };
 
+const validateStep4 = (): boolean => {
+    const e: Record<string, string> = {};
+    for (const req of props.requirements) {
+        if (req.is_required && (documentFiles.value[req.uuid] ?? []).length === 0) {
+            e[`document_files.${req.uuid}`] = `"${req.name}" is required.`;
+        }
+    }
+    if (Object.keys(e).length > 0) { injectErrors(e); return false; }
+    return true;
+};
+
 const submitForm = () => {
-    form.post(props.submitUrl);
+    // Flatten document files into document_files[uuid][] structure
+    const files = documentFiles.value;
+    form.transform((data) => ({
+        ...data,
+        ...(Object.keys(files).length > 0 ? { document_files: files } : {}),
+    })).post(props.submitUrl, { forceFormData: true });
 };
 
 // Display helpers
@@ -555,6 +629,7 @@ const sessionLabel = (val: string) => {
 // Reset form to start a new application after success
 const startNewApplication = () => {
     form.reset();
+    documentFiles.value = {};
     currentStep.value = 1;
     // Navigate back to fresh apply form (clears flash)
     window.location.href = window.location.pathname;

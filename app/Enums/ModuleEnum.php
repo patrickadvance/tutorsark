@@ -21,6 +21,7 @@ enum ModuleEnum: string
     case ADMISSION_MANAGEMENT = 'admission-management';
     case SYSTEM_ADMINISTRATION = 'system-administration';
     case REPORTING = 'reporting';
+    case DOCUMENT_MANAGEMENT = 'document-management';
     case DEVELOPER_ACCESS = 'developer-access';
 
     /**
@@ -45,6 +46,7 @@ enum ModuleEnum: string
             self::ADMISSION_MANAGEMENT => 'Admission Management',
             self::SYSTEM_ADMINISTRATION => 'System Administration',
             self::REPORTING => 'Reporting',
+            self::DOCUMENT_MANAGEMENT => 'Document Management',
             self::DEVELOPER_ACCESS => 'Developer Access',
         };
     }
@@ -71,6 +73,7 @@ enum ModuleEnum: string
             self::ADMISSION_MANAGEMENT => 'Admission applications, reviews, and enrolment processing',
             self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
             self::REPORTING => 'Reports and analytics',
+            self::DOCUMENT_MANAGEMENT => 'File uploads, document requirements, and document management',
             self::DEVELOPER_ACCESS => 'OAuth applications, personal access tokens, and API integrations',
         };
     }

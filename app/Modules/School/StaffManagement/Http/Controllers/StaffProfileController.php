@@ -110,13 +110,21 @@ class StaffProfileController extends Controller
     {
         $this->authorize('view', $staff);
 
-        $staff->load(['user.departments', 'statusChangedBy']);
+        $staff->load(['user.departments', 'statusChangedBy', 'documents.requirement', 'documents.uploader']);
+
+        $documentRequirements = \App\Models\DocumentRequirement::query()
+            ->active()
+            ->forModel(StaffProfile::class)
+            ->orderBy('sort_order')
+            ->get();
 
         return Inertia::render('school/modules/staff-management/staff/Show', [
-            'staffProfile' => $staff,
-            'statuses' => StaffProfileStatus::options(),
-            'employmentTypes' => EmploymentType::options(),
-            'departments' => Department::active()->orderBy('name')->get(['id', 'uuid', 'name', 'code']),
+            'staffProfile'         => $staff,
+            'statuses'             => StaffProfileStatus::options(),
+            'employmentTypes'      => EmploymentType::options(),
+            'departments'          => Department::active()->orderBy('name')->get(['id', 'uuid', 'name', 'code']),
+            'documents'            => $staff->documents,
+            'documentRequirements' => $documentRequirements,
         ]);
     }
 

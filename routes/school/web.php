@@ -63,3 +63,4 @@ require __DIR__.'/../modules/school/subject-management/web.php';
 require __DIR__.'/../modules/school/student-management/web.php';
 require __DIR__.'/../modules/school/admission-management/web.php';
 require __DIR__.'/../modules/universal/form-management/web.php';
+require __DIR__.'/../modules/school/document-management/web.php';
