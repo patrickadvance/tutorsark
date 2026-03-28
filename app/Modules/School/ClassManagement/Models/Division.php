@@ -59,5 +59,15 @@ class Division extends Model
     {
         return $this->hasManyThrough(ClassArm::class, SchoolClass::class, 'division_id', 'school_class_id');
     }
+
+    /**
+     * The division heads assigned per academic session.
+     * @return HasMany<DivisionHead>
+     */
+    public function heads(): HasMany
+    {
+        return $this->hasMany(DivisionHead::class);
+    }
+
 }
 

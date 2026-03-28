@@ -16,7 +16,7 @@ class UpdateSubjectAllocationRequest extends FormRequest
     {
         return [
             'teacher_id' => [
-                'nullable',
+                'required',
                 'integer',
                 Rule::exists('users', 'id'),
             ],

@@ -33,18 +33,24 @@ class StoreAcademicClassRequest extends FormRequest
                     ->where('academic_session_id', $sessionId)
                     ->whereNull('deleted_at'),
             ],
+            'grading_system_uuid' => ['required', 'string', 'exists:grading_systems,uuid'],
+            'teacher_id'          => ['required', 'integer', 'exists:users,id'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'class_arm_id.required'   => 'Please select a class.',
-            'class_arm_id.exists'     => 'The selected class does not exist.',
-            'class_arm_id.unique'     => 'This class has already been added to this session.',
-            'class_room_id.required'  => 'Please select a classroom.',
-            'class_room_id.exists'    => 'The selected classroom does not exist.',
-            'class_room_id.unique'    => 'This classroom is already assigned to another class in this session.',
+            'class_arm_id.required'        => 'Please select a class.',
+            'class_arm_id.exists'          => 'The selected class does not exist.',
+            'class_arm_id.unique'          => 'This class has already been added to this session.',
+            'class_room_id.required'       => 'Please select a classroom.',
+            'class_room_id.exists'         => 'The selected classroom does not exist.',
+            'class_room_id.unique'         => 'This classroom is already assigned to another class in this session.',
+            'grading_system_uuid.required' => 'Please select a grading system.',
+            'grading_system_uuid.exists'   => 'The selected grading system does not exist.',
+            'teacher_id.required'          => 'Please select a class teacher.',
+            'teacher_id.exists'            => 'The selected teacher does not exist.',
         ];
     }
 }

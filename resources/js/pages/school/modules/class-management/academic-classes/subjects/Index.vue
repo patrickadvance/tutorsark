@@ -45,6 +45,11 @@
                             <TableCell class="text-muted-foreground">{{ alloc.teacher?.name ?? '—' }}</TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
+                                    <Link :href="scoresRedirect.url({ academic_class: academicClass.uuid, subject: alloc.subject.uuid })">
+                                        <Button variant="ghost" size="sm" title="Score sheet">
+                                            <ClipboardEdit class="h-4 w-4" />
+                                        </Button>
+                                    </Link>
                                     <Button variant="ghost" size="sm" title="Change teacher" @click="openEdit(alloc)">
                                         <Edit class="h-4 w-4" />
                                     </Button>
@@ -65,12 +70,12 @@
         :academic-class="academicClass"
         :allocation="editingAllocation ?? undefined"
         :available-subjects="availableSubjects"
-        :teachers="teachers"
     />
 </template>
 
 <script setup lang="ts">
 import { destroy } from '@/routes/school/class-management/academic-classes/subjects';
+import { redirect as scoresRedirect } from '@/routes/school/class-management/academic-classes/subjects/scores';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
 import SubjectAllocationFormDialog from './partials/SubjectAllocationFormDialog.vue';
@@ -81,19 +86,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { router } from '@inertiajs/vue3';
-import { Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { ClipboardEdit, Edit, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface Subject {
+    uuid: string;
     id: number;
     name: string;
     code: string;
     type: string;
-}
-
-interface StaffOption {
-    id: number;
-    name: string;
 }
 
 interface AllocationItem {
@@ -113,7 +115,6 @@ interface Props {
     academicClass: AcademicClass;
     allocations: AllocationItem[];
     availableSubjects: Subject[];
-    teachers: StaffOption[];
 }
 
 const props = defineProps<Props>();

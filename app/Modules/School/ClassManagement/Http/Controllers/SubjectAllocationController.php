@@ -4,7 +4,6 @@ namespace App\Modules\School\ClassManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\SubjectManagement\Actions\CreateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Actions\UpdateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Http\Requests\StoreSubjectAllocationRequest;
@@ -37,15 +36,6 @@ class SubjectAllocationController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'type']);
 
-        $teachers = StaffProfile::with('user')
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->get()
-            ->map(fn (StaffProfile $s) => [
-                'id'   => $s->user->id,
-                'name' => $s->user->name,
-            ]);
-
         return Inertia::render('school/modules/class-management/academic-classes/subjects/Index', [
             'academicClass'    => [
                 'uuid'    => $academic_class->uuid,
@@ -57,11 +47,10 @@ class SubjectAllocationController extends Controller
             ],
             'allocations'       => $allocations->map(fn (SubjectAllocation $a) => [
                 'uuid'    => $a->uuid,
-                'subject' => ['id' => $a->subject->id, 'name' => $a->subject->name, 'code' => $a->subject->code, 'type' => $a->subject->type],
+                'subject' => ['uuid' => $a->subject->uuid, 'id' => $a->subject->id, 'name' => $a->subject->name, 'code' => $a->subject->code, 'type' => $a->subject->type],
                 'teacher' => $a->teacher ? ['id' => $a->teacher->id, 'name' => $a->teacher->name] : null,
             ]),
             'availableSubjects' => $availableSubjects,
-            'teachers'          => $teachers,
         ]);
     }
 

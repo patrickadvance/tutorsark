@@ -60,6 +60,35 @@
             </CardContent>
         </Card>
 
+        <!-- Division Heads -->
+        <Card>
+            <CardHeader class="border-b pb-3">
+                <CardTitle class="text-base">{{ division.head_title }} Assignments</CardTitle>
+                <CardDescription>One {{ division.head_title }} per academic session</CardDescription>
+            </CardHeader>
+            <CardContent class="p-0">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Session</TableHead>
+                            <TableHead>{{ division.head_title }}</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow v-if="heads.length === 0">
+                            <TableCell colspan="2" class="py-8 text-center text-muted-foreground">
+                                No {{ division.head_title }} assigned yet.
+                            </TableCell>
+                        </TableRow>
+                        <TableRow v-for="h in heads" :key="h.id">
+                            <TableCell class="font-medium">{{ h.session.name }}</TableCell>
+                            <TableCell>{{ h.user.name }}</TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+
         <!-- Classes list -->
         <Card>
             <CardHeader>
@@ -130,11 +159,7 @@ import { ArrowLeft, Edit, Eye, Plus } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
-interface ClassArm {
-    uuid: string;
-    name: string;
-}
-
+interface ClassArm  { uuid: string; name: string }
 interface SchoolClass {
     uuid: string;
     name: string;
@@ -142,12 +167,20 @@ interface SchoolClass {
     level: number;
     arms: ClassArm[];
 }
+interface HeadAssignment {
+    id: number;
+    session_id: number;
+    session: { id: number; name: string };
+    user_id: number;
+    user: { id: number; name: string };
+}
 
 interface Division {
     uuid: string;
     name: string;
     code: string;
     description?: string;
+    head_title: string;
     order: number;
     classes_count: number;
     arms_count: number;
@@ -156,6 +189,7 @@ interface Division {
 
 interface Props {
     division: Division;
+    heads:    HeadAssignment[];
 }
 
 const props = defineProps<Props>();

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('code');
             $table->text('description')->nullable();
+            $table->string('head_title')->default('Head Teacher');
             $table->integer('order')->default(1);
             $table->timestamps();
             $table->softDeletes();

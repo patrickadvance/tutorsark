@@ -3,11 +3,14 @@
 namespace App\Modules\School\SessionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\School\ClassManagement\Models\Division;
+use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\SessionManagement\Actions\CreateAcademicSession;
 use App\Modules\School\SessionManagement\Actions\UpdateAcademicSession;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Http\Requests\AcademicSessionRequest;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
+use App\Modules\School\StaffManagement\Models\StaffProfile;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +78,35 @@ class AcademicSessionController extends Controller
         $session->loadCount(['terms', 'academicClasses']);
         $session->append(['start_date', 'end_date']);
 
+        $divisions = Division::orderBy('order')
+            ->get()
+            ->map(fn (Division $d) => [
+                'id'         => $d->id,
+                'uuid'       => $d->uuid,
+                'name'       => $d->name,
+                'head_title' => $d->head_title,
+            ]);
+
+        $staff = StaffProfile::with('user')
+            ->where('is_active', true)
+            ->get()
+            ->map(fn (StaffProfile $sp) => [
+                'id'   => $sp->user_id,
+                'name' => $sp->user?->name ?? '—',
+            ])
+            ->sortBy('name')
+            ->values();
+
+        $heads = DivisionHead::where('academic_session_id', $session->id)
+            ->with('user', 'division')
+            ->get()
+            ->keyBy('division_id')
+            ->map(fn (DivisionHead $h) => [
+                'id'      => $h->id,
+                'user_id' => $h->user_id,
+                'user'    => ['id' => $h->user?->id, 'name' => $h->user?->name],
+            ]);
+
         return Inertia::render('school/modules/session-management/sessions/Show', [
             'session' => array_merge(
                 $session->only(['id', 'uuid', 'name', 'code', 'description', 'status', 'max_terms', 'admission_opens_at', 'admission_closes_at']),
@@ -85,6 +117,9 @@ class AcademicSessionController extends Controller
                     'academic_classes_count' => $session->academic_classes_count,
                 ]
             ),
+            'divisions' => $divisions,
+            'staff'     => $staff,
+            'heads'     => $heads,
         ]);
     }
 

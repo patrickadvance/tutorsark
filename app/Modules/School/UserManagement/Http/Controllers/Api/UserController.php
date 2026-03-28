@@ -49,6 +49,12 @@ class UserController extends Controller
             $query->whereNotIn('id', array_map('intval', (array) $request->input('exclude_ids')));
         }
 
+        // Optional: filter to users that have a specific relation (allowlist only)
+        $allowedRelations = ['staffProfile', 'studentProfile'];
+        if ($request->filled('has_relation') && in_array($request->has_relation, $allowedRelations, true)) {
+            $query->whereHas($request->has_relation);
+        }
+
         $users = $query->latest()
             ->orderBy('name')
             ->limit(50)

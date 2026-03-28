@@ -47,9 +47,11 @@
                                 <Badge :variant="enrollmentStatusVariant(enr.status)">{{ enr.status }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Button variant="ghost" size="sm" title="Change status" @click="openEnrollmentStatus(enr)">
-                                    <RefreshCw class="h-4 w-4" />
-                                </Button>
+                                <div class="flex justify-end gap-1">
+                                    <Button variant="ghost" size="sm" title="Change status" @click="openEnrollmentStatus(enr)">
+                                        <RefreshCw class="h-4 w-4" />
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                     </TableBody>

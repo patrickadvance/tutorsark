@@ -8,6 +8,7 @@ use App\Jobs\AssignSchoolSuperAdmin;
 use App\Jobs\AssignSuperAdminPermissionsForSchool;
 use App\Jobs\CreateDefaultRolesForSchool;
 use App\Jobs\CreateFrameworkDirectoriesForSchool;
+use App\Jobs\SeedDefaultGradingSystemForSchool;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -51,6 +52,7 @@ class TenancyServiceProvider extends ServiceProvider
                     CreateDefaultRolesForSchool::class,
                     AssignSuperAdminPermissionsForSchool::class,
                     AssignSchoolSuperAdmin::class,
+                    SeedDefaultGradingSystemForSchool::class,
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;
                 })->shouldBeQueued(true), // `false` by default, but you probably want to make this `true` for production.

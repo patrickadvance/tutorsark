@@ -25,7 +25,7 @@ class StoreSubjectAllocationRequest extends FormRequest
                     ->where('academic_class_id', $academicClassId),
             ],
             'teacher_id' => [
-                'nullable',
+                'required',
                 'integer',
                 Rule::exists('users', 'id'),
             ],

@@ -16,6 +16,44 @@ return [
     'multiple_academic_sessions' => env('SCHOOL_MULTIPLE_ACADEMIC_SESSIONS', false), // Allow multiple academic sessions per year
     'enable_notifications' => env('SCHOOL_ENABLE_NOTIFICATIONS', true), // Enable or disable notifications
     'notification_channels' => [ 'email', 'sms', 'push'], // Available notification channels
+    
+    /*
+    |--------------------------------------------------------------------------
+    | Default Score Types
+    |--------------------------------------------------------------------------
+    |
+    | These score types are automatically created whenever a new academic class
+    | is set up. Adjust names, codes, max_score, and position as needed.
+    | The sum of max_score values must not exceed 100.
+    |
+    */
+    'default_score_types' => [
+        [
+            'name' => 'First Continuous Assessment', 
+            'code' => 'CA1',   
+            'max_score' => 15, 
+            'position' => 1
+        ],
+        [
+            'name' => 'Second Continuous Assessment', 
+            'code' => 'CA2',   
+            'max_score' => 15, 
+            'position' => 2
+        ],
+        [
+            'name' => 'Practical Assessment', 
+            'code' => 'PA',   
+            'max_score' => 10, 
+            'position' => 3
+        ],
+        [
+            'name' => 'Examination',           
+            'code' => 'EXAM', 
+            'max_score' => 60, 
+            'position' => 4
+        ],
+    ],
+
     'social_media_links' => [
         'facebook'  => env('SCHOOL_FACEBOOK_LINK', null),
         'twitter'   => env('SCHOOL_TWITTER_LINK', null),

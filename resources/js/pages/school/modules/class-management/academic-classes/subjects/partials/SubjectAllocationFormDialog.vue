@@ -43,32 +43,18 @@
                 </div>
 
                 <!-- Teacher select -->
-                <div class="space-y-2">
-                    <Label>Assigned Teacher <span class="text-sm font-normal text-muted-foreground">(optional)</span></Label>
-                    <Select v-model="form.teacher_id">
-                        <SelectTrigger :class="{ 'border-destructive': form.errors.teacher_id }">
-                            <SelectValue placeholder="No teacher assigned" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="none">No teacher assigned</SelectItem>
-                            <SelectItem
-                                v-for="teacher in teachers"
-                                :key="teacher.id"
-                                :value="String(teacher.id)"
-                            >
-                                {{ teacher.name }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="form.errors.teacher_id" class="text-sm text-destructive">
-                        {{ form.errors.teacher_id }}
-                    </p>
-                </div>
+                <SchoolUserSelect
+                    v-model="form.teacher_id"
+                    label="Assigned Teacher"
+                    has-relation="staffProfile"
+                    :required="true"
+                    :error="form.errors.teacher_id"
+                />
             </form>
 
             <DialogFooter>
                 <Button type="button" variant="outline" @click="$emit('update:open', false)">Cancel</Button>
-                <Button type="submit" form="allocation-dialog-form" :disabled="form.processing">
+                <Button type="submit" form="allocation-dialog-form" :disabled="form.processing || !form.teacher_id">
                     <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
                     {{ allocation ? 'Save Changes' : 'Add Subject' }}
                 </Button>
@@ -79,6 +65,7 @@
 
 <script setup lang="ts">
 import { store, update } from '@/routes/school/class-management/academic-classes/subjects';
+import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -94,15 +81,10 @@ interface Subject {
     type: string;
 }
 
-interface TeacherOption {
-    id: number;
-    name: string;
-}
-
 interface AllocationItem {
     uuid: string;
     subject: Subject;
-    teacher: TeacherOption | null;
+    teacher: { id: number; name: string } | null;
 }
 
 interface AcademicClass {
@@ -115,13 +97,15 @@ interface Props {
     academicClass: AcademicClass;
     allocation?: AllocationItem;
     availableSubjects: Subject[];
-    teachers: TeacherOption[];
 }
 
 const props = defineProps<Props>();
 const emit  = defineEmits<{ 'update:open': [value: boolean] }>();
 
-const form = useForm({ subject_id: '', teacher_id: 'none' });
+const form = useForm({
+    subject_id: '',
+    teacher_id: undefined as number | undefined,
+});
 
 watch(
     () => props.open,
@@ -129,14 +113,12 @@ watch(
         if (!isOpen) return;
         form.clearErrors();
         form.subject_id = '';
-        form.teacher_id = props.allocation?.teacher
-            ? String(props.allocation.teacher.id)
-            : 'none';
+        form.teacher_id = props.allocation?.teacher?.id ?? undefined;
     },
 );
 
 const submit = () => {
-    const teacherId = form.teacher_id === 'none' ? null : form.teacher_id;
+    const teacherId = form.teacher_id ?? null;
 
     if (props.allocation) {
         form.transform(() => ({ teacher_id: teacherId }))

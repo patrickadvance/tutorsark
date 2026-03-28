@@ -36,6 +36,7 @@ import {
     Facebook,
     FolderOpen,
     Paperclip,
+    ClipboardCheck,
     Twitter,
     Instagram,
     Linkedin,
@@ -241,6 +242,20 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
+    // ── 6. Results ──────────────────────────────────────────────────
+    {
+        title: 'Result Management',
+        icon: ClipboardCheck,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Grading Systems',
+                href: '/result-management/grading-systems',
+                icon: ClipboardCheck,
+            },
+        ]
+    },
+
     {
         title: 'Form Management',
         icon: FileSpreadsheet,

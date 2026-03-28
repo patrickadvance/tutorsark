@@ -86,7 +86,7 @@
 
                     <!-- Active -->
                     <div class="flex items-center space-x-3">
-                        <Switch id="is_active" v-model:checked="form.is_active" />
+                        <Switch id="is_active" v-model:model-value="form.is_active" />
                         <Label for="is_active">Active</Label>
                     </div>
                 </CardContent>

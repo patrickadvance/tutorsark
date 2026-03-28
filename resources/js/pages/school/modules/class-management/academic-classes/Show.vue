@@ -2,66 +2,62 @@
     <SchoolLayout container :title="academicClass.name" :breadcrumbs="breadcrumbs" class="space-y-6">
 
         <!-- Header -->
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ academicClass.name }}</h2>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ academicClass.name }}</h2>
+                    <StatusBadge :status="academicClass.status" />
+                </div>
                 <p class="text-muted-foreground">{{ academicClass.session?.name ?? '—' }} &mdash; Academic Class</p>
             </div>
         </div>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Status</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <StatusBadge :status="academicClass.status" />
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Subjects Allocated</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">{{ subjectsCount }}</p>
-                    <p class="text-xs text-muted-foreground">subjects assigned</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Students Enrolled</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">{{ studentsCount }}</p>
-                    <p class="text-xs text-muted-foreground">active enrollments</p>
-                </CardContent>
-            </Card>
-        </div>
+        <!-- Class meta strip -->
+        <Card>
+            <CardContent class="p-4">
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class Arm</dt>
+                        <dd class="mt-0.5 text-sm font-medium">{{ academicClass.arm.label }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Session</dt>
+                        <dd class="mt-0.5 text-sm">{{ academicClass.session?.name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Classroom</dt>
+                        <dd class="mt-0.5 text-sm">{{ academicClass.classRoom?.name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Grading System</dt>
+                        <dd class="mt-0.5 text-sm">
+                            <span v-if="academicClass.gradingSystem">{{ academicClass.gradingSystem.name }}</span>
+                            <span v-else class="text-muted-foreground">—</span>
+                        </dd>
+                    </div>
+                </dl>
+            </CardContent>
+        </Card>
 
         <!-- Navigation cards -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
             <!-- Subjects card -->
             <Link :href="subjectsIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
                     <CardHeader>
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                    <BookOpen class="h-5 w-5 text-primary" />
-                                </div>
-                                <div>
-                                    <CardTitle>Subjects</CardTitle>
-                                    <CardDescription>Manage subject allocations</CardDescription>
-                                </div>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <BookOpen class="h-5 w-5 text-primary" />
                             </div>
                             <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
+                        <CardTitle class="mt-3">Subjects</CardTitle>
+                        <CardDescription>Manage subject allocations</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <p class="text-3xl font-bold">{{ subjectsCount }}</p>
-                        <p class="text-sm text-muted-foreground">
+                        <p class="mt-0.5 text-sm text-muted-foreground">
                             <span v-if="subjectsCount === 0">No subjects assigned yet</span>
                             <span v-else>subject{{ subjectsCount !== 1 ? 's' : '' }} allocated</span>
                         </p>
@@ -73,61 +69,67 @@
             <Link :href="studentsIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
                     <CardHeader>
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                    <GraduationCap class="h-5 w-5 text-primary" />
-                                </div>
-                                <div>
-                                    <CardTitle>Students</CardTitle>
-                                    <CardDescription>Manage enrolled students</CardDescription>
-                                </div>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <GraduationCap class="h-5 w-5 text-primary" />
                             </div>
                             <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
+                        <CardTitle class="mt-3">Students</CardTitle>
+                        <CardDescription>Manage enrolled students</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <p class="text-3xl font-bold">{{ studentsCount }}</p>
-                        <p class="text-sm text-muted-foreground">
+                        <p class="mt-0.5 text-sm text-muted-foreground">
                             <span v-if="studentsCount === 0">No students enrolled yet</span>
                             <span v-else>student{{ studentsCount !== 1 ? 's' : '' }} enrolled</span>
                         </p>
                     </CardContent>
                 </Card>
             </Link>
-        </div>
 
-        <!-- Class details card -->
-        <Card>
-            <CardHeader class="border-b pb-4">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                        <School class="h-5 w-5 text-primary" />
-                    </div>
-                    <CardTitle class="text-base">Class Details</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent class="pt-4">
-                <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class Name</dt>
-                        <dd class="mt-1 font-medium">{{ academicClass.name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class Arm</dt>
-                        <dd class="mt-1 text-sm">{{ academicClass.arm.label }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Session</dt>
-                        <dd class="mt-1 text-sm">{{ academicClass.session?.name ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Classroom</dt>
-                        <dd class="mt-1 text-sm">{{ academicClass.classRoom?.name ?? '—' }}</dd>
-                    </div>
-                </dl>
-            </CardContent>
-        </Card>
+            <!-- Score Types card -->
+            <Link :href="scoreTypesIndex.url({ academic_class: academicClass.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <ClipboardList class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Score Types</CardTitle>
+                        <CardDescription>Assessment components</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-3xl font-bold">{{ scoreTypesCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            <span v-if="scoreTypesCount === 0">No score types configured yet</span>
+                            <span v-else>score type{{ scoreTypesCount !== 1 ? 's' : '' }} configured</span>
+                        </p>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <!-- Student Results card -->
+            <Link :href="studentResultsRedirect.url({ academic_class: academicClass.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <Users class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Student Results</CardTitle>
+                        <CardDescription>Aggregated term report</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-sm text-muted-foreground">View rankings, averages, and subject breakdown for each student this term.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+        </div>
 
     </SchoolLayout>
 </template>
@@ -135,12 +137,14 @@
 <script setup lang="ts">
 import { index as subjectsIndex } from '@/routes/school/class-management/academic-classes/subjects';
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
+import { index as scoreTypesIndex } from '@/routes/school/class-management/academic-classes/score-types';
+import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, CheckCircle, ChevronRight, Clock, GraduationCap, School } from 'lucide-vue-next';
+import { BookOpen, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -151,6 +155,7 @@ interface AcademicClass {
     session: { uuid: string; name: string } | null;
     arm: { label: string };
     classRoom: { name: string } | null;
+    gradingSystem: { uuid: string; name: string } | null;
     created_at: string;
     updated_at: string;
 }
@@ -159,6 +164,7 @@ interface Props {
     academicClass: AcademicClass;
     subjectsCount: number;
     studentsCount: number;
+    scoreTypesCount: number;
 }
 
 const props = defineProps<Props>();

@@ -43,19 +43,28 @@
                         <TableRow>
                             <TableHead>Class</TableHead>
                             <TableHead>Classroom</TableHead>
+                            <TableHead>Class Teacher</TableHead>
+                            <TableHead>Grading System</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="classes.length === 0">
-                            <TableCell colspan="4" class="py-12 text-center text-muted-foreground">
+                            <TableCell colspan="6" class="py-12 text-center text-muted-foreground">
                                 No academic classes found.
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="cls in classes" :key="cls.uuid">
                             <TableCell class="font-medium">{{ cls.name }}</TableCell>
                             <TableCell class="text-muted-foreground">{{ cls.classRoom?.name ?? '—' }}</TableCell>
+                            <TableCell class="text-muted-foreground">{{ cls.teacher?.name ?? '—' }}</TableCell>
+                            <TableCell class="text-muted-foreground">
+                                <span v-if="cls.gradingSystem">
+                                    {{ cls.gradingSystem.name }}
+                                </span>
+                                <span v-else>—</span>
+                            </TableCell>
                             <TableCell>
                                 <Badge v-if="cls.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
                                     <CheckCircle class="mr-1 h-3 w-3" />Active
@@ -94,13 +103,15 @@
         :session-uuid="session.uuid"
         :arms="arms"
         :rooms="rooms"
+        :grading-systems="gradingSystems"
+        :teachers="teachers"
         :used-arm-ids="usedArmIds"
         :used-room-ids="usedRoomIds"
     />
 </template>
 
 <script setup lang="ts">
-import { index, store } from '@/routes/school/class-management/sessions/academic-classes';
+import { index } from '@/routes/school/class-management/sessions/academic-classes';
 import { destroy, show as classShow } from '@/routes/school/class-management/academic-classes';
 import AcademicClassFormDialog from './partials/AcademicClassFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
@@ -112,7 +123,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { CheckCircle, Clock, Edit, Eye, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive, ref, computed } from 'vue';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface Session {
@@ -136,6 +147,8 @@ interface AcademicClass {
     status: string;
     arm: Arm;
     classRoom: ClassRoom | null;
+    teacher: { id: number; name: string } | null;
+    gradingSystem: { uuid: string; name: string } | null;
 }
 
 interface Props {
@@ -143,6 +156,8 @@ interface Props {
     classes: AcademicClass[];
     arms: Arm[];
     rooms: ClassRoom[];
+    gradingSystems: { uuid: string; name: string }[];
+    teachers: { id: number; name: string }[];
     usedArmIds: number[];
     usedRoomIds: number[];
     filters: Record<string, string>;

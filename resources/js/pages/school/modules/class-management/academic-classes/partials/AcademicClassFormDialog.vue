@@ -55,6 +55,43 @@
                         {{ form.errors.class_room_id }}
                     </p>
                 </div>
+
+                <!-- Grading System -->
+                <div class="space-y-2">
+                    <Label>Grading System <span v-if="!academicClass" class="text-destructive">*</span></Label>
+                    <Select v-model="form.grading_system_uuid">
+                        <SelectTrigger :class="{ 'border-destructive': form.errors.grading_system_uuid }">
+                            <SelectValue placeholder="Select a grading system…" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-if="academicClass" value="__none__">None</SelectItem>
+                            <SelectItem v-for="gs in gradingSystems" :key="gs.uuid" :value="gs.uuid">
+                                {{ gs.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.grading_system_uuid" class="text-sm text-destructive">
+                        {{ form.errors.grading_system_uuid }}
+                    </p>
+                </div>
+
+                <!-- Class Teacher -->
+                <div class="space-y-2">
+                    <Label>Class Teacher <span class="text-destructive">*</span></Label>
+                    <Select v-model="form.teacher_id">
+                        <SelectTrigger :class="{ 'border-destructive': form.errors.teacher_id }">
+                            <SelectValue placeholder="Select a class teacher…" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-for="teacher in teachers" :key="teacher.id" :value="String(teacher.id)">
+                                {{ teacher.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.teacher_id" class="text-sm text-destructive">
+                        {{ form.errors.teacher_id }}
+                    </p>
+                </div>
             </form>
 
             <DialogFooter>
@@ -89,11 +126,23 @@ interface ClassRoom {
     name: string;
 }
 
+interface GradingSystem {
+    uuid: string;
+    name: string;
+}
+
+interface Teacher {
+    id: number;
+    name: string;
+}
+
 interface AcademicClass {
     uuid: string;
     name: string;
     arm: Arm;
     classRoom: ClassRoom | null;
+    gradingSystem: GradingSystem | null;
+    teacher: Teacher | null;
 }
 
 interface Props {
@@ -102,6 +151,8 @@ interface Props {
     sessionUuid: string;
     arms: Arm[];
     rooms: ClassRoom[];
+    gradingSystems: GradingSystem[];
+    teachers: Teacher[];
     usedArmIds: number[];
     usedRoomIds: number[];
 }
@@ -109,7 +160,8 @@ interface Props {
 const props = defineProps<Props>();
 const emit  = defineEmits<{ 'update:open': [value: boolean] }>();
 
-const form = useForm({ class_arm_id: '', class_room_id: '' });
+const NONE = '__none__';
+const form = useForm({ class_arm_id: '', class_room_id: '', grading_system_uuid: NONE, teacher_id: '' });
 
 // Exclude arms/rooms already used in this session.
 // When editing, keep the current class's own arm/room in the list.
@@ -128,19 +180,25 @@ watch(
     (isOpen) => {
         if (!isOpen) return;
         form.clearErrors();
-        form.class_arm_id  = props.academicClass ? String(props.academicClass.arm.id) : '';
-        form.class_room_id = props.academicClass?.classRoom ? String(props.academicClass.classRoom.id) : '';
+        form.class_arm_id        = props.academicClass ? String(props.academicClass.arm.id) : '';
+        form.class_room_id       = props.academicClass?.classRoom ? String(props.academicClass.classRoom.id) : '';
+        form.grading_system_uuid = props.academicClass?.gradingSystem?.uuid ?? NONE;
+        form.teacher_id          = props.academicClass?.teacher ? String(props.academicClass.teacher.id) : '';
     },
 );
 
 const submit = () => {
+    const payload = {
+        ...form.data(),
+        grading_system_uuid: form.grading_system_uuid === NONE ? '' : form.grading_system_uuid,
+    };
     if (props.academicClass) {
-        form.put(update.url({ academic_class: props.academicClass.uuid }), {
+        form.transform(() => payload).put(update.url({ academic_class: props.academicClass!.uuid }), {
             preserveScroll: true,
             onSuccess: () => emit('update:open', false),
         });
     } else {
-        form.post(store.url({ session: props.sessionUuid }), {
+        form.transform(() => payload).post(store.url({ session: props.sessionUuid }), {
             preserveScroll: true,
             onSuccess: () => emit('update:open', false),
         });

@@ -6,8 +6,13 @@ use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassStudentsCon
 use App\Modules\School\ClassManagement\Http\Controllers\ClassArmController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassRoomController;
 use App\Modules\School\ClassManagement\Http\Controllers\DivisionController;
+use App\Modules\School\ClassManagement\Http\Controllers\DivisionHeadController;
 use App\Modules\School\ClassManagement\Http\Controllers\SchoolClassController;
 use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationController;
+use App\Modules\School\ResultManagement\Http\Controllers\ScoreController;
+use App\Modules\School\ResultManagement\Http\Controllers\ScoreTypeController;
+use App\Modules\School\ResultManagement\Http\Controllers\StudentResultController;
+use App\Modules\School\ResultManagement\Http\Controllers\SubjectResultController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
@@ -18,6 +23,12 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
 
         // ── Divisions ──────────────────────────────────────────────────────────
         Route::resource('divisions', DivisionController::class);
+
+        // ── Division Heads (per session) ───────────────────────────────────────
+        Route::post('divisions/{division}/heads', [DivisionHeadController::class, 'store'])
+            ->name('divisions.heads.store');
+        Route::delete('divisions/{division}/heads/{division_head}', [DivisionHeadController::class, 'destroy'])
+            ->name('divisions.heads.destroy');
 
         // ── School Classes ─────────────────────────────────────────────────────
         Route::resource('school-classes', SchoolClassController::class);
@@ -41,4 +52,78 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         // ── Academic Class Students ───────────────────────────────────────────
         Route::get('academic-classes/{academic_class}/students', [AcademicClassStudentsController::class, 'index'])
             ->name('academic-classes.students.index');
+
+        // ── Score Sheet (class × subject × term) ─────────────────────────────
+        // Entry-point redirect: resolves the first term and forwards to the term-scoped URL.
+        // Used by the subjects page (and any link that doesn't yet know a specific term).
+        Route::get('academic-classes/{academic_class}/subjects/{subject}/scores', [ScoreController::class, 'redirect'])
+            ->name('academic-classes.subjects.scores.redirect');
+
+        // Term-scoped score routes — term UUID lives in the URL, not the query string.
+        Route::prefix('academic-classes/{academic_class}/subjects/{subject}/terms/{term}')
+            ->group(function () {
+                Route::get('scores', [ScoreController::class, 'index'])
+                    ->name('academic-classes.subjects.scores.index');
+
+                Route::post('scores/sync', [ScoreController::class, 'sync'])
+                    ->name('academic-classes.subjects.scores.sync');
+
+                Route::get('scores/template', [ScoreController::class, 'downloadTemplate'])
+                    ->name('academic-classes.subjects.scores.template');
+
+                Route::post('scores/upload', [ScoreController::class, 'importScores'])
+                    ->name('academic-classes.subjects.scores.upload');
+
+                // ── Subject Results (computed from scores) ────────────────────
+                Route::get('results', [SubjectResultController::class, 'index'])
+                    ->name('academic-classes.subjects.results.index');
+
+                Route::post('results/compute', [SubjectResultController::class, 'compute'])
+                    ->name('academic-classes.subjects.results.compute');
+
+                Route::post('results/publish', [SubjectResultController::class, 'publish'])
+                    ->name('academic-classes.subjects.results.publish');
+
+                Route::post('results/unpublish', [SubjectResultController::class, 'unpublish'])
+                    ->name('academic-classes.subjects.results.unpublish');
+            });
+
+        // ── Score Types ───────────────────────────────────────────────────────
+        Route::resource('academic-classes.score-types', ScoreTypeController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+
+        // ── Student Results (aggregated across all subjects for a class × term) ──
+        Route::get('academic-classes/{academic_class}/student-results', [StudentResultController::class, 'redirect'])
+            ->name('academic-classes.terms.student-results.redirect');
+
+        Route::prefix('academic-classes/{academic_class}/terms/{term}')
+            ->group(function () {
+                Route::get('student-results', [StudentResultController::class, 'index'])
+                    ->name('academic-classes.terms.student-results.index');
+
+                Route::post('student-results/compute', [StudentResultController::class, 'compute'])
+                    ->name('academic-classes.terms.student-results.compute');
+
+                Route::post('student-results/publish', [StudentResultController::class, 'publish'])
+                    ->name('academic-classes.terms.student-results.publish');
+
+                // ── Per-student publish ───────────────────────────────────────
+                Route::post('student-results/{student_result}/publish', [StudentResultController::class, 'publishStudent'])
+                    ->name('academic-classes.terms.student-results.publishStudent');
+
+                // ── Bulk teacher comments ─────────────────────────────────────
+                Route::post('student-results/comments', [StudentResultController::class, 'saveAllComments'])
+                    ->name('academic-classes.terms.student-results.comments');
+
+                // ── Bulk division-head remarks ────────────────────────────────
+                Route::post('student-results/division-head-comments', [StudentResultController::class, 'divisionHeadComments'])
+                    ->name('academic-classes.terms.student-results.divisionHeadComments');
+
+                // ── Individual student report card ────────────────────────────
+                Route::get('student-results/{student_result}/report-card', [StudentResultController::class, 'reportCard'])
+                    ->name('academic-classes.terms.student-results.reportCard');
+
+                Route::get('student-results/{student_result}/download-report-card', [StudentResultController::class, 'downloadReportCard'])
+                    ->name('academic-classes.terms.student-results.downloadReportCard');
+            });
     });

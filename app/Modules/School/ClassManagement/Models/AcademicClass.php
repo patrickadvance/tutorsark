@@ -3,19 +3,26 @@
 namespace App\Modules\School\ClassManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Models\User;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
+use App\Modules\School\ResultManagement\Models\GradingSystem;
+use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SubjectManagement\Models\Subject;
+use App\Observers\AcademicClassObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
+#[ObservedBy(AcademicClassObserver::class)]
 #[UsePolicy(AcademicClassPolicy::class)]
 class AcademicClass extends Model
 {
@@ -64,10 +71,25 @@ class AcademicClass extends Model
      * Subjects assigned to this academic class via the subject_allocations pivot.
      * @return BelongsToMany<Subject>
      */
+    public function gradingSystem(): BelongsTo
+    {
+        return $this->belongsTo(GradingSystem::class);
+    }
+
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'subject_allocations', 'academic_class_id', 'subject_id')
             ->withPivot(['uuid', 'teacher_id'])
             ->withTimestamps();
+    }
+
+    public function scoreTypes(): HasMany
+    {
+        return $this->hasMany(ScoreType::class)->orderBy('position');
+    }
+
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
     }
 }

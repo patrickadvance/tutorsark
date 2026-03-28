@@ -8,6 +8,7 @@ use App\Modules\School\ClassManagement\Actions\UpdateDivision;
 use App\Modules\School\ClassManagement\Http\Requests\StoreDivisionRequest;
 use App\Modules\School\ClassManagement\Http\Requests\UpdateDivisionRequest;
 use App\Modules\School\ClassManagement\Models\Division;
+use App\Modules\School\ClassManagement\Models\DivisionHead;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,8 +68,20 @@ class DivisionController extends Controller
         $division->load(['classes.arms']);
         $division->loadCount(['classes', 'arms']);
 
+        $heads = DivisionHead::where('division_id', $division->id)
+            ->with('user', 'session')
+            ->get()
+            ->map(fn (DivisionHead $h) => [
+                'id'         => $h->id,
+                'session_id' => $h->academic_session_id,
+                'session'    => ['id' => $h->session?->id, 'name' => $h->session?->name],
+                'user_id'    => $h->user_id,
+                'user'       => ['id' => $h->user?->id, 'name' => $h->user?->name],
+            ]);
+
         return Inertia::render('school/modules/class-management/divisions/Show', [
             'division' => $division,
+            'heads'    => $heads,
         ]);
     }
 
