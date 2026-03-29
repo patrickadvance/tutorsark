@@ -1,0 +1,1 @@
+import{D as r}from"./AlertDialogTitle.vue_vue_type_script_setup_true_lang-Ct-92nAT.js";import{d as s,f as t,u as n,E as p,G as i,w as l,B as c,o as f}from"./app-DP73UXcl.js";const _=s({__name:"DialogTrigger",props:{asChild:{type:Boolean},as:{}},setup(a){const e=a;return(o,u)=>(f(),t(n(r),p(i(e)),{default:l(()=>[c(o.$slots,"default")]),_:3},16))}});export{_};

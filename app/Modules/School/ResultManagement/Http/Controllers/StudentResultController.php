@@ -150,8 +150,8 @@ class StudentResultController extends Controller
                     ? ['uuid' => $academic_class->session->uuid, 'name' => $academic_class->session->name]
                     : null,
             ],
-            'isClassTeacher' => Auth::id() !== null && Auth::id() === $academic_class->teacher_id,
-            'isDivisionHead' => $divisionHead !== null && Auth::id() === $divisionHead->user_id,
+            'isClassTeacher' => Auth::id() !== null && (int) Auth::id() === (int) $academic_class->teacher_id,
+            'isDivisionHead' => $divisionHead !== null && (int) Auth::id() === (int) $divisionHead->user_id,
             'terms' => $terms->map(fn (Term $t) => [
                 'uuid'   => $t->uuid,
                 'name'   => $t->name,
