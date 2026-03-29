@@ -40,7 +40,7 @@ deployment:
     - $PHP $RELEASES_PATH/$RELEASE/artisan storage:link
 
     # Run migrations
-    - $PHP $RELEASES_PATH/$RELEASE/artisan migrate:fresh-all --seed --force
+    - $PHP $RELEASES_PATH/$RELEASE/artisan migrate --force
     
     # Clear and cache
     - $PHP $RELEASES_PATH/$RELEASE/artisan optimize:clear
