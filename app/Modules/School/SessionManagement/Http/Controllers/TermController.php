@@ -42,7 +42,8 @@ class TermController extends Controller
     }
 
     public function update(
-        TermRequest $request,
+        TermRequest       $request,
+        AcademicSession   $session,
         Term              $term,
         UpdateTerm        $action
     ): RedirectResponse {
@@ -53,7 +54,7 @@ class TermController extends Controller
         return redirect()->back()->with('success', 'Term updated successfully.');
     }
 
-    public function destroy(Term $term): RedirectResponse
+    public function destroy(AcademicSession $session, Term $term): RedirectResponse
     {
         $this->authorize('delete', $term);
 

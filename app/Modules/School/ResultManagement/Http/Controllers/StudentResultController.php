@@ -143,15 +143,15 @@ class StudentResultController extends Controller
 
         return Inertia::render('school/modules/class-management/academic-classes/student-results/Index', [
             'academicClass' => [
-                'uuid'           => $academic_class->uuid,
-                'name'           => $academic_class->name,
-                'classTeacherId' => $academic_class->teacher_id,
-                'divisionHeadId' => $divisionHead?->user_id,
-                'headTitle'      => $division?->head_title ?? 'Head Teacher',
-                'session'        => $academic_class->session
+                'uuid'      => $academic_class->uuid,
+                'name'      => $academic_class->name,
+                'headTitle' => $division?->head_title ?? 'Head Teacher',
+                'session'   => $academic_class->session
                     ? ['uuid' => $academic_class->session->uuid, 'name' => $academic_class->session->name]
                     : null,
             ],
+            'isClassTeacher' => Auth::id() !== null && Auth::id() === $academic_class->teacher_id,
+            'isDivisionHead' => $divisionHead !== null && Auth::id() === $divisionHead->user_id,
             'terms' => $terms->map(fn (Term $t) => [
                 'uuid'   => $t->uuid,
                 'name'   => $t->name,

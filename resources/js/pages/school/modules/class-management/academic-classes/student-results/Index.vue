@@ -350,7 +350,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Link, useForm, usePage, router } from '@inertiajs/vue3';
+import { Link, useForm, router } from '@inertiajs/vue3';
 import { Calculator, CalendarDays, CheckCircle2, Download, Loader2, MessageSquare, Send, Users } from 'lucide-vue-next';
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 
@@ -390,23 +390,23 @@ interface Stats {
 }
 
 interface AcademicClass {
-    uuid:            string;
-    name:            string;
-    classTeacherId:  number | null;
-    divisionHeadId:  number | null;
-    headTitle:       string;
+    uuid:      string;
+    name:      string;
+    headTitle: string;
     session: { uuid: string; name: string } | null;
 }
 
 interface Props {
-    academicClass: AcademicClass;
-    terms:         Term[];
-    activeTerm:    Term;
-    subjects:      Subject[];
-    results:       ResultRow[];
-    hasResults:    boolean;
-    isPublished:   boolean;
-    stats:         Stats | null;
+    academicClass:  AcademicClass;
+    isClassTeacher: boolean;
+    isDivisionHead: boolean;
+    terms:          Term[];
+    activeTerm:     Term;
+    subjects:       Subject[];
+    results:        ResultRow[];
+    hasResults:     boolean;
+    isPublished:    boolean;
+    stats:          Stats | null;
 }
 
 const props = defineProps<Props>();
@@ -471,11 +471,8 @@ const gradeBadgeClass = (grade: string): string => {
 };
 
 // ── Teacher comment ────────────────────────────────────────────────────────────
-const page = usePage();
-const authUserId = computed(() => (page.props.auth as { user: { id: number } } | null)?.user?.id ?? null);
-const isClassTeacher = computed(() => props.academicClass.classTeacherId !== null && authUserId.value === props.academicClass.classTeacherId);
-const isDivisionHead = computed(() => props.academicClass.divisionHeadId !== null && authUserId.value === props.academicClass.divisionHeadId);
-
+const isClassTeacher = computed(() => props.isClassTeacher);
+const isDivisionHead = computed(() => props.isDivisionHead);
 // Initialise draft map from current remarks
 const commentDraft = reactive<Record<string, string>>(
     Object.fromEntries(props.results.map(r => [r.student.uuid, r.teacher_remarks ?? '']))

@@ -2,8 +2,10 @@
 
 namespace App\Modules\School\ClassManagement\Models;
 
+use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\User;
+use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
@@ -26,11 +28,14 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AcademicClassPolicy::class)]
 class AcademicClass extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;
+    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids, HasStatusTracking;
 
     protected $guarded = [];
 
     protected $casts = [
+        'status'     => AcademicClassStatus::class,
+        'is_active'  => 'boolean',
+        'status_at'  => 'datetime',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];

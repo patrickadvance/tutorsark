@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Actions;
 
+use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
@@ -26,6 +27,12 @@ class EnrolStudent
             }
         }
 
-        return AcademicStudent::create($data);
+        $student = AcademicStudent::create($data);
+
+        if ($class->status !== AcademicClassStatus::ACTIVE) {
+            $class->changeStatus(AcademicClassStatus::ACTIVE);
+        }
+
+        return $student;
     }
 }
