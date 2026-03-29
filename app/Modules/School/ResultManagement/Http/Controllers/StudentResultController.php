@@ -279,7 +279,7 @@ class StudentResultController extends Controller
         $this->authorize('create', Score::class);
 
         abort_if(
-            Auth::id() !== $academic_class->teacher_id,
+            (int) Auth::id() !== (int) $academic_class->teacher_id,
             403,
             'Only the class teacher can add comments.'
         );
@@ -318,7 +318,7 @@ class StudentResultController extends Controller
             : null;
 
         abort_unless(
-            $divisionHead && $divisionHead->user_id === Auth::id(),
+            $divisionHead && (int) $divisionHead->user_id === (int) Auth::id(),
             403,
             'Only the division head can add these remarks.'
         );
