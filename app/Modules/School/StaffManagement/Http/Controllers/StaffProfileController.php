@@ -32,13 +32,13 @@ class StaffProfileController extends Controller
     {
         $this->authorize('viewAny', StaffProfile::class);
 
-        $query = StaffProfile::with(['user.departments']);
+        $query = StaffProfile::with(['user.departments', 'primaryDepartment']);
 
         // Search
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('staff_no', 'like', "%{$search}%")
+                $q->where('staff_number', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
@@ -85,8 +85,8 @@ class StaffProfileController extends Controller
         $this->authorize('create', StaffProfile::class);
 
         $validated = $request->validated();
-        $departmentId = $validated['department_id'] ?? null;
-        unset($validated['department_id']);
+        $departmentId = $validated['primary_department_id'] ?? null;
+        unset($validated['primary_department_id']);
 
         $validated['status'] = StaffProfileStatus::ACTIVE->value;
         $validated['status_by'] = Auth::id();
@@ -110,7 +110,7 @@ class StaffProfileController extends Controller
     {
         $this->authorize('view', $staff);
 
-        $staff->load(['user.departments', 'statusChangedBy', 'documents.requirement', 'documents.uploader']);
+        $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy', 'documents.requirement', 'documents.uploader']);
 
         $documentRequirements = \App\Models\DocumentRequirement::query()
             ->active()

@@ -64,6 +64,14 @@ class StaffProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * The primary department this staff member belongs to.
+     */
+    public function primaryDepartment(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'primary_department_id');
+    }
+
     public function documents(): MorphMany
     {
         return $this->morphMany(Document::class, 'documentable');

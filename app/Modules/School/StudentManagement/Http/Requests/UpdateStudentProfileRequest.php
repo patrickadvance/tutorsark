@@ -18,7 +18,7 @@ class UpdateStudentProfileRequest extends FormRequest
         $student = $this->route('student');
 
         return [
-            'student_no' => [
+            'admission_number' => [
                 'nullable',
                 'string',
                 'max:50',

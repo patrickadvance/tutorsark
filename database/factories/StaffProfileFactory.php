@@ -26,7 +26,7 @@ class StaffProfileFactory extends Factory
 
         return [
             'user_id' => User::factory(),
-            'staff_no' => strtoupper(fake()->bothify('STF-####')),
+            'staff_number' => strtoupper(fake()->bothify('STF-####')),
             'employment_type' => fake()->randomElement(EmploymentType::values()),
             'status' => StaffProfileStatus::ACTIVE->value,
             'date_employed' => $dateEmployed,

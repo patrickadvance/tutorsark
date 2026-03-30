@@ -44,8 +44,8 @@
                     <TableHeader>
                         <TableRow>
                             <TableHead>
-                                <Button variant="ghost" @click="sort('student_no')" class="h-auto p-0 font-semibold">
-                                    Student No <ArrowUpDown class="ml-2 h-4 w-4" />
+                                <Button variant="ghost" @click="sort('admission_number')" class="h-auto p-0 font-semibold">
+                                    Admission No <ArrowUpDown class="ml-2 h-4 w-4" />
                                 </Button>
                             </TableHead>
                             <TableHead>Name</TableHead>
@@ -68,7 +68,7 @@
                         </TableRow>
                         <TableRow v-for="sp in studentProfiles.data" :key="sp.uuid">
                             <TableCell>
-                                <Badge variant="outline" class="font-mono">{{ sp.student_no || '—' }}</Badge>
+                                <Badge variant="outline" class="font-mono">{{ sp.admission_number || '—' }}</Badge>
                             </TableCell>
                             <TableCell class="font-medium">{{ sp.user?.name ?? '—' }}</TableCell>
                             <TableCell class="text-muted-foreground text-sm">{{ sp.user?.email ?? '—' }}</TableCell>
@@ -167,7 +167,7 @@ interface User {
 interface StudentProfile {
     uuid: string;
     user_id: number;
-    student_no?: string;
+    admission_number?: string;
     gender?: string;
     date_of_birth?: string;
     admission_date?: string;

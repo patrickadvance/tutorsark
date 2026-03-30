@@ -73,11 +73,11 @@ class StudentProfile extends Model
 
     // ── Helpers ───
 
-    public static function generateStudentNo(): string
+    public static function generateAdmissionNumber(): string
     {
         do {
             $no = 'STU/' . now()->format('Y') . '/' . str_pad(random_int(1, 99999), 5, '0', STR_PAD_LEFT);
-        } while (self::where('student_no', $no)->exists());
+        } while (self::where('admission_number', $no)->exists());
 
         return $no;
     }

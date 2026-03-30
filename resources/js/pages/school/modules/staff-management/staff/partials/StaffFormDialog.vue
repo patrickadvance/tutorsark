@@ -19,16 +19,16 @@
                     required
                 />
 
-                <!-- Staff No (create only) -->
-                <div v-if="!staffProfile" class="space-y-2">
+                <!-- Staff Number -->
+                <div class="space-y-2">
                     <Label for="dialog-staff-no">Staff Number <span class="text-destructive">*</span></Label>
                     <Input
                         id="dialog-staff-no"
-                        v-model="form.staff_no"
-                        placeholder="e.g. STF-0001"
-                        :class="{ 'border-destructive': form.errors.staff_no }"
+                        v-model="form.staff_number"
+                        placeholder="e.g. STF/2026/0001"
+                        :class="{ 'border-destructive': form.errors.staff_number }"
                     />
-                    <p v-if="form.errors.staff_no" class="text-sm text-destructive">{{ form.errors.staff_no }}</p>
+                    <p v-if="form.errors.staff_number" class="text-sm text-destructive">{{ form.errors.staff_number }}</p>
                 </div>
 
                 <!-- Employment Type -->
@@ -50,14 +50,14 @@
                     <p v-if="form.errors.employment_type" class="text-sm text-destructive">{{ form.errors.employment_type }}</p>
                 </div>
 
-                <!-- Primary Department (create only) -->
-                <div v-if="!staffProfile" class="space-y-2">
-                    <Label for="dialog-department">Primary Department <span class="text-destructive">*</span></Label>
+                <!-- Primary Department -->
+                <div class="space-y-2">
+                    <Label for="dialog-department">Primary Department <span v-if="!staffProfile" class="text-destructive">*</span></Label>
                     <Select
-                        :model-value="form.department_id ? String(form.department_id) : undefined"
-                        @update:model-value="(v) => form.department_id = Number(v)"
+                        :model-value="form.primary_department_id ? String(form.primary_department_id) : undefined"
+                        @update:model-value="(v) => form.primary_department_id = Number(v)"
                     >
-                        <SelectTrigger id="dialog-department" :class="{ 'border-destructive': form.errors.department_id }">
+                        <SelectTrigger id="dialog-department" :class="{ 'border-destructive': form.errors.primary_department_id }">
                             <SelectValue placeholder="Select a department" />
                         </SelectTrigger>
                         <SelectContent>
@@ -67,7 +67,7 @@
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                    <p v-if="form.errors.department_id" class="text-sm text-destructive">{{ form.errors.department_id }}</p>
+                    <p v-if="form.errors.primary_department_id" class="text-sm text-destructive">{{ form.errors.primary_department_id }}</p>
                 </div>
 
                 <!-- Date Employed (create only) -->
@@ -135,8 +135,9 @@ interface Department {
 interface StaffProfile {
     uuid: string;
     user_id: number;
-    staff_no?: string;
+    staff_number?: string;
     employment_type: string;
+    primary_department_id?: number;
     date_employed?: string;
     probation_ends_at?: string;
     user?: User;
@@ -160,9 +161,9 @@ const emit = defineEmits<{
 
 const form = useForm({
     user_id: props.staffProfile?.user_id ?? 0,
-    staff_no: props.staffProfile?.staff_no ?? '',
+    staff_number: props.staffProfile?.staff_number ?? '',
     employment_type: props.staffProfile?.employment_type ?? 'full-time',
-    department_id: props.staffProfile?.user?.departments?.[0]?.id ?? 0,
+    primary_department_id: props.staffProfile?.primary_department_id ?? 0,
     date_employed: props.staffProfile?.date_employed ?? '',
     probation_ends_at: props.staffProfile?.probation_ends_at ?? '',
 });
@@ -175,9 +176,9 @@ watch(
             form.reset();
             form.clearErrors();
             form.user_id = props.staffProfile?.user_id ?? 0;
-            form.staff_no = props.staffProfile?.staff_no ?? '';
+            form.staff_number = props.staffProfile?.staff_number ?? '';
             form.employment_type = props.staffProfile?.employment_type ?? 'full-time';
-            form.department_id = props.staffProfile?.user?.departments?.[0]?.id ?? 0;
+            form.primary_department_id = props.staffProfile?.primary_department_id ?? 0;
             form.date_employed = props.staffProfile?.date_employed ?? '';
             form.probation_ends_at = props.staffProfile?.probation_ends_at ?? '';
         }

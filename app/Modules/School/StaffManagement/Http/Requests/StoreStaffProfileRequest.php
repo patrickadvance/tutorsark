@@ -31,7 +31,7 @@ class StoreStaffProfileRequest extends FormRequest
                 ->where('school_id', tenant('id'))
                 ->whereNull('deleted_at')
             ],
-            'staff_no' => [
+            'staff_number' => [
                 'required', 
                 'string', 
                 'max:50', 
@@ -40,7 +40,7 @@ class StoreStaffProfileRequest extends FormRequest
                 ->whereNull('deleted_at')
             ],
             'employment_type' => ['required', Rule::in(EmploymentType::values())],
-            'department_id' => ['required', 'exists:departments,id'],
+            'primary_department_id' => ['required', 'exists:departments,id'],
             'date_employed' => ['required', 'date'],
             'probation_ends_at' => ['nullable', 'date', 'after_or_equal:date_employed'],
         ];

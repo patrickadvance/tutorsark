@@ -16,8 +16,12 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('primary_department_id')
+                ->nullable()
+                ->constrained('departments')
+                ->nullOnDelete();
            
-            $table->string('staff_no')->nullable(); // Unique staff number per school
+            $table->string('staff_number')->nullable(); // Unique staff number per school
             $table->string('employment_type')->default('full-time'); // full-time, part-time, contract
             
             $table->boolean('is_active')->default(true);
@@ -38,7 +42,7 @@ return new class extends Migration
 
 
             $table->unique(['school_id', 'user_id']);
-            $table->index(['school_id', 'staff_no']);
+            $table->index(['school_id', 'staff_number']);
         });
     }
 

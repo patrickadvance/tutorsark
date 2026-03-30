@@ -23,7 +23,7 @@ class StoreStudentProfileRequest extends FormRequest
                     ->where('school_id', tenant('id'))
                     ->whereNull('deleted_at'),
             ],
-            'student_no' => [
+            'admission_number' => [
                 'nullable',
                 'string',
                 'max:50',

@@ -15,8 +15,8 @@ class StudentEnrolledNotification extends SchoolUserNotification
 
         $message = "You have been enrolled as a student of {$schoolName}.";
 
-        if ($studentProfile->student_no) {
-            $message .= " Your student number is {$studentProfile->student_no}.";
+        if ($studentProfile->admission_number) {
+            $message .= " Your admission number is {$studentProfile->admission_number}.";
         }
 
 if ($studentProfile->admission_date) {

@@ -21,7 +21,7 @@ class DepartmentStaffController extends Controller
     use AuthorizesRequests;
 
     /** Sortable columns on staff_profiles. */
-    private const SORTABLE = ['staff_no', 'date_employed', 'created_at'];
+    private const SORTABLE = ['staff_number', 'date_employed', 'created_at'];
 
     /**
      * Display staff members belonging to a department.
@@ -44,7 +44,7 @@ class DepartmentStaffController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('staff_no', 'like', "%{$search}%")
+                $q->where('staff_number', 'like', "%{$search}%")
                   ->orWhereHas('user', fn ($uq) => $uq
                       ->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%"));

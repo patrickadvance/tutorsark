@@ -54,7 +54,7 @@ class AcceptAdmission
             if (! $studentProfile) {
                 $studentProfile = $this->createStudentProfile->handle([
                     'user_id'        => $user->id,
-                    'student_no'     => StudentProfile::generateStudentNo(),
+                    'admission_number' => $admission->admission_number,
                     'gender'         => $application->gender instanceof \BackedEnum
                                             ? $application->gender->value
                                             : $application->gender,

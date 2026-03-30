@@ -9,6 +9,10 @@ class CreateStaffProfile
 {
     public function handle(array $data, ?int $departmentId = null): StaffProfile
     {
+        if ($departmentId) {
+            $data['primary_department_id'] = $departmentId;
+        }
+
         $staffProfile = StaffProfile::create($data);
 
         // Assign the "staff" role to the user

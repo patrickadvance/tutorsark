@@ -23,9 +23,22 @@ class UpdateStaffProfileRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var \App\Modules\School\StaffManagement\Models\StaffProfile $staff */
+        $staff = $this->route('staff');
+
         return [
-            'employment_type' => ['required', Rule::in(EmploymentType::values())],
-            'probation_ends_at' => ['nullable', 'date'],
+            'staff_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('staff_profiles')
+                    ->where('school_id', tenant('id'))
+                    ->whereNull('deleted_at')
+                    ->ignore($staff->id),
+            ],
+            'employment_type'       => ['required', Rule::in(EmploymentType::values())],
+            'primary_department_id' => ['nullable', 'exists:departments,id'],
+            'probation_ends_at'     => ['nullable', 'date'],
         ];
     }
 }

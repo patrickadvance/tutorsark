@@ -36,8 +36,8 @@
                                 <p class="text-sm">{{ staffProfile.user?.email ?? '—' }}</p>
                             </div>
                             <div>
-                                <p class="text-sm font-medium text-muted-foreground">Staff No</p>
-                                <Badge variant="outline" class="font-mono">{{ staffProfile.staff_no || '—' }}</Badge>
+                                <p class="text-sm font-medium text-muted-foreground">Staff Number</p>
+                                <Badge variant="outline" class="font-mono">{{ staffProfile.staff_number || '—' }}</Badge>
                             </div>
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Employment Type</p>
@@ -56,6 +56,12 @@
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Probation Ends</p>
                                 <p class="text-sm">{{ staffProfile.probation_ends_at ? new Date(staffProfile.probation_ends_at).toLocaleDateString() : '—' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Primary Department</p>
+                                <p class="text-sm">{{ staffProfile.primary_department?.name ?? '—' }}
+                                    <span v-if="staffProfile.primary_department?.code" class="ml-1 font-mono text-xs text-muted-foreground">({{ staffProfile.primary_department.code }})</span>
+                                </p>
                             </div>
                         </div>
                         <div v-if="staffProfile.notes">
@@ -91,8 +97,8 @@
                         </div>
                         <Separator />
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-muted-foreground">Staff No</span>
-                            <span class="font-mono text-sm font-medium">{{ staffProfile.staff_no || '—' }}</span>
+                            <span class="text-sm text-muted-foreground">Staff Number</span>
+                            <span class="font-mono text-sm font-medium">{{ staffProfile.staff_number || '—' }}</span>
                         </div>
                         <Separator />
                         <div class="flex items-center justify-between">
@@ -114,6 +120,7 @@
                                     <p class="text-sm font-medium">{{ dept.name }}</p>
                                     <p v-if="dept.code" class="text-xs text-muted-foreground font-mono">{{ dept.code }}</p>
                                 </div>
+                                <Badge v-if="dept.id === staffProfile.primary_department_id" variant="secondary" class="text-xs">Primary</Badge>
                             </div>
                         </div>
                         <p v-else class="text-sm text-muted-foreground">No departments assigned.</p>
@@ -174,9 +181,11 @@ interface StaffProfile {
     id: number;
     uuid: string;
     user_id: number;
-    staff_no?: string;
+    staff_number?: string;
     employment_type: string;
     status: string;
+    primary_department_id?: number;
+    primary_department?: Department;
     date_employed?: string;
     probation_ends_at?: string;
     notes?: string;

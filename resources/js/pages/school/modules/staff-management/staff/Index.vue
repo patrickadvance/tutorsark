@@ -59,7 +59,7 @@
                     <TableHeader>
                         <TableRow>
                             <TableHead>
-                                <Button variant="ghost" @click="sort('staff_no')" class="h-auto p-0 font-semibold">
+                                <Button variant="ghost" @click="sort('staff_number')" class="h-auto p-0 font-semibold">
                                     Staff No
                                     <ArrowUpDown class="ml-2 h-4 w-4" />
                                 </Button>
@@ -86,7 +86,7 @@
                         </TableRow>
                         <TableRow v-for="sp in staffProfiles.data" :key="sp.uuid">
                             <TableCell>
-                                <Badge variant="outline" class="font-mono">{{ sp.staff_no || '—' }}</Badge>
+                                <Badge variant="outline" class="font-mono">{{ sp.staff_number || '—' }}</Badge>
                             </TableCell>
                             <TableCell class="font-medium">{{ sp.user?.name ?? '—' }}</TableCell>
                             <TableCell class="text-muted-foreground">{{ sp.user?.email ?? '—' }}</TableCell>
@@ -211,7 +211,7 @@ interface Department {
 interface StaffProfile {
     uuid: string;
     user_id: number;
-    staff_no?: string;
+    staff_number?: string;
     employment_type: string;
     status: string;
     date_employed?: string;

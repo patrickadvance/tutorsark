@@ -17,7 +17,7 @@ class StaffAddedNotification extends SchoolUserNotification
         $schoolName = tenant()?->name ?? 'the school';
         $department = $staffProfile->user?->departments->first();
 
-        $message = "You have been added as a staff member of {$schoolName}. Your staff number is {$staffProfile->staff_no}.";
+        $message = "You have been added as a staff member of {$schoolName}. Your staff number is {$staffProfile->staff_number}.";
 
         if ($department) {
             $message .= " Your primary department is {$department->name}.";

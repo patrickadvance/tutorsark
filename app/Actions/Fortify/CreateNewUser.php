@@ -53,8 +53,10 @@ class CreateNewUser implements CreatesNewUsers
                     }
                 },
             ],
-            'school_phone' => ['required', 'string', 'max:20'],
-            'school_email' => ['required', 'string', 'email', 'max:255'],
+            'school_phone'   => ['required', 'string', 'max:20'],
+            'school_email'   => ['required', 'string', 'email', 'max:255'],
+            'school_address' => ['required', 'string', 'max:500'],
+            'school_motto'   => ['nullable', 'string', 'max:255'],
 
             // Owner details
             'name' => ['required', 'string', 'max:255'],
@@ -65,9 +67,11 @@ class CreateNewUser implements CreatesNewUsers
         return DB::transaction(function () use ($input, $domain) {
             // Create the school (tenant)
             $school = School::create([
-                'name' => $input['school_name'],
-                'phone' => $input['school_phone'],
-                'email' => $input['school_email'],
+                'name'    => $input['school_name'],
+                'phone'   => $input['school_phone'],
+                'email'   => $input['school_email'],
+                'address' => $input['school_address'],
+                'motto'   => $input['school_motto'] ?? null,
             ]);
 
             // Create and attach the domain

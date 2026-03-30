@@ -24,6 +24,8 @@ const formData = ref({
     subdomain: '',
     school_phone: '',
     school_email: '',
+    school_address: '',
+    school_motto: '',
     name: '',
     email: '',
     password: '',
@@ -42,6 +44,7 @@ const isStep1Valid = computed(() => {
         formData.value.subdomain.trim().length >= 3 &&
         formData.value.school_phone.trim() !== '' &&
         formData.value.school_email.trim() !== '' &&
+        formData.value.school_address.trim() !== '' &&
         subdomainAvailable.value === true
     );
 });
@@ -266,10 +269,40 @@ const goBackToStep1 = () => {
                     <InputError :message="errors.school_email" />
                 </div>
 
+                <div class="grid gap-2">
+                    <Label for="school_address">School Address</Label>
+                    <Input
+                        id="school_address"
+                        v-model="formData.school_address"
+                        type="text"
+                        required
+                        :tabindex="5"
+                        name="school_address"
+                        placeholder="123 School Lane, City, State"
+                    />
+                    <InputError :message="errors.school_address" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="school_motto">
+                        School Motto
+                        <span class="ml-1 text-xs text-muted-foreground">(Optional)</span>
+                    </Label>
+                    <Input
+                        id="school_motto"
+                        v-model="formData.school_motto"
+                        type="text"
+                        :tabindex="6"
+                        name="school_motto"
+                        placeholder="e.g., Excellence in Education"
+                    />
+                    <InputError :message="errors.school_motto" />
+                </div>
+
                 <Button
                     type="button"
                     class="mt-2 w-full"
-                    :tabindex="5"
+                    :tabindex="7"
                     @click="goToStep2"
                     :disabled="!isStep1Valid"
                 >
@@ -284,6 +317,8 @@ const goBackToStep1 = () => {
                 <input type="hidden" name="subdomain" :value="formData.subdomain" />
                 <input type="hidden" name="school_phone" :value="formData.school_phone" />
                 <input type="hidden" name="school_email" :value="formData.school_email" />
+                <input type="hidden" name="school_address" :value="formData.school_address" />
+                <input type="hidden" name="school_motto" :value="formData.school_motto" />
 
                 <div class="grid gap-2">
                     <Label for="name">Administrator Name</Label>

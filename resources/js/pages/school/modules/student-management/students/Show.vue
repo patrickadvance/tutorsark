@@ -34,8 +34,8 @@
                             <p class="text-sm">{{ studentProfile.user?.email ?? '—' }}</p>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Student No</p>
-                            <Badge variant="outline" class="font-mono">{{ studentProfile.student_no || '—' }}</Badge>
+                            <p class="text-sm font-medium text-muted-foreground">Admission No</p>
+                            <Badge variant="outline" class="font-mono">{{ studentProfile.admission_number || '—' }}</Badge>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Gender</p>
@@ -168,8 +168,8 @@
                         </div>
                         <Separator />
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-muted-foreground">Student No</span>
-                            <span class="font-mono text-sm font-medium">{{ studentProfile.student_no || '—' }}</span>
+                            <span class="text-sm text-muted-foreground">Admission No</span>
+                            <span class="font-mono text-sm font-medium">{{ studentProfile.admission_number || '—' }}</span>
                         </div>
                         <Separator />
                         <div class="flex items-center justify-between">
@@ -246,7 +246,7 @@ interface StudentProfile {
     id: number;
     uuid: string;
     user_id: number;
-    student_no?: string;
+    admission_number?: string;
     gender?: string;
     date_of_birth?: string;
     admission_date?: string;

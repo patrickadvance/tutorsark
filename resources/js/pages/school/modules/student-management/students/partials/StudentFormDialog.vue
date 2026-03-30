@@ -19,16 +19,16 @@
                     required
                 />
 
-                <!-- Student No -->
+                <!-- Admission Number -->
                 <div class="space-y-2">
-                    <Label for="dialog-student-no">Student Number</Label>
+                    <Label for="dialog-student-no">Admission Number</Label>
                     <Input
                         id="dialog-student-no"
-                        v-model="form.student_no"
-                        placeholder="e.g. STU-0001"
-                        :class="{ 'border-destructive': form.errors.student_no }"
+                        v-model="form.admission_number"
+                        placeholder="e.g. ADM/2026/0001"
+                        :class="{ 'border-destructive': form.errors.admission_number }"
                     />
-                    <p v-if="form.errors.student_no" class="text-sm text-destructive">{{ form.errors.student_no }}</p>
+                    <p v-if="form.errors.admission_number" class="text-sm text-destructive">{{ form.errors.admission_number }}</p>
                 </div>
 
                 <!-- Gender -->
@@ -116,7 +116,7 @@ interface User { id: number; name: string; email: string; }
 interface StudentProfile {
     uuid: string;
     user_id: number;
-    student_no?: string;
+    admission_number?: string;
     gender?: string;
     date_of_birth?: string;
     admission_date?: string;
@@ -137,7 +137,7 @@ const emit = defineEmits<{
 
 const form = useForm({
     user_id: props.studentProfile?.user_id ?? 0,
-    student_no: props.studentProfile?.student_no ?? '',
+    admission_number: props.studentProfile?.admission_number ?? '',
     gender: props.studentProfile?.gender ?? '',
     date_of_birth: props.studentProfile?.date_of_birth ?? '',
     admission_date: props.studentProfile?.admission_date ?? '',
@@ -151,7 +151,7 @@ watch(
             form.reset();
             form.clearErrors();
             form.user_id = props.studentProfile?.user_id ?? 0;
-            form.student_no = props.studentProfile?.student_no ?? '';
+            form.admission_number = props.studentProfile?.admission_number ?? '';
             form.gender = props.studentProfile?.gender ?? '';
             form.date_of_birth = props.studentProfile?.date_of_birth ?? '';
             form.admission_date = props.studentProfile?.admission_date ?? '';
