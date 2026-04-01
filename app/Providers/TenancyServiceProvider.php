@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Jobs\AssignSchoolSuperAdmin;
 use App\Jobs\AssignSuperAdminPermissionsForSchool;
 use App\Jobs\CreateDefaultRolesForSchool;
-use App\Jobs\CreateFrameworkDirectoriesForSchool;
+// use App\Jobs\CreateFrameworkDirectoriesForSchool; // FilesystemTenancyBootstrapper disabled
 use App\Jobs\SeedDefaultGradingSystemForSchool;
 use App\Jobs\SetupSchoolAdminDepartment;
 use Illuminate\Support\Facades\Event;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
 use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
-use Stancl\Tenancy\Controllers\TenantAssetsController;
+// use Stancl\Tenancy\Controllers\TenantAssetsController; // FilesystemTenancyBootstrapper disabled
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Features\TenantConfig;
@@ -49,7 +50,7 @@ class TenancyServiceProvider extends ServiceProvider
                     // Your own jobs to prepare the tenant.
                     // Provision API keys, create S3 buckets, anything you want!
 
-                    CreateFrameworkDirectoriesForSchool::class,
+                    // CreateFrameworkDirectoriesForSchool::class, // FilesystemTenancyBootstrapper disabled
                     CreateDefaultRolesForSchool::class,
                     AssignSuperAdminPermissionsForSchool::class,
                     AssignSchoolSuperAdmin::class,
@@ -146,7 +147,7 @@ class TenancyServiceProvider extends ServiceProvider
         // InitializeTenancyByRequestData::$queryParameter = 'school_id';
 
         // Tenancy Features Configuration
-        TenantAssetsController::$tenancyMiddleware = InitializeTenancyByDomain::class;
+        // TenantAssetsController::$tenancyMiddleware = InitializeTenancyByDomain::class; // FilesystemTenancyBootstrapper disabled
         UserImpersonation::$ttl = 300; // 5 minutes
         UniversalRoutes::$identificationMiddlewares = [
             Middleware\InitializeTenancyByDomain::class,
@@ -192,6 +193,7 @@ class TenancyServiceProvider extends ServiceProvider
                         PreventAccessFromCentralDomains::class,
                         ScopeSessions::class,
                         CheckTenantForMaintenanceMode::class,
+                        EnsureProfileIsComplete::class,
                     ])
                     ->name('school.')
                     ->group(base_path('routes/school/web.php'));

@@ -62,8 +62,8 @@
         }
 
         .card-photo-table {
-            width: 22mm;
-            height: 22mm;
+            width: 28mm;
+            height: 28mm;
             background: #e8edf3;
             border: 0.5mm solid #1e3a5f;
             border-radius: 1.5mm;
@@ -71,8 +71,8 @@
         }
 
         .card-photo-cell {
-            width: 22mm;
-            height: 22mm;
+            width: 28mm;
+            height: 28mm;
             font-size: 5.5pt;
             color: #6b7280;
             text-align: center;
@@ -82,7 +82,7 @@
         /* ── Name ─────────────────────────────────────────────── */
         .card-name {
             text-align: center;
-            font-size: 7.5pt;
+            font-size: 8pt;
             font-weight: 700;
             color: #1e3a5f;
             padding: 0 3mm 1.5mm;
@@ -117,6 +117,7 @@
             font-weight: 600;
             font-size: 6pt;
             vertical-align: middle;
+            text-transform: uppercase;
         }
 
         /* ── Divider ─────────────────────────────────────────── */
@@ -138,7 +139,7 @@
             letter-spacing: 0.5pt;
             color: #1e3a5f;
             font-family: 'Courier New', monospace;
-            margin-bottom: 1mm;
+            margin-bottom: 2mm;
         }
 
         .footer-row {
@@ -279,13 +280,14 @@
             font-weight: 500;
         }
 
-        .back-card-number {
-            padding: 1mm 3mm 0;
-            font-size: 4.5pt;
-            color: #9ca3af;
-            font-family: 'Courier New', monospace;
-            text-align: center;
-            letter-spacing: 0.3pt;
+        
+        .card-photo-img {
+            width: 28mm;
+            height: 28mm;
+            object-fit: cover;
+            display: block;
+            border-radius: 1.5mm;
+            border: 0.5mm solid #1e3a5f;
         }
     </style>
 </head>
@@ -299,7 +301,11 @@
     </div>
 
     <div class="card-photo-wrap">
-        <table class="card-photo-table"><tr><td class="card-photo-cell">PHOTO<br/>HERE</td></tr></table>
+        @if (!empty($holder['photo']))
+            <img src="{{ $holder['photo'] }}" alt="{{ $holder['name'] }}" class="card-photo-img" />
+        @else
+            <table class="card-photo-table"><tr><td class="card-photo-cell">PHOTO<br/>HERE</td></tr></table>
+        @endif
     </div>
 
     <div class="card-name">{{ $holder['name'] }}</div>
@@ -394,8 +400,6 @@
         </div>
     </div>
     @endif
-
-    <div class="back-card-number">{{ $card->card_number }}</div>
 
     <div class="card-accent"></div>
 </div>

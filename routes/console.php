@@ -18,21 +18,22 @@ Schedule::command('queue:restart')
     ->evenInMaintenanceMode()
     ->runInBackground();
 
-Schedule::command('
-    queue:work 
-    database 
-    -v 
-    --queue=default,notifications,emails
-    --max-jobs=10000 
-    --max-time=1800 
-    --timeout=60
-    --sleep=3
-    --tries=3
-    --stop-when-empty
-')
-    ->everyThirtyMinutes()
-    ->evenInMaintenanceMode()
-    ->runInBackground();
+
+
+// Created as a cron job on cpanel to run every 5 minutes, but can be enabled here if you prefer to manage via Laravel scheduler instead.
+// Schedule::command('
+//     queue:work 
+//     database 
+//     --queue=default,notifications,emails
+//     --max-jobs=1000 
+//     --max-time=1800 
+//     --timeout=60
+//     --sleep=3
+//     --tries=3
+// ')
+//     ->everyMinute()
+//     ->evenInMaintenanceMode()
+//     ->runInBackground();
 
 Schedule::command('pulse:restart')
     ->daily()

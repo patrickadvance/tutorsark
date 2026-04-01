@@ -85,6 +85,15 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     }
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array
+     */
+    protected $appends = [
+        'avatar',
+    ];
+
+    /**
      * Check if the user is an admin.
      */
     public function isAdmin(): bool
@@ -114,10 +123,12 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
      * 
      * @return Attribute
      */
-    public function avatarUrl(): Attribute
+    public function avatar(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $value ?? 'https://www.gravatar.com/avatar/?d=mp',
+            get: fn ($value) => $this->loadMissing('profile')->profile?->avatar
+                ?? $value
+                ?? 'https://www.gravatar.com/avatar/?d=mp',
         );
     }
 

@@ -255,8 +255,8 @@ const navGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             {
-                title: 'ID Cards',
-                href: '/id-card-management',
+                title: 'Issued Cards',
+                href: '/id-card-management/cards',
                 icon: CreditCard,
             },
         ]

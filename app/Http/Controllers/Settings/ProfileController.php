@@ -72,4 +72,56 @@ class ProfileController extends Controller
 
         return redirect('/');
     }
+
+    /**
+     * Show the profile completion page (shown once after first login).
+     */
+    public function complete(Request $request): Response
+    {
+        return Inertia::render('profile/Complete', [
+            'profile' => $request->user()->load('profile')->profile,
+        ]);
+    }
+
+    /**
+     * Save the completed profile and continue into the app.
+     */
+    public function completeStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'avatar'        => ['nullable', 'file', 'image', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
+            'first_name'    => ['required', 'string', 'max:255'],
+            'last_name'     => ['required', 'string', 'max:255'],
+            'phone'         => ['required', 'string', 'max:50'],
+            'gender'        => ['required', 'string', 'in:' . implode(',', \App\Enums\Gender::values())],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'religion'      => ['required', 'string', 'in:' . implode(',', \App\Enums\Religion::values())],
+            'address'       => ['required', 'string', 'max:255'],
+            'city'          => ['required', 'string', 'max:100'],
+            'state'         => ['required', 'string', 'max:100'],
+            'country'       => ['required', 'string', 'max:100'],
+            'postal_code'   => ['required', 'string', 'max:20'],
+        ]);
+
+        // Handle avatar file upload
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = asset('storage/' . $path);
+        } else {
+            unset($validated['avatar']);
+        }
+
+        $request->user()->profile()->updateOrCreate(
+            ['user_id' => $request->user()->id],
+            $validated,
+        );
+
+        // Sync the display name if it still looks like a raw email/placeholder
+        $user = $request->user();
+        if (! $user->name || $user->name === $user->email) {
+            $user->update(['name' => trim($validated['first_name'] . ' ' . $validated['last_name'])]);
+        }
+
+        return redirect()->route('school.dashboard');
+    }
 }

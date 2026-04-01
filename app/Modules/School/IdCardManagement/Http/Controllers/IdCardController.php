@@ -177,19 +177,20 @@ class IdCardController extends Controller
         $isStaff = $idCard->identifiable_type === StaffProfile::class;
 
         if ($isStaff) {
-            $idCard->load('identifiable.user', 'identifiable.primaryDepartment');
+            $idCard->load('identifiable.user.profile', 'identifiable.primaryDepartment');
             $identifiable = $idCard->identifiable;
             $holder = [
                 'name'         => $identifiable?->user?->name ?? '—',
                 'number'       => $identifiable?->staff_number ?? '—',
                 'detail'       => $identifiable?->primaryDepartment?->name ?? '—',
-                'detail_label' => 'Department',
+                'detail_label' => 'Dept',
                 'extra'        => $identifiable?->employment_type?->value ?? '',
                 'type'         => 'Staff',
+                'photo'        => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
             ];
         } else {
             $idCard->load([
-                'identifiable.user',
+                'identifiable.user.profile',
                 'identifiable.studentProfile',
                 'identifiable.academicClass.session',
                 'academicSession',
@@ -202,6 +203,7 @@ class IdCardController extends Controller
                 'detail_label' => 'Class',
                 'extra'        => $identifiable?->academicClass?->session?->code ?? '',
                 'type'         => 'Student',
+                'photo'        => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
             ];
         }
 
@@ -231,6 +233,32 @@ class IdCardController extends Controller
             'Content-Type'        => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
+    }
+
+    /**
+     * Fetch an avatar URL and return it as a base64 data URI for inline PDF embedding.
+     * Returns null when no avatar is available or it cannot be fetched.
+     */
+    private function avatarToBase64(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        try {
+            // Convert a public storage URL to an absolute filesystem path
+            $storagePath = str_replace(asset('storage/'), storage_path('app/public/'), $url);
+            if (file_exists($storagePath)) {
+                $data = file_get_contents($storagePath);
+            } else {
+                return null;
+            }
+
+            $mime = mime_content_type($storagePath) ?: 'image/jpeg';
+            return 'data:' . $mime . ';base64,' . base64_encode($data);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

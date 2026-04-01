@@ -1,6 +1,6 @@
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
@@ -46,6 +46,15 @@ createInertiaApp({
     progress: {
         color: '#4B5563',
     },
+});
+
+// Keep the CSRF meta tag in sync with the latest token from every Inertia response.
+// This prevents 419s from stale tokens after background navigations.
+router.on('navigate', (event) => {
+    const csrfToken = (event.detail.page.props as Record<string, unknown>).csrfToken as string | undefined;
+    if (csrfToken) {
+        document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', csrfToken);
+    }
 });
 
 // This will set light / dark mode on page load...

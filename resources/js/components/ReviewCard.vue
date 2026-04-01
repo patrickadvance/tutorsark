@@ -54,8 +54,8 @@
                     <div class="flex items-center gap-2">
                         <Avatar class="h-7 w-7 text-xs">
                             <AvatarImage
-                                v-if="review.reviewer?.avatar_url"
-                                :src="review.reviewer.avatar_url"
+                                v-if="review.reviewer?.avatar"
+                                :src="review.reviewer.avatar"
                                 :alt="getReviewerName(review)"
                             />
                             <AvatarFallback>{{ getInitials(getReviewerName(review)) }}</AvatarFallback>
@@ -180,7 +180,7 @@ interface Review {
     created_at: string;
     reviewer?: {
         name?: string;
-        avatar_url?: string;
+        avatar?: string;
     };
     [key: string]: any;
 }

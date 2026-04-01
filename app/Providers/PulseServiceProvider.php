@@ -30,7 +30,7 @@ class PulseServiceProvider extends ServiceProvider
         Pulse::user(fn ($user) => [
             'name' => $user->name,
             'extra' => $user->email,
-            'avatar' => $user->avatar_url,
+            'avatar' => $user->avatar,
         ]);
 
         Pulse::handleExceptionsUsing(function ($e) {

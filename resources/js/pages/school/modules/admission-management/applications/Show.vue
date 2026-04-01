@@ -542,7 +542,7 @@ interface AdmissionApplication {
     status_changed_by?: User;
     student_profile?: StudentProfile;
     admission?: { uuid: string; admission_number: string };
-    reviews?: { id?: number; uuid?: string; rating: number; message: string; created_at: string; reviewer?: { name?: string; avatar_url?: string } }[];
+    reviews?: { id?: number; uuid?: string; rating: number; message: string; created_at: string; reviewer?: { name?: string; avatar?: string } }[];
     documents?: AppDocument[];
 }
 

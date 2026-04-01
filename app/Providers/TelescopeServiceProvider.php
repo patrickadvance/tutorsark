@@ -33,7 +33,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 
         Telescope::avatar(function (?string $id, ?string $email) {
             return ! is_null($id)
-                ? User::find($id)->avatar_url
+                ? User::find($id)->avatar
                 : '/avatar.png';
         });
 

@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
 use App\Modules\School\StaffManagement\Policies\StaffProfilePolicy;
+use App\Observers\StaffProfileObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(StaffProfilePolicy::class)]
+#[ObservedBy(StaffProfileObserver::class)]
 class StaffProfile extends Model
 {
     use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
