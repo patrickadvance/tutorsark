@@ -2,7 +2,6 @@
 
 namespace App\Modules\School\StudentManagement\Http\Requests;
 
-use App\Enums\Gender;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +18,7 @@ class UpdateStudentProfileRequest extends FormRequest
 
         return [
             'admission_number' => [
-                'nullable',
+                'required',
                 'string',
                 'max:50',
                 Rule::unique('student_profiles')
@@ -27,9 +26,7 @@ class UpdateStudentProfileRequest extends FormRequest
                     ->ignore($student?->id)
                     ->whereNull('deleted_at'),
             ],
-            'gender'        => ['nullable', Rule::in(Gender::values())],
-            'date_of_birth' => ['nullable', 'date', 'before:today'],
-            'admission_date' => ['nullable', 'date'],
+            'admission_date' => ['required', 'date'],
             'notes'         => ['nullable', 'string', 'max:2000'],
         ];
     }

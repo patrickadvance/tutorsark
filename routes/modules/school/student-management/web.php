@@ -29,4 +29,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(StudentMan
 
         Route::patch('academic-students/{academic_student}/status', [AcademicStudentController::class, 'changeStatus'])
             ->name('academic-students.change-status');
+
+
     });

@@ -21,7 +21,7 @@ class AcademicClassStudentsController extends Controller
         $academicClass->load(['session']);
 
         $enrollments = AcademicStudent::where('academic_class_id', $academicClass->id)
-            ->with('user')
+            ->with('user', 'idCard')
             ->latest()
             ->paginate(20)
             ->withQueryString()
@@ -33,6 +33,12 @@ class AcademicClassStudentsController extends Controller
                     'id'    => $e->user->id,
                     'name'  => $e->user->name,
                     'email' => $e->user->email,
+                ] : null,
+                'id_card' => $e->idCard ? [
+                    'uuid'         => $e->idCard->uuid,
+                    'card_number'  => $e->idCard->card_number,
+                    'is_active'    => $e->idCard->is_active,
+                    'download_url' => '/id-card-management/id-cards/' . $e->idCard->uuid . '/download',
                 ] : null,
             ]);
 

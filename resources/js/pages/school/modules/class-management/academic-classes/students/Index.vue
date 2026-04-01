@@ -21,12 +21,13 @@
                             <TableHead>Email</TableHead>
                             <TableHead>Enrolled At</TableHead>
                             <TableHead>Status</TableHead>
+                            <TableHead>ID Card</TableHead>
                             <TableHead class="w-20 text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="enrollments.data.length === 0">
-                            <TableCell colspan="5" class="py-12 text-center">
+                            <TableCell colspan="6" class="py-12 text-center">
                                 <div class="flex flex-col items-center gap-3">
                                     <GraduationCap class="h-8 w-8 text-muted-foreground/40" />
                                     <p class="text-sm text-muted-foreground">No students enrolled yet.</p>
@@ -45,6 +46,22 @@
                             </TableCell>
                             <TableCell>
                                 <Badge :variant="enrollmentStatusVariant(enr.status)">{{ enr.status }}</Badge>
+                            </TableCell>
+                            <TableCell class="text-sm">
+                                <template v-if="enr.id_card">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono text-xs text-muted-foreground">{{ enr.id_card.card_number }}</span>
+                                        <Badge variant="outline" :class="enr.id_card.is_active ? 'text-green-700 border-green-400' : 'text-destructive border-destructive/40'" class="text-xs">
+                                            {{ enr.id_card.is_active ? 'Active' : 'Inactive' }}
+                                        </Badge>
+                                        <a :href="enr.id_card.download_url" target="_blank" title="Download ID Card PDF">
+                                            <Button variant="ghost" size="sm" class="h-7 w-7 p-0">
+                                                <Download class="h-3.5 w-3.5" />
+                                            </Button>
+                                        </a>
+                                    </div>
+                                </template>
+                                <span v-else class="text-xs text-muted-foreground italic">No card</span>
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
@@ -102,7 +119,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { GraduationCap, Plus, RefreshCw } from 'lucide-vue-next';
+import { GraduationCap, Plus, RefreshCw, Download } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface EnrolledStudent {
@@ -110,6 +127,12 @@ interface EnrolledStudent {
     status: string;
     enrolled_at?: string;
     user?: { id: number; name: string; email: string };
+    id_card?: {
+        uuid: string;
+        card_number: string;
+        is_active: boolean;
+        download_url: string;
+    } | null;
 }
 
 interface Paginated<T> {

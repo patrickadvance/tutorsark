@@ -38,14 +38,6 @@
                             <Badge variant="outline" class="font-mono">{{ studentProfile.admission_number || '—' }}</Badge>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Gender</p>
-                            <p class="text-sm capitalize">{{ studentProfile.gender ?? '—' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-muted-foreground">Date of Birth</p>
-                            <p class="text-sm">{{ studentProfile.date_of_birth ? new Date(studentProfile.date_of_birth).toLocaleDateString() : '—' }}</p>
-                        </div>
-                        <div>
                             <p class="text-sm font-medium text-muted-foreground">Admission Date</p>
                             <p class="text-sm">{{ studentProfile.admission_date ? new Date(studentProfile.admission_date).toLocaleDateString() : '—' }}</p>
                         </div>
@@ -123,11 +115,12 @@
                                     <TableHead>Class</TableHead>
                                     <TableHead>Enrolled At</TableHead>
                                     <TableHead>Status</TableHead>
+                                    <TableHead>ID Card</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 <TableRow v-if="!studentProfile.academic_students?.length">
-                                    <TableCell colspan="3" class="py-8 text-center text-muted-foreground">
+                                    <TableCell colspan="4" class="py-8 text-center text-muted-foreground">
                                         Not enrolled in any class.
                                     </TableCell>
                                 </TableRow>
@@ -138,6 +131,19 @@
                                     </TableCell>
                                     <TableCell>
                                         <Badge :variant="enrollmentStatusVariant(enr.status)">{{ enr.status }}</Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Button v-if="enr.id_card" variant="outline" size="sm" as-child>
+                                            <a :href="downloadIdCard.url({ idCard: enr.id_card.uuid })">
+                                                <Download class="mr-1.5 h-3.5 w-3.5" />
+                                                Download ID
+                                            </a>
+                                        </Button>
+                                        <Button v-else variant="outline" size="sm" :disabled="issuingCard === enr.uuid" @click="issueCard(enr.uuid)">
+                                            <Loader2 v-if="issuingCard === enr.uuid" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                            <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
+                                            Issue Card
+                                        </Button>
                                     </TableCell>
                                 </TableRow>
                             </TableBody>
@@ -189,7 +195,6 @@
 
     <StudentFormDialog
         v-model:open="dialogOpen"
-        :genders="genders"
         :student-profile="studentProfile"
     />
 
@@ -215,6 +220,8 @@
 import { changeStatus } from '@/routes/school/student-management/students';
 import { show } from '@/routes/school/user-management/users';
 import { destroy as destroyGuardian } from '@/routes/school/student-management/guardians';
+import { issue as issueForStudent } from '@/routes/school/id-card-management/academic-students';
+import { download as downloadIdCard } from '@/routes/school/id-card-management/id-cards';
 import EntityDocuments from '@/components/EntityDocuments.vue';
 import StudentFormDialog from './partials/StudentFormDialog.vue';
 import GuardianDialog from './partials/GuardianDialog.vue';
@@ -227,7 +234,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { Edit, ExternalLink, RefreshCw, Trash2, UserPlus } from 'lucide-vue-next';
+import { CreditCard, Download, Edit, ExternalLink, Loader2, RefreshCw, Trash2, UserPlus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -241,14 +248,13 @@ interface Guardian {
     guardian?: User;
 }
 interface AcademicClass { uuid: string; name: string; }
-interface AcademicStudent { uuid: string; status: string; enrolled_at?: string; academic_class?: AcademicClass; }
+interface IdCardSummary { uuid: string; card_number: string; is_active: boolean; status: string; }
+interface AcademicStudent { uuid: string; status: string; enrolled_at?: string; academic_class?: AcademicClass; id_card?: IdCardSummary | null; }
 interface StudentProfile {
     id: number;
     uuid: string;
     user_id: number;
     admission_number?: string;
-    gender?: string;
-    date_of_birth?: string;
     admission_date?: string;
     status: string;
     notes?: string;
@@ -287,7 +293,6 @@ interface DocumentRequirement {
 interface Props {
     studentProfile: StudentProfile;
     statuses: SelectOption[];
-    genders: SelectOption[];
     guardianRelationships: SelectOption[];
     documents: EntityDocument[];
     documentRequirements: DocumentRequirement[];
@@ -310,8 +315,18 @@ const existingGuardianIds = computed(() =>
     (props.studentProfile.guardians ?? []).map(g => g.guardian_id),
 );
 
+const issuingCard = ref<string | null>(null);
+
 const openEdit = () => { dialogOpen.value = true; };
 const openStatusDialog = () => { statusDialogOpen.value = true; };
+
+function issueCard(studentUuid: string) {
+    issuingCard.value = studentUuid;
+    router.post(issueForStudent.url({ student: studentUuid }), {}, {
+        preserveScroll: true,
+        onFinish: () => { issuingCard.value = null; },
+    });
+}
 const openAddGuardian = () => { editingGuardian.value = null; guardianDialogOpen.value = true; };
 const openEditGuardian = (g: Guardian) => { editingGuardian.value = g; guardianDialogOpen.value = true; };
 

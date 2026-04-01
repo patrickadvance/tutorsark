@@ -25,16 +25,6 @@
                     <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
                 </SelectContent>
             </Select>
-
-            <Select v-model="filters.gender" @update:model-value="filter">
-                <SelectTrigger class="w-full sm:w-36">
-                    <SelectValue placeholder="Gender" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Genders</SelectItem>
-                    <SelectItem v-for="g in genders" :key="g.value" :value="g.value">{{ g.label }}</SelectItem>
-                </SelectContent>
-            </Select>
         </div>
 
         <!-- Table -->
@@ -50,7 +40,6 @@
                             </TableHead>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
-                            <TableHead>Gender</TableHead>
                             <TableHead>
                                 <Button variant="ghost" @click="sort('admission_date')" class="h-auto p-0 font-semibold">
                                     Admission <ArrowUpDown class="ml-2 h-4 w-4" />
@@ -62,7 +51,7 @@
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="studentProfiles.data.length === 0">
-                            <TableCell colspan="7" class="py-12 text-center text-muted-foreground">
+                            <TableCell colspan="6" class="py-12 text-center text-muted-foreground">
                                 No student profiles found. Add the first one.
                             </TableCell>
                         </TableRow>
@@ -72,9 +61,6 @@
                             </TableCell>
                             <TableCell class="font-medium">{{ sp.user?.name ?? '—' }}</TableCell>
                             <TableCell class="text-muted-foreground text-sm">{{ sp.user?.email ?? '—' }}</TableCell>
-                            <TableCell>
-                                <span class="text-sm capitalize">{{ sp.gender ?? '—' }}</span>
-                            </TableCell>
                             <TableCell class="text-sm text-muted-foreground">
                                 {{ sp.admission_date ? new Date(sp.admission_date).toLocaleDateString() : '—' }}
                             </TableCell>
@@ -126,7 +112,6 @@
 
     <StudentFormDialog
         v-model:open="dialogOpen"
-        :genders="genders"
         :student-profile="editingStudent ?? undefined"
     />
 
@@ -168,8 +153,6 @@ interface StudentProfile {
     uuid: string;
     user_id: number;
     admission_number?: string;
-    gender?: string;
-    date_of_birth?: string;
     admission_date?: string;
     status: string;
     notes?: string;
@@ -195,7 +178,6 @@ interface SelectOption {
 interface Props {
     studentProfiles: PaginatedStudents;
     statuses: SelectOption[];
-    genders: SelectOption[];
     filters: Record<string, string>;
 }
 
@@ -209,7 +191,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 const filters = reactive({
     search: props.filters?.search || '',
     status: props.filters?.status || 'all',
-    gender: props.filters?.gender || 'all',
     sort: props.filters?.sort || 'created_at',
     direction: props.filters?.direction || 'desc',
 });

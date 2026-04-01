@@ -26,6 +26,8 @@ return new class extends Migration
             $table->string('country')->nullable();
             $table->string('postal_code')->nullable();
             $table->date('date_of_birth')->nullable();
+             $table->string('gender', 20)->nullable();
+            $table->string('religion', 100)->nullable();
             $table->string('avatar')->nullable();
             $table->timestamps();
             $table->softDeletes();

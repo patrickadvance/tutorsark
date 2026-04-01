@@ -16,8 +16,6 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('gender', 20)->nullable();
-            $table->date('date_of_birth')->nullable();
             $table->string('admission_number', 50)->nullable();
             $table->date('admission_date')->nullable();
             $table->text('notes')->nullable();

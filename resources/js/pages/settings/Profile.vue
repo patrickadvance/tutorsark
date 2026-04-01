@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/SchoolLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -27,6 +28,8 @@ interface Profile {
     country?: string;
     postal_code?: string;
     date_of_birth?: string;
+    gender?: string;
+    religion?: string;
 }
 
 interface Props {
@@ -57,6 +60,8 @@ const form = useForm({
     country:        props.profile?.country ?? '',
     postal_code:    props.profile?.postal_code ?? '',
     date_of_birth:  props.profile?.date_of_birth ? (props.profile.date_of_birth as string).substring(0, 10) : '',
+    gender:         props.profile?.gender ?? '',
+    religion:       props.profile?.religion ?? '',
 });
 
 const submit = () => {
@@ -177,6 +182,36 @@ const submit = () => {
                             type="date"
                         />
                         <InputError :message="form.errors.date_of_birth" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="gender">Gender</Label>
+                        <Select
+                            :model-value="form.gender"
+                            @update:model-value="(v) => (form.gender = String(v ?? ''))"
+                        >
+                            <SelectTrigger id="gender">
+                                <SelectValue placeholder="Select gender" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="male">Male</SelectItem>
+                                <SelectItem value="female">Female</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                                <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <InputError :message="form.errors.gender" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="religion">Religion</Label>
+                        <Input
+                            id="religion"
+                            v-model="form.religion"
+                            placeholder="e.g. Christianity, Islam…"
+                        />
+                        <InputError :message="form.errors.religion" />
                     </div>
                 </div>
 

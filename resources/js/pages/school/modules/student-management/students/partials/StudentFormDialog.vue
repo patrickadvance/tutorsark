@@ -26,40 +26,10 @@
                         id="dialog-student-no"
                         v-model="form.admission_number"
                         placeholder="e.g. ADM/2026/0001"
+                        required
                         :class="{ 'border-destructive': form.errors.admission_number }"
                     />
                     <p v-if="form.errors.admission_number" class="text-sm text-destructive">{{ form.errors.admission_number }}</p>
-                </div>
-
-                <!-- Gender -->
-                <div class="space-y-2">
-                    <Label for="dialog-gender">Gender</Label>
-                    <Select
-                        :model-value="form.gender"
-                        @update:model-value="(v) => (form.gender = String(v ?? ''))"
-                    >
-                        <SelectTrigger id="dialog-gender" :class="{ 'border-destructive': form.errors.gender }">
-                            <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem v-for="g in genders" :key="g.value" :value="g.value">
-                                {{ g.label }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="form.errors.gender" class="text-sm text-destructive">{{ form.errors.gender }}</p>
-                </div>
-
-                <!-- Date of Birth -->
-                <div class="space-y-2">
-                    <Label for="dialog-dob">Date of Birth</Label>
-                    <Input
-                        id="dialog-dob"
-                        type="date"
-                        v-model="form.date_of_birth"
-                        :class="{ 'border-destructive': form.errors.date_of_birth }"
-                    />
-                    <p v-if="form.errors.date_of_birth" class="text-sm text-destructive">{{ form.errors.date_of_birth }}</p>
                 </div>
 
                 <!-- Admission Date -->
@@ -69,6 +39,7 @@
                         id="dialog-enrolled"
                         type="date"
                         v-model="form.admission_date"
+                        required
                         :class="{ 'border-destructive': form.errors.admission_date }"
                     />
                     <p v-if="form.errors.admission_date" class="text-sm text-destructive">{{ form.errors.admission_date }}</p>
@@ -106,7 +77,6 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@inertiajs/vue3';
 import { Loader2 } from 'lucide-vue-next';
@@ -117,17 +87,13 @@ interface StudentProfile {
     uuid: string;
     user_id: number;
     admission_number?: string;
-    gender?: string;
-    date_of_birth?: string;
     admission_date?: string;
     notes?: string;
     user?: User;
 }
-interface SelectOption { value: string; label: string; }
 
 const props = defineProps<{
     open: boolean;
-    genders: SelectOption[];
     studentProfile?: StudentProfile;
 }>();
 
@@ -138,8 +104,6 @@ const emit = defineEmits<{
 const form = useForm({
     user_id: props.studentProfile?.user_id ?? 0,
     admission_number: props.studentProfile?.admission_number ?? '',
-    gender: props.studentProfile?.gender ?? '',
-    date_of_birth: props.studentProfile?.date_of_birth ?? '',
     admission_date: props.studentProfile?.admission_date ?? '',
     notes: props.studentProfile?.notes ?? '',
 });
@@ -152,8 +116,6 @@ watch(
             form.clearErrors();
             form.user_id = props.studentProfile?.user_id ?? 0;
             form.admission_number = props.studentProfile?.admission_number ?? '';
-            form.gender = props.studentProfile?.gender ?? '';
-            form.date_of_birth = props.studentProfile?.date_of_birth ?? '';
             form.admission_date = props.studentProfile?.admission_date ?? '';
             form.notes = props.studentProfile?.notes ?? '';
         }

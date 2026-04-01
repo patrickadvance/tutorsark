@@ -41,7 +41,7 @@ class ProfileController extends Controller
             array_intersect_key($validated, array_flip([
                 'first_name', 'last_name', 'other_names',
                 'bio', 'phone', 'address', 'city', 'state',
-                'country', 'postal_code', 'date_of_birth',
+                'country', 'postal_code', 'date_of_birth', 'gender', 'religion',
             ])),
             fn ($v) => $v !== null,
         );

@@ -1,0 +1,485 @@
+<template>
+    <SchoolLayout container :title="pageTitle" :breadcrumbs="breadcrumbs" class="space-y-6">
+
+        <!-- Page header -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Take Attendance</h2>
+                <p class="mt-1 text-sm text-muted-foreground">{{ subtitle }}</p>
+            </div>
+            <Link :href="summaryUrl">
+                <Button variant="outline" size="sm">
+                    <BarChart3 class="mr-2 h-4 w-4" />
+                    View Summary
+                </Button>
+            </Link>
+        </div>
+
+        <!-- Empty state -->
+        <Card v-if="members.length === 0">
+            <CardContent class="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+                    <Users class="h-6 w-6 opacity-40" />
+                </div>
+                <div>
+                    <p class="font-medium text-foreground">{{ emptyTitle }}</p>
+                    <p class="mt-0.5 text-sm">{{ emptyMessage }}</p>
+                </div>
+            </CardContent>
+        </Card>
+
+        <template v-else>
+
+            <!-- Controls card -->
+            <Card>
+                <CardContent class="p-4">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                        <!-- Date navigator + save status -->
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex items-center rounded-lg border bg-background shadow-sm">
+                                <Button variant="ghost" size="icon" class="h-9 w-9 rounded-r-none border-r" @click="changeDate(-1)">
+                                    <ChevronLeft class="h-4 w-4" />
+                                </Button>
+                                <input
+                                    v-model="form.date"
+                                    type="date"
+                                    class="h-9 w-40 bg-transparent px-3 text-center text-sm font-medium focus:outline-none"
+                                    @change="onDateChange"
+                                />
+                                <Button variant="ghost" size="icon" class="h-9 w-9 rounded-l-none border-l" @click="changeDate(1)">
+                                    <ChevronRight class="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <span
+                                v-if="isAlreadySaved"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400"
+                            >
+                                <CheckCircle class="h-3.5 w-3.5" />
+                                Saved
+                            </span>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Autosave -->
+                            <AutosaveControl
+                                ref="autosaveControl"
+                                :on-save="save"
+                                :default-interval="5"
+                            />
+
+                            <Button
+                                size="sm"
+                                class="min-w-[90px]"
+                                :disabled="form.processing"
+                                @click="save"
+                            >
+                                <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                                <Save v-else class="mr-2 h-4 w-4" />
+                                {{ form.processing ? 'Saving…' : 'Save' }}
+                            </Button>
+                            <Link v-if="scannerUrl" :href="scannerUrl">
+                                <Button variant="outline" size="sm">
+                                    <Scan class="mr-1.5 h-3.5 w-3.5" />
+                                    QR Scanner
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <!-- Live stats -->
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div
+                    v-for="stat in liveStats"
+                    :key="stat.key"
+                    class="flex items-center gap-3 rounded-xl border px-4 py-3"
+                    :class="stat.bg"
+                >
+                    <component :is="stat.icon" :class="['h-5 w-5 shrink-0', stat.color]" />
+                    <div class="min-w-0">
+                        <p class="text-xl font-bold leading-none" :class="stat.color">{{ stat.count }}</p>
+                        <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ stat.label }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance table -->
+            <Card class="overflow-hidden">
+                <CardHeader class="border-b bg-muted/30 px-4 py-3">
+                    <div class="flex items-center gap-2">
+                        <Search class="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <input
+                            v-model="memberSearch"
+                            type="text"
+                            :placeholder="searchPlaceholder"
+                            class="flex-1 bg-transparent text-sm focus:outline-none"
+                        />
+                        <span v-if="memberSearch" class="shrink-0 text-xs text-muted-foreground">
+                            {{ visibleMembers.length }} / {{ members.length }}
+                        </span>
+                    </div>
+                </CardHeader>
+                <CardContent class="p-0">
+                    <div v-if="visibleMembers.length === 0" class="py-12 text-center text-sm text-muted-foreground">
+                        No {{ memberLabel.toLowerCase() }}s match "{{ memberSearch }}".
+                    </div>
+                    <Table v-else>
+                        <TableHeader>
+                            <TableRow class="hover:bg-transparent">
+                                <TableHead class="w-12 text-center">#</TableHead>
+                                <TableHead class="min-w-40">{{ memberLabel }}</TableHead>
+                                <TableHead class="min-w-24">Status</TableHead>
+                                <TableHead class="min-w-24">Check-in</TableHead>
+                                <TableHead class="min-w-24">Check-out</TableHead>
+                                <TableHead class="min-w-48">Remarks</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow
+                                v-for="(member, idx) in visibleMembers"
+                                :key="member.id"
+                                class="transition-colors duration-150"
+                                :class="rowClass(member.id)"
+                            >
+                                <TableCell class="text-center text-xs text-muted-foreground">{{ idx + 1 }}</TableCell>
+                                <TableCell>
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase">
+                                            {{ member.name.charAt(0) }}
+                                        </div>
+                                        <span class="text-sm font-medium">{{ member.name }}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <div class="flex flex-col items-start gap-1.5">
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                                            :class="statusPillClass(form.records[member.id]?.status, true)"
+                                        >
+                                            <component :is="statusIcon(form.records[member.id]?.status)" class="h-3 w-3" />
+                                            {{ ({ present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' } as Record<string,string>)[form.records[member.id]?.status] ?? form.records[member.id]?.status }}
+                                        </span>
+                                    </div>
+                                </TableCell>
+                                <!-- Check-in -->
+                                <TableCell>
+                                    <!-- Saved & locked -->
+                                    <div
+                                        v-if="props.recordMap[member.id]?.check_in"
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                                        title="Check-in time is locked"
+                                    >
+                                        <Lock class="h-3 w-3" />
+                                        {{ props.recordMap[member.id].check_in }}
+                                    </div>
+                                    <!-- Stamped, unsaved -->
+                                    <div
+                                        v-else-if="form.records[member.id].check_in"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                                        title="Not saved yet"
+                                    >
+                                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                                        {{ form.records[member.id].check_in }}
+                                    </div>
+                                    <!-- Not stamped yet -->
+                                    <button
+                                        v-else
+                                        type="button"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-green-400 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 transition-colors hover:bg-green-100 dark:bg-green-950/30 dark:text-green-400 dark:hover:bg-green-950/50"
+                                        @click="setCheckIn(member.id, nowTime())"
+                                    >
+                                        <LogIn class="h-3 w-3" />
+                                        Check-in
+                                    </button>
+                                </TableCell>
+                                <!-- Check-out -->
+                                <TableCell>
+                                    <!-- Saved & locked -->
+                                    <div
+                                        v-if="props.recordMap[member.id]?.check_out"
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                                        title="Check-out time is locked"
+                                    >
+                                        <Lock class="h-3 w-3" />
+                                        {{ props.recordMap[member.id].check_out }}
+                                    </div>
+                                    <!-- Stamped, unsaved -->
+                                    <div
+                                        v-else-if="form.records[member.id].check_out"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                                        title="Not saved yet"
+                                    >
+                                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                                        {{ form.records[member.id].check_out }}
+                                    </div>
+                                    <!-- Not stamped yet -->
+                                    <button
+                                        v-else
+                                        type="button"
+                                        :disabled="!form.records[member.id].check_in"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-orange-400 bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-700 transition-colors hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-orange-950/30 dark:text-orange-400"
+                                        :title="!form.records[member.id].check_in ? 'Check-in first' : ''"
+                                        @click="setCheckOut(member.id)"
+                                    >
+                                        <LogOut class="h-3 w-3" />
+                                        Check-out
+                                    </button>
+                                </TableCell>
+                                <!-- Remarks -->
+                                <TableCell>
+                                    <div class="relative">
+                                        <textarea
+                                            v-model="form.records[member.id].remarks"
+                                            placeholder="Add remark…"
+                                            maxlength="500"
+                                            rows="2"
+                                            class="w-full resize-none bg-transparent text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
+                                        />
+                                        <span
+                                            v-if="isRemarksUnsaved(member.id)"
+                                            class="absolute right-0 top-0.5 h-1.5 w-1.5 rounded-full bg-amber-400"
+                                            title="Unsaved"
+                                        />
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
+            <!-- Previously taken dates -->
+            <div v-if="takenDates.length > 0" class="flex flex-wrap items-center gap-2">
+                <span class="shrink-0 text-xs font-medium text-muted-foreground">Previously taken:</span>
+                <button
+                    v-for="d in sortedTakenDates"
+                    :key="d"
+                    type="button"
+                    class="rounded-full border px-2.5 py-0.5 text-xs transition-colors hover:bg-muted"
+                    :class="d === selectedDate
+                        ? 'border-primary bg-primary/10 font-semibold text-primary'
+                        : 'text-muted-foreground'"
+                    @click="navigateTo(d)"
+                >
+                    {{ formatShortDate(d) }}
+                </button>
+            </div>
+
+        </template>
+
+    </SchoolLayout>
+</template>
+
+<script setup lang="ts">
+import AutosaveControl from '@/components/AutosaveControl.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { type BreadcrumbItem } from '@/types';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import {
+    BarChart3,
+    CheckCircle,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Lock,
+    LogIn,
+    LogOut,
+    Loader2,
+    Save,
+    Scan,
+    Search,
+    UserCheck,
+    UserMinus,
+    UserX,
+    Users,
+} from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface AttendableMember { id: number; uuid: string; name: string }
+interface Status           { value: string; label: string }
+
+interface Props {
+    // Layout / display
+    pageTitle:         string;
+    subtitle:          string;
+    breadcrumbs:       BreadcrumbItem[];
+    memberLabel:       string;        // "Student" | "Staff Member"
+    searchPlaceholder: string;        // "Search student…" | "Search staff…"
+    emptyTitle:        string;
+    emptyMessage:      string;
+    // Data
+    members:           AttendableMember[];
+    isSaved:           boolean;
+    recordMap:         Record<number, { status: string; remarks: string | null; check_in: string | null; check_out: string | null }>;
+    takenDates:        string[];
+    selectedDate:      string;
+    statuses:          Status[];
+    // URLs (strings — no route coupling inside this component)
+    storeUrl:          string;
+    indexUrl:          string;
+    summaryUrl:        string;
+    scannerUrl?:       string;
+}
+
+const props = defineProps<Props>();
+
+// ── Form state ────────────────────────────────────────────────────────────────
+
+interface RecordState { status: string; remarks: string; check_in: string; check_out: string }
+
+const buildRecords = (): Record<number, RecordState> => {
+    const out: Record<number, RecordState> = {};
+    for (const member of props.members) {
+        const saved = props.recordMap[member.id];
+        out[member.id] = {
+            status:    saved?.status    ?? 'absent',
+            remarks:   saved?.remarks   ?? '',
+            check_in:  saved?.check_in  ?? '',
+            check_out: saved?.check_out ?? '',
+        };
+    }
+    return out;
+};
+
+const form = useForm<{ date: string; records: Record<number, RecordState> }>({
+    date:    props.selectedDate,
+    records: buildRecords(),
+});
+
+watch(() => [props.selectedDate, props.recordMap], () => {
+    form.date    = props.selectedDate;
+    form.records = buildRecords();
+}, { deep: true });
+
+// ── Derived ───────────────────────────────────────────────────────────────────
+
+const isAlreadySaved = computed(() => props.isSaved);
+
+const memberSearch   = ref('');
+const visibleMembers = computed(() => {
+    const q = memberSearch.value.trim().toLowerCase();
+    if (!q) return props.members;
+    return props.members.filter(m => m.name.toLowerCase().includes(q));
+});
+
+const liveStats = computed(() => {
+    const counts: Record<string, number> = { present: 0, absent: 0, late: 0, excused: 0 };
+    for (const r of Object.values(form.records)) {
+        if (r.status in counts) counts[r.status]++;
+    }
+    return [
+        { key: 'total',   label: 'Total',   count: props.members.length, icon: Users,     color: 'text-foreground',                             bg: '' },
+        { key: 'present', label: 'Present', count: counts.present,       icon: UserCheck, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50/60 dark:bg-green-950/20' },
+        { key: 'absent',  label: 'Absent',  count: counts.absent,        icon: UserX,     color: 'text-red-600 dark:text-red-400',     bg: 'bg-red-50/60 dark:bg-red-950/20' },
+        { key: 'late',    label: 'Late',    count: counts.late,          icon: Clock,     color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50/60 dark:bg-amber-950/20' },
+        { key: 'excused', label: 'Excused', count: counts.excused,       icon: UserMinus, color: 'text-blue-600 dark:text-blue-400',   bg: 'bg-blue-50/60 dark:bg-blue-950/20' },
+    ];
+});
+
+const sortedTakenDates = computed(() => [...props.takenDates].sort());
+
+// ── Autosave ──────────────────────────────────────────────────────────────────
+
+const autosaveControl = ref<InstanceType<typeof AutosaveControl> | null>(null);
+
+watch(() => form.records, () => { autosaveControl.value?.markDirty(); }, { deep: true });
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+const nowTime = (): string => {
+    const t = new Date();
+    return t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0');
+};
+
+const setCheckIn = (memberId: number, time: string) => {
+    form.records[memberId].check_in = time;
+    if (form.records[memberId].status !== 'excused') {
+        form.records[memberId].status = time ? 'present' : 'absent';
+    }
+};
+
+const setCheckOut = (memberId: number) => {
+    form.records[memberId].check_out = nowTime();
+};
+
+const isRemarksUnsaved = (memberId: number): boolean =>
+    form.records[memberId]?.remarks !== (props.recordMap[memberId]?.remarks ?? '');
+
+const save = () => {
+    const records = Object.entries(form.records).map(([memberId, r]) => ({
+        attendable_id: Number(memberId),
+        status:        r.status,
+        check_in:      r.check_in  || null,
+        check_out:     r.check_out || null,
+        remarks:       r.remarks   || null,
+    }));
+    form.transform((data) => ({ date: data.date, records }))
+        .post(props.storeUrl, { preserveScroll: true });
+};
+
+// ── Date navigation ───────────────────────────────────────────────────────────
+
+const changeDate = (direction: 1 | -1) => {
+    const d = new Date(form.date);
+    d.setDate(d.getDate() + direction);
+    navigateTo(d.toISOString().slice(0, 10));
+};
+
+const onDateChange = () => navigateTo(form.date);
+
+const navigateTo = (date: string) => {
+    router.get(props.indexUrl, { date }, { preserveState: false, replace: true });
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const formatShortDate = (dateStr: string): string => {
+    try {
+        return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-GB', {
+            day: 'numeric', month: 'short',
+        });
+    } catch { return dateStr; }
+};
+
+const rowClass = (memberId: number): string => {
+    const status = form.records[memberId]?.status;
+    if (status === 'absent')  return 'bg-red-50/70 dark:bg-red-950/10';
+    if (status === 'late')    return 'bg-amber-50/70 dark:bg-amber-950/10';
+    if (status === 'excused') return 'bg-blue-50/70 dark:bg-blue-950/10';
+    return '';
+};
+
+const statusPillClass = (statusValue: string, active: boolean): string => {
+    const styles: Record<string, { active: string; inactive: string }> = {
+        present: {
+            active:   'border-green-600 bg-green-600 text-white shadow-sm',
+            inactive: 'border-border text-muted-foreground hover:border-green-400 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950/30 dark:hover:text-green-400',
+        },
+        absent: {
+            active:   'border-red-600 bg-red-600 text-white shadow-sm',
+            inactive: 'border-border text-muted-foreground hover:border-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30 dark:hover:text-red-400',
+        },
+        late: {
+            active:   'border-amber-500 bg-amber-500 text-white shadow-sm',
+            inactive: 'border-border text-muted-foreground hover:border-amber-400 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-950/30 dark:hover:text-amber-400',
+        },
+        excused: {
+            active:   'border-blue-500 bg-blue-500 text-white shadow-sm',
+            inactive: 'border-border text-muted-foreground hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/30 dark:hover:text-blue-400',
+        },
+    };
+    return styles[statusValue]?.[active ? 'active' : 'inactive'] ?? '';
+};
+
+const statusIcon = (statusValue: string) => {
+    return { present: UserCheck, absent: UserX, late: Clock, excused: UserMinus }[statusValue] ?? CheckCircle;
+};
+</script>

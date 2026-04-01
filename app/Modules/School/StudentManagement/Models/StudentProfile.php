@@ -5,7 +5,6 @@ namespace App\Modules\School\StudentManagement\Models;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\User;
-use App\Enums\Gender;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Policies\StudentProfilePolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -30,9 +29,7 @@ class StudentProfile extends Model
         return [
             'is_active'     => 'boolean',
             'status'        => StudentStandingStatus::class,
-            'gender'        => Gender::class,
             'status_at'     => 'datetime',
-            'date_of_birth' => 'date',
             'admission_date' => 'date',
         ];
     }

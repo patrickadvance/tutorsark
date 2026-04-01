@@ -126,6 +126,39 @@
                         <p v-else class="text-sm text-muted-foreground">No departments assigned.</p>
                     </CardContent>
                 </Card>
+
+                <!-- ID Card -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle>ID Card</CardTitle>
+                    </CardHeader>
+                    <CardContent class="space-y-3">
+                        <template v-if="staffProfile.id_card">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">Card Number</span>
+                                <span class="font-mono text-sm font-medium">{{ staffProfile.id_card.card_number }}</span>
+                            </div>
+                            <Separator />
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">Status</span>
+                                <Badge :variant="staffProfile.id_card.is_active ? 'default' : 'secondary'">{{ staffProfile.id_card.status }}</Badge>
+                            </div>
+                            <Separator />
+                            <a :href="downloadIdCard.url({ idCard: staffProfile.id_card.uuid })" class="block w-full">
+                                <Button variant="outline" class="w-full" size="sm">
+                                    Download ID Card
+                                </Button>
+                            </a>
+                        </template>
+                        <template v-else>
+                            <p class="text-sm text-muted-foreground">No ID card issued yet.</p>
+                            <Button variant="outline" class="w-full" size="sm" :disabled="issuingCard" @click="issueCard">
+                                <Loader2 v-if="issuingCard" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                Issue ID Card
+                            </Button>
+                        </template>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     </SchoolLayout>
@@ -151,6 +184,8 @@
 
 <script setup lang="ts">
 import { changeStatus } from '@/routes/school/staff-management/staff';
+import { issue as issueForStaff } from '@/routes/school/id-card-management/staff';
+import { download as downloadIdCard } from '@/routes/school/id-card-management/id-cards';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
@@ -159,8 +194,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import EntityDocuments from '@/components/EntityDocuments.vue';
-import {Edit, RefreshCw } from 'lucide-vue-next';
+import { Edit, RefreshCw, Loader2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import { type BreadcrumbItem } from '@/types';
 
 interface User {
@@ -177,6 +213,8 @@ interface Department {
     code?: string;
 }
 
+interface IdCardSummary { uuid: string; card_number: string; is_active: boolean; status: string; }
+
 interface StaffProfile {
     id: number;
     uuid: string;
@@ -189,6 +227,7 @@ interface StaffProfile {
     date_employed?: string;
     probation_ends_at?: string;
     notes?: string;
+    id_card?: IdCardSummary | null;
     user?: User;
     status_by_user?: User;
     created_at: string;
@@ -244,6 +283,8 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 const dialogOpen = ref(false);
 const statusDialogOpen = ref(false);
 
+const issuingCard = ref(false);
+
 const openEdit = () => {
     dialogOpen.value = true;
 };
@@ -251,6 +292,14 @@ const openEdit = () => {
 const openStatusDialog = () => {
     statusDialogOpen.value = true;
 };
+
+function issueCard() {
+    issuingCard.value = true;
+    router.post(issueForStaff.url({ staff: props.staffProfile.uuid }), {}, {
+        preserveScroll: true,
+        onFinish: () => { issuingCard.value = false; },
+    });
+}
 
 const statusVariant = (status: string) => {
     const map: Record<string, string> = { active: 'default', 'on-leave': 'secondary', suspended: 'destructive', terminated: 'outline', resigned: 'outline' };

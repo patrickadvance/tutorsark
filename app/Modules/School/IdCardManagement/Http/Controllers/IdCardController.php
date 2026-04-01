@@ -1,0 +1,247 @@
+<?php
+
+namespace App\Modules\School\IdCardManagement\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\School\IdCardManagement\Actions\IssueIdCard;
+use App\Modules\School\IdCardManagement\Enums\IdCardStatus;
+use App\Modules\School\IdCardManagement\Http\Requests\ChangeIdCardStatusRequest;
+use App\Modules\School\IdCardManagement\Http\Requests\IssueIdCardRequest;
+use App\Modules\School\IdCardManagement\Http\Requests\UpdateIdCardRequest;
+use App\Modules\School\IdCardManagement\Models\IdCard;
+use App\Modules\School\StaffManagement\Models\StaffProfile;
+use App\Modules\School\StudentManagement\Models\AcademicStudent;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class IdCardController extends Controller
+{
+    use AuthorizesRequests;
+
+    /**
+     * List all issued ID cards.
+     */
+    public function index(Request $request): Response
+    {
+        $this->authorize('viewAny', IdCard::class);
+
+        $query = IdCard::with(['identifiable.user', 'statusChangedBy', 'academicSession']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('card_number', 'like', "%{$search}%")
+                  ->orWhere('rfid_uid', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('type') && $request->type !== 'all') {
+            $map = ['staff' => StaffProfile::class, 'student' => AcademicStudent::class];
+            if (isset($map[$request->type])) {
+                $query->where('identifiable_type', $map[$request->type]);
+            }
+        }
+
+        if ($request->filled('rfid') && $request->rfid === 'none') {
+            $query->whereNull('rfid_uid');
+        }
+
+        $query->orderBy('created_at', 'desc');
+
+        $stats = [
+            'total'    => IdCard::count(),
+            'active'   => IdCard::where('status', IdCardStatus::ACTIVE)->count(),
+            'no_rfid'  => IdCard::whereNull('rfid_uid')->count(),
+            'staff'    => IdCard::where('identifiable_type', StaffProfile::class)->count(),
+            'students' => IdCard::where('identifiable_type', AcademicStudent::class)->count(),
+        ];
+
+        $idCards = $query->paginate(20)->withQueryString()->through(function (IdCard $card) {
+            $identifiable = $card->identifiable;
+            $isStaff = $card->identifiable_type === StaffProfile::class;
+            return [
+                'uuid'             => $card->uuid,
+                'card_number'      => $card->card_number,
+                'rfid_uid'         => $card->rfid_uid,
+                'issued_at'        => $card->issued_at?->toDateString(),
+                'session_code'     => $card->academicSession?->code,
+                'is_active'        => $card->is_active,
+                'status'           => $card->status?->value,
+                'status_label'     => $card->status?->label(),
+                'status_variant'   => $card->status?->badgeVariant(),
+                'status_at'        => $card->status_at?->toDateTimeString(),
+                'status_by_name'   => $card->statusChangedBy?->name,
+                'holder_name'      => $identifiable?->user?->name ?? '—',
+                'holder_type'      => $isStaff ? 'Staff' : 'Student',
+                'holder_number'    => $isStaff
+                    ? ($identifiable?->staff_number ?? '—')
+                    : ($identifiable?->admission_number ?? '—'),
+                'holder_uuid'      => $identifiable?->uuid,
+                'download_url'     => route('school.id-card-management.id-cards.download', $card->uuid),
+            ];
+        });
+
+        return Inertia::render('school/modules/id-card-management/Index', [
+            'idCards'  => $idCards,
+            'stats'    => $stats,
+            'statuses' => IdCardStatus::options(),
+            'filters'  => $request->only(['search', 'status', 'type', 'rfid']),
+        ]);
+    }
+
+    /**
+     * Issue an ID card to a staff profile.
+     */
+    public function issueForStaff(IssueIdCardRequest $request, StaffProfile $staff, IssueIdCard $action): RedirectResponse
+    {
+        $this->authorize('create', IdCard::class);
+
+        if ($staff->idCard()->exists()) {
+            return redirect()->back()->with('error', 'This staff member already has an active ID card. Revoke it first.');
+        }
+
+        $idCard = $action->handle($staff, $request->validated());
+
+        return redirect()->back()->with('success', "ID card {$idCard->card_number} issued successfully.");
+    }
+
+    /**
+     * Issue an ID card to a student enrollment (AcademicStudent).
+     */
+    public function issueForStudent(IssueIdCardRequest $request, AcademicStudent $student, IssueIdCard $action): RedirectResponse
+    {
+        $this->authorize('create', IdCard::class);
+
+        if ($student->idCard()->exists()) {
+            return redirect()->back()->with('error', 'This student already has an active ID card. Revoke it first.');
+        }
+
+        $student->loadMissing('academicClass');
+        $data = array_merge($request->validated(), [
+            'academic_session_id' => $student->academicClass?->academic_session_id,
+        ]);
+
+        $idCard = $action->handle($student, $data);
+
+        return redirect()->back()->with('success', "ID card {$idCard->card_number} issued successfully.");
+    }
+
+    /**
+     * Update card details (RFID UID).
+     */
+    public function update(UpdateIdCardRequest $request, IdCard $idCard): RedirectResponse
+    {
+        $this->authorize('update', $idCard);
+
+        $idCard->update($request->validated());
+
+        return redirect()->back()->with('success', 'ID card updated successfully.');
+    }
+
+    /**
+     * Change the status of an ID card (revoke, mark lost, re-activate, etc.).
+     */
+    public function changeStatus(ChangeIdCardStatusRequest $request, IdCard $idCard): RedirectResponse
+    {
+        $this->authorize('revoke', $idCard);
+
+        $status = IdCardStatus::from($request->validated('status'));
+        $reason = $request->validated('reason');
+
+        $idCard->changeStatus($status, reason: $reason);
+
+        return redirect()->back()->with('success', 'ID card status updated to ' . $status->label() . '.');
+    }
+
+    /**
+     * Download the PDF for any ID card (staff or student).
+     */
+    public function download(IdCard $idCard): \Illuminate\Http\Response
+    {
+        $this->authorize('view', $idCard);
+
+        $isStaff = $idCard->identifiable_type === StaffProfile::class;
+
+        if ($isStaff) {
+            $idCard->load('identifiable.user', 'identifiable.primaryDepartment');
+            $identifiable = $idCard->identifiable;
+            $holder = [
+                'name'         => $identifiable?->user?->name ?? '—',
+                'number'       => $identifiable?->staff_number ?? '—',
+                'detail'       => $identifiable?->primaryDepartment?->name ?? '—',
+                'detail_label' => 'Department',
+                'extra'        => $identifiable?->employment_type?->value ?? '',
+                'type'         => 'Staff',
+            ];
+        } else {
+            $idCard->load([
+                'identifiable.user',
+                'identifiable.studentProfile',
+                'identifiable.academicClass.session',
+                'academicSession',
+            ]);
+            $identifiable = $idCard->identifiable;
+            $holder = [
+                'name'         => $identifiable?->user?->name ?? '—',
+                'number'       => $identifiable?->studentProfile?->admission_number ?? '—',
+                'detail'       => $identifiable?->academicClass?->name ?? '—',
+                'detail_label' => 'Class',
+                'extra'        => $identifiable?->academicClass?->session?->code ?? '',
+                'type'         => 'Student',
+            ];
+        }
+
+        $html = view('school.id-card-pdf', [
+            'holder' => $holder,
+            'card'   => $idCard,
+            'school' => [
+                'name'    => tenant('name') ?? config('app.name'),
+                'address' => tenant('address') ?? '',
+                'phone'   => tenant('phone') ?? '',
+            ],
+            'qrCode' => $this->generateQrCode($idCard->card_number),
+        ])->render();
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', false);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper([0, 0, 152.87, 242.65], 'portrait');
+        $dompdf->render();
+
+        $filename = Str::slug($holder['name'] . '-id-card') . '.pdf';
+
+        return response($dompdf->output(), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    /**
+     * Generate a QR code SVG as a base64 data URI.
+     */
+    private function generateQrCode(string $data): string
+    {
+        $renderer = new ImageRenderer(new RendererStyle(160), new SvgImageBackEnd());
+        $writer   = new Writer($renderer);
+        $svg      = $writer->writeString($data);
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+}

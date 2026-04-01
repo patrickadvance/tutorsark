@@ -16,6 +16,7 @@ import {
     Calculator,
     DollarSign,
     BarChart3,
+    CalendarCheck,
     ChevronRight,
     UserCheck,
     Cloud,
@@ -33,6 +34,7 @@ import {
     CalendarRange,
     UserLock,
     ClipboardList,
+    ScanLine,
     Facebook,
     FolderOpen,
     Paperclip,
@@ -230,6 +232,37 @@ const navGroups: NavGroup[] = [
     },
 
     // ── 5. Operations ──────────────────────────────────────────────
+    {
+        title: 'Attendance Management',
+        icon: CalendarCheck,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Dashboard',
+                href: '/attendance-management/dashboard',
+                icon: ClipboardList,
+            },
+            {
+                title: 'QR Scanner',
+                href: '/attendance-management/scanner',
+                icon: ScanLine,
+            },
+        ]
+    },
+    {
+        title: 'ID Card Management',
+        icon: CreditCard,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'ID Cards',
+                href: '/id-card-management',
+                icon: CreditCard,
+            },
+        ]
+    },
+
+    // ── 6. Documents & Forms ──────────────────────────────────────────────────
     {
         title: 'Document Management',
         icon: FolderOpen,

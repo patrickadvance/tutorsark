@@ -129,6 +129,25 @@
                     </CardContent>
                 </Card>
             </Link>
+
+            <!-- Attendance card -->
+            <Link :href="attendanceRedirect.url({ academic_class: academicClass.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <CalendarCheck class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Attendance</CardTitle>
+                        <CardDescription>Track daily student attendance</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-sm text-muted-foreground">Record and review attendance by date, term, and per-student summary.</p>
+                    </CardContent>
+                </Card>
+            </Link>
         </div>
 
     </SchoolLayout>
@@ -140,11 +159,12 @@ import { index as studentsIndex } from '@/routes/school/class-management/academi
 import { index as scoreTypesIndex } from '@/routes/school/class-management/academic-classes/score-types';
 import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { index as attendanceRedirect } from '@/routes/school/attendance-management/academic-classes/attendance';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
+import { BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 

@@ -113,6 +113,28 @@
                     </CardContent>
                 </Card>
             </Link>
+
+            <Link :href="deptAttendanceIndex.url({ department: department.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                    <CalendarCheck class="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                    <CardTitle>Attendance</CardTitle>
+                                    <CardDescription>Take or view staff attendance</CardDescription>
+                                </div>
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-sm text-muted-foreground">Mark daily attendance for staff in this department.</p>
+                    </CardContent>
+                </Card>
+            </Link>
         </div>
     </SchoolLayout>
 
@@ -135,6 +157,7 @@
 <script setup lang="ts">
 import { update as updateDeptRoles } from '@/routes/school/staff-management/departments/roles';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
+import { index as deptAttendanceIndex } from '@/routes/school/attendance-management/departments/attendance';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
 import RoleSelectorDialog from '@/components/RoleSelectorDialog.vue';
 import { Badge } from '@/components/ui/badge';
@@ -143,7 +166,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
+import { CalendarCheck, ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 

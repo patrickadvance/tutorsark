@@ -110,7 +110,7 @@ class StaffProfileController extends Controller
     {
         $this->authorize('view', $staff);
 
-        $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy', 'documents.requirement', 'documents.uploader']);
+        $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy', 'documents.requirement', 'documents.uploader', 'idCard']);
 
         $documentRequirements = \App\Models\DocumentRequirement::query()
             ->active()

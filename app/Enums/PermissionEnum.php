@@ -134,6 +134,12 @@ enum PermissionEnum: string
     case EDIT_STAFF = 'staff.edit';
     case DELETE_STAFF = 'staff.delete';
 
+    // Attendance Management - attendance.*
+    case VIEW_ATTENDANCE = 'attendance.view';
+    case CREATE_ATTENDANCE = 'attendance.create';
+    case EDIT_ATTENDANCE = 'attendance.edit';
+    case DELETE_ATTENDANCE = 'attendance.delete';
+
     // Form Management - forms.*
     case VIEW_FORMS = 'forms.view';
     case CREATE_FORMS = 'forms.create';
@@ -153,6 +159,11 @@ enum PermissionEnum: string
     case DELETE_ADMISSIONS = 'admissions.delete';
     case REVIEW_ADMISSIONS = 'admissions.review';
     case GRANT_ADMISSIONS = 'admissions.grant';
+
+    // ID Card Management - id-cards.*
+    case VIEW_ID_CARDS = 'id-cards.view';
+    case ISSUE_ID_CARDS = 'id-cards.issue';
+    case REVOKE_ID_CARDS = 'id-cards.revoke';
 
     // Document Management - documents.*
     case VIEW_DOCUMENTS = 'documents.view';
@@ -301,6 +312,12 @@ enum PermissionEnum: string
             self::EDIT_STAFF => 'Edit existing staff profiles',
             self::DELETE_STAFF => 'Delete staff profiles',
 
+            // Attendance Management
+            self::VIEW_ATTENDANCE => 'View attendance records and summaries',
+            self::CREATE_ATTENDANCE => 'Take and submit attendance for a class',
+            self::EDIT_ATTENDANCE => 'Edit previously saved attendance records',
+            self::DELETE_ATTENDANCE => 'Delete attendance records',
+
             // Form Management
             self::VIEW_FORMS => 'View forms and input types',
             self::CREATE_FORMS => 'Create new forms and input types',
@@ -320,6 +337,11 @@ enum PermissionEnum: string
             self::DELETE_ADMISSIONS => 'Delete admission applications',
             self::REVIEW_ADMISSIONS => 'Review, approve, or reject admission applications',
             self::GRANT_ADMISSIONS => 'Grant and issue formal admissions to accepted applicants',
+
+            // ID Card Management
+            self::VIEW_ID_CARDS => 'View issued ID cards',
+            self::ISSUE_ID_CARDS => 'Issue ID cards to staff and students',
+            self::REVOKE_ID_CARDS => 'Revoke or deactivate issued ID cards',
 
             // Document Management
             self::VIEW_DOCUMENTS => 'View uploaded documents and files',
@@ -457,6 +479,11 @@ enum PermissionEnum: string
             self::EDIT_STAFF,
             self::DELETE_STAFF => ModuleEnum::STAFF_MANAGEMENT,
 
+            self::VIEW_ATTENDANCE,
+            self::CREATE_ATTENDANCE,
+            self::EDIT_ATTENDANCE,
+            self::DELETE_ATTENDANCE => ModuleEnum::ATTENDANCE_MANAGEMENT,
+
             self::VIEW_FORMS,
             self::CREATE_FORMS,
             self::EDIT_FORMS,
@@ -472,6 +499,10 @@ enum PermissionEnum: string
             self::DELETE_ADMISSIONS,
             self::REVIEW_ADMISSIONS,
             self::GRANT_ADMISSIONS => ModuleEnum::ADMISSION_MANAGEMENT,
+
+            self::VIEW_ID_CARDS,
+            self::ISSUE_ID_CARDS,
+            self::REVOKE_ID_CARDS => ModuleEnum::ID_CARD_MANAGEMENT,
 
             self::VIEW_DOCUMENTS,
             self::UPLOAD_DOCUMENTS,

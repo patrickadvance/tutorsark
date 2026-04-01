@@ -53,15 +53,11 @@ class AcceptAdmission
 
             if (! $studentProfile) {
                 $studentProfile = $this->createStudentProfile->handle([
-                    'user_id'        => $user->id,
+                    'user_id'          => $user->id,
                     'admission_number' => $admission->admission_number,
-                    'gender'         => $application->gender instanceof \BackedEnum
-                                            ? $application->gender->value
-                                            : $application->gender,
-                    'date_of_birth'  => $application->date_of_birth,
-                    'admission_date' => now()->toDateString(),
-                    'status'         => 'active',
-                    'is_active'      => true,
+                    'admission_date'   => now()->toDateString(),
+                    'status'           => 'active',
+                    'is_active'        => true,
                 ]);
             }
 

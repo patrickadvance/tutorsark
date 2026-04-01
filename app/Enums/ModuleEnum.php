@@ -19,10 +19,12 @@ enum ModuleEnum: string
     case STAFF_MANAGEMENT = 'staff-management';
     case FORM_MANAGEMENT = 'form-management';
     case ADMISSION_MANAGEMENT = 'admission-management';
+    case ATTENDANCE_MANAGEMENT = 'attendance-management';
     case SYSTEM_ADMINISTRATION = 'system-administration';
     case REPORTING = 'reporting';
     case DOCUMENT_MANAGEMENT = 'document-management';
     case DEVELOPER_ACCESS = 'developer-access';
+    case ID_CARD_MANAGEMENT = 'id-card-management';
 
     /**
      * Get the display label for the module.
@@ -44,10 +46,12 @@ enum ModuleEnum: string
             self::STAFF_MANAGEMENT => 'Staff Management',
             self::FORM_MANAGEMENT => 'Form Management',
             self::ADMISSION_MANAGEMENT => 'Admission Management',
+            self::ATTENDANCE_MANAGEMENT => 'Attendance Management',
             self::SYSTEM_ADMINISTRATION => 'System Administration',
             self::REPORTING => 'Reporting',
             self::DOCUMENT_MANAGEMENT => 'Document Management',
             self::DEVELOPER_ACCESS => 'Developer Access',
+            self::ID_CARD_MANAGEMENT => 'ID Card Management',
         };
     }
 
@@ -71,10 +75,12 @@ enum ModuleEnum: string
             self::STAFF_MANAGEMENT => 'Staff profiles, departments, and role assignments',
             self::FORM_MANAGEMENT => 'Custom form builder, submissions, and response management',
             self::ADMISSION_MANAGEMENT => 'Admission applications, reviews, and enrolment processing',
+            self::ATTENDANCE_MANAGEMENT => 'Student attendance tracking, records, and summaries',
             self::SYSTEM_ADMINISTRATION => 'System settings and configuration',
             self::REPORTING => 'Reports and analytics',
             self::DOCUMENT_MANAGEMENT => 'File uploads, document requirements, and document management',
             self::DEVELOPER_ACCESS => 'OAuth applications, personal access tokens, and API integrations',
+            self::ID_CARD_MANAGEMENT => 'ID card issuance, revocation, and management',
         };
     }
 

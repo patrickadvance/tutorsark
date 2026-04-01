@@ -31,6 +31,8 @@ class Profile extends Model
         'country',
         'postal_code',
         'date_of_birth',
+        'gender',
+        'religion',
         'avatar',
     ];
 

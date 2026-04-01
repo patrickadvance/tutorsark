@@ -5,7 +5,6 @@ namespace App\Modules\School\StudentManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
-use App\Enums\Gender;
 use App\Enums\GuardianRelationship;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Http\Requests\StoreStudentProfileRequest;
@@ -44,10 +43,6 @@ class StudentProfileController extends Controller
             $query->where('status', $request->status);
         }
 
-        if ($request->filled('gender') && $request->gender !== 'all') {
-            $query->where('gender', $request->gender);
-        }
-
         $sortField     = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
@@ -57,8 +52,7 @@ class StudentProfileController extends Controller
         return Inertia::render('school/modules/student-management/students/Index', [
             'studentProfiles' => $studentProfiles,
             'statuses'        => StudentStandingStatus::options(),
-            'genders'         => Gender::options(),
-            'filters'         => $request->only(['search', 'status', 'gender', 'sort', 'direction']),
+            'filters'         => $request->only(['search', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -82,7 +76,7 @@ class StudentProfileController extends Controller
     {
         $this->authorize('view', $student);
 
-        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass', 'documents.requirement', 'documents.uploader']);
+        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass', 'academicStudents.idCard', 'documents.requirement', 'documents.uploader']);
 
         $documentRequirements = \App\Models\DocumentRequirement::query()
             ->active()
@@ -93,7 +87,6 @@ class StudentProfileController extends Controller
         return Inertia::render('school/modules/student-management/students/Show', [
             'studentProfile'        => $student,
             'statuses'              => StudentStandingStatus::options(),
-            'genders'               => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
             'documents'             => $student->documents,
             'documentRequirements'  => $documentRequirements,
