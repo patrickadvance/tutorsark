@@ -42,17 +42,11 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Attendance
             [AttendanceController::class, 'scanner']
         )->name('scanner.index');
 
-        // ── ID card QR check-in (primary scanner endpoint) ────────────────────
+        // ── Scanner check-in: accepts qr_code (card_number) or rfid_uid ──────
         Route::post(
-            'scanner/id-card-checkin',
-            [AttendanceController::class, 'idCardCheckin']
-        )->name('scanner.id-card-checkin');
-
-        // ── QR check-in: scanned by teacher, marks student present today ─────
-        Route::post(
-            'academic-students/{academic_student}/qr-checkin',
+            'scanner/checkin',
             [AttendanceController::class, 'checkin']
-        )->name('academic-students.attendance.checkin');
+        )->name('scanner.checkin');
 
         // ── Staff QR check-in ─────────────────────────────────────────────────
         Route::post(

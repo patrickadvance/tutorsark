@@ -142,84 +142,34 @@ class AttendanceController extends Controller
     }
 
     /**
-     * QR check-in: mark a student present for today via a scanned QR code URL.
-     * The URL is tenant-scoped (runs on the school subdomain), so school_id is
-     * resolved automatically by BelongsToTenant.
-     */
-    public function checkin(Request $request, AcademicStudent $academicStudent): \Illuminate\Http\JsonResponse
-    {
-        $this->authorize('create', Attendance::class);
-
-        // Student must be enrolled and belong to this tenant
-        if ($academicStudent->status !== EnrollmentStatus::ENROLLED) {
-            return response()->json(['message' => 'Student is not currently enrolled.'], 422);
-        }
-
-        $date = now()->toDateString();
-
-        $academicStudent->loadMissing(['user', 'academicClass', 'studentProfile']);
-
-        $studentProfile = $academicStudent->studentProfile;
-        if ($studentProfile && $studentProfile->status !== StudentStandingStatus::ACTIVE) {
-            $label = match ($studentProfile->status) {
-                StudentStandingStatus::SUSPENDED => 'suspended',
-                StudentStandingStatus::EXPELLED  => 'expelled',
-                StudentStandingStatus::ON_LEAVE  => 'on leave',
-                default                          => 'inactive',
-            };
-            return response()->json(['message' => "This student's account is {$label}."], 422);
-        }
-
-        $attendance = Attendance::updateOrCreate(
-            [
-                'school_id'        => tenant('id'),
-                'attendable_type'  => AcademicStudent::class,
-                'attendable_id'    => $academicStudent->id,
-                'contextable_type' => AcademicClass::class,
-                'contextable_id'   => $academicStudent->academic_class_id,
-                'date'             => $date,
-            ],
-            [
-                'status'      => AttendanceStatus::PRESENT,
-                'check_in_by' => Auth::id(),
-                'check_in'    => now()->format('H:i'),
-            ],
-        );
-
-        return response()->json([
-            'message'     => 'Checked in successfully.',
-            'student'     => $academicStudent->user?->name,
-            'class_name'  => $academicStudent->academicClass?->name,
-            'date'        => $date,
-            'check_in'    => $attendance->check_in?->format('H:i'),
-            'already_had' => ! $attendance->wasRecentlyCreated,
-        ]);
-    }
-
-    /**
      * Dedicated QR scanner page — scans any student across any class.
      */
     public function scanner(): Response
     {
         $this->authorize('create', Attendance::class);
 
-        return Inertia::render('school/modules/attendance-management/Scanner');
+        return Inertia::render('school/modules/attendance-management/CardReader');
     }
 
     /**
-     * ID card QR check-in: looks up the card by its card_number value,
-     * identifies the holder (staff or student), and marks attendance.
+     * Scanner check-in: accepts either a QR code (card_number) or an RFID UID,
+     * looks up the matching ID card, and marks attendance for today.
      */
-    public function idCardCheckin(Request $request): \Illuminate\Http\JsonResponse
+    public function checkin(Request $request): \Illuminate\Http\JsonResponse
     {
         $this->authorize('create', Attendance::class);
 
         $validated = $request->validate([
-            'qr_code' => ['required', 'string'],
+            'qr_code'  => ['required_without:rfid_uid', 'nullable', 'string'],
+            'rfid_uid' => ['required_without:qr_code',  'nullable', 'string'],
         ]);
 
         $idCard = IdCard::with(['identifiable.user', 'academicSession'])
-            ->where('card_number', $validated['qr_code'])
+            ->when(
+                filled($validated['rfid_uid'] ?? null),
+                fn ($q) => $q->where('rfid_uid', $validated['rfid_uid']),
+                fn ($q) => $q->where('card_number', $validated['qr_code']),
+            )
             ->first();
 
         if (! $idCard) {
@@ -234,6 +184,14 @@ class AttendanceController extends Controller
             return response()->json(['message' => 'This ID card\'s session has ended.'], 422);
         }
 
+        return $this->markAttendanceForCard($idCard);
+    }
+
+    /**
+     * Record attendance for the holder of an already-validated ID card.
+     */
+    private function markAttendanceForCard(IdCard $idCard): \Illuminate\Http\JsonResponse
+    {
         $identifiable = $idCard->identifiable;
         $isStaff      = $idCard->identifiable_type === StaffProfile::class;
         $date         = now()->toDateString();

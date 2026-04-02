@@ -34,7 +34,6 @@ import {
     CalendarRange,
     UserLock,
     ClipboardList,
-    ScanLine,
     Facebook,
     FolderOpen,
     Paperclip,
@@ -243,9 +242,9 @@ const navGroups: NavGroup[] = [
                 icon: ClipboardList,
             },
             {
-                title: 'QR Scanner',
+                title: 'Card Reader',
                 href: '/attendance-management/scanner',
-                icon: ScanLine,
+                icon: CreditCard,
             },
         ]
     },
