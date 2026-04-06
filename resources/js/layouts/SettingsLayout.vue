@@ -9,6 +9,7 @@ import { edit as editProfile } from '@/routes/school/profile';
 import { show } from '@/routes/school/two-factor';
 import { edit as editPassword } from '@/routes/school/user-password';
 import { index as developerIndex } from '@/routes/school/settings/developer';
+import { index as bankAccountsIndex } from '@/routes/school/settings/bank-accounts';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 
@@ -32,6 +33,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Account',
         href: showAccount(),
+    },
+    {
+        title: 'Bank Accounts',
+        href: bankAccountsIndex.url(),
     },
     {
         title: 'Developer Access',

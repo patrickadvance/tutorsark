@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained()->onDelete('cascade');
             $table->foreignId('academic_session_id')->constrained()->onDelete('cascade');
+            $table->foreignId('school_class_id')->constrained()->onDelete('cascade');
             $table->foreignId('class_arm_id')->constrained()->onDelete('cascade');
             $table->foreignId('class_room_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('grading_system_id')->nullable()->constrained()->nullOnDelete();

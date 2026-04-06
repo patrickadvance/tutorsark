@@ -13,9 +13,6 @@ import {
     School,
     GraduationCap,
     BookOpenCheck,
-    Calculator,
-    DollarSign,
-    BarChart3,
     CalendarCheck,
     ChevronRight,
     UserCheck,
@@ -26,7 +23,6 @@ import {
     UsersRound,
     Settings,
     CreditCard,
-    TrendingUp,
     FileSpreadsheet,
     Building2,
     BookMarked,
@@ -42,6 +38,11 @@ import {
     Instagram,
     Linkedin,
     Youtube,
+    Tag,
+    Layers,
+    Receipt,
+    FileCheck2,
+    Landmark,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -81,77 +82,19 @@ const navGroups: NavGroup[] = [
         ]
     },
 
-    // ── 2. School Setup ────────────────────────────────────────────
+    // ── 2. Academic Setup ─────────────────────────────────────────
     {
-        title: 'System Settings',
-        icon: Settings,
+        title: 'Session Management',
+        icon: CalendarDays,
         defaultOpen: true,
         items: [
             {
-                title: 'Configurations',
-                href: '/system-settings/configurations',
-                icon: Settings,
-            },
-            {
-                title: 'Weather',
-                href: '/system-settings/weather',
-                icon: Cloud,
+                title: 'Academic Sessions',
+                href: '/session-management/sessions',
+                icon: CalendarRange,
             },
         ]
     },
-    {
-        title: 'Authorization Management',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Roles',
-                href: '/authorization-management/roles',
-                icon: Shield,
-            },
-            {
-                title: 'Permissions',
-                href: '/authorization-management/permissions',
-                icon: Key,
-            },
-        ]
-    },
-    {
-        title: 'User Management',
-        icon: UsersRound,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Invitations',
-                href: '/user-management/user-invitations',
-                icon: Mail,
-            },
-            {
-                title: 'Users',
-                href: '/user-management/users',
-                icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Staff Management',
-        icon: UserCheck,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Departments',
-                href: '/staff-management/departments',
-                icon: Building2,
-            },
-            {
-                title: 'Staff Profiles',
-                href: '/staff-management/staff',
-                icon: Users,
-            },
-        ]
-    },
-
-    // ── 3. Academic Structure ──────────────────────────────────────
     {
         title: 'Class Management',
         icon: Building2,
@@ -186,20 +129,8 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
-    {
-        title: 'Session Management',
-        icon: CalendarDays,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Academic Sessions',
-                href: '/session-management/sessions',
-                icon: CalendarRange,
-            },
-        ]
-    },
 
-    // ── 4. Admissions & Students ───────────────────────────────────
+    // ── 3. People ─────────────────────────────────────────────────
     {
         title: 'Admission Management',
         icon: ClipboardList,
@@ -229,8 +160,25 @@ const navGroups: NavGroup[] = [
             },
         ]
     },
+    {
+        title: 'Staff Management',
+        icon: UserCheck,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Departments',
+                href: '/staff-management/departments',
+                icon: Building2,
+            },
+            {
+                title: 'Staff Profiles',
+                href: '/staff-management/staff',
+                icon: Users,
+            },
+        ]
+    },
 
-    // ── 5. Operations ──────────────────────────────────────────────
+    // ── 4. Daily Operations ───────────────────────────────────────
     {
         title: 'Attendance Management',
         icon: CalendarCheck,
@@ -249,32 +197,18 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'ID Card Management',
-        icon: CreditCard,
+        title: 'Fees Management',
+        icon: Receipt,
         defaultOpen: true,
         items: [
-            {
-                title: 'Issued Cards',
-                href: '/id-card-management/cards',
-                icon: CreditCard,
-            },
+            { title: 'Dashboard',      href: '/fees-management/dashboard',      icon: LayoutGrid },
+            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag },
+            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers },
+            { title: 'Student Fees',   href: '/fees-management/student-fees',   icon: Receipt },
+            { title: 'Fee Invoices',   href: '/fees-management/fee-invoices',   icon: FileCheck2 },
+            { title: 'Bank Accounts',  href: '/fees-management/bank-accounts',  icon: Landmark },
         ]
     },
-
-    // ── 6. Documents & Forms ──────────────────────────────────────────────────
-    {
-        title: 'Document Management',
-        icon: FolderOpen,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Document Requirements',
-                href: '/document-management/document-requirements',
-                icon: Paperclip,
-            },
-        ]
-    },
-    // ── 6. Results ──────────────────────────────────────────────────
     {
         title: 'Result Management',
         icon: ClipboardCheck,
@@ -288,6 +222,19 @@ const navGroups: NavGroup[] = [
         ]
     },
 
+    // ── 5. Documents & Forms ──────────────────────────────────────
+    {
+        title: 'Document Management',
+        icon: FolderOpen,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Document Requirements',
+                href: '/document-management/document-requirements',
+                icon: Paperclip,
+            },
+        ]
+    },
     {
         title: 'Form Management',
         icon: FileSpreadsheet,
@@ -301,38 +248,67 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
-        title: 'Financial Management',
+        title: 'ID Card Management',
         icon: CreditCard,
         defaultOpen: true,
         items: [
             {
-                title: 'Payments',
-                href: '/admin/payments',
-                icon: DollarSign,
-            },
-            {
-                title: 'Fee Structure',
-                href: '/admin/fee-structure',
-                icon: Calculator,
+                title: 'Issued Cards',
+                href: '/id-card-management/cards',
+                icon: CreditCard,
             },
         ]
     },
 
-    // ── 6. Insights ────────────────────────────────────────────────
+    // ── 6. Administration ─────────────────────────────────────────
     {
-        title: 'Reports & Analytics',
-        icon: TrendingUp,
+        title: 'User Management',
+        icon: UsersRound,
         defaultOpen: true,
         items: [
             {
-                title: 'Reports',
-                href: '/admin/reports',
-                icon: BarChart3,
+                title: 'Invitations',
+                href: '/user-management/user-invitations',
+                icon: Mail,
             },
             {
-                title: 'Analytics',
-                href: '/admin/analytics',
-                icon: TrendingUp,
+                title: 'Users',
+                href: '/user-management/users',
+                icon: Users,
+            },
+        ]
+    },
+    {
+        title: 'Authorization Management',
+        icon: Shield,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Roles',
+                href: '/authorization-management/roles',
+                icon: Shield,
+            },
+            {
+                title: 'Permissions',
+                href: '/authorization-management/permissions',
+                icon: Key,
+            },
+        ]
+    },
+    {
+        title: 'System Settings',
+        icon: Settings,
+        defaultOpen: true,
+        items: [
+            {
+                title: 'Configurations',
+                href: '/system-settings/configurations',
+                icon: Settings,
+            },
+            {
+                title: 'Weather',
+                href: '/system-settings/weather',
+                icon: Cloud,
             },
         ]
     },
@@ -370,10 +346,7 @@ const findActiveGroupTitle = (url: string) =>
 // Controlled open state — only the active group is open by default
 const openGroups = ref<Record<string, boolean>>(
     Object.fromEntries(
-        navGroups.map(g => [
-            g.title,
-            findActiveGroupTitle(page.url) ? g.title === findActiveGroupTitle(page.url) : g.defaultOpen,
-        ])
+        navGroups.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
     )
 );
 

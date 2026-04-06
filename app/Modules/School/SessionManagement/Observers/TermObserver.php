@@ -2,6 +2,8 @@
 
 namespace App\Modules\School\SessionManagement\Observers;
 
+use App\Modules\School\FeesManagement\Jobs\GenerateFeesOnTermActivation;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 
 class TermObserver
@@ -24,6 +26,11 @@ class TermObserver
         Term::reorderWithinSession($term->academic_session_id);
         $term->session->syncCode();
         $term->session->syncStatus();
+
+        // Auto-generate fees for all students when a term becomes active.
+        if ($term->wasChanged('status') && $term->status === TermStatus::ACTIVE) {
+            GenerateFeesOnTermActivation::dispatch($term);
+        }
     }
 
     /**

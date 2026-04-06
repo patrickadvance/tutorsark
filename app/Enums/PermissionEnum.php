@@ -69,6 +69,7 @@ enum PermissionEnum: string
     // Financial Management - finances.*
     case VIEW_FINANCES = 'finances.view';
     case MANAGE_PAYMENTS = 'finances.payments';
+    case MANAGE_REFUNDS = 'finances.refunds';
     case VIEW_FINANCIAL_REPORTS = 'finances.reports';
     case MANAGE_FEE_STRUCTURE = 'finances.fees';
 
@@ -253,6 +254,7 @@ enum PermissionEnum: string
             // Financial Management
             self::VIEW_FINANCES => 'View financial information',
             self::MANAGE_PAYMENTS => 'Manage student payments and fees',
+            self::MANAGE_REFUNDS => 'Manage fee refunds',
             self::VIEW_FINANCIAL_REPORTS => 'View financial reports and analytics',
             self::MANAGE_FEE_STRUCTURE => 'Manage school fee structure',
 
@@ -430,8 +432,9 @@ enum PermissionEnum: string
 
             self::VIEW_FINANCES,
             self::MANAGE_PAYMENTS,
+            self::MANAGE_REFUNDS,
             self::VIEW_FINANCIAL_REPORTS,
-            self::MANAGE_FEE_STRUCTURE => ModuleEnum::FINANCIAL_MANAGEMENT,
+            self::MANAGE_FEE_STRUCTURE => ModuleEnum::FEES_MANAGEMENT,
 
             self::VIEW_SCHOOL_CONFIGURATION,
             self::MANAGE_SCHOOL_CONFIGURATION,

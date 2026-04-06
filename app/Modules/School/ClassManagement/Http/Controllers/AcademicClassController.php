@@ -110,6 +110,7 @@ class AcademicClassController extends Controller
         $subjectsCount   = SubjectAllocation::where('academic_class_id', $academicClass->id)->count();
         $studentsCount   = AcademicStudent::where('academic_class_id', $academicClass->id)->count();
         $scoreTypesCount = $academicClass->scoreTypes()->count();
+        $feesCount       = $academicClass->applicableFeeStructures()->count();
 
         return Inertia::render('school/modules/class-management/academic-classes/Show', [
             'academicClass' => [
@@ -138,6 +139,7 @@ class AcademicClassController extends Controller
             'subjectsCount'   => $subjectsCount,
             'studentsCount'   => $studentsCount,
             'scoreTypesCount' => $scoreTypesCount,
+            'feesCount'       => $feesCount,
         ]);
     }
 
@@ -155,6 +157,7 @@ class AcademicClassController extends Controller
         AcademicClass::create([
             'academic_session_id' => $session->id,
             'class_arm_id'        => $arm->id,
+            'school_class_id'     => $arm->school_class_id,
             'class_room_id'       => $request->class_room_id,
             'grading_system_id'   => $gradingSystemId,
             'teacher_id'          => $request->teacher_id,
@@ -178,6 +181,7 @@ class AcademicClassController extends Controller
 
         $academicClass->update([
             'class_arm_id'      => $arm->id,
+            'school_class_id'   => $arm->school_class_id,
             'class_room_id'     => $request->class_room_id,
             'grading_system_id' => $gradingSystemId,
             'teacher_id'        => $request->teacher_id,

@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
+use App\Modules\School\ClassManagement\Models\SchoolClass;
+use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\ScoreType;
@@ -96,5 +98,20 @@ class AcademicClass extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class);
+    }
+
+    public function feeStructures(): HasMany
+    {
+        return $this->hasMany(FeeStructure::class, 'school_class_id', 'school_class_id');
+    }
+
+    public function applicableFeeStructures(): \Illuminate\Database\Eloquent\Builder
+    {
+        return FeeStructure::applicableToAcademicClass($this);
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Features\StudentManagement;
 use App\Modules\School\StudentManagement\Http\Controllers\AcademicStudentController;
+use App\Modules\School\StudentManagement\Http\Controllers\FeeInvoiceDownloadController;
 use App\Modules\School\StudentManagement\Http\Controllers\GuardianController;
 use App\Modules\School\StudentManagement\Http\Controllers\StudentProfileController;
 use Illuminate\Support\Facades\Route;
@@ -25,10 +26,21 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(StudentMan
 
         // Academic Students / Enrollments (no standalone index — managed via class pages)
         Route::resource('academic-students', AcademicStudentController::class)
-            ->only(['store', 'update']);
+            ->only(['store', 'show', 'update']);
 
         Route::patch('academic-students/{academic_student}/status', [AcademicStudentController::class, 'changeStatus'])
             ->name('academic-students.change-status');
 
+        Route::post('academic-students/{academic_student}/generate-fees', [AcademicStudentController::class, 'generateFees'])
+            ->name('academic-students.generate-fees');
+
+        Route::post('academic-students/{academic_student}/optional-fee', [AcademicStudentController::class, 'addOptionalFee'])
+            ->name('academic-students.optional-fee');
+
+        Route::get('academic-students/{academic_student}/terms/{term}/fees', [AcademicStudentController::class, 'fees'])
+            ->name('academic-students.fees');
+
+        Route::get('academic-students/{academic_student}/terms/{term}/fees/download', FeeInvoiceDownloadController::class)
+            ->name('academic-students.fees.download');
 
     });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\BankAccountController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
@@ -36,6 +37,11 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/account', function () {
         return Inertia::render('settings/DeleteAccount');
     })->name('account.show');
+
+    // Bank accounts
+    Route::get('settings/bank-accounts', [BankAccountController::class, 'index'])->name('settings.bank-accounts.index');
+    Route::post('settings/bank-accounts', [BankAccountController::class, 'store'])->name('settings.bank-accounts.store');
+    Route::patch('settings/bank-accounts/{bankAccount}/deactivate', [BankAccountController::class, 'deactivate'])->name('settings.bank-accounts.deactivate');
 
     // Developer Access
     Route::get('settings/developer', [DeveloperAccessController::class, 'index'])->name('settings.developer.index');

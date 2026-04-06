@@ -148,6 +148,29 @@
                     </CardContent>
                 </Card>
             </Link>
+
+            <!-- Fees card -->
+            <Link :href="feesIndex.url({ academic_class: academicClass.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <Banknote class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Fees</CardTitle>
+                        <CardDescription>Applicable fee structures</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-3xl font-bold">{{ feesCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            <span v-if="feesCount === 0">No fees assigned yet</span>
+                            <span v-else>fee structure{{ feesCount !== 1 ? 's' : '' }} applicable</span>
+                        </p>
+                    </CardContent>
+                </Card>
+            </Link>
         </div>
 
     </SchoolLayout>
@@ -160,11 +183,12 @@ import { index as scoreTypesIndex } from '@/routes/school/class-management/acade
 import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
 import { index as attendanceRedirect } from '@/routes/school/attendance-management/academic-classes/attendance';
+import { index as feesIndex } from '@/routes/school/class-management/academic-classes/fees';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -185,6 +209,7 @@ interface Props {
     subjectsCount: number;
     studentsCount: number;
     scoreTypesCount: number;
+    feesCount: number;
 }
 
 const props = defineProps<Props>();

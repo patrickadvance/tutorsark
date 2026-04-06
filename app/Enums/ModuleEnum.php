@@ -12,7 +12,7 @@ enum ModuleEnum: string
     case TEACHER_MANAGEMENT = 'teacher-management';
     case COURSE_MANAGEMENT = 'course-management';
     case ASSESSMENT_MANAGEMENT = 'assessment-management';
-    case FINANCIAL_MANAGEMENT = 'financial-management';
+    case FEES_MANAGEMENT = 'fees-management';
     case SESSION_MANAGEMENT = 'session-management';
     case CLASS_MANAGEMENT = 'class-management';
     case SCHOOL_SYSTEM_SETTINGS = 'school-system-settings';
@@ -39,7 +39,7 @@ enum ModuleEnum: string
             self::TEACHER_MANAGEMENT => 'Teacher Management',
             self::COURSE_MANAGEMENT => 'Course Management',
             self::ASSESSMENT_MANAGEMENT => 'Assessment Management',
-            self::FINANCIAL_MANAGEMENT => 'Financial Management',
+            self::FEES_MANAGEMENT => 'Fees Management',
             self::SESSION_MANAGEMENT => 'Session Management',
             self::CLASS_MANAGEMENT => 'Class Management',
             self::SCHOOL_SYSTEM_SETTINGS => 'School System Settings',
@@ -68,7 +68,7 @@ enum ModuleEnum: string
             self::TEACHER_MANAGEMENT => 'Teacher profiles and assignments',
             self::COURSE_MANAGEMENT => 'Courses, lessons, and content',
             self::ASSESSMENT_MANAGEMENT => 'Assessments, exams, and grading',
-            self::FINANCIAL_MANAGEMENT => 'Payments, fees, and financial reports',
+            self::FEES_MANAGEMENT => 'Fee types, structures, invoices, payments, and refunds',
             self::SESSION_MANAGEMENT => 'Academic sessions and terms management',
             self::CLASS_MANAGEMENT => 'Divisions, school classes, class arms, and classrooms',
             self::SCHOOL_SYSTEM_SETTINGS => 'School-level system configuration and feature settings',
