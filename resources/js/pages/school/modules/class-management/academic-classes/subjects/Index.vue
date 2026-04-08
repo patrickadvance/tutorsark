@@ -44,19 +44,11 @@
                             </TableCell>
                             <TableCell class="text-muted-foreground">{{ alloc.teacher?.name ?? '—' }}</TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end gap-1">
-                                    <Link :href="scoresRedirect.url({ academic_class: academicClass.uuid, subject: alloc.subject.uuid })">
-                                        <Button variant="ghost" size="sm" title="Score sheet">
-                                            <ClipboardEdit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Button variant="ghost" size="sm" title="Change teacher" @click="openEdit(alloc)">
-                                        <Edit class="h-4 w-4" />
+                                <Link :href="showRoute.url({ academic_class: academicClass.uuid, subject: alloc.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" title="Remove subject" @click="removeAllocation(alloc)">
-                                        <Trash2 class="h-4 w-4 text-destructive" />
-                                    </Button>
-                                </div>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -68,14 +60,12 @@
     <SubjectAllocationFormDialog
         v-model:open="dialogOpen"
         :academic-class="academicClass"
-        :allocation="editingAllocation ?? undefined"
         :available-subjects="availableSubjects"
     />
 </template>
 
 <script setup lang="ts">
-import { destroy } from '@/routes/school/class-management/academic-classes/subjects';
-import { redirect as scoresRedirect } from '@/routes/school/class-management/academic-classes/subjects/scores';
+import { show as showRoute } from '@/routes/school/class-management/academic-classes/subjects';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import SubjectAllocationFormDialog from './partials/SubjectAllocationFormDialog.vue';
@@ -85,9 +75,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { router } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { ClipboardEdit, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Eye, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface Subject {
@@ -130,26 +119,10 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Subjects', href: '#' },
 ]);
 
-const dialogOpen        = ref(false);
-const editingAllocation = ref<AllocationItem | null>(null);
+const dialogOpen = ref(false);
 
 const openCreate = () => {
-    editingAllocation.value = null;
-    dialogOpen.value        = true;
-};
-
-const openEdit = (alloc: AllocationItem) => {
-    editingAllocation.value = alloc;
-    dialogOpen.value        = true;
-};
-
-const removeAllocation = (alloc: AllocationItem) => {
-    if (confirm(`Remove "${alloc.subject.name}" from this class?`)) {
-        router.delete(
-            destroy.url({ academic_class: props.academicClass.uuid, subject: alloc.uuid }),
-            { preserveScroll: true },
-        );
-    }
+    dialogOpen.value = true;
 };
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

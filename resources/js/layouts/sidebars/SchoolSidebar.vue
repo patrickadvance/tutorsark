@@ -43,6 +43,7 @@ import {
     Receipt,
     FileCheck2,
     Landmark,
+    Library,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -131,6 +132,11 @@ const navGroups: NavGroup[] = [
                 title: 'Subjects',
                 href: '/subject-management/subjects',
                 icon: BookOpen,
+            },
+            {
+                title: 'Textbooks',
+                href: '/subject-management/textbooks',
+                icon: Library,
             },
         ]
     },

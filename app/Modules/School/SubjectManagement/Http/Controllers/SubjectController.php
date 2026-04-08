@@ -71,12 +71,23 @@ class SubjectController extends Controller
             ->with('success', 'Subject created successfully.');
     }
 
-    public function show(Subject $subject): Response
+    public function show(Subject $subject, Request $request): Response
     {
         $this->authorize('view', $subject);
 
-        $allocations = $subject->allocations()
-            ->with(['academicClass.session', 'teacher'])
+        $allocationsQuery = $subject->allocations()
+            ->with(['academicClass.session', 'teacher']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $allocationsQuery->where(function ($q) use ($search) {
+                $q->whereHas('academicClass', fn ($c) => $c->where('name', 'like', "%{$search}%"))
+                  ->orWhereHas('academicClass.session', fn ($s) => $s->where('name', 'like', "%{$search}%"))
+                  ->orWhereHas('teacher', fn ($t) => $t->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $allocations = $allocationsQuery
             ->paginate(10)
             ->withQueryString()
             ->through(fn ($a) => [
@@ -95,6 +106,7 @@ class SubjectController extends Controller
             'subject'     => $subject,
             'allocations' => $allocations,
             'types'       => Subject::types(),
+            'filters'     => $request->only(['search']),
         ]);
     }
 

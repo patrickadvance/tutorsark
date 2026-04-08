@@ -9,6 +9,7 @@ use App\Modules\School\SubjectManagement\Policies\SubjectAllocationPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(SubjectAllocationPolicy::class)]
@@ -43,5 +44,15 @@ class SubjectAllocation extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    public function textbooks(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Textbook::class,
+            'subject_allocation_textbook',
+            'subject_allocation_id',
+            'textbook_id',
+        )->withTimestamps();
     }
 }

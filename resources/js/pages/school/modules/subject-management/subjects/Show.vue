@@ -40,12 +40,16 @@
         <!-- Class Allocations -->
         <Card>
             <CardHeader class="border-b py-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center gap-2">
                         <GraduationCap class="h-4 w-4 text-muted-foreground" />
                         <CardTitle class="text-sm font-semibold">Class Allocations</CardTitle>
+                        <Badge variant="secondary" class="text-xs font-semibold">{{ allocations.total }}</Badge>
                     </div>
-                    <Badge variant="secondary" class="text-xs font-semibold">{{ allocations.total }}</Badge>
+                    <div class="relative w-full sm:w-56">
+                        <Search class="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input v-model="search" placeholder="Filter by class, session, teacher..." class="h-8 pl-8 text-sm" @input="doSearch" />
+                    </div>
                 </div>
             </CardHeader>
             <CardContent class="p-0">
@@ -60,7 +64,7 @@
                     <TableBody>
                         <TableRow v-if="allocations.data.length === 0">
                             <TableCell colspan="3" class="py-8 text-center text-sm text-muted-foreground">
-                                Not yet allocated to any class.
+                                {{ search ? 'No allocations match your search.' : 'Not yet allocated to any class.' }}
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="alloc in allocations.data" :key="alloc.uuid">
@@ -129,10 +133,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SubjectFormDialog from '@/pages/school/modules/subject-management/subjects/partials/SubjectFormDialog.vue';
+import { Input } from '@/components/ui/input';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
-import { Edit, GraduationCap, Trash2 } from 'lucide-vue-next';
+import { Edit, GraduationCap, Search, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Subject {
@@ -170,12 +175,26 @@ interface Props {
     subject: Subject;
     allocations: Paginated<AllocationItem>;
     types: string[];
+    filters: { search?: string };
 }
 
 const props = defineProps<Props>();
 
 const dialogOpen = ref(false);
 const deleteDialogOpen = ref(false);
+
+const search = ref(props.filters?.search ?? '');
+let searchTimeout: ReturnType<typeof setTimeout> | null = null;
+const doSearch = () => {
+    if (searchTimeout) clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        router.get(
+            window.location.pathname,
+            search.value ? { search: search.value } : {},
+            { preserveState: true, replace: true },
+        );
+    }, 400);
+};
 
 const confirmDelete = () => {
     router.delete(destroy.url({ subject: props.subject.uuid }), {

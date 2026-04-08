@@ -8,11 +8,13 @@
                     variant="outline"
                     role="combobox"
                     :aria-expanded="open"
-                    :class="cn('w-full justify-between font-normal', !selectedUser && 'text-muted-foreground', error && 'border-destructive')"
+                    :class="cn('w-full font-normal', !selectedUser && 'text-muted-foreground', error && 'border-destructive')"
                 >
-                    <span v-if="selectedUser" class="truncate">{{ selectedUser.name }} ({{ selectedUser.email }})</span>
-                    <span v-else>{{ placeholder }}</span>
-                    <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <span class="grid w-full grid-cols-[1fr_auto] items-center gap-2">
+                        <span v-if="selectedUser" class="truncate text-left">{{ selectedUser.name }} ({{ selectedUser.email }})</span>
+                        <span v-else class="text-left">{{ placeholder }}</span>
+                        <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
+                    </span>
                 </Button>
             </PopoverTrigger>
             <PopoverContent class="w-[--reka-popover-trigger-width] p-0" align="start">

@@ -30,7 +30,7 @@ class AcademicClassPolicy
 
     public function delete(User $user, AcademicClass $academicClass): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::DELETE_ACADEMIC_CLASSES->value);
+        return false;
     }
 
     public function restore(User $user, AcademicClass $academicClass): bool
