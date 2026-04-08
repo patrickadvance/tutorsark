@@ -67,7 +67,7 @@ class SubjectController extends Controller
 
         $action->handle($request->validated());
 
-        return redirect()->route('school.subject-management.subjects.index')
+        return redirect()->back()
             ->with('success', 'Subject created successfully.');
     }
 
@@ -94,6 +94,7 @@ class SubjectController extends Controller
         return Inertia::render('school/modules/subject-management/subjects/Show', [
             'subject'     => $subject,
             'allocations' => $allocations,
+            'types'       => Subject::types(),
         ]);
     }
 
@@ -116,7 +117,7 @@ class SubjectController extends Controller
 
         $action->handle($subject, $request->validated());
 
-        return redirect()->route('school.subject-management.subjects.index')
+        return redirect()->back()
             ->with('success', 'Subject updated successfully.');
     }
 

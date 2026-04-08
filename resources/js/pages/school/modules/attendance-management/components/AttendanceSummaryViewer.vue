@@ -16,38 +16,60 @@
             
         </div>
 
-        <!-- Stats cards -->
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <Card>
-                <CardContent class="pt-4">
-                    <p class="text-xs text-muted-foreground">Total Sessions</p>
-                    <p class="text-2xl font-bold">{{ totalSessions }}</p>
+        <!-- Stats cards + Donut -->
+        <div class="grid gap-4 lg:grid-cols-5">
+
+            <!-- Donut chart -->
+            <Card class="flex flex-col lg:col-span-2">
+                <CardHeader class="pb-1 pt-4">
+                    <CardTitle class="text-sm font-medium text-muted-foreground">Overall Breakdown</CardTitle>
+                </CardHeader>
+                <CardContent class="flex flex-1 items-center justify-center p-4">
+                    <div class="h-52 w-full">
+                        <AttendanceDonut
+                            :present="totalPresent"
+                            :absent="totalAbsent"
+                            :late="totalLate"
+                            :excused="totalExcused"
+                        />
+                    </div>
                 </CardContent>
             </Card>
-            <Card>
-                <CardContent class="pt-4">
-                    <p class="text-xs text-muted-foreground">{{ memberLabel }}</p>
-                    <p class="text-2xl font-bold">{{ summary.length }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardContent class="pt-4">
-                    <p class="text-xs text-muted-foreground">Avg Attendance</p>
-                    <p class="text-2xl font-bold">{{ avgAttendance }}%</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardContent class="pt-4">
-                    <p class="text-xs text-muted-foreground">Male</p>
-                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ maleCount }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardContent class="pt-4">
-                    <p class="text-xs text-muted-foreground">Female</p>
-                    <p class="text-2xl font-bold text-pink-600 dark:text-pink-400">{{ femaleCount }}</p>
-                </CardContent>
-            </Card>
+
+            <!-- Stat cards (right, 3 cols) -->
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-3 lg:content-start">
+                <Card>
+                    <CardContent class="pt-4">
+                        <p class="text-xs text-muted-foreground">Total Sessions</p>
+                        <p class="text-2xl font-bold">{{ totalSessions }}</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent class="pt-4">
+                        <p class="text-xs text-muted-foreground">{{ memberLabel }}</p>
+                        <p class="text-2xl font-bold">{{ summary.length }}</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent class="pt-4">
+                        <p class="text-xs text-muted-foreground">Avg Attendance</p>
+                        <p class="text-2xl font-bold">{{ avgAttendance }}%</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent class="pt-4">
+                        <p class="text-xs text-muted-foreground">Male</p>
+                        <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ maleCount }}</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent class="pt-4">
+                        <p class="text-xs text-muted-foreground">Female</p>
+                        <p class="text-2xl font-bold text-pink-600 dark:text-pink-400">{{ femaleCount }}</p>
+                    </CardContent>
+                </Card>
+            </div>
+
         </div>
 
         <!-- Summary table -->
@@ -199,6 +221,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RangeCalendar } from '@/components/ui/range-calendar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AttendanceDonut from './AttendanceDonut.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { parseDate } from '@internationalized/date';
@@ -308,6 +331,11 @@ const clearFilter = () => {
 const sortedSummary = computed(() =>
     [...props.summary].sort((a, b) => (b.percentage ?? 0) - (a.percentage ?? 0))
 );
+
+const totalPresent  = computed(() => props.summary.reduce((s, r) => s + r.present, 0));
+const totalAbsent   = computed(() => props.summary.reduce((s, r) => s + r.absent, 0));
+const totalLate     = computed(() => props.summary.reduce((s, r) => s + r.late, 0));
+const totalExcused  = computed(() => props.summary.reduce((s, r) => s + r.excused, 0));
 
 const avgAttendance = computed(() => {
     if (props.summary.length === 0) return 0;

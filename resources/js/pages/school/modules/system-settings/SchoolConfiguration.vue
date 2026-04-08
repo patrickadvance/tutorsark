@@ -132,7 +132,7 @@ const sectionIconMap: Record<string, unknown> = {
                                         id="max_students_per_class"
                                         type="number"
                                         min="1"
-                                        max="500"
+                                        max="30"
                                         v-model="form.school.max_students_per_class as string"
                                         placeholder="e.g. 30"
                                     />

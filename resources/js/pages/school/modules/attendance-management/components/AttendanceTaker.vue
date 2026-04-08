@@ -340,7 +340,7 @@ const buildRecords = (): Record<number, RecordState> => {
     for (const member of props.members) {
         const saved = props.recordMap[member.id];
         out[member.id] = {
-            status:    saved?.status    ?? 'absent',
+            status:    saved?.status    ?? 'present',
             remarks:   saved?.remarks   ?? '',
             check_in:  saved?.check_in  ?? '',
             check_out: saved?.check_out ?? '',

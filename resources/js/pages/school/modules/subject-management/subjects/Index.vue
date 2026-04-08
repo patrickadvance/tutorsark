@@ -5,12 +5,10 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Subjects</h2>
                 <p class="text-muted-foreground">Manage all subjects offered at this school</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
-                    <Plus class="mr-2 h-4 w-4" />
-                    New Subject
-                </Button>
-            </Link>
+            <Button @click="openDialog()">
+                <Plus class="mr-2 h-4 w-4" />
+                New Subject
+            </Button>
         </div>
 
         <!-- Filters -->
@@ -82,31 +80,11 @@
                                 {{ subject.description || '—' }}
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Link :href="show.url({ subject: subject.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Link :href="edit.url({ subject: subject.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit2 class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem class="text-red-600" @click="deleteSubject(subject)">
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                <Link :href="show.url({ subject: subject.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -126,23 +104,26 @@
                 </Link>
             </div>
         </div>
+
+        <!-- Create Subject Dialog -->
+        <SubjectFormDialog v-model:open="dialogOpen" :subject="null" :types="types" />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy } from '@/routes/school/subject-management/subjects';
+import { index, show } from '@/routes/school/subject-management/subjects';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import SubjectFormDialog from '@/pages/school/modules/subject-management/subjects/partials/SubjectFormDialog.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit2, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { ArrowUpDown, Eye, Plus } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 
 interface Subject {
     uuid: string;
@@ -174,6 +155,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const props = defineProps<Props>();
+
+const dialogOpen = ref(false);
+const openDialog = () => { dialogOpen.value = true; };
 
 const filters = reactive({
     search:    props.filters?.search || '',
@@ -213,8 +197,5 @@ const applyFilters = () => {
     router.get(index.url(), { ...filters }, { preserveState: true, replace: true });
 };
 
-const deleteSubject = (subject: Subject) => {
-    if (!confirm(`Delete subject "${subject.name}"? This cannot be undone.`)) return;
-    router.delete(destroy.url({ subject: subject.uuid }));
-};
+
 </script>

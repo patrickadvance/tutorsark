@@ -12,6 +12,7 @@ use App\Modules\School\ClassManagement\Models\DivisionHead;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,8 +33,9 @@ class DivisionController extends Controller
             });
         }
 
-        $sortField     = $request->get('sort', 'order');
-        $sortDirection = $request->get('direction', 'asc');
+        $allowedSort   = ['name', 'code', 'order', 'created_at'];
+        $sortField     = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'order';
+        $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $divisions = $query->paginate(15)->withQueryString();
@@ -44,18 +46,21 @@ class DivisionController extends Controller
         ]);
     }
 
-    public function create(): Response
-    {
-        $this->authorize('create', Division::class);
-
-        return Inertia::render('school/modules/class-management/divisions/Form');
-    }
-
     public function store(StoreDivisionRequest $request, CreateDivision $action): RedirectResponse
     {
         $this->authorize('create', Division::class);
 
-        $action->handle($request->validated());
+        $created = DB::transaction(function () use ($request, $action): bool {
+            if (Division::lockForUpdate()->count() >= 5) {
+                return false;
+            }
+            $action->handle($request->validated());
+            return true;
+        });
+
+        if (! $created) {
+            return back()->with('error', 'A school cannot have more than 5 divisions.');
+        }
 
         return redirect()->route('school.class-management.divisions.index')
             ->with('success', 'Division created successfully.');
@@ -85,15 +90,6 @@ class DivisionController extends Controller
         ]);
     }
 
-    public function edit(Division $division): Response
-    {
-        $this->authorize('update', $division);
-
-        return Inertia::render('school/modules/class-management/divisions/Form', [
-            'division' => $division,
-        ]);
-    }
-
     public function update(
         UpdateDivisionRequest $request,
         Division              $division,
@@ -103,21 +99,7 @@ class DivisionController extends Controller
 
         $action->handle($division, $request->validated());
 
-        return redirect()->route('school.class-management.divisions.index')
+        return redirect()->back()
             ->with('success', 'Division updated successfully.');
-    }
-
-    public function destroy(Division $division): RedirectResponse
-    {
-        $this->authorize('delete', $division);
-
-        if ($division->classes()->count() > 0) {
-            return back()->with('error', 'Cannot delete a division that has classes assigned to it.');
-        }
-
-        $division->delete();
-
-        return redirect()->route('school.class-management.divisions.index')
-            ->with('success', 'Division deleted successfully.');
     }
 }

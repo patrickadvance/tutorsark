@@ -21,146 +21,87 @@
                     <Badge v-else variant="outline">Draft</Badge>
                 </div>
             </div>
-            <Link :href="edit.url({ session: session.uuid })">
-                <Button variant="outline" size="sm">
+            <div class="flex items-center gap-2">
+                <Button variant="outline" size="sm" @click="editDialogOpen = true">
                     <Edit class="mr-2 h-4 w-4" />
                     Edit Session
                 </Button>
-            </Link>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="text-destructive hover:text-destructive"
+                    :disabled="session.status === 'active'"
+                    @click="deleteDialogOpen = true"
+                >
+                    <Trash2 class="mr-2 h-4 w-4" />
+                    Delete
+                </Button>
+            </div>
         </div>
 
-        <!-- ── Main grid: Division Heads (left) + Info sidebar (right) ──── -->
+        <!-- ── Main grid: left (2/3) + sidebar (1/3) ────────────────────── -->
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
-            <!-- Left column (2/3): Division Heads + navigation -->
+            <!-- Left column (2/3) -->
             <div class="space-y-6 lg:col-span-2">
-
-                <!-- Division Heads -->
-                <Card>
-                    <CardHeader class="border-b">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <CardTitle>Division Heads</CardTitle>
-                                <CardDescription class="mt-1">Assign the head for each division in this session.</CardDescription>
-                            </div>
-                            <Badge variant="outline" class="shrink-0">
-                                {{ Object.keys(heads).length }} / {{ divisions.length }} assigned
-                            </Badge>
+                <Tabs default-value="classes" class="space-y-0">
+                    <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                        <div class="border-b px-1">
+                            <TabsList class="h-11 gap-0 bg-transparent p-0">
+                                <TabsTrigger
+                                    value="classes"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <GraduationCap class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Classes
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="terms"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <CalendarDays class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Terms
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="heads"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <Users class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Division Heads
+                                </TabsTrigger>
+                            </TabsList>
                         </div>
-                    </CardHeader>
-                    <CardContent class="p-0">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Division</TableHead>
-                                    <TableHead>Role Title</TableHead>
-                                    <TableHead>Assigned To</TableHead>
-                                    <TableHead class="w-32 text-right">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                <TableRow v-if="divisions.length === 0">
-                                    <TableCell colspan="4" class="py-10 text-center text-muted-foreground">
-                                        No divisions configured yet.
-                                    </TableCell>
-                                </TableRow>
-                                <TableRow v-for="div in divisions" :key="div.id">
-                                    <TableCell class="font-medium">{{ div.name }}</TableCell>
-                                    <TableCell>
-                                        <Badge variant="secondary" class="text-xs">{{ div.head_title }}</Badge>
-                                    </TableCell>
-                                    <TableCell>
-                                        <span v-if="heads[div.id]" class="font-medium">{{ heads[div.id].user.name }}</span>
-                                        <span v-else class="text-sm text-muted-foreground">Not assigned</span>
-                                    </TableCell>
-                                    <TableCell class="text-right">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                class="h-7 gap-1.5 text-xs"
-                                                @click="openDialog(div)"
-                                            >
-                                                <UserPlus class="h-3 w-3" />
-                                                {{ heads[div.id] ? 'Change' : 'Assign' }}
-                                            </Button>
-                                            <Button
-                                                v-if="heads[div.id]"
-                                                variant="ghost"
-                                                size="icon"
-                                                class="h-7 w-7 text-destructive/70 hover:text-destructive"
-                                                :disabled="removing === div.id"
-                                                @click="removeHead(div)"
-                                            >
-                                                <Loader2 v-if="removing === div.id" class="h-3.5 w-3.5 animate-spin" />
-                                                <Trash2 v-else class="h-3.5 w-3.5" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
 
-                <!-- Navigation cards -->
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Link :href="termsIndex.url({ session: session.uuid })" class="group block">
-                        <Card class="h-full transition-all duration-200 hover:border-primary/30 hover:shadow-md">
-                            <CardContent class="pt-6">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/20">
-                                            <CalendarDays class="h-6 w-6 text-primary" />
-                                        </div>
-                                        <div>
-                                            <p class="font-semibold">Terms</p>
-                                            <p class="text-sm text-muted-foreground">Manage academic terms</p>
-                                            <p class="mt-1 text-2xl font-bold">
-                                                {{ session.terms_count }}
-                                                <span class="text-sm font-normal text-muted-foreground">/ {{ session.max_terms }}</span>
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <ChevronRight class="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                                </div>
-                                <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                                    <div
-                                        class="h-full rounded-full bg-primary transition-all duration-300"
-                                        :style="{ width: `${Math.min((session.terms_count / session.max_terms) * 100, 100)}%` }"
-                                    />
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </Link>
+                        <TabsContent value="classes" class="m-0">
+                            <SessionAcademicClassesCard
+                                :session-uuid="session.uuid"
+                                :academic-classes="academicClasses"
+                                :arms="arms"
+                                :rooms="rooms"
+                                :grading-systems="gradingSystems"
+                                :teachers="teachers"
+                                :used-arm-ids="usedArmIds"
+                                :used-room-ids="usedRoomIds"
+                            />
+                        </TabsContent>
 
-                    <Link :href="classesIndex.url({ session: session.uuid })" class="group block">
-                        <Card class="h-full transition-all duration-200 hover:border-primary/30 hover:shadow-md">
-                            <CardContent class="pt-6">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/20">
-                                            <GraduationCap class="h-6 w-6 text-primary" />
-                                        </div>
-                                        <div>
-                                            <p class="font-semibold">Academic Classes</p>
-                                            <p class="text-sm text-muted-foreground">Manage assigned classes</p>
-                                            <p class="mt-1 text-2xl font-bold">
-                                                {{ session.academic_classes_count }}
-                                                <span class="text-sm font-normal text-muted-foreground">assigned</span>
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <ChevronRight class="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                                </div>
-                                <p class="mt-4 text-xs text-muted-foreground">
-                                    <span v-if="session.academic_classes_count === 0">No classes assigned yet. Click to add.</span>
-                                    <span v-else>{{ session.academic_classes_count }} class{{ session.academic_classes_count !== 1 ? 'es' : '' }} configured for this session.</span>
-                                </p>
-                            </CardContent>
-                        </Card>
-                    </Link>
-                </div>
+                        <TabsContent value="terms" class="m-0">
+                            <SessionTermsCard
+                                :session="session"
+                                :terms="terms"
+                                :term-names="termNames"
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="heads" class="m-0">
+                            <DivisionHeadsCard
+                                :session-id="session.id"
+                                :divisions="divisions"
+                                :heads="heads"
+                            />
+                        </TabsContent>
+                    </div>
+                </Tabs>
             </div>
 
             <!-- Right column (1/3): info sidebar -->
@@ -257,52 +198,51 @@
             </div>
         </div>
 
-        <!-- ── Assign Dialog ────────────────────────────────────────────────── -->
-        <Dialog v-model:open="showDialog">
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Assign {{ assigningDiv?.head_title }}</DialogTitle>
-                    <DialogDescription>
-                        Select a staff member to serve as {{ assigningDiv?.head_title }} for
-                        <span class="font-medium text-foreground">{{ assigningDiv?.name }}</span>
-                        this session.
-                    </DialogDescription>
-                </DialogHeader>
-                <form class="space-y-4" @submit.prevent="submitAssign">
-                    <SchoolUserSelect
-                        v-model="assignForm.user_id"
-                        label="Staff Member"
-                        hasRelation="staffProfile"
-                        :error="assignForm.errors.user_id"
-                    />
-                    <DialogFooter>
-                        <Button type="button" variant="ghost" @click="showDialog = false">Cancel</Button>
-                        <Button type="submit" :disabled="!assignForm.user_id || assignForm.processing">
-                            <Loader2 v-if="assignForm.processing" class="mr-2 h-4 w-4 animate-spin" />
-                            Assign
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <!-- ── Session Form Dialog ─────────────────────────────────────────── -->
+        <SessionFormDialog
+            v-model:open="editDialogOpen"
+            :session="session"
+            :multiple-academic-sessions="multiple_academic_sessions"
+        />
+
+        <!-- ── Delete Session Dialog ─────────────────────────────────────────── -->
+        <AlertDialog v-model:open="deleteDialogOpen">
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Delete Academic Session?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will permanently delete <span class="font-medium text-foreground">{{ session.name }}</span> and all its data. This action cannot be undone.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                        class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        @click="confirmDelete"
+                    >
+                        Delete Session
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
 
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { edit } from '@/routes/school/session-management/sessions';
-import { store as headsStore, destroy as headsDestroy } from '@/routes/school/class-management/divisions/heads';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
-import { index as termsIndex } from '@/routes/school/session-management/sessions/terms';
+import { destroy, index as sessionsIndex } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import SessionFormDialog from './partials/SessionFormDialog.vue';
+import DivisionHeadsCard from './partials/DivisionHeadsCard.vue';
+import SessionTermsCard from './partials/SessionTermsCard.vue';
+import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link, router, useForm } from '@inertiajs/vue3';
-import { BookOpen, CalendarCheck2, CalendarClock, CalendarDays, CheckCircle, ChevronRight, Clock, Edit, FileText, GraduationCap, Loader2, Trash2, UserPlus } from 'lucide-vue-next';
+import { router } from '@inertiajs/vue3';
+import { BookOpen, CalendarCheck2, CalendarClock, CalendarDays, CheckCircle, Clock, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -313,6 +253,8 @@ interface AcademicSession {
     code: string;
     description?: string;
     status: string;
+    year: number;
+    batch?: string;
     max_terms: number;
     start_date?: string;
     end_date?: string;
@@ -335,10 +277,44 @@ interface HeadEntry {
     user: { id: number; name: string };
 }
 
+interface Term {
+    uuid: string;
+    name: string;
+    academic_session_id: number;
+    position: number;
+    start_date: string;
+    end_date: string;
+    description?: string;
+    status: string;
+}
+
+interface AcademicClass {
+    uuid: string;
+    name: string;
+    status: string;
+    classRoom: { name: string } | null;
+    teacher: { name: string } | null;
+}
+
+interface Arm { id: number; label: string }
+interface ClassRoom { id: number; name: string }
+interface GradingSystem { uuid: string; name: string }
+interface Teacher { id: number; name: string }
+
 interface Props {
-    session:   AcademicSession;
-    divisions: Division[];
-    heads:     Record<number, HeadEntry>;
+    session:                     AcademicSession;
+    divisions:                   Division[];
+    heads:                       Record<number, HeadEntry>;
+    terms:                       Term[];
+    termNames:                   string[];
+    academicClasses:             AcademicClass[];
+    arms:                        Arm[];
+    rooms:                       ClassRoom[];
+    gradingSystems:              GradingSystem[];
+    teachers:                    Teacher[];
+    usedArmIds:                  number[];
+    usedRoomIds:                 number[];
+    multiple_academic_sessions:  boolean;
 }
 
 const props = defineProps<Props>();
@@ -367,41 +343,14 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.session.name, href: '#' },
 ]);
 
-// ── Division Heads ─────────────────────────────────────────────────────────────
-const showDialog   = ref(false);
-const assigningDiv = ref<Division | null>(null);
-const removing     = ref<number | null>(null);
+// ── Session edit / delete ──────────────────────────────────────────────────────
+const editDialogOpen   = ref(false);
+const deleteDialogOpen = ref(false);
 
-const assignForm = useForm({
-    user_id: undefined as number | undefined,
-    academic_session_id: props.session.id,
-});
-
-const openDialog = (div: Division) => {
-    assigningDiv.value = div;
-    assignForm.user_id = props.heads[div.id]?.user_id ?? undefined;
-    showDialog.value = true;
-};
-
-const submitAssign = () => {
-    if (!assigningDiv.value) return;
-    assignForm.post(headsStore.url({ division: assigningDiv.value.uuid }), {
-        preserveScroll: true,
-        onSuccess: () => {
-            showDialog.value = false;
-            assignForm.reset();
-        },
+const confirmDelete = () => {
+    router.delete(destroy.url({ session: props.session.uuid }), {
+        onSuccess: () => router.visit(sessionsIndex.url()),
     });
-};
-
-const removeHead = (div: Division) => {
-    const head = props.heads[div.id];
-    if (!head) return;
-    removing.value = div.id;
-    router.delete(
-        headsDestroy.url({ division: div.uuid, division_head: head.id }),
-        { preserveScroll: true, onFinish: () => { removing.value = null; } },
-    );
 };
 </script>
 

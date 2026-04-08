@@ -26,7 +26,7 @@ import {
     summary as attendanceSummary,
 } from '@/routes/school/attendance-management/academic-classes/attendance';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { type BreadcrumbItem } from '@/types';
 import AttendanceSummaryViewer, { type SummaryRow } from '../components/AttendanceSummaryViewer.vue';
 
@@ -51,7 +51,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Sessions', href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }) },
+    { title: props.academicClass.session?.name ?? 'Session', href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }) },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Attendance', href: attendanceIndex.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Summary', href: attendanceSummary.url({ academic_class: props.academicClass.uuid }) },

@@ -125,24 +125,12 @@
                         <CardTitle class="text-base">Invoice Status</CardTitle>
                         <CardDescription>{{ invoiceStats.total }} invoices total</CardDescription>
                     </CardHeader>
-                    <CardContent class="p-4 space-y-3">
-                        <div v-for="stat in invoiceStatusRows" :key="stat.label" class="space-y-1">
-                            <div class="flex items-center justify-between text-sm">
-                                <div class="flex items-center gap-2">
-                                    <div class="h-2.5 w-2.5 rounded-full" :class="stat.dot" />
-                                    <span>{{ stat.label }}</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono font-semibold">{{ stat.count }}</span>
-                                    <span class="text-xs text-muted-foreground w-8 text-right">{{ stat.pct }}%</span>
-                                </div>
-                            </div>
-                            <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                                <div class="h-full rounded-full" :class="stat.bar" :style="{ width: `${stat.pct}%` }" />
-                            </div>
-                        </div>
-                        <div v-if="invoiceStats.total === 0" class="py-4 text-center text-sm text-muted-foreground">
+                    <CardContent class="p-4">
+                        <div v-if="invoiceStats.total === 0" class="py-8 text-center text-sm text-muted-foreground">
                             No invoices in the selected period.
+                        </div>
+                        <div v-else class="relative h-52">
+                            <canvas ref="invoiceChartRef" />
                         </div>
                     </CardContent>
                 </Card>
@@ -184,22 +172,8 @@
                     </CardHeader>
                     <CardContent class="p-4">
                         <div v-if="paymentsByMethod.length === 0" class="py-8 text-center text-sm text-muted-foreground">No payments recorded.</div>
-                        <div v-else class="space-y-3">
-                            <div v-for="m in paymentsByMethod" :key="m.method" class="space-y-1">
-                                <div class="flex items-center justify-between text-sm">
-                                    <span class="font-medium">{{ m.method }}</span>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs text-muted-foreground">{{ m.count }}×</span>
-                                        <span class="font-mono font-semibold">{{ formatAmount(m.total) }}</span>
-                                    </div>
-                                </div>
-                                <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                                    <div
-                                        class="h-full rounded-full bg-primary"
-                                        :style="{ width: `${methodPct(m.total)}%` }"
-                                    />
-                                </div>
-                            </div>
+                        <div v-else class="relative h-44">
+                            <canvas ref="methodChartRef" />
                         </div>
                     </CardContent>
                 </Card>
@@ -213,20 +187,8 @@
                     <CardContent class="p-4">
                         <div v-if="dailyCollections.length === 0" class="py-8 text-center text-sm text-muted-foreground">No payment data.</div>
                         <div v-else>
-                            <!-- Mini bar chart -->
-                            <div class="flex h-24 items-end gap-0.5">
-                                <div
-                                    v-for="(day, i) in chartBars"
-                                    :key="i"
-                                    class="group relative flex-1 cursor-default rounded-t"
-                                    :class="day.height > 0 ? 'bg-primary/80 hover:bg-primary' : 'bg-muted'"
-                                    :style="{ height: `${Math.max(day.height, day.height > 0 ? 8 : 2)}%` }"
-                                    :title="`${day.date}: ${formatAmount(day.total)}`"
-                                />
-                            </div>
-                            <div class="mt-2 flex justify-between text-xs text-muted-foreground">
-                                <span>{{ dailyCollections[0]?.date }}</span>
-                                <span>{{ dailyCollections[dailyCollections.length - 1]?.date }}</span>
+                            <div class="relative h-36">
+                                <canvas ref="dailyChartRef" />
                             </div>
                             <div class="mt-2 flex items-center justify-between border-t pt-2 text-sm">
                                 <span class="text-muted-foreground">30-day total</span>
@@ -385,7 +347,20 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { AlertCircle, RotateCcw, Target, TrendingDown, TrendingUp } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import {
+    ArcElement,
+    BarController,
+    BarElement,
+    CategoryScale,
+    Chart,
+    DoughnutController,
+    Legend,
+    LinearScale,
+    Tooltip,
+} from 'chart.js';
+
+Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Legend, LinearScale, Tooltip);
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -464,18 +439,6 @@ const outstanding = computed(() =>
     Math.max(0, props.collectionStats.total_expected - props.collectionStats.total_collected)
 );
 
-// ── Invoice status rows ───────────────────────────────────────────────────────
-
-const invoiceStatusRows = computed(() => {
-    const total = props.invoiceStats.total || 1;
-    return [
-        { label: 'Paid',      count: props.invoiceStats.paid,      pct: Math.round((props.invoiceStats.paid      / total) * 100), dot: 'bg-green-500',    bar: 'bg-green-500'    },
-        { label: 'Partial',   count: props.invoiceStats.partial,   pct: Math.round((props.invoiceStats.partial   / total) * 100), dot: 'bg-amber-500',    bar: 'bg-amber-500'    },
-        { label: 'Pending',   count: props.invoiceStats.pending,   pct: Math.round((props.invoiceStats.pending   / total) * 100), dot: 'bg-muted-foreground', bar: 'bg-muted-foreground' },
-        { label: 'Cancelled', count: props.invoiceStats.cancelled, pct: Math.round((props.invoiceStats.cancelled / total) * 100), dot: 'bg-destructive',  bar: 'bg-destructive'  },
-    ];
-});
-
 // ── Refund status cards ───────────────────────────────────────────────────────
 
 const totalRefundCount = computed(() =>
@@ -488,15 +451,6 @@ const refundStatusCards = computed(() => [
     { label: 'Processed', count: props.refundStats.processed, color: 'text-green-600'  },
     { label: 'Rejected',  count: props.refundStats.rejected,  color: 'text-destructive'},
 ]);
-
-// ── Payment methods ───────────────────────────────────────────────────────────
-
-const maxMethodTotal = computed(() =>
-    Math.max(...props.paymentsByMethod.map(m => m.total), 1)
-);
-
-const methodPct = (total: number) =>
-    Math.round((total / maxMethodTotal.value) * 100);
 
 // ── Daily collections chart ───────────────────────────────────────────────────
 
@@ -520,6 +474,119 @@ const chartBars = computed(() => {
         bars.push({ date: dateStr, total, height: Math.round((total / maxDay.value) * 100) });
     }
     return bars;
+});
+
+// ── Chart.js setup ───────────────────────────────────────────────────────────
+
+const invoiceChartRef = ref<HTMLCanvasElement | null>(null);
+const dailyChartRef   = ref<HTMLCanvasElement | null>(null);
+const methodChartRef  = ref<HTMLCanvasElement | null>(null);
+
+let invoiceChart: Chart | null = null;
+let dailyChart:   Chart | null = null;
+let methodChart:  Chart | null = null;
+
+const CHART_COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+
+onMounted(() => {
+    // Invoice status doughnut
+    if (invoiceChartRef.value && props.invoiceStats.total > 0) {
+        invoiceChart = new Chart(invoiceChartRef.value, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Partial', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [
+                        props.invoiceStats.paid,
+                        props.invoiceStats.partial,
+                        props.invoiceStats.pending,
+                        props.invoiceStats.cancelled,
+                    ],
+                    backgroundColor: ['#22c55e', '#f59e0b', '#9ca3af', '#ef4444'],
+                    borderWidth: 0,
+                }],
+            },
+            options: {
+                cutout: '68%',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.parsed}` } },
+                },
+            },
+        });
+    }
+
+    // Daily collections bar chart
+    if (dailyChartRef.value && props.dailyCollections.length > 0) {
+        dailyChart = new Chart(dailyChartRef.value, {
+            type: 'bar',
+            data: {
+                labels: chartBars.value.map(d => d.date.slice(5)),
+                datasets: [{
+                    data: chartBars.value.map(d => d.total),
+                    backgroundColor: 'rgba(34, 197, 94, 0.7)',
+                    hoverBackgroundColor: 'rgba(34, 197, 94, 1)',
+                    borderRadius: 3,
+                    borderSkipped: false,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7, font: { size: 10 }, color: '#9ca3af' },
+                        grid: { display: false },
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 10 },
+                            color: '#9ca3af',
+                            callback: (v) => {
+                                const n = Number(v);
+                                return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n);
+                            },
+                        },
+                        grid: { color: 'rgba(156, 163, 175, 0.15)' },
+                    },
+                },
+            },
+        });
+    }
+
+    // Payment methods doughnut
+    if (methodChartRef.value && props.paymentsByMethod.length > 0) {
+        const ngn = (v: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(v);
+        methodChart = new Chart(methodChartRef.value, {
+            type: 'doughnut',
+            data: {
+                labels: props.paymentsByMethod.map(m => `${m.method} (${m.count}×)`),
+                datasets: [{
+                    data: props.paymentsByMethod.map(m => m.total),
+                    backgroundColor: CHART_COLORS.slice(0, props.paymentsByMethod.length),
+                    borderWidth: 0,
+                }],
+            },
+            options: {
+                cutout: '60%',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ngn(ctx.parsed as number)}` } },
+                },
+            },
+        });
+    }
+});
+
+onUnmounted(() => {
+    invoiceChart?.destroy();
+    dailyChart?.destroy();
+    methodChart?.destroy();
 });
 
 // ── Breadcrumbs ───────────────────────────────────────────────────────────────

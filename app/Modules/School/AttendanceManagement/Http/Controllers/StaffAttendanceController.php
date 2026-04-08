@@ -95,39 +95,47 @@ class StaffAttendanceController extends Controller
     {
         $data = $request->validated();
 
-        foreach ($data['records'] as $record) {
-            $existing = Attendance::where([
-                'school_id'        => tenant('id'),
-                'attendable_type'  => StaffProfile::class,
-                'attendable_id'    => $record['attendable_id'],
-                'contextable_type' => Department::class,
-                'contextable_id'   => $department->id,
-                'date'             => $data['date'],
-            ])->first();
+        // Pre-load all existing records in one query to avoid N+1
+        $staffIds    = array_column($data['records'], 'attendable_id');
+        $existingMap = Attendance::where([
+            'school_id'        => tenant('id'),
+            'attendable_type'  => StaffProfile::class,
+            'contextable_type' => Department::class,
+            'contextable_id'   => $department->id,
+            'date'             => $data['date'],
+        ])
+        ->whereIn('attendable_id', $staffIds)
+        ->get()
+        ->keyBy('attendable_id');
 
-            Attendance::updateOrCreate(
-                [
-                    'school_id'        => tenant('id'),
-                    'attendable_type'  => StaffProfile::class,
-                    'attendable_id'    => $record['attendable_id'],
-                    'contextable_type' => Department::class,
-                    'contextable_id'   => $department->id,
-                    'date'             => $data['date'],
-                ],
-                [
-                    'status'      => $record['status'],
-                    'remarks'     => $record['remarks'] ?? null,
-                    'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
-                    'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
-                    'check_in_by' => $existing?->check_in
-                        ? $existing->check_in_by
-                        : (($record['check_in']  ?? null) ? Auth::id() : null),
-                    'check_out_by' => $existing?->check_out
-                        ? $existing->check_out_by
-                        : (($record['check_out'] ?? null) ? Auth::id() : null),
-                ],
-            );
-        }
+        DB::transaction(function () use ($data, $department, $existingMap) {
+            foreach ($data['records'] as $record) {
+                $existing = $existingMap->get($record['attendable_id']);
+
+                Attendance::updateOrCreate(
+                    [
+                        'school_id'        => tenant('id'),
+                        'attendable_type'  => StaffProfile::class,
+                        'attendable_id'    => $record['attendable_id'],
+                        'contextable_type' => Department::class,
+                        'contextable_id'   => $department->id,
+                        'date'             => $data['date'],
+                    ],
+                    [
+                        'status'      => $record['status'],
+                        'remarks'     => $record['remarks'] ?? null,
+                        'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
+                        'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
+                        'check_in_by' => $existing?->check_in
+                            ? $existing->check_in_by
+                            : (($record['check_in']  ?? null) ? Auth::id() : null),
+                        'check_out_by' => $existing?->check_out
+                            ? $existing->check_out_by
+                            : (($record['check_out'] ?? null) ? Auth::id() : null),
+                    ],
+                );
+            }
+        });
 
         return back()->with('success', 'Attendance saved successfully.');
     }
@@ -187,6 +195,7 @@ class StaffAttendanceController extends Controller
         $dateTo   = $request->input('date_to');
 
         // Terms from the most recent session, for quick-select in the UI
+        /** @var AcademicSession|null $latestSession */
         $latestSession = AcademicSession::orderByDesc('year')->orderByDesc('id')->first();
         $terms = $latestSession
             ? $latestSession->terms()->orderBy('position')->get()

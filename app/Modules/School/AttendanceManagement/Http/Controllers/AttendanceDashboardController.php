@@ -25,7 +25,7 @@ class AttendanceDashboardController extends Controller
         $this->authorize('viewAny', Attendance::class);
 
         $date         = $request->input('date', now()->toDateString());
-        $statusFilter = $request->input('status', 'absent');
+        $statusFilter = $request->input('status', 'present');
 
         // Validate inputs to prevent injection
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {

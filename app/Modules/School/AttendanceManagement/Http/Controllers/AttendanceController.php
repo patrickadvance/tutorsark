@@ -41,6 +41,10 @@ class AttendanceController extends Controller
         // Resolve the target date (default: today)
         $date = $request->input('date', now()->toDateString());
 
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $date = now()->toDateString();
+        }
+
         // All enrolled students in this class
         $students = AcademicStudent::where('academic_class_id', $academicClass->id)
             ->where('status', EnrollmentStatus::ENROLLED)
@@ -104,39 +108,47 @@ class AttendanceController extends Controller
     {
         $data = $request->validated();
 
-        foreach ($data['records'] as $record) {
-            $existing = Attendance::where([
-                'school_id'        => tenant('id'),
-                'attendable_type'  => AcademicStudent::class,
-                'attendable_id'    => $record['attendable_id'],
-                'contextable_type' => AcademicClass::class,
-                'contextable_id'   => $academicClass->id,
-                'date'             => $data['date'],
-            ])->first();
+        // Pre-load all existing records in one query to avoid N+1
+        $studentIds  = array_column($data['records'], 'attendable_id');
+        $existingMap = Attendance::where([
+            'school_id'        => tenant('id'),
+            'attendable_type'  => AcademicStudent::class,
+            'contextable_type' => AcademicClass::class,
+            'contextable_id'   => $academicClass->id,
+            'date'             => $data['date'],
+        ])
+        ->whereIn('attendable_id', $studentIds)
+        ->get()
+        ->keyBy('attendable_id');
 
-            Attendance::updateOrCreate(
-                [
-                    'school_id'        => tenant('id'),
-                    'attendable_type'  => AcademicStudent::class,
-                    'attendable_id'    => $record['attendable_id'],
-                    'contextable_type' => AcademicClass::class,
-                    'contextable_id'   => $academicClass->id,
-                    'date'             => $data['date'],
-                ],
-                [
-                    'status'      => $record['status'],
-                    'remarks'     => $record['remarks'] ?? null,
-                    'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
-                    'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
-                    'check_in_by' => $existing?->check_in
-                        ? $existing->check_in_by
-                        : (($record['check_in']  ?? null) ? Auth::id() : null),
-                    'check_out_by' => $existing?->check_out
-                        ? $existing->check_out_by
-                        : (($record['check_out'] ?? null) ? Auth::id() : null),
-                ],
-            );
-        }
+        DB::transaction(function () use ($data, $academicClass, $existingMap) {
+            foreach ($data['records'] as $record) {
+                $existing = $existingMap->get($record['attendable_id']);
+
+                Attendance::updateOrCreate(
+                    [
+                        'school_id'        => tenant('id'),
+                        'attendable_type'  => AcademicStudent::class,
+                        'attendable_id'    => $record['attendable_id'],
+                        'contextable_type' => AcademicClass::class,
+                        'contextable_id'   => $academicClass->id,
+                        'date'             => $data['date'],
+                    ],
+                    [
+                        'status'      => $record['status'],
+                        'remarks'     => $record['remarks'] ?? null,
+                        'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
+                        'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
+                        'check_in_by' => $existing?->check_in
+                            ? $existing->check_in_by
+                            : (($record['check_in']  ?? null) ? Auth::id() : null),
+                        'check_out_by' => $existing?->check_out
+                            ? $existing->check_out_by
+                            : (($record['check_out'] ?? null) ? Auth::id() : null),
+                    ],
+                );
+            }
+        });
 
         return back()->with('success', 'Attendance saved successfully.');
     }

@@ -20,6 +20,11 @@ return new class extends Migration
             $table->string('location')->nullable();
             $table->integer('capacity')->default(0);
             $table->string('code');
+            $table->boolean('is_active')->default(true);
+            $table->string('status')->default('active');
+            $table->foreignId('status_by')->nullable()
+                ->constrained('users')->nullOnDelete();
+            $table->timestamp('status_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

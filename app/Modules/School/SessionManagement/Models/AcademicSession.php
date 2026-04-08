@@ -33,8 +33,8 @@ class AcademicSession extends Model
         'year'                 => 'integer',
         'status'               => TermStatus::class,
         'max_terms'            => 'integer',
-        'admission_opens_at'   => 'datetime:Y-m-d\TH:i',
-        'admission_closes_at'  => 'datetime:Y-m-d\TH:i',
+        'admission_opens_at'   => "datetime:Y-m-d\\TH:i",
+        'admission_closes_at'  => "datetime:Y-m-d\\TH:i",
         'created_at'           => 'datetime:Y-m-d H:i:s',
         'updated_at'           => 'datetime:Y-m-d H:i:s',
     ];

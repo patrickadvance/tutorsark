@@ -276,7 +276,7 @@ import { index as scoresIndex, sync as scoresSync, template as scoresTemplate, u
 import { index as resultsIndex } from '@/routes/school/class-management/academic-classes/subjects/results';
 import { index as subjectsIndex } from '@/routes/school/class-management/academic-classes/subjects';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -449,7 +449,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Academic Sessions', href: '/session-management/sessions' },
     {
         title: props.academicClass.session?.name ?? 'Session',
-        href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }),
+            href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }),
     },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Subjects', href: subjectsIndex.url({ academic_class: props.academicClass.uuid }) },

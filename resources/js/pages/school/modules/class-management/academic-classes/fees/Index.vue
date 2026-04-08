@@ -159,7 +159,7 @@
 <script setup lang="ts">
 import { generate } from '@/routes/school/class-management/academic-classes/fees';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -208,7 +208,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Academic Sessions', href: '/session-management/sessions' },
     {
         title: props.academicClass.session?.name ?? 'Session',
-        href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }),
+            href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }),
     },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Fees', href: '#' },

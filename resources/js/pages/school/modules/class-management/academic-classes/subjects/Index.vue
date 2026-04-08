@@ -77,7 +77,7 @@
 import { destroy } from '@/routes/school/class-management/academic-classes/subjects';
 import { redirect as scoresRedirect } from '@/routes/school/class-management/academic-classes/subjects/scores';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import SubjectAllocationFormDialog from './partials/SubjectAllocationFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -124,7 +124,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Academic Sessions', href: '/session-management/sessions' },
     {
         title: props.academicClass.session?.name ?? 'Session',
-        href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }),
+            href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }),
     },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Subjects', href: '#' },

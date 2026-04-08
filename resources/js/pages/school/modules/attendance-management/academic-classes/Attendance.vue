@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { index as attendanceIndex, store as attendanceStore, summary as attendanceSummary } from '@/routes/school/attendance-management/academic-classes/attendance';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { index as scannerIndex } from '@/routes/school/attendance-management/scanner';
 import { type BreadcrumbItem } from '@/types';
 import AttendanceTaker from '../components/AttendanceTaker.vue';
@@ -40,7 +40,7 @@ interface Props {
     academicClass:  AcademicClass;
     students:       Member[];
     isSaved:        boolean;
-    recordMap:      Record<number, { status: string; remarks: string | null }>;
+    recordMap:      Record<number, { status: string; remarks: string | null; check_in: string | null; check_out: string | null }>;
     takenDates:     string[];
     selectedDate:   string;
     statuses:       Status[];
@@ -49,7 +49,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Sessions', href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }) },
+    { title: props.academicClass.session?.name ?? 'Session', href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }) },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Attendance', href: attendanceIndex.url({ academic_class: props.academicClass.uuid }) },
 ];

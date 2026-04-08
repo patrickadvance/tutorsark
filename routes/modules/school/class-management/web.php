@@ -23,28 +23,36 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
     ->group(function () {
 
         // ── Divisions ──────────────────────────────────────────────────────────
-        Route::resource('divisions', DivisionController::class);
+        Route::resource('divisions', DivisionController::class)
+            ->only(['index', 'show', 'store', 'update']);
 
         // ── Division Heads (per session) ───────────────────────────────────────
         Route::post('divisions/{division}/heads', [DivisionHeadController::class, 'store'])
             ->name('divisions.heads.store');
-        Route::delete('divisions/{division}/heads/{division_head}', [DivisionHeadController::class, 'destroy'])
-            ->name('divisions.heads.destroy');
 
         // ── School Classes ─────────────────────────────────────────────────────
-        Route::resource('school-classes', SchoolClassController::class);
+        Route::resource('school-classes', SchoolClassController::class)
+            ->only(['index', 'show', 'store', 'update']);
 
         // ── Class Arms ──────────────────────────────────────────────────
         Route::resource('class-arms', ClassArmController::class)
-            ->only(['show', 'store', 'update', 'destroy']);
+            ->only(['store', 'update']);
 
         // ── Class Rooms ────────────────────────────────────────────────────────
-        Route::resource('class-rooms', ClassRoomController::class);
+        Route::resource('class-rooms', ClassRoomController::class)
+            ->only(['index', 'store', 'update']);
 
-        // ── Academic Classes (session-scoped index/store, shallow for show/update/destroy) ──
+        Route::patch('class-rooms/{class_room}/status', [ClassRoomController::class, 'changeStatus'])
+            ->name('class-rooms.change-status');
+
+        // ── Academic Classes Global Index ──────────────────────────────────────
+        Route::get('academic-classes', [AcademicClassController::class, 'index'])
+            ->name('academic-classes.index');
+
+        // ── Academic Classes (session-scoped store, shallow for show/update/destroy) ──
         Route::resource('sessions.academic-classes', AcademicClassController::class)
             ->shallow()
-            ->only(['index', 'show', 'store', 'update', 'destroy']);
+            ->only(['show', 'store', 'update', 'destroy']);
 
         // ── Academic Class Subjects ───────────────────────────────────────────
         Route::resource('academic-classes.subjects', SubjectAllocationController::class)

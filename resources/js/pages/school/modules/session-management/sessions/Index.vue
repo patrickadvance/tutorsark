@@ -6,14 +6,11 @@
                 <p class="text-muted-foreground">Manage academic years and their terms</p>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <Link :href="create.url()">
-                    <Button>
-                        <Plus class="mr-2 h-4 w-4" />
-                        New Session
-                    </Button>
-                </Link>
+                <Button @click="openCreate">
+                    <Plus class="mr-2 h-4 w-4" />
+                    New Session
+                </Button>
             </div>
-            
         </div>
 
         <!-- Filters -->
@@ -104,24 +101,7 @@
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </Link>
-                                    <Link :href="edit.url({ session: session.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="deleteSession(session)" class="text-red-600" :disabled="session.status === 'active'">
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -144,22 +124,28 @@
                 </Button>
             </div>
         </div>
+
+        <!-- Session Form Dialog -->
+        <SessionFormDialog
+            v-model:open="dialogOpen"
+            :multiple-academic-sessions="multiple_academic_sessions"
+        />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy } from '@/routes/school/session-management/sessions';
+import { index, show } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import SessionFormDialog from './partials/SessionFormDialog.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, CheckCircle, Clock, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { ArrowUpDown, CheckCircle, Clock, Eye, Plus } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface AcademicSession {
@@ -194,9 +180,16 @@ interface Filters {
 interface Props {
     sessions: PaginatedSessions;
     filters: Filters;
+    multiple_academic_sessions: boolean;
 }
 
 const props = defineProps<Props>();
+
+const dialogOpen = ref(false);
+
+const openCreate = () => {
+    dialogOpen.value = true;
+};
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -236,10 +229,5 @@ const goToPage = (page: number) => {
     router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
-const deleteSession = (session: AcademicSession) => {
-    if (session.status === 'active') return;
-    if (confirm(`Are you sure you want to delete "${session.name}"? This action cannot be undone.`)) {
-        router.delete(destroy.url({ session: session.uuid }));
-    }
-};
+
 </script>

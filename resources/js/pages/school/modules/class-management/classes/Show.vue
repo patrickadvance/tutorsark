@@ -7,18 +7,10 @@
                 <p class="text-muted-foreground">Class overview and arms</p>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
-                <Link :href="edit.url({ school_class: schoolClass.uuid })">
-                    <Button variant="outline">
-                        <Edit class="mr-2 h-4 w-4" />
-                        Edit
-                    </Button>
-                </Link>
-                <Link :href="classesIndex.url()">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
-                </Link>
+                <Button variant="outline" @click="editDialogOpen = true">
+                    <Edit class="mr-2 h-4 w-4" />
+                    Edit
+                </Button>
             </div>
         </div>
 
@@ -107,19 +99,9 @@
                                 {{ arm.description || '—' }}
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Link :href="showArm.url({ class_arm: arm.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(arm)">
-                                        <Edit class="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="sm" title="Delete" class="text-red-600 hover:text-red-600" @click="deleteArm(arm)">
-                                        <Trash2 class="h-4 w-4" />
-                                    </Button>
-                                </div>
+                                <Button variant="ghost" size="sm" title="Edit" @click="openEdit(arm)">
+                                    <Edit class="h-4 w-4" />
+                                </Button>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -133,22 +115,26 @@
             :school-class="schoolClass"
             :arm="editingArm"
         />
+
+        <!-- Edit Class Dialog -->
+        <SchoolClassFormDialog
+            v-model:open="editDialogOpen"
+            :school-class="schoolClassForEdit"
+        />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index as classesIndex, edit } from '@/routes/school/class-management/school-classes';
-import { show as showArm, destroy as destroyArm } from '@/routes/school/class-management/class-arms';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowLeft, Edit, Eye, Plus, Trash2 } from 'lucide-vue-next';
+import { Edit, Plus } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import ClassArmDialog from './partials/ClassArmDialog.vue';
+import SchoolClassFormDialog from './partials/SchoolClassFormDialog.vue';
 
 interface Division {
     id: number;
@@ -186,8 +172,17 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.schoolClass.name, href: '#' },
 ]);
 
-const dialogOpen = ref(false);
-const editingArm = ref<ClassArm | undefined>(undefined);
+const dialogOpen    = ref(false);
+const editingArm    = ref<ClassArm | undefined>(undefined);
+const editDialogOpen = ref(false);
+
+const schoolClassForEdit = computed(() => ({
+    uuid:        props.schoolClass.uuid,
+    name:        props.schoolClass.name,
+    description: props.schoolClass.description,
+    level:       props.schoolClass.level,
+    division_id: props.schoolClass.division?.id ?? 0,
+}));
 
 const openCreate = () => {
     editingArm.value = undefined;
@@ -199,8 +194,4 @@ const openEdit = (arm: ClassArm) => {
     dialogOpen.value = true;
 };
 
-const deleteArm = (arm: ClassArm) => {
-    if (!confirm(`Delete arm "${arm.name}"? This cannot be undone.`)) return;
-    router.delete(destroyArm.url({ class_arm: arm.uuid }));
-};
 </script>

@@ -102,7 +102,7 @@
 import { fees as feesRoute } from '@/routes/school/student-management/academic-students';
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -154,7 +154,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
     if (props.academicClass?.session) {
         items.push({
             title: props.academicClass.session.name,
-            href: classesIndex.url({ session: props.academicClass.session.uuid }),
+            href: sessionShow.url({ session: props.academicClass.session.uuid }),
         });
     }
 

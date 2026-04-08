@@ -31,7 +31,7 @@ class UpdateAcademicClassRequest extends FormRequest
             'class_room_id' => [
                 'required',
                 'integer',
-                'exists:class_rooms,id',
+                Rule::exists('class_rooms', 'id')->where('is_active', true),
                 Rule::unique('academic_classes')
                     ->where('academic_session_id', $sessionId)
                     ->whereNull('deleted_at')

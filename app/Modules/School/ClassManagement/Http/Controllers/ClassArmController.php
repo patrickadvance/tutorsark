@@ -10,31 +10,30 @@ use App\Modules\School\ClassManagement\Http\Requests\UpdateClassArmRequest;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\Facades\DB;
+
 
 class ClassArmController extends Controller
 {
     use AuthorizesRequests;
 
-    public function show(ClassArm $class_arm): Response
-    {
-        $this->authorize('view', $class_arm);
-
-        $class_arm->load([
-            'schoolClass.division'
-        ]);
-
-        return Inertia::render('school/modules/class-management/arms/Show', [
-            'arm' => $class_arm,
-        ]);
-    }
-
     public function store(StoreClassArmRequest $request, CreateClassArm $action): RedirectResponse
     {
         $this->authorize('create', ClassArm::class);
 
-        $action->handle($request->validated());
+        $schoolClassId = $request->validated()['school_class_id'];
+
+        $created = DB::transaction(function () use ($request, $action, $schoolClassId): bool {
+            if (ClassArm::where('school_class_id', $schoolClassId)->lockForUpdate()->count() >= 12) {
+                return false;
+            }
+            $action->handle($request->validated());
+            return true;
+        });
+
+        if (! $created) {
+            return back()->with('error', 'A class cannot have more than 12 arms.');
+        }
 
         return redirect()->back()->with('success', 'Class arm created successfully.');
     }
@@ -49,14 +48,5 @@ class ClassArmController extends Controller
         $action->handle($class_arm, $request->validated());
 
         return redirect()->back()->with('success', 'Class arm updated successfully.');
-    }
-
-    public function destroy(ClassArm $class_arm): RedirectResponse
-    {
-        $this->authorize('delete', $class_arm);
-
-        $class_arm->delete();
-
-        return redirect()->back()->with('success', 'Class arm deleted successfully.');
     }
 }

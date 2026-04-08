@@ -5,12 +5,10 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Classrooms</h2>
                 <p class="text-muted-foreground">Manage physical classrooms and their assignments</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
+                <Button @click="openCreate">
                     <Plus class="mr-2 h-4 w-4" />
                     New Classroom
                 </Button>
-            </Link>
         </div>
 
         <!-- Filters -->
@@ -36,12 +34,13 @@
                                     Capacity <ArrowUpDown class="ml-2 h-4 w-4" />
                                 </Button>
                             </TableHead>
+                            <TableHead>Status</TableHead>
                             <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="rooms.data.length === 0">
-                            <TableCell colspan="5" class="py-10 text-center text-muted-foreground">
+                            <TableCell colspan="6" class="py-10 text-center text-muted-foreground">
                                 No classrooms found.
                             </TableCell>
                         </TableRow>
@@ -53,13 +52,14 @@
                                 <Badge v-if="room.capacity > 0" variant="outline">{{ room.capacity }}</Badge>
                                 <span v-else class="text-muted-foreground">—</span>
                             </TableCell>
+                            <TableCell>
+                                <Badge :variant="statusVariant(room.status)">{{ statusLabel(room.status) }}</Badge>
+                            </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end space-x-1">
-                                    <Link :href="edit.url({ class_room: room.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
+                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(room)">
+                                        <Edit class="h-4 w-4" />
+                                    </Button>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="ghost" size="sm">
@@ -67,9 +67,9 @@
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="deleteRoom(room)" class="text-red-600">
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
+                                            <DropdownMenuItem @click="openStatusDialog(room)">
+                                                <RefreshCw class="mr-2 h-4 w-4" />
+                                                Change Status
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -93,11 +93,28 @@
                 </Link>
             </div>
         </div>
+
+        <ClassRoomFormDialog
+            v-model:open="dialogOpen"
+            :room="editingRoom"
+            :max-capacity="maxCapacity"
+        />
+
+        <ChangeStatusDialog
+            v-model:open="statusDialogOpen"
+            :submit-url="changeStatus.url({ class_room: statusRoom?.uuid ?? '' })"
+            :current-status="statusRoom?.status ?? ''"
+            :statuses="statuses"
+            title="Change Classroom Status"
+            :description="`Update the status for <strong>${statusRoom?.name ?? 'this classroom'}</strong>.`"
+        />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, create, edit, destroy } from '@/routes/school/class-management/class-rooms';
+import { index, changeStatus } from '@/routes/school/class-management/class-rooms';
+import ClassRoomFormDialog from './partials/ClassRoomFormDialog.vue';
+import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -106,8 +123,8 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { ArrowUpDown, Edit, MoreHorizontal, Plus, RefreshCw } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface ClassRoom {
@@ -116,6 +133,15 @@ interface ClassRoom {
     code: string;
     location?: string;
     capacity: number;
+    status: string;
+    is_active: boolean;
+}
+
+interface StatusOption {
+    value: string;
+    label: string;
+    variant: 'default' | 'secondary' | 'destructive' | 'outline';
+    destructive: boolean;
 }
 
 interface PaginatedRooms {
@@ -129,6 +155,8 @@ interface PaginatedRooms {
 
 interface Props {
     rooms: PaginatedRooms;
+    statuses: StatusOption[];
+    maxCapacity: number;
     filters: { search?: string; sort?: string; direction?: string };
 }
 
@@ -165,8 +193,34 @@ const applyFilters = () => {
     router.get(index.url(), { ...filters }, { preserveState: true, replace: true });
 };
 
-const deleteRoom = (room: ClassRoom) => {
-    if (!confirm(`Delete classroom "${room.name}"? This cannot be undone.`)) return;
-    router.delete(destroy.url({ class_room: room.uuid }));
+const dialogOpen  = ref(false);
+const editingRoom = ref<ClassRoom | null>(null);
+
+const openCreate = () => {
+    editingRoom.value = null;
+    dialogOpen.value  = true;
+};
+
+const openEdit = (room: ClassRoom) => {
+    editingRoom.value = room;
+    dialogOpen.value  = true;
+};
+
+// ─── Status change ─────────────────────────────────────────────────────────
+const statusDialogOpen = ref(false);
+const statusRoom       = ref<ClassRoom | null>(null);
+
+const openStatusDialog = (room: ClassRoom) => {
+    statusRoom.value       = room;
+    statusDialogOpen.value = true;
+};
+
+const statusVariant = (status: string) => {
+    const s = props.statuses.find(opt => opt.value === status);
+    return (s?.variant ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline';
+};
+
+const statusLabel = (status: string) => {
+    return props.statuses.find(s => s.value === status)?.label ?? status;
 };
 </script>

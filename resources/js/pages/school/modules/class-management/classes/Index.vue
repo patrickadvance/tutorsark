@@ -5,12 +5,6 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">School Classes</h2>
                 <p class="text-muted-foreground">Manage all classes across divisions</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
-                    <Plus class="mr-2 h-4 w-4" />
-                    New Class
-                </Button>
-            </Link>
         </div>
 
         <!-- Filters -->
@@ -68,35 +62,11 @@
                                 <Badge variant="secondary">{{ cls.arms_count }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Link :href="show.url({ school_class: cls.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Link :href="edit.url({ school_class: cls.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit2 class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                @click="deleteClass(cls)"
-                                                class="text-red-600"
-                                                :disabled="cls.arms_count > 0"
-                                            >
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                <Link :href="show.url({ school_class: cls.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -120,18 +90,17 @@
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy } from '@/routes/school/class-management/school-classes';
+import { index, show } from '@/routes/school/class-management/school-classes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit2, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
+import { ArrowUpDown, Eye } from 'lucide-vue-next';
 import { reactive } from 'vue';
 
 interface Division {
@@ -199,8 +168,5 @@ const applyFilters = () => {
     router.get(index.url(), { ...filters }, { preserveState: true, replace: true });
 };
 
-const deleteClass = (cls: SchoolClass) => {
-    if (!confirm(`Delete class "${cls.name}"? This cannot be undone.`)) return;
-    router.delete(destroy.url({ school_class: cls.uuid }));
-};
+
 </script>

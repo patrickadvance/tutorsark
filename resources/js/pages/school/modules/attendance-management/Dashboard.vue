@@ -15,32 +15,57 @@
                 />
         </div>
 
-        <!-- Total stat cards (informational) -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card v-for="stat in totalCards" :key="stat.label">
-                <CardContent class="flex flex-col items-center justify-center gap-1 py-4">
-                    <component :is="stat.icon" :class="['h-5 w-5', stat.color]" />
-                    <span class="text-2xl font-bold" :class="stat.color">{{ stat.value }}</span>
-                    <span class="text-center text-xs text-muted-foreground">{{ stat.label }}</span>
-                </CardContent>
-            </Card>
-        </div>
+        <!-- Stats + Donut -->
+        <div class="grid gap-4 lg:grid-cols-5">
 
-        <!-- Status stat cards (clickable to filter) -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card
-                v-for="stat in statusCards"
-                :key="stat.label"
-                :class="['cursor-pointer transition-shadow hover:shadow-md', stat.bg]"
-                :style="stat.status === selectedStatus ? 'outline: 2px solid hsl(var(--primary)); outline-offset: 2px;' : ''"
-                @click="applyFilter({ status: stat.status })"
-            >
-                <CardContent class="flex flex-col items-center justify-center gap-1 py-4">
-                    <component :is="stat.icon" :class="['h-5 w-5', stat.color]" />
-                    <span class="text-2xl font-bold" :class="stat.color">{{ stat.value }}</span>
-                    <span class="text-center text-xs text-muted-foreground">{{ stat.label }}</span>
+            <!-- Donut chart (2 cols) -->
+            <Card class="flex flex-col lg:col-span-2">
+                <CardHeader class="pb-1 pt-4">
+                    <CardTitle class="text-sm font-medium text-muted-foreground">Today's Breakdown</CardTitle>
+                </CardHeader>
+                <CardContent class="flex flex-1 items-center justify-center p-4">
+                    <div class="h-52 w-full">
+                        <AttendanceDonut
+                            :present="stats.present"
+                            :absent="stats.absent"
+                            :late="stats.late"
+                            :excused="stats.excused"
+                        />
+                    </div>
                 </CardContent>
             </Card>
+
+            <!-- Right side: total cards (top) + status cards (bottom) -->
+            <div class="flex flex-col gap-4 lg:col-span-3">
+                <!-- Total stat cards -->
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Card v-for="stat in totalCards" :key="stat.label">
+                        <CardContent class="flex flex-col items-center justify-center gap-1 py-4">
+                            <component :is="stat.icon" :class="['h-5 w-5', stat.color]" />
+                            <span class="text-2xl font-bold" :class="stat.color">{{ stat.value }}</span>
+                            <span class="text-center text-xs text-muted-foreground">{{ stat.label }}</span>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <!-- Status stat cards (clickable to filter) -->
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Card
+                        v-for="stat in statusCards"
+                        :key="stat.label"
+                        :class="['cursor-pointer transition-shadow hover:shadow-md', stat.bg]"
+                        :style="stat.status === selectedStatus ? 'outline: 2px solid hsl(var(--primary)); outline-offset: 2px;' : ''"
+                        @click="applyFilter({ status: stat.status })"
+                    >
+                        <CardContent class="flex flex-col items-center justify-center gap-1 py-4">
+                            <component :is="stat.icon" :class="['h-5 w-5', stat.color]" />
+                            <span class="text-2xl font-bold" :class="stat.color">{{ stat.value }}</span>
+                            <span class="text-center text-xs text-muted-foreground">{{ stat.label }}</span>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+
         </div>
 
         <div class="grid gap-6 lg:grid-cols-5">
@@ -332,6 +357,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AttendanceDonut from './components/AttendanceDonut.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
@@ -457,7 +483,7 @@ const statusMeta: Record<StatusKey, { label: string; icon: typeof UserX; color: 
     excused:  { label: 'Excused Today',   icon: UserMinus,  color: 'text-blue-600 dark:text-blue-400',    bg: 'bg-blue-100 dark:bg-blue-950' },
 };
 
-const activeStatusMeta = computed(() => statusMeta[props.selectedStatus as StatusKey] ?? statusMeta.absent);
+const activeStatusMeta = computed(() => statusMeta[props.selectedStatus as StatusKey] ?? statusMeta.present);
 
 // ── Stat cards ────────────────────────────────────────────────────────────────
 

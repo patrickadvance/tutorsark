@@ -7,18 +7,10 @@
                 <p class="text-muted-foreground">Division overview and classes</p>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
-                <Link :href="edit.url({ division: division.uuid })">
-                    <Button variant="outline">
-                        <Edit class="mr-2 h-4 w-4" />
-                        Edit
-                    </Button>
-                </Link>
-                <Link :href="divisionsIndex.url()">
-                    <Button variant="ghost">
-                        <ArrowLeft class="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
-                </Link>
+                <Button variant="outline" @click="dialogOpen = true">
+                    <Edit class="mr-2 h-4 w-4" />
+                    Edit
+                </Button>
             </div>
         </div>
 
@@ -97,12 +89,10 @@
                         <CardTitle>Classes</CardTitle>
                         <CardDescription>Classes belonging to this division</CardDescription>
                     </div>
-                    <Link :href="createClass.url()">
-                        <Button size="sm">
+                    <Button size="sm" @click="classDialogOpen = true">
                             <Plus class="mr-2 h-4 w-4" />
                             Add Class
                         </Button>
-                    </Link>
                 </div>
             </CardHeader>
             <CardContent class="p-0">
@@ -143,20 +133,25 @@
                 </Table>
             </CardContent>
         </Card>
+
+        <DivisionFormDialog v-model:open="dialogOpen" :division="division" />
+        <SchoolClassFormDialog v-model:open="classDialogOpen" :division="divisionForClass" />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index as divisionsIndex, edit } from '@/routes/school/class-management/divisions';
-import { create as createClass, show as showClass } from '@/routes/school/class-management/school-classes';
+import DivisionFormDialog from './partials/DivisionFormDialog.vue';
+import SchoolClassFormDialog from '@/pages/school/modules/class-management/classes/partials/SchoolClassFormDialog.vue';
+import { index as divisionsIndex } from '@/routes/school/class-management/divisions';
+import { show as showClass } from '@/routes/school/class-management/school-classes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, Edit, Eye, Plus } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { Edit, Eye, Plus } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface ClassArm  { uuid: string; name: string }
@@ -176,6 +171,7 @@ interface HeadAssignment {
 }
 
 interface Division {
+    id: number;
     uuid: string;
     name: string;
     code: string;
@@ -193,6 +189,14 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const dialogOpen      = ref(false);
+const classDialogOpen = ref(false);
+
+const divisionForClass = computed(() => ({
+    id:   props.division.id,
+    name: props.division.name,
+}));
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },

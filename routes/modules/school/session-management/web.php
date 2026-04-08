@@ -12,9 +12,10 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(SessionMan
     ->group(function () {
 
         // ── Academic Sessions ──────────────────────────────────────────────────
-        Route::resource('sessions', AcademicSessionController::class);
+        Route::resource('sessions', AcademicSessionController::class)
+            ->except(['create', 'edit']);
 
         // ── Terms ────────────────────────────────────────────────────────────────
         Route::resource('sessions.terms', TermController::class)
-            ->only(['index', 'store', 'update', 'destroy']);
+            ->only(['store', 'update', 'destroy']);
     });

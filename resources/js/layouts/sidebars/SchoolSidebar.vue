@@ -115,6 +115,11 @@ const navGroups: NavGroup[] = [
                 href: '/class-management/class-rooms',
                 icon: School,
             },
+            {
+                title: 'Academic Classes',
+                href: '/class-management/academic-classes',
+                icon: GraduationCap,
+            },
         ]
     },
     {

@@ -97,7 +97,7 @@
 
 <script setup lang="ts">
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { changeStatus as enrollChangeStatus, show as studentShow } from '@/routes/school/student-management/academic-students';
 import EnrolStudentDialog from './partials/EnrolStudentDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
@@ -157,7 +157,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Academic Sessions', href: '/session-management/sessions' },
     {
         title: props.academicClass.session?.name ?? 'Session',
-        href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }),
+            href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }),
     },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: 'Students', href: '#' },

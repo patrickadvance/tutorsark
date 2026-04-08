@@ -40,6 +40,7 @@ class StoreDivisionRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
+            'head_title'  => ['nullable', 'string', 'max:100'],
             'order'       => [
                 'required',
                 'integer',

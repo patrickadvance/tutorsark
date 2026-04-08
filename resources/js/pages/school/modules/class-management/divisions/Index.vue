@@ -5,12 +5,10 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Divisions</h2>
                 <p class="text-muted-foreground">Manage school divisions (e.g. Primary, Secondary)</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
+                        <Button @click="openCreate">
                     <Plus class="mr-2 h-4 w-4" />
                     New Division
                 </Button>
-            </Link>
         </div>
 
         <!-- Filters -->
@@ -63,35 +61,11 @@
                             </TableCell>
                             <TableCell class="text-muted-foreground">{{ division.order }}</TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Link :href="show.url({ division: division.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Link :href="edit.url({ division: division.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                @click="deleteDivision(division)"
-                                                class="text-red-600"
-                                                :disabled="division.classes_count > 0"
-                                            >
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                <Link :href="show.url({ division: division.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -111,27 +85,33 @@
                 </Link>
             </div>
         </div>
+
+        <DivisionFormDialog
+            v-model:open="dialogOpen"
+            :division="editingDivision"
+        />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy } from '@/routes/school/class-management/divisions';
+import { index, show } from '@/routes/school/class-management/divisions';
+import DivisionFormDialog from './partials/DivisionFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { ArrowUpDown, Eye, Plus } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface Division {
     uuid: string;
     name: string;
     code: string;
+    head_title: string;
     description?: string;
     order: number;
     classes_count: number;
@@ -187,8 +167,11 @@ const applyFilters = () => {
     router.get(index.url(), { ...filters }, { preserveState: true, replace: true });
 };
 
-const deleteDivision = (division: Division) => {
-    if (!confirm(`Delete division "${division.name}"? This cannot be undone.`)) return;
-    router.delete(destroy.url({ division: division.uuid }));
+const dialogOpen      = ref(false);
+const editingDivision = ref<Division | null>(null);
+
+const openCreate = () => {
+    editingDivision.value = null;
+    dialogOpen.value = true;
 };
 </script>

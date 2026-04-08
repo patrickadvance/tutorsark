@@ -14,6 +14,7 @@ use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
+use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Observers\AcademicClassObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -113,5 +114,10 @@ class AcademicClass extends Model
     public function applicableFeeStructures(): \Illuminate\Database\Eloquent\Builder
     {
         return FeeStructure::applicableToAcademicClass($this);
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(AcademicStudent::class, 'academic_class_id');
     }
 }

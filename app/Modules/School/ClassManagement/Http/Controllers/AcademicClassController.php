@@ -11,8 +11,6 @@ use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
-use App\Modules\School\StudentManagement\Models\AcademicStudent;
-use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,50 +21,69 @@ class AcademicClassController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(Request $request, AcademicSession $session): Response
+    public function index(Request $request): Response
     {
         $this->authorize('viewAny', AcademicClass::class);
 
-        $search = $request->input('search');
-        $status = $request->input('status');
+        $search      = $request->input('search');
+        $status      = $request->input('status');
+        $sessionUuid = $request->input('session');
 
-        $classes = AcademicClass::with(['arm.schoolClass', 'classRoom', 'gradingSystem', 'teacher'])
-            ->where('academic_session_id', $session->id)
+        $classes = AcademicClass::with(['arm.schoolClass', 'classRoom', 'teacher', 'session'])
             ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->when($status && $status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($sessionUuid, fn ($q) => $q->whereHas('session', fn ($sq) => $sq->where('uuid', $sessionUuid)))
             ->orderBy('name')
-            ->get()
-            ->map(fn (AcademicClass $c) => [
-                'uuid'          => $c->uuid,
-                'name'          => $c->name,
-                'status'        => $c->status,
-                'arm'           => [
-                    'id'    => $c->arm->id,
-                    'label' => $c->arm->schoolClass->name . ' — ' . $c->arm->name,
-                ],
-                'classRoom'     => $c->classRoom ? [
-                    'id'   => $c->classRoom->id,
-                    'name' => $c->classRoom->name,
+            ->paginate(20)
+            ->through(fn (AcademicClass $c) => [
+                'uuid'      => $c->uuid,
+                'name'      => $c->name,
+                'status'    => $c->status,
+                'session'   => $c->session ? [
+                    'uuid' => $c->session->uuid,
+                    'name' => $c->session->name,
                 ] : null,
-                'gradingSystem' => $c->gradingSystem ? [
-                    'uuid' => $c->gradingSystem->uuid,
-                    'name' => $c->gradingSystem->name,
-                ] : null,
-                'teacher'       => $c->teacher ? [
-                    'id'   => $c->teacher->id,
-                    'name' => $c->teacher->name,
-                ] : null,
+                'classRoom' => $c->classRoom ? ['name' => $c->classRoom->name] : null,
+                'teacher'   => $c->teacher   ? ['name' => $c->teacher->name]   : null,
             ]);
 
+        $sessions = AcademicSession::orderByDesc('year')
+            ->orderBy('name')
+            ->get(['uuid', 'name'])
+            ->map(fn ($s) => ['uuid' => $s->uuid, 'name' => $s->name]);
+
+        return Inertia::render('school/modules/class-management/academic-classes/Index', [
+            'classes'  => $classes,
+            'sessions' => $sessions,
+            'filters'  => [
+                'search'  => $search      ?? '',
+                'status'  => $status      ?? 'all',
+                'session' => $sessionUuid ?? '',
+            ],
+        ]);
+    }
+
+    public function show(AcademicClass $academicClass): Response
+    {
+        $this->authorize('view', $academicClass);
+
+        $academicClass->load(['arm.schoolClass', 'session', 'classRoom', 'gradingSystem', 'teacher']);
+
+        $academicClass->loadCount(['subjects', 'scoreTypes', 'students']);
+        $feesCount = $academicClass->applicableFeeStructures()->count();
+
         $arms = ClassArm::with('schoolClass')
-            ->orderBy('id')
+            ->join('school_classes', 'class_arms.school_class_id', '=', 'school_classes.id')
+            ->orderBy('school_classes.name')
+            ->orderBy('class_arms.name')
+            ->select('class_arms.*')
             ->get()
             ->map(fn (ClassArm $arm) => [
                 'id'    => $arm->id,
-                'label' => $arm->schoolClass->name . ' — ' . $arm->name,
+                'label' => ($arm->schoolClass?->name ?? 'Unknown') . ' — ' . $arm->name,
             ]);
 
-        $rooms = ClassRoom::orderBy('name')->get(['id', 'name']);
+        $rooms = ClassRoom::active()->orderBy('name')->get(['id', 'name']);
         $gradingSystems = GradingSystem::where('is_active', true)->orderBy('name')->get(['uuid', 'name']);
 
         $teachers = StaffProfile::with('user')
@@ -78,39 +95,9 @@ class AcademicClassController extends Controller
                 'name' => $s->user->name,
             ]);
 
-        // IDs already assigned in this session (for frontend availability filtering)
-        $usedArmIds  = AcademicClass::where('academic_session_id', $session->id)->pluck('class_arm_id');
-        $usedRoomIds = AcademicClass::where('academic_session_id', $session->id)->whereNotNull('class_room_id')->pluck('class_room_id');
-
-        return Inertia::render('school/modules/class-management/academic-classes/Index', [
-            'session' => [
-                'uuid' => $session->uuid,
-                'name' => $session->name,
-            ],
-            'classes'         => $classes,
-            'arms'            => $arms,
-            'rooms'           => $rooms,
-            'gradingSystems'  => $gradingSystems,
-            'teachers'        => $teachers,
-            'usedArmIds'      => $usedArmIds,
-            'usedRoomIds'     => $usedRoomIds,
-            'filters' => [
-                'search' => $search ?? '',
-                'status' => $status ?? 'all',
-            ],
-        ]);
-    }
-
-    public function show(AcademicClass $academicClass): Response
-    {
-        $this->authorize('view', $academicClass);
-
-        $academicClass->load(['arm.schoolClass', 'session', 'classRoom', 'gradingSystem', 'teacher']);
-
-        $subjectsCount   = SubjectAllocation::where('academic_class_id', $academicClass->id)->count();
-        $studentsCount   = AcademicStudent::where('academic_class_id', $academicClass->id)->count();
-        $scoreTypesCount = $academicClass->scoreTypes()->count();
-        $feesCount       = $academicClass->applicableFeeStructures()->count();
+        $sessionId   = $academicClass->academic_session_id;
+        $usedArmIds  = AcademicClass::where('academic_session_id', $sessionId)->where('id', '!=', $academicClass->id)->pluck('class_arm_id');
+        $usedRoomIds = AcademicClass::where('academic_session_id', $sessionId)->whereNotNull('class_room_id')->where('id', '!=', $academicClass->id)->pluck('class_room_id');
 
         return Inertia::render('school/modules/class-management/academic-classes/Show', [
             'academicClass' => [
@@ -122,9 +109,13 @@ class AcademicClassController extends Controller
                     'name' => $academicClass->session->name,
                 ] : null,
                 'arm'           => [
+                    'id'    => $academicClass->arm->id,
                     'label' => $academicClass->arm->schoolClass->name . ' — ' . $academicClass->arm->name,
                 ],
-                'classRoom'     => $academicClass->classRoom ? ['name' => $academicClass->classRoom->name] : null,
+                'classRoom'     => $academicClass->classRoom ? [
+                    'id'   => $academicClass->classRoom->id,
+                    'name' => $academicClass->classRoom->name,
+                ] : null,
                 'gradingSystem' => $academicClass->gradingSystem ? [
                     'uuid' => $academicClass->gradingSystem->uuid,
                     'name' => $academicClass->gradingSystem->name,
@@ -136,10 +127,16 @@ class AcademicClassController extends Controller
                 'created_at'    => $academicClass->created_at,
                 'updated_at'    => $academicClass->updated_at,
             ],
-            'subjectsCount'   => $subjectsCount,
-            'studentsCount'   => $studentsCount,
-            'scoreTypesCount' => $scoreTypesCount,
+            'subjectsCount'   => $academicClass->subjects_count,
+            'studentsCount'   => $academicClass->students_count,
+            'scoreTypesCount' => $academicClass->score_types_count,
             'feesCount'       => $feesCount,
+            'arms'            => $arms,
+            'rooms'           => $rooms,
+            'gradingSystems'  => $gradingSystems,
+            'teachers'        => $teachers,
+            'usedArmIds'      => $usedArmIds,
+            'usedRoomIds'     => $usedRoomIds,
         ]);
     }
 
@@ -195,8 +192,19 @@ class AcademicClassController extends Controller
     {
         $this->authorize('delete', $academicClass);
 
+        $sessionUuid = $academicClass->session?->uuid;
+        $name        = $academicClass->name;
+
         $academicClass->delete();
 
-        return back()->with('success', "{$academicClass->name} removed.");
+        if ($sessionUuid) {
+            return redirect()
+                ->route('school.session-management.sessions.show', ['session' => $sessionUuid])
+                ->with('success', "{$name} removed.");
+        }
+
+        return redirect()
+            ->route('school.session-management.sessions.index')
+            ->with('success', "{$name} removed.");
     }
 }

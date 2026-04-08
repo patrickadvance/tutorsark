@@ -104,7 +104,7 @@ class SchoolConfigurationSchema
                     ->type(InputTypeEnum::NUMBER)
                     ->default(config('school.max_students_per_class'))
                     ->placeholder('e.g. 30')
-                    ->rules(['integer', 'min:1', 'max:500'])
+                    ->rules(['integer', 'min:1', 'max:30'])
                     ->order(2),
 
                 ConfigurationField::make('school.multiple_academic_sessions')

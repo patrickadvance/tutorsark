@@ -12,9 +12,9 @@ use App\Modules\School\ClassManagement\Models\SchoolClass;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-
 class SchoolClassController extends Controller
 {
     use AuthorizesRequests;
@@ -36,8 +36,9 @@ class SchoolClassController extends Controller
             $query->where('division_id', $request->division);
         }
 
-        $sortField     = $request->get('sort', 'level');
-        $sortDirection = $request->get('direction', 'asc');
+        $allowedSort   = ['name', 'code', 'level', 'created_at'];
+        $sortField     = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'level';
+        $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $classes   = $query->paginate(15)->withQueryString();
@@ -50,24 +51,25 @@ class SchoolClassController extends Controller
         ]);
     }
 
-    public function create(): Response
-    {
-        $this->authorize('create', SchoolClass::class);
-
-        $divisions = Division::orderBy('order')->get(['id', 'name', 'code']);
-
-        return Inertia::render('school/modules/class-management/classes/Form', [
-            'divisions' => $divisions,
-        ]);
-    }
-
     public function store(StoreSchoolClassRequest $request, CreateSchoolClass $action): RedirectResponse
     {
         $this->authorize('create', SchoolClass::class);
 
-        $action->handle($request->validated());
+        $divisionId = $request->validated()['division_id'];
 
-        return redirect()->route('school.class-management.school-classes.index')
+        $created = DB::transaction(function () use ($request, $action, $divisionId): bool {
+            if (SchoolClass::where('division_id', $divisionId)->lockForUpdate()->count() >= 6) {
+                return false;
+            }
+            $action->handle($request->validated());
+            return true;
+        });
+
+        if (! $created) {
+            return back()->with('error', 'A division cannot have more than 6 classes.');
+        }
+
+        return redirect()->back()
             ->with('success', 'Class created successfully.');
     }
 
@@ -83,18 +85,6 @@ class SchoolClassController extends Controller
         ]);
     }
 
-    public function edit(SchoolClass $school_class): Response
-    {
-        $this->authorize('update', $school_class);
-
-        $divisions = Division::orderBy('order')->get(['id', 'name', 'code']);
-
-        return Inertia::render('school/modules/class-management/classes/Form', [
-            'schoolClass' => $school_class,
-            'divisions'   => $divisions,
-        ]);
-    }
-
     public function update(
         UpdateSchoolClassRequest $request,
         SchoolClass              $school_class,
@@ -104,21 +94,7 @@ class SchoolClassController extends Controller
 
         $action->handle($school_class, $request->validated());
 
-        return redirect()->route('school.class-management.school-classes.index')
+        return redirect()->back()
             ->with('success', 'Class updated successfully.');
-    }
-
-    public function destroy(SchoolClass $school_class): RedirectResponse
-    {
-        $this->authorize('delete', $school_class);
-
-        if ($school_class->arms()->count() > 0) {
-            return back()->with('error', 'Cannot delete a class that has arms assigned to it.');
-        }
-
-        $school_class->delete();
-
-        return redirect()->route('school.class-management.school-classes.index')
-            ->with('success', 'Class deleted successfully.');
     }
 }

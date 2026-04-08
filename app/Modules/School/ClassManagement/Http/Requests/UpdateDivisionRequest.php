@@ -27,6 +27,7 @@ class UpdateDivisionRequest extends FormRequest
                     ->ignore($divisionId),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
+            'head_title'  => ['nullable', 'string', 'max:100'],
             'order'       => [
                 'required',
                 'integer',

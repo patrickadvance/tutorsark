@@ -3,10 +3,15 @@
 namespace App\Modules\School\SessionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\ClassManagement\Models\ClassArm;
+use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\Division;
 use App\Modules\School\ClassManagement\Models\DivisionHead;
+use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\SessionManagement\Actions\CreateAcademicSession;
 use App\Modules\School\SessionManagement\Actions\UpdateAcademicSession;
+use App\Modules\School\SessionManagement\Enums\TermEnum;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Http\Requests\AcademicSessionRequest;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
@@ -47,16 +52,8 @@ class AcademicSessionController extends Controller
         });
 
         return Inertia::render('school/modules/session-management/sessions/Index', [
-            'sessions' => $sessions,
-            'filters'  => $request->only(['search', 'status', 'sort', 'direction']),
-        ]);
-    }
-
-    public function create(): Response
-    {
-        $this->authorize('create', AcademicSession::class);
-
-        return Inertia::render('school/modules/session-management/sessions/Form', [
+            'sessions'                   => $sessions,
+            'filters'                    => $request->only(['search', 'status', 'sort', 'direction']),
             'multiple_academic_sessions' => (bool) config('school.multiple_academic_sessions', false),
         ]);
     }
@@ -109,7 +106,7 @@ class AcademicSessionController extends Controller
 
         return Inertia::render('school/modules/session-management/sessions/Show', [
             'session' => array_merge(
-                $session->only(['id', 'uuid', 'name', 'code', 'description', 'status', 'max_terms', 'admission_opens_at', 'admission_closes_at']),
+                $session->toArray(),
                 [
                     'start_date'             => $session->start_date,
                     'end_date'               => $session->end_date,
@@ -117,18 +114,34 @@ class AcademicSessionController extends Controller
                     'academic_classes_count' => $session->academic_classes_count,
                 ]
             ),
-            'divisions' => $divisions,
-            'staff'     => $staff,
-            'heads'     => $heads,
-        ]);
-    }
-
-    public function edit(AcademicSession $session): Response
-    {
-        $this->authorize('update', $session);
-
-        return Inertia::render('school/modules/session-management/sessions/Form', [
-            'session'                    => $session,
+            'divisions'                  => $divisions,
+            'staff'                      => $staff,
+            'heads'                      => $heads,
+            'terms'                      => $session->terms()->orderBy('position')->get(),
+            'termNames'                  => TermEnum::names(),
+            'academicClasses'            => AcademicClass::with(['arm.schoolClass', 'classRoom', 'teacher'])
+                ->where('academic_session_id', $session->id)
+                ->orderBy('name')
+                ->get()
+                ->map(fn (AcademicClass $c) => [
+                    'uuid'      => $c->uuid,
+                    'name'      => $c->name,
+                    'status'    => $c->status,
+                    'classRoom' => $c->classRoom ? ['name' => $c->classRoom->name] : null,
+                    'teacher'   => $c->teacher   ? ['name' => $c->teacher->name]   : null,
+                ]),
+            'arms'                       => ClassArm::with('schoolClass')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ClassArm $arm) => [
+                    'id'    => $arm->id,
+                    'label' => $arm->schoolClass->name . ' — ' . $arm->name,
+                ]),
+            'rooms'                      => ClassRoom::orderBy('name')->get(['id', 'name']),
+            'gradingSystems'             => GradingSystem::where('is_active', true)->orderBy('name')->get(['uuid', 'name']),
+            'teachers'                   => $staff,
+            'usedArmIds'                 => AcademicClass::where('academic_session_id', $session->id)->pluck('class_arm_id'),
+            'usedRoomIds'                => AcademicClass::where('academic_session_id', $session->id)->whereNotNull('class_room_id')->pluck('class_room_id'),
             'multiple_academic_sessions' => (bool) config('school.multiple_academic_sessions', false),
         ]);
     }
@@ -142,7 +155,7 @@ class AcademicSessionController extends Controller
 
         $action->handle($session, $request->validated());
 
-        return redirect()->route('school.session-management.sessions.index')
+        return redirect()->back()
             ->with('success', 'Academic session updated successfully.');
     }
 

@@ -29,7 +29,7 @@ class UpdateClassRoomRequest extends FormRequest
             ],
             'description' => ['nullable', 'string', 'max:1000'],
             'location'    => ['nullable', 'string', 'max:255'],
-            'capacity'    => ['nullable', 'integer', 'min:0'],
+            'capacity'    => ['nullable', 'integer', 'min:0', 'max:' . config('school.max_students_per_class', 30)],
         ];
     }
 

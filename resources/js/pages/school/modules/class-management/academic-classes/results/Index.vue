@@ -202,7 +202,7 @@ import { index as resultsIndex, compute as resultsCompute, publish as resultsPub
 import { index as scoresIndex } from '@/routes/school/class-management/academic-classes/subjects/scores';
 import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -259,7 +259,7 @@ const props = defineProps<Props>();
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Sessions', href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }) },
+    { title: props.academicClass.session?.name ?? 'Session', href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }) },
     { title: props.academicClass.name, href: classShow.url({ academic_class: props.academicClass.uuid }) },
     { title: props.subject.name, href: scoresIndex.url({ academic_class: props.academicClass.uuid, subject: props.subject.uuid, term: props.activeTerm.uuid }) },
     { title: 'Results', href: '#' },

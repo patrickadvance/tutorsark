@@ -10,6 +10,21 @@
                 </div>
                 <p class="text-muted-foreground">{{ academicClass.session?.name ?? '—' }} &mdash; Academic Class</p>
             </div>
+            <div class="flex items-center gap-2">
+                <Button variant="outline" size="sm" @click="editDialogOpen = true">
+                    <Edit class="mr-2 h-4 w-4" />
+                    Edit
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="text-destructive hover:text-destructive"
+                    @click="deleteDialogOpen = true"
+                >
+                    <Trash2 class="mr-2 h-4 w-4" />
+                    Delete
+                </Button>
+            </div>
         </div>
 
         <!-- Class meta strip -->
@@ -174,6 +189,40 @@
         </div>
 
     </SchoolLayout>
+
+    <!-- Edit Dialog -->
+    <AcademicClassFormDialog
+        v-model:open="editDialogOpen"
+        :academic-class="academicClassForDialog"
+        :session-uuid="academicClass.session?.uuid ?? ''"
+        :arms="arms"
+        :rooms="rooms"
+        :grading-systems="gradingSystems"
+        :teachers="teachers"
+        :used-arm-ids="usedArmIds"
+        :used-room-ids="usedRoomIds"
+    />
+
+    <!-- Delete Dialog -->
+    <AlertDialog v-model:open="deleteDialogOpen">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Delete Academic Class?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This will permanently remove <span class="font-medium text-foreground">{{ academicClass.name }}</span> and all its data. This action cannot be undone.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                    class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    @click="confirmDelete"
+                >
+                    Delete
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
 </template>
 
 <script setup lang="ts">
@@ -181,15 +230,19 @@ import { index as subjectsIndex } from '@/routes/school/class-management/academi
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
 import { index as scoreTypesIndex } from '@/routes/school/class-management/academic-classes/score-types';
 import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
-import { index as classesIndex } from '@/routes/school/class-management/sessions/academic-classes';
+import { destroy } from '@/routes/school/class-management/academic-classes';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { index as attendanceRedirect } from '@/routes/school/attendance-management/academic-classes/attendance';
 import { index as feesIndex } from '@/routes/school/class-management/academic-classes/fees';
+import AcademicClassFormDialog from './partials/AcademicClassFormDialog.vue';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, GraduationCap, Users } from 'lucide-vue-next';
-import { computed, h } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import { Banknote, BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, Edit, GraduationCap, Trash2, Users } from 'lucide-vue-next';
+import { computed, h, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface AcademicClass {
@@ -197,12 +250,18 @@ interface AcademicClass {
     name: string;
     status: string;
     session: { uuid: string; name: string } | null;
-    arm: { label: string };
-    classRoom: { name: string } | null;
+    arm: { id: number; label: string };
+    classRoom: { id: number; name: string } | null;
     gradingSystem: { uuid: string; name: string } | null;
+    teacher: { id: number; name: string } | null;
     created_at: string;
     updated_at: string;
 }
+
+interface Arm { id: number; label: string }
+interface ClassRoom { id: number; name: string }
+interface GradingSystem { uuid: string; name: string }
+interface Teacher { id: number; name: string }
 
 interface Props {
     academicClass: AcademicClass;
@@ -210,16 +269,45 @@ interface Props {
     studentsCount: number;
     scoreTypesCount: number;
     feesCount: number;
+    arms: Arm[];
+    rooms: ClassRoom[];
+    gradingSystems: GradingSystem[];
+    teachers: Teacher[];
+    usedArmIds: number[];
+    usedRoomIds: number[];
 }
 
 const props = defineProps<Props>();
+
+const editDialogOpen   = ref(false);
+const deleteDialogOpen = ref(false);
+
+// Shape academicClass into the form the dialog expects
+const academicClassForDialog = computed(() => ({
+    uuid:          props.academicClass.uuid,
+    name:          props.academicClass.name,
+    arm:           props.academicClass.arm,
+    classRoom:     props.academicClass.classRoom,
+    gradingSystem: props.academicClass.gradingSystem,
+    teacher:       props.academicClass.teacher,
+}));
+
+const confirmDelete = () => {
+    router.delete(destroy.url({ academic_class: props.academicClass.uuid }), {
+        onSuccess: () => {
+            if (props.academicClass.session?.uuid) {
+                router.visit(sessionShow.url({ session: props.academicClass.session.uuid }));
+            }
+        },
+    });
+};
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Academic Sessions', href: '/session-management/sessions' },
     {
         title: props.academicClass.session?.name ?? 'Session',
-        href: classesIndex.url({ session: props.academicClass.session?.uuid ?? '' }),
+            href: sessionShow.url({ session: props.academicClass.session?.uuid ?? '' }),
     },
     { title: props.academicClass.name, href: '#' },
 ]);

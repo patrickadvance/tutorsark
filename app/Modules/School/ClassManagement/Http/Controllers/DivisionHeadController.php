@@ -40,18 +40,4 @@ class DivisionHeadController extends Controller
 
         return back()->with('success', 'Division head assigned successfully.');
     }
-
-    /**
-     * Remove a division head assignment.
-     */
-    public function destroy(Division $division, DivisionHead $division_head): RedirectResponse
-    {
-        $this->authorize('update', $division);
-
-        abort_if($division_head->division_id !== $division->id, 403);
-
-        $division_head->delete();
-
-        return back()->with('success', 'Division head removed.');
-    }
 }
