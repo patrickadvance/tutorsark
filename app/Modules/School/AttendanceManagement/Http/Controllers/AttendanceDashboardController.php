@@ -33,7 +33,7 @@ class AttendanceDashboardController extends Controller
         }
         $validStatuses = ['present', 'absent', 'late', 'excused'];
         if (! in_array($statusFilter, $validStatuses, true)) {
-            $statusFilter = 'absent';
+            $statusFilter = 'present';
         }
 
         // ── Class-side params ─────────────────────────────────────────────────

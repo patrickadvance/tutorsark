@@ -1,7 +1,7 @@
 <?php
 
 use App\Features\AttendanceManagement;
-use App\Http\Controllers\CalendarEventController;
+use App\Modules\School\AttendanceManagement\Http\Controllers\CalendarEventController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceDashboardController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\StaffAttendanceController;
@@ -48,12 +48,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Attendance
             'scanner/checkin',
             [AttendanceController::class, 'checkin']
         )->name('scanner.checkin');
-
-        // ── Staff QR check-in ─────────────────────────────────────────────────
-        Route::post(
-            'staff/{staff}/qr-checkin',
-            [StaffAttendanceController::class, 'checkin']
-        )->name('staff.attendance.checkin');
 
         // ── Staff attendance (department-scoped) ─────────────────────────────
         Route::get(

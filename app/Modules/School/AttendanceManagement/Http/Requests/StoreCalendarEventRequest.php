@@ -1,17 +1,18 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Modules\School\AttendanceManagement\Http\Requests;
 
-use App\Enums\CalendarAppliesTo;
-use App\Enums\CalendarEventType;
+use App\Modules\School\AttendanceManagement\Enums\CalendarAppliesTo;
+use App\Modules\School\AttendanceManagement\Enums\CalendarEventType;
+use App\Modules\School\AttendanceManagement\Models\CalendarEvent;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateCalendarEventRequest extends FormRequest
+class StoreCalendarEventRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('calendar_event'));
+        return $this->user()->can('create', CalendarEvent::class);
     }
 
     public function rules(): array

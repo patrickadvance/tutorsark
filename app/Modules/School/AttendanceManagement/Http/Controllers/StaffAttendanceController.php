@@ -2,26 +2,21 @@
 
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Http\Requests\StoreStaffAttendanceRequest;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
-use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class StaffAttendanceController extends Controller
+class StaffAttendanceController extends BaseAttendanceController
 {
-    use AuthorizesRequests;
 
     /**
      * Attendance sheet for all active staff in a department, with a date picker.
@@ -30,11 +25,7 @@ class StaffAttendanceController extends Controller
     {
         $this->authorize('viewAny', Attendance::class);
 
-        $date = $request->input('date', now()->toDateString());
-
-        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            $date = now()->toDateString();
-        }
+        $date = $this->resolveDate($request);
 
         // Active staff profiles belonging to this department
         $staff = StaffProfile::whereHas(
@@ -57,15 +48,7 @@ class StaffAttendanceController extends Controller
             ->whereDate('date', $date)
             ->get();
 
-        $recordMap = [];
-        foreach ($rows as $r) {
-            $recordMap[$r->attendable_id] = [
-                'status'    => $r->status->value,
-                'remarks'   => $r->remarks,
-                'check_in'  => $r->check_in?->format('H:i'),
-                'check_out' => $r->check_out?->format('H:i'),
-            ];
-        }
+        $recordMap = $this->buildRecordMap($rows);
 
         $takenDates = Attendance::where('contextable_type', Department::class)
             ->where('contextable_id', $department->id)
@@ -73,6 +56,9 @@ class StaffAttendanceController extends Controller
             ->pluck('date')
             ->map(fn ($d) => $d->toDateString())
             ->toArray();
+
+        $dayStatus = $this->calendarDay->getDayStatus($date, 'staff');
+        $lateAfter = $this->calendarDay->lateAfterTime('staff');
 
         return Inertia::render('school/modules/attendance-management/departments/Attendance', [
             'department'   => [
@@ -85,6 +71,8 @@ class StaffAttendanceController extends Controller
             'takenDates'   => $takenDates,
             'selectedDate' => $date,
             'statuses'     => AttendanceStatus::options(),
+            'dayStatus'    => $dayStatus,
+            'lateAfter'    => $lateAfter,
         ]);
     }
 
@@ -95,92 +83,19 @@ class StaffAttendanceController extends Controller
     {
         $data = $request->validated();
 
-        // Pre-load all existing records in one query to avoid N+1
-        $staffIds    = array_column($data['records'], 'attendable_id');
-        $existingMap = Attendance::where([
-            'school_id'        => tenant('id'),
-            'attendable_type'  => StaffProfile::class,
-            'contextable_type' => Department::class,
-            'contextable_id'   => $department->id,
-            'date'             => $data['date'],
-        ])
-        ->whereIn('attendable_id', $staffIds)
-        ->get()
-        ->keyBy('attendable_id');
-
-        DB::transaction(function () use ($data, $department, $existingMap) {
-            foreach ($data['records'] as $record) {
-                $existing = $existingMap->get($record['attendable_id']);
-
-                Attendance::updateOrCreate(
-                    [
-                        'school_id'        => tenant('id'),
-                        'attendable_type'  => StaffProfile::class,
-                        'attendable_id'    => $record['attendable_id'],
-                        'contextable_type' => Department::class,
-                        'contextable_id'   => $department->id,
-                        'date'             => $data['date'],
-                    ],
-                    [
-                        'status'      => $record['status'],
-                        'remarks'     => $record['remarks'] ?? null,
-                        'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
-                        'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
-                        'check_in_by' => $existing?->check_in
-                            ? $existing->check_in_by
-                            : (($record['check_in']  ?? null) ? Auth::id() : null),
-                        'check_out_by' => $existing?->check_out
-                            ? $existing->check_out_by
-                            : (($record['check_out'] ?? null) ? Auth::id() : null),
-                    ],
-                );
-            }
-        });
-
-        return back()->with('success', 'Attendance saved successfully.');
-    }
-
-    /**
-     * QR check-in: mark a staff member present for today via a scanned QR code.
-     */
-    public function checkin(Request $request, StaffProfile $staff): \Illuminate\Http\JsonResponse
-    {
-        $this->authorize('create', Attendance::class);
-
-        if ($staff->status !== StaffProfileStatus::ACTIVE) {
-            return response()->json(['message' => 'Staff member is not currently active.'], 422);
+        if ($redirect = $this->blockNonSchoolDay($data['date'], 'staff')) {
+            return $redirect;
         }
 
-        $date = now()->toDateString();
-
-        $staff->loadMissing(['user', 'primaryDepartment']);
-
-        $contextId = $staff->primary_department_id;
-
-        $attendance = Attendance::updateOrCreate(
-            [
-                'school_id'        => tenant('id'),
-                'attendable_type'  => StaffProfile::class,
-                'attendable_id'    => $staff->id,
-                'contextable_type' => $contextId ? Department::class : null,
-                'contextable_id'   => $contextId,
-                'date'             => $date,
-            ],
-            [
-                'status'      => AttendanceStatus::PRESENT,
-                'check_in_by' => Auth::id(),
-                'check_in'    => now()->format('H:i'),
-            ],
+        $this->upsertAttendanceRecords(
+            $data['records'],
+            StaffProfile::class,
+            Department::class,
+            $department->id,
+            $data['date'],
         );
 
-        return response()->json([
-            'message'         => 'Checked in successfully.',
-            'staff'           => $staff->user?->name,
-            'department_name' => $staff->primaryDepartment?->name,
-            'date'            => $date,
-            'check_in'        => $attendance->check_in?->format('H:i'),
-            'already_had'     => ! $attendance->wasRecentlyCreated,
-        ]);
+        return back()->with('success', 'Attendance saved successfully.');
     }
 
     /**
@@ -235,29 +150,10 @@ class StaffAttendanceController extends Controller
             ->groupBy('attendable_id');
 
         $summary = $staffProfiles->map(function (StaffProfile $s) use ($counts, $totalSessions) {
-            $staffCounts = $counts->get($s->id, collect());
-            $byStatus    = $staffCounts->keyBy('status');
-
-            $present = (int) ($byStatus->get('present')?->total ?? 0);
-            $absent  = (int) ($byStatus->get('absent')?->total  ?? 0);
-            $late    = (int) ($byStatus->get('late')?->total    ?? 0);
-            $excused = (int) ($byStatus->get('excused')?->total ?? 0);
-            $taken   = $present + $absent + $late + $excused;
-
-            return [
-                'id'             => $s->id,
-                'uuid'           => $s->uuid,
-                'name'           => $s->user?->name ?? '—',
-                'present'        => $present,
-                'absent'         => $absent,
-                'late'           => $late,
-                'excused'        => $excused,
-                'total_taken'    => $taken,
-                'total_sessions' => $totalSessions,
-                'percentage'     => $totalSessions > 0
-                    ? round(($present + $late) / $totalSessions * 100, 1)
-                    : null,
-            ];
+            return array_merge(
+                ['id' => $s->id, 'uuid' => $s->uuid, 'name' => $s->user?->name ?? '—'],
+                $this->computeAttendeeMetrics($counts->get($s->id, collect()), $totalSessions),
+            );
         });
 
         return Inertia::render('school/modules/attendance-management/departments/AttendanceSummary', [

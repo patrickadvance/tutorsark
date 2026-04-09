@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\School\AttendanceManagement\Models;
 
 use App\Concerns\HasUuids;
-use App\Enums\CalendarAppliesTo;
-use App\Enums\CalendarEventType;
-use App\Policies\CalendarEventPolicy;
+use App\Modules\School\AttendanceManagement\Enums\CalendarAppliesTo;
+use App\Modules\School\AttendanceManagement\Enums\CalendarEventType;
+use App\Modules\School\AttendanceManagement\Policies\CalendarEventPolicy;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +50,8 @@ class CalendarEvent extends Model
             $q->where('is_recurring', false)
               ->where('date', '<=', $d->toDateString())
               ->where(function ($inner) use ($d) {
-                  $inner->whereNull('end_date')
+                  // No end_date → single-day event, must match exactly on start date
+                  $inner->where(fn ($q) => $q->whereNull('end_date')->where('date', $d->toDateString()))
                         ->orWhere('end_date', '>=', $d->toDateString());
               });
         })->orWhere(function ($q) use ($d) {

@@ -2,7 +2,6 @@
 
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Http\Requests\StoreAttendanceRequest;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
@@ -16,7 +15,6 @@ use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,9 +22,8 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AttendanceController extends Controller
+class AttendanceController extends BaseAttendanceController
 {
-    use AuthorizesRequests;
 
     /**
      * Attendance sheet for a class, with a date picker.
@@ -38,12 +35,7 @@ class AttendanceController extends Controller
 
         $academicClass->load(['session', 'arm.schoolClass']);
 
-        // Resolve the target date (default: today)
-        $date = $request->input('date', now()->toDateString());
-
-        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            $date = now()->toDateString();
-        }
+        $date = $this->resolveDate($request);
 
         // All enrolled students in this class
         $students = AcademicStudent::where('academic_class_id', $academicClass->id)
@@ -63,17 +55,8 @@ class AttendanceController extends Controller
             ->whereDate('date', $date)
             ->get();
 
-        // Build a map of attendable_id → { status, remarks, check_in, check_out }
-        $recordMap = [];
-        foreach ($rows as $r) {
-            $recordMap[$r->attendable_id] = [
-                'status'    => $r->status->value,
-                'remarks'   => $r->remarks,
-                'check_in'  => $r->check_in?->format('H:i'),
-                'check_out' => $r->check_out?->format('H:i'),
-            ];
-        }
-        $isSaved = $rows->isNotEmpty();
+        $recordMap = $this->buildRecordMap($rows);
+        $isSaved   = $rows->isNotEmpty();
 
         // All dates for which attendance already exists for this class
         $takenDates = Attendance::where('contextable_type', AcademicClass::class)
@@ -82,6 +65,9 @@ class AttendanceController extends Controller
             ->pluck('date')
             ->map(fn ($d) => $d->toDateString())
             ->toArray();
+
+        $dayStatus = $this->calendarDay->getDayStatus($date, 'students');
+        $lateAfter = $this->calendarDay->lateAfterTime('students');
 
         return Inertia::render('school/modules/attendance-management/academic-classes/Attendance', [
             'academicClass' => [
@@ -98,6 +84,8 @@ class AttendanceController extends Controller
             'takenDates'   => $takenDates,
             'selectedDate' => $date,
             'statuses'     => AttendanceStatus::options(),
+            'dayStatus'    => $dayStatus,
+            'lateAfter'    => $lateAfter,
         ]);
     }
 
@@ -108,47 +96,17 @@ class AttendanceController extends Controller
     {
         $data = $request->validated();
 
-        // Pre-load all existing records in one query to avoid N+1
-        $studentIds  = array_column($data['records'], 'attendable_id');
-        $existingMap = Attendance::where([
-            'school_id'        => tenant('id'),
-            'attendable_type'  => AcademicStudent::class,
-            'contextable_type' => AcademicClass::class,
-            'contextable_id'   => $academicClass->id,
-            'date'             => $data['date'],
-        ])
-        ->whereIn('attendable_id', $studentIds)
-        ->get()
-        ->keyBy('attendable_id');
+        if ($redirect = $this->blockNonSchoolDay($data['date'], 'students')) {
+            return $redirect;
+        }
 
-        DB::transaction(function () use ($data, $academicClass, $existingMap) {
-            foreach ($data['records'] as $record) {
-                $existing = $existingMap->get($record['attendable_id']);
-
-                Attendance::updateOrCreate(
-                    [
-                        'school_id'        => tenant('id'),
-                        'attendable_type'  => AcademicStudent::class,
-                        'attendable_id'    => $record['attendable_id'],
-                        'contextable_type' => AcademicClass::class,
-                        'contextable_id'   => $academicClass->id,
-                        'date'             => $data['date'],
-                    ],
-                    [
-                        'status'      => $record['status'],
-                        'remarks'     => $record['remarks'] ?? null,
-                        'check_in'    => $existing?->check_in    ?? ($record['check_in']  ?? null),
-                        'check_out'   => $existing?->check_out   ?? ($record['check_out'] ?? null),
-                        'check_in_by' => $existing?->check_in
-                            ? $existing->check_in_by
-                            : (($record['check_in']  ?? null) ? Auth::id() : null),
-                        'check_out_by' => $existing?->check_out
-                            ? $existing->check_out_by
-                            : (($record['check_out'] ?? null) ? Auth::id() : null),
-                    ],
-                );
-            }
-        });
+        $this->upsertAttendanceRecords(
+            $data['records'],
+            AcademicStudent::class,
+            AcademicClass::class,
+            $academicClass->id,
+            $data['date'],
+        );
 
         return back()->with('success', 'Attendance saved successfully.');
     }
@@ -207,6 +165,23 @@ class AttendanceController extends Controller
         $identifiable = $idCard->identifiable;
         $isStaff      = $idCard->identifiable_type === StaffProfile::class;
         $date         = now()->toDateString();
+        $attendeeType = $isStaff ? 'staff' : 'students';
+
+        // Block check-in on holidays and non-school days
+        $dayStatus = $this->calendarDay->getDayStatus($date, $attendeeType);
+        if ($dayStatus['status'] === 'holiday') {
+            $name = $dayStatus['event_title'] ? " ({$dayStatus['event_title']})" : '';
+            return response()->json(['message' => "Today is a holiday{$name}. No attendance to record."], 422);
+        }
+        if ($dayStatus['status'] === 'weekend') {
+            return response()->json(['message' => 'Today is not a school day. No attendance to record.'], 422);
+        }
+
+        // Determine PRESENT vs LATE based on current check-in time
+        $checkInTime = now()->format('H:i');
+        $status = $this->calendarDay->isLate($checkInTime, $attendeeType)
+            ? AttendanceStatus::LATE
+            : AttendanceStatus::PRESENT;
 
         if ($isStaff) {
             $identifiable->loadMissing(['user', 'primaryDepartment']);
@@ -226,18 +201,19 @@ class AttendanceController extends Controller
                     'date'             => $date,
                 ],
                 [
-                    'status'      => AttendanceStatus::PRESENT,
+                    'status'      => $status,
                     'check_in_by' => Auth::id(),
-                    'check_in'    => now()->format('H:i'),
+                    'check_in'    => $checkInTime,
                 ],
             );
 
             return response()->json([
                 'message'     => 'Checked in successfully.',
-                'student'     => $identifiable->user?->name,
+                'name'        => $identifiable->user?->name,
                 'class_name'  => $identifiable->primaryDepartment?->name ?? '—',
                 'date'        => $date,
                 'check_in'    => $attendance->check_in?->format('H:i'),
+                'status'      => $status->value,
                 'already_had' => ! $attendance->wasRecentlyCreated,
                 'type'        => 'staff',
             ]);
@@ -271,18 +247,19 @@ class AttendanceController extends Controller
                 'date'             => $date,
             ],
             [
-                'status'      => AttendanceStatus::PRESENT,
+                'status'      => $status,
                 'check_in_by' => Auth::id(),
-                'check_in'    => now()->format('H:i'),
+                'check_in'    => $checkInTime,
             ],
         );
 
         return response()->json([
             'message'     => 'Checked in successfully.',
-            'student'     => $identifiable->user?->name,
+            'name'        => $identifiable->user?->name,
             'class_name'  => $identifiable->academicClass?->name,
             'date'        => $date,
             'check_in'    => $attendance->check_in?->format('H:i'),
+            'status'      => $status->value,
             'already_had' => ! $attendance->wasRecentlyCreated,
             'type'        => 'student',
         ]);
@@ -340,29 +317,10 @@ class AttendanceController extends Controller
             ->groupBy('attendable_id');
 
         $summary = $students->map(function (AcademicStudent $s) use ($counts, $totalSessions) {
-            $studentCounts = $counts->get($s->id, collect());
-            $byStatus = $studentCounts->keyBy('status');
-
-            $present  = (int) ($byStatus->get('present')?->total  ?? 0);
-            $absent   = (int) ($byStatus->get('absent')?->total   ?? 0);
-            $late     = (int) ($byStatus->get('late')?->total     ?? 0);
-            $excused  = (int) ($byStatus->get('excused')?->total  ?? 0);
-            $taken    = $present + $absent + $late + $excused;
-
-            return [
-                'id'             => $s->id,
-                'uuid'           => $s->uuid,
-                'name'           => $s->user?->name ?? '—',
-                'present'        => $present,
-                'absent'         => $absent,
-                'late'           => $late,
-                'excused'        => $excused,
-                'total_taken'    => $taken,
-                'total_sessions' => $totalSessions,
-                'percentage'     => $totalSessions > 0
-                    ? round(($present + $late) / $totalSessions * 100, 1)
-                    : null,
-            ];
+            return array_merge(
+                ['id' => $s->id, 'uuid' => $s->uuid, 'name' => $s->user?->name ?? '—'],
+                $this->computeAttendeeMetrics($counts->get($s->id, collect()), $totalSessions),
+            );
         });
 
         return Inertia::render('school/modules/attendance-management/academic-classes/AttendanceSummary', [

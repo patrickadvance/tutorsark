@@ -13,6 +13,8 @@
         :taken-dates="takenDates"
         :selected-date="selectedDate"
         :statuses="statuses"
+        :day-status="dayStatus"
+        :late-after="lateAfter"
         :store-url="storeUrl"
         :index-url="indexUrl"
         :summary-url="summaryUrl"
@@ -35,6 +37,13 @@ interface AcademicClass {
 }
 interface Member { id: number; uuid: string; name: string }
 interface Status { value: string; label: string }
+interface DayStatus {
+    status:          'open' | 'weekend' | 'holiday' | 'half_day';
+    event_title:     string | null;
+    event_type:      string | null;
+    half_day_period: string | null;
+    applies_to:      string | null;
+}
 
 interface Props {
     academicClass:  AcademicClass;
@@ -44,6 +53,8 @@ interface Props {
     takenDates:     string[];
     selectedDate:   string;
     statuses:       Status[];
+    dayStatus:      DayStatus;
+    lateAfter:      string | null;
 }
 
 const props = defineProps<Props>();

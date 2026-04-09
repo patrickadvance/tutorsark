@@ -110,7 +110,7 @@
                         Last Check-in
                     </div>
                 </CardHeader>
-                <CardContent class="flex min-h-[240px] items-center justify-center p-6">
+                <CardContent class="flex min-h-60 items-center justify-center p-6">
                     <Transition name="result" mode="out-in">
                         <!-- Idle -->
                         <div v-if="!lastResult" key="idle" class="flex flex-col items-center gap-3 text-center text-muted-foreground">
@@ -135,10 +135,10 @@
                                 class="flex h-20 w-20 items-center justify-center rounded-full text-3xl font-extrabold uppercase text-white"
                                 style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);"
                             >
-                                {{ lastResult.student.charAt(0) }}
+                                {{ lastResult.name.charAt(0) }}
                             </div>
                             <div>
-                                <p class="text-xl font-bold leading-tight">{{ lastResult.student }}</p>
+                                <p class="text-xl font-bold leading-tight">{{ lastResult.name }}</p>
                                 <p class="mt-1 text-sm font-medium text-muted-foreground">{{ lastResult.class_name }}</p>
                                 <p class="mt-0.5 text-xs text-muted-foreground">{{ lastResult.check_in }}</p>
                             </div>
@@ -182,7 +182,7 @@
                     >
                         <!-- Avatar / error icon -->
                         <div v-if="entry.ok" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold uppercase text-primary">
-                            {{ entry.student?.charAt(0) ?? '?' }}
+                            {{ entry.name?.charAt(0) ?? '?' }}
                         </div>
                         <div v-else class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
                             <XCircle class="h-4 w-4 text-red-500" />
@@ -191,7 +191,7 @@
                         <!-- Info -->
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium" :class="entry.ok ? '' : 'text-red-600 dark:text-red-400'">
-                                {{ entry.ok ? entry.student : entry.message }}{{ entry.type === 'staff' ? ' (Staff)' : '' }}
+                                {{ entry.ok ? entry.name : entry.message }}{{ entry.type === 'staff' ? ' (Staff)' : '' }}
                             </p>
                             <p v-if="entry.ok" class="mt-0.5 truncate text-xs text-muted-foreground">
                                 {{ entry.class_name }} &middot; {{ entry.check_in }}
@@ -246,7 +246,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface LogEntry {
     ok:          boolean;
-    student:     string;
+    name:        string;
     class_name:  string;
     check_in:    string;
     already_had: boolean;
@@ -282,7 +282,7 @@ const onScan = async (data: string) => {
 
         const entry: LogEntry = {
             ok:          true,
-            student:     res.data.student ?? '—',
+            name:        res.data.name ?? '—',
             class_name:  res.data.class_name ?? '—',
             check_in:    res.data.check_in ?? '',
             already_had: !!res.data.already_had,
@@ -296,7 +296,7 @@ const onScan = async (data: string) => {
     } catch (e: any) {
         const entry: LogEntry = {
             ok:          false,
-            student:     '',
+            name:        '',
             class_name:  '',
             check_in:    '',
             already_had: false,
@@ -342,7 +342,7 @@ const onRfidScan = async () => {
 
         const entry: LogEntry = {
             ok:          true,
-            student:     res.data.student ?? '—',
+            name:        res.data.name ?? '—',
             class_name:  res.data.class_name ?? '—',
             check_in:    res.data.check_in ?? '',
             already_had: !!res.data.already_had,
@@ -356,7 +356,7 @@ const onRfidScan = async () => {
     } catch (e: any) {
         const entry: LogEntry = {
             ok:          false,
-            student:     '',
+            name:        '',
             class_name:  '',
             check_in:    '',
             already_had: false,

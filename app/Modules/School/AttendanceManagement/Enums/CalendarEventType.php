@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace App\Modules\School\AttendanceManagement\Enums;
 
 enum CalendarEventType: string
 {

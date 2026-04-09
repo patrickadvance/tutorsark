@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\School\AttendanceManagement\Policies;
 
-use App\Models\CalendarEvent;
+use App\Modules\School\AttendanceManagement\Models\CalendarEvent;
 use App\Models\User;
 
 class CalendarEventPolicy

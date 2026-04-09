@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
-use App\Enums\CalendarAppliesTo;
-use App\Enums\CalendarEventType;
-use App\Http\Requests\StoreCalendarEventRequest;
-use App\Http\Requests\UpdateCalendarEventRequest;
-use App\Models\CalendarEvent;
+use App\Http\Controllers\Controller;
+use App\Modules\School\AttendanceManagement\Enums\CalendarAppliesTo;
+use App\Modules\School\AttendanceManagement\Enums\CalendarEventType;
+use App\Modules\School\AttendanceManagement\Http\Requests\StoreCalendarEventRequest;
+use App\Modules\School\AttendanceManagement\Http\Requests\UpdateCalendarEventRequest;
+use App\Modules\School\AttendanceManagement\Models\CalendarEvent;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

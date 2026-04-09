@@ -16,7 +16,26 @@ return [
     'multiple_academic_sessions' => env('SCHOOL_MULTIPLE_ACADEMIC_SESSIONS', false), // Allow multiple academic sessions per year
     'enable_notifications' => env('SCHOOL_ENABLE_NOTIFICATIONS', true), // Enable or disable notifications
     'notification_channels' => [ 'email', 'sms', 'push'], // Available notification channels
-    
+
+    /*
+    |--------------------------------------------------------------------------
+    | Attendance Settings
+    |--------------------------------------------------------------------------
+    |
+    | working_days: ISO weekday numbers that are school days (Mon=1 … Sun=7).
+    | student_start_time / staff_start_time: HH:MM resumption time per group.
+    | student_late_threshold_mins / staff_late_threshold_mins: grace period in
+    |   minutes; check-ins after start_time + threshold are flagged as LATE.
+    |
+    */
+    'attendance' => [
+        'working_days'                => [1, 2, 3, 4, 5],
+        'student_start_time'          => '08:00',
+        'student_late_threshold_mins' => 15,
+        'staff_start_time'            => '08:00',
+        'staff_late_threshold_mins'   => 15,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Default Score Types

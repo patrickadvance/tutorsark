@@ -24,6 +24,12 @@ class SchoolConfigurationSchema
         'school.social_media_links.instagram',
         'school.social_media_links.linkedin',
         'school.social_media_links.youtube',
+        // Attendance
+        'school.attendance.working_days',
+        'school.attendance.student_start_time',
+        'school.attendance.student_late_threshold_mins',
+        'school.attendance.staff_start_time',
+        'school.attendance.staff_late_threshold_mins',
     ];
 
     // ── Section definitions ───────────────────────────────────────────────────
@@ -35,6 +41,7 @@ class SchoolConfigurationSchema
             static::generalSection(),
             static::notificationsSection(),
             static::socialMediaSection(),
+            static::attendanceSection(),
         ];
     }
 
@@ -74,6 +81,12 @@ class SchoolConfigurationSchema
             'school.social_media_links.instagram' => config('school.social_media_links.instagram'),
             'school.social_media_links.linkedin'  => config('school.social_media_links.linkedin'),
             'school.social_media_links.youtube'   => config('school.social_media_links.youtube'),
+            // Attendance
+            'school.attendance.working_days'                => config('school.attendance.working_days'),
+            'school.attendance.student_start_time'          => config('school.attendance.student_start_time'),
+            'school.attendance.student_late_threshold_mins' => config('school.attendance.student_late_threshold_mins'),
+            'school.attendance.staff_start_time'            => config('school.attendance.staff_start_time'),
+            'school.attendance.staff_late_threshold_mins'   => config('school.attendance.staff_late_threshold_mins'),
         ];
     }
 
@@ -190,6 +203,66 @@ class SchoolConfigurationSchema
                     ->default(config('school.social_media_links.youtube'))
                     ->placeholder('https://youtube.com/@yourschool')
                     ->rules(['nullable', 'url', 'max:300'])
+                    ->order(5),
+            ]);
+    }
+
+    private static function attendanceSection(): ConfigurationSection
+    {
+        return ConfigurationSection::make('attendance', 'Attendance')
+            ->description('Configure working days, school hours, and late detection.')
+            ->icon('CalendarCheck')
+            ->fields([
+                ConfigurationField::make('school.attendance.working_days')
+                    ->label('Working Days')
+                    ->description('Days of the week when school is in session.')
+                    ->type(InputTypeEnum::CHECKBOX)
+                    ->default(config('school.attendance.working_days'))
+                    ->rules(['array'])
+                    ->itemRules(['integer', 'min:1', 'max:7'])
+                    ->order(1)
+                    ->options([
+                        '1' => 'Monday',
+                        '2' => 'Tuesday',
+                        '3' => 'Wednesday',
+                        '4' => 'Thursday',
+                        '5' => 'Friday',
+                        '6' => 'Saturday',
+                        '7' => 'Sunday',
+                    ]),
+
+                ConfigurationField::make('school.attendance.student_start_time')
+                    ->label('Student Resumption Time')
+                    ->description('The time students are expected to arrive (HH:MM).')
+                    ->type(InputTypeEnum::TIME)
+                    ->default(config('school.attendance.student_start_time'))
+                    ->rules(['nullable', 'date_format:H:i'])
+                    ->order(2),
+
+                ConfigurationField::make('school.attendance.student_late_threshold_mins')
+                    ->label('Student Late Threshold (minutes)')
+                    ->description('Grace period after student resumption time before check-in is flagged as Late.')
+                    ->type(InputTypeEnum::NUMBER)
+                    ->default(config('school.attendance.student_late_threshold_mins'))
+                    ->placeholder('e.g. 15')
+                    ->rules(['nullable', 'integer', 'min:0', 'max:120'])
+                    ->order(3),
+
+                ConfigurationField::make('school.attendance.staff_start_time')
+                    ->label('Staff Resumption Time')
+                    ->description('The time staff are expected to arrive (HH:MM).')
+                    ->type(InputTypeEnum::TIME)
+                    ->default(config('school.attendance.staff_start_time'))
+                    ->rules(['nullable', 'date_format:H:i'])
+                    ->order(4),
+
+                ConfigurationField::make('school.attendance.staff_late_threshold_mins')
+                    ->label('Staff Late Threshold (minutes)')
+                    ->description('Grace period after staff resumption time before check-in is flagged as Late.')
+                    ->type(InputTypeEnum::NUMBER)
+                    ->default(config('school.attendance.staff_late_threshold_mins'))
+                    ->placeholder('e.g. 15')
+                    ->rules(['nullable', 'integer', 'min:0', 'max:120'])
                     ->order(5),
             ]);
     }
