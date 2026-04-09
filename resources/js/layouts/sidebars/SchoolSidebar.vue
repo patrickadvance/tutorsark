@@ -205,6 +205,11 @@ const navGroups: NavGroup[] = [
                 href: '/attendance-management/scanner',
                 icon: CreditCard,
             },
+            {
+                title: 'Calendar Events',
+                href: '/attendance-management/calendar-events',
+                icon: CalendarDays,
+            },
         ]
     },
     {

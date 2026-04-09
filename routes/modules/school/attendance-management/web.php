@@ -1,6 +1,7 @@
 <?php
 
 use App\Features\AttendanceManagement;
+use App\Http\Controllers\CalendarEventController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceDashboardController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\StaffAttendanceController;
@@ -69,4 +70,9 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Attendance
             'departments/{department}/attendance/summary',
             [StaffAttendanceController::class, 'summary']
         )->name('departments.attendance.summary');
+
+        // ── School Calendar ───────────────────────────────────────────────────
+        Route::resource('calendar-events', CalendarEventController::class, [
+            'only' => ['index', 'store', 'update', 'destroy'],
+        ]);
     });
