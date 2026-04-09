@@ -52,6 +52,7 @@ class AdmissionResponseController extends Controller
 
     public function accept(Request $request, string $token, AcceptAdmission $action): RedirectResponse
     {
+        /** @var Admission $admission */
         $admission = Admission::where('acceptance_token', $token)->firstOrFail();
 
         $currentStatus = $admission->status instanceof AdmissionStatus
@@ -59,7 +60,7 @@ class AdmissionResponseController extends Controller
             : AdmissionStatus::tryFrom($admission->status);
 
         if ($currentStatus !== AdmissionStatus::OFFERED) {
-        return redirect()->route('school.admission-management.admissions.respond', $token)
+            return redirect()->route('school.admission-management.admissions.respond', $token)
                 ->with('error', 'This admission offer is no longer available.');
         }
 
@@ -87,6 +88,7 @@ class AdmissionResponseController extends Controller
 
     public function reject(Request $request, string $token): RedirectResponse
     {
+        /** @var Admission $admission */
         $admission = Admission::where('acceptance_token', $token)->firstOrFail();
 
         $currentStatus = $admission->status instanceof AdmissionStatus
@@ -94,8 +96,8 @@ class AdmissionResponseController extends Controller
             : AdmissionStatus::tryFrom($admission->status);
 
         if ($currentStatus !== AdmissionStatus::OFFERED) {
-        return redirect()->route('school.admission-management.admissions.respond', $token)
-            ->with('error', 'This admission offer is no longer available.');
+            return redirect()->route('school.admission-management.admissions.respond', $token)
+                ->with('error', 'This admission offer is no longer available.');
         }
 
         $request->validate([

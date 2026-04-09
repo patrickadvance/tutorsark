@@ -34,7 +34,7 @@ class AcademicStudent extends Model
             'is_active'   => 'boolean',
             'status'      => EnrollmentStatus::class,
             'status_at'   => 'datetime',
-            'enrolled_at' => 'date',
+            'enrolled_at' => 'datetime:Y-m-d',
         ];
     }
 

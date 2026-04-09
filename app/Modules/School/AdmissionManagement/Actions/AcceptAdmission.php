@@ -4,6 +4,7 @@ namespace App\Modules\School\AdmissionManagement\Actions;
 
 use App\Models\User;
 use App\Modules\School\AdmissionManagement\Enums\AdmissionStatus;
+use App\Modules\School\AdmissionManagement\Enums\ApplicationStatus;
 use App\Modules\School\AdmissionManagement\Models\Admission;
 use App\Modules\School\StudentManagement\Actions\CreateGuardian;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
@@ -115,8 +116,9 @@ class AcceptAdmission
                 'student_profile_id' => $studentProfile->id,
             ]);
 
-            // Link student profile to the application
+            // Link student profile to the application and mark it as enrolled
             $application->update(['student_profile_id' => $studentProfile->id]);
+            $application->changeStatus(ApplicationStatus::ENROLLED, null, 'Student accepted the admission offer.');
 
             return $user;
         });

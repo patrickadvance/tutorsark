@@ -84,16 +84,11 @@
                                 {{ session.end_date ?? '—' }}
                             </TableCell>
                             <TableCell>
-                                <Badge v-if="session.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                    <CheckCircle class="mr-1 h-3 w-3" />Active
+                                <Badge :variant="sessionStatusVariant(session.status)">
+                                    {{ sessionStatusLabel(session.status) }}
                                 </Badge>
-                                <Badge v-else-if="session.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
-                                    <Clock class="mr-1 h-3 w-3" />Upcoming
-                                </Badge>
-                                <Badge v-else-if="session.status === 'completed'" variant="secondary">Completed</Badge>
-                                <Badge v-else variant="outline">Draft</Badge>
                             </TableCell>
-                            <TableCell class="text-sm text-muted-foreground">{{ session.created_at }}</TableCell>
+                            <TableCell class="text-sm text-muted-foreground">{{ new Date(session.created_at).toLocaleDateString() }}</TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end space-x-1">
                                     <Link :href="show.url({ session: session.uuid })">
@@ -144,7 +139,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import SessionFormDialog from './partials/SessionFormDialog.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, CheckCircle, Clock, Eye, Plus } from 'lucide-vue-next';
+import { ArrowUpDown, Eye, Plus } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -190,6 +185,17 @@ const dialogOpen = ref(false);
 const openCreate = () => {
     dialogOpen.value = true;
 };
+
+// ─── Status helpers ───────────────────────────────────────────
+const SESSION_STATUSES: Record<string, { label: string; variant: 'success' | 'info' | 'secondary' | 'outline' }> = {
+    active:    { label: 'Active',    variant: 'success' },
+    upcoming:  { label: 'Upcoming',  variant: 'info' },
+    completed: { label: 'Completed', variant: 'secondary' },
+    draft:     { label: 'Draft',     variant: 'outline' },
+};
+
+const sessionStatusVariant = (status: string) => SESSION_STATUSES[status]?.variant ?? 'outline';
+const sessionStatusLabel   = (status: string) => SESSION_STATUSES[status]?.label   ?? status;
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },

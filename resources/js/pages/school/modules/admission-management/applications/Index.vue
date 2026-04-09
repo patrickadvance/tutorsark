@@ -1,7 +1,7 @@
 <template>
     <Head title="Admission Applications" />
 
-    <SchoolLayout container title="Admissions" class="space-y-4" :breadcrumbs="breadcrumbs">
+    <SchoolLayout container title="Admission Applications" class="space-y-4" :breadcrumbs="breadcrumbs">
         <!-- Header -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -35,6 +35,13 @@
                 <SelectContent>
                     <SelectItem value="all">All Genders</SelectItem>
                     <SelectItem v-for="g in genders" :key="g.value" :value="g.value">{{ g.label }}</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select v-model="filters.session" @update:model-value="filter">
+                <SelectTrigger class="w-full sm:w-48"><SelectValue placeholder="Session" /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Sessions</SelectItem>
+                    <SelectItem v-for="s in sessions" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.year }})</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -90,26 +97,11 @@
                                 <Badge :variant="statusVariant(app.status)">{{ statusLabel(app.status) }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end gap-1">
-                                    <Link :href="show.url({ application: app.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger as-child>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="openStatusDialog(app)">
-                                                <RefreshCw class="mr-2 h-4 w-4" /> Change Status
-                                            </DropdownMenuItem>
-
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                <Link :href="show.url({ application: app.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -143,40 +135,21 @@
         </div>
     </SchoolLayout>
 
-    <!-- Change Status Dialog -->
-    <ChangeStatusDialog
-        v-model:open="statusDialogOpen"
-        :submit-url="changeStatus.url({ application: statusApp?.uuid ?? '' })"
-        :current-status="statusApp?.status ?? ''"
-        :statuses="statuses"
-        title="Change Application Status"
-        :description="`Update the status for <strong>${statusApp?.first_name ?? ''} ${statusApp?.last_name ?? ''}</strong>.`"
-    />
-
-
 </template>
 
 <script setup lang="ts">
-import { index, show, changeStatus, apply } from '@/routes/school/admission-management/applications';
-import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
-
+import { index, show, apply } from '@/routes/school/admission-management/applications';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, ExternalLink, Eye, MoreHorizontal, RefreshCw } from 'lucide-vue-next';
-import { reactive, ref } from 'vue';
+import { ArrowUpDown, ExternalLink, Eye } from 'lucide-vue-next';
+import { reactive } from 'vue';
 
 interface AdmissionApplication {
     uuid: string;
@@ -212,6 +185,7 @@ interface Props {
     applications: PaginatedApplications;
     statuses: SelectOption[];
     genders: SelectOption[];
+    sessions: { id: number; name: string; year: number }[];
     filters: Record<string, string>;
 }
 
@@ -226,6 +200,7 @@ const filters = reactive({
     search: props.filters.search ?? '',
     status: props.filters.status ?? 'all',
     gender: props.filters.gender ?? 'all',
+    session: props.filters.session ?? 'all',
     sort: props.filters.sort ?? 'created_at',
     direction: props.filters.direction ?? 'desc',
 });
@@ -242,6 +217,7 @@ const filter = () => {
     if (filters.search) params.search = filters.search;
     if (filters.status && filters.status !== 'all') params.status = filters.status;
     if (filters.gender && filters.gender !== 'all') params.gender = filters.gender;
+    if (filters.session && filters.session !== 'all') params.session = filters.session;
     if (filters.sort) params.sort = filters.sort;
     if (filters.direction) params.direction = filters.direction;
     router.get(index.url(), params, { preserveState: true, replace: true });
@@ -262,19 +238,10 @@ const goToPage = (page: number) => {
 };
 
 // Status helpers
-const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' => {
     return (props.statuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
 };
 const statusLabel = (status: string) => props.statuses.find((s) => s.value === status)?.label ?? status;
-
-// Change status
-const statusDialogOpen = ref(false);
-const statusApp = ref<AdmissionApplication | null>(null);
-
-const openStatusDialog = (app: AdmissionApplication) => {
-    statusApp.value = app;
-    statusDialogOpen.value = true;
-};
 
 
 </script>

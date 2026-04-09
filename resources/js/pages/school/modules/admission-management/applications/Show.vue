@@ -4,40 +4,51 @@
     <SchoolLayout container title="Application Details" class="space-y-5" :breadcrumbs="breadcrumbs">
 
         <!-- Hero Header -->
-        <div class="flex flex-col gap-4 rounded-xl border bg-card px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-4">
-                <!-- Initials avatar -->
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold text-primary ring-2 ring-primary/20">
-                    {{ application.first_name?.[0] }}{{ application.last_name?.[0] }}
-                </div>
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-lg font-bold leading-tight">{{ application.first_name }} {{ application.last_name }}</h2>
-                        <Badge :variant="statusVariant(application.status)">{{ statusLabel(application.status) }}</Badge>
-                        <Badge v-if="application.student_profile" variant="secondary" class="gap-1 text-xs">
-                            <CheckCircle2 class="h-3 w-3" /> Enrolled
-                        </Badge>
+        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div class="flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+
+                <!-- Identity -->
+                <div class="flex gap-4">
+                    <!-- Initials avatar -->
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold uppercase text-primary ring-2 ring-primary/20">
+                        {{ application.first_name?.[0] }}{{ application.last_name?.[0] }}
                     </div>
-                    <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                        <span class="font-mono">{{ application.reference_code }}</span>
-                        <span v-if="application.school_class">· {{ application.school_class.name }}</span>
-                        <span v-if="application.academic_session">· {{ application.academic_session.name }}</span>
+                    <div class="min-w-0 space-y-1">
+                        <h2 class="text-xl font-bold leading-tight tracking-tight">{{ application.first_name }} {{ application.last_name }}</h2>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <Badge :variant="statusVariant(application.status)" class="text-xs">{{ statusLabel(application.status) }}</Badge>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0 text-xs text-muted-foreground">
+                            <span class="font-mono font-medium">{{ application.reference_code }}</span>
+                            <template v-if="application.school_class">
+                                <span aria-hidden="true">·</span>
+                                <span>{{ application.school_class.name }}</span>
+                            </template>
+                            <template v-if="application.academic_session">
+                                <span aria-hidden="true">·</span>
+                                <span>{{ application.academic_session.name }}</span>
+                            </template>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="flex shrink-0 flex-wrap gap-2">
-                <!-- Offer Admission -->
-                <template v-if="!application.admission">
-                    <span
-                        v-if="(application.reviews?.length ?? 0) === 0"
-                        class="inline-flex cursor-not-allowed"
-                        :title="'Add at least one review before offering admission'"
-                    >
-                        <Button variant="default" size="sm" disabled>
-                            <GraduationCap class="mr-2 h-3.5 w-3.5" /> Offer Admission
-                        </Button>
-                    </span>
-                    <AlertDialog v-else>
+
+                <!-- Actions -->
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <!-- Offer Admission — hidden once admitted or if application was rejected -->
+                    <template v-if="!application.admission && application.status !== 'rejected'">
+                        <TooltipProvider v-if="(application.reviews?.length ?? 0) === 0">
+                            <Tooltip>
+                                <TooltipTrigger as-child>
+                                    <span class="inline-flex cursor-not-allowed">
+                                        <Button variant="default" size="sm" disabled>
+                                            <GraduationCap class="mr-2 h-3.5 w-3.5" /> Offer Admission
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent>Add at least one review before offering admission</TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                        <AlertDialog v-else>
                         <AlertDialogTrigger as-child>
                             <Button variant="default" size="sm">
                                 <GraduationCap class="mr-2 h-3.5 w-3.5" /> Offer Admission
@@ -155,56 +166,56 @@
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
-                </template>
-                <Link v-else :href="admissionShow.url({ admission: application.admission!.uuid })">
-                    <Button variant="secondary" size="sm" class="gap-1.5">
-                        <GraduationCap class="h-3.5 w-3.5" /> View Admission
-                    </Button>
-                </Link>
+                    </template>
 
-                <!-- Reject Application -->
-                <AlertDialog v-if="application.status !== 'approved' && application.status !== 'rejected'">
-                    <AlertDialogTrigger as-child>
-                        <Button variant="destructive" size="sm">
-                            <XCircle class="mr-2 h-3.5 w-3.5" /> Reject Application
+                    <!-- View Admission — shown once an admission record exists -->
+                    <Link v-if="application.admission" :href="admissionShow.url({ admission: application.admission.uuid })">
+                        <Button variant="secondary" size="sm" class="gap-1.5">
+                            <GraduationCap class="h-3.5 w-3.5" /> View Admission
                         </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Reject Application?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This will permanently reject the application for
-                                <strong>{{ application.first_name }} {{ application.last_name }}</strong>.
-                                This action cannot be undone.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <div class="space-y-1.5 px-1 pb-2">
-                            <label class="text-sm font-medium">
-                                Reason <span class="text-muted-foreground text-xs">(optional)</span>
-                            </label>
-                            <Textarea
-                                v-model="rejectReason"
-                                :rows="3"
-                                placeholder="Enter reason for rejection…"
-                                class="resize-none"
-                            />
-                        </div>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                                class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                :disabled="rejectForm.processing"
-                                @click="submitReject"
-                            >
-                                <XCircle class="mr-2 h-4 w-4" />
-                                {{ rejectForm.processing ? 'Processing…' : 'Yes, Reject Application' }}
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-                <Badge v-else-if="application.status === 'rejected'" variant="destructive" class="gap-1 self-center px-3 py-1 text-xs">
-                    <XCircle class="h-3 w-3" /> Application Rejected
-                </Badge>
+                    </Link>
+
+                    <!-- Reject Application -->
+                    <AlertDialog v-if="application.status !== 'approved' && application.status !== 'rejected'">
+                        <AlertDialogTrigger as-child>
+                            <Button variant="destructive" size="sm">
+                                <XCircle class="mr-2 h-3.5 w-3.5" /> Reject Application
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Reject Application?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This will permanently reject the application for
+                                    <strong>{{ application.first_name }} {{ application.last_name }}</strong>.
+                                    This action cannot be undone.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <div class="space-y-1.5 px-1 pb-2">
+                                <label class="text-sm font-medium">
+                                    Reason <span class="text-muted-foreground text-xs">(optional)</span>
+                                </label>
+                                <Textarea
+                                    v-model="rejectReason"
+                                    :rows="3"
+                                    placeholder="Enter reason for rejection…"
+                                    class="resize-none"
+                                />
+                            </div>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                    class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    :disabled="rejectForm.processing"
+                                    @click="submitReject"
+                                >
+                                    <XCircle class="mr-2 h-4 w-4" />
+                                    {{ rejectForm.processing ? 'Processing…' : 'Yes, Reject Application' }}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
             </div>
         </div>
 
@@ -264,7 +275,7 @@
                                 </div>
                                 <div class="rounded-lg bg-muted/50 px-3 py-2.5">
                                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Date of Birth</dt>
-                                    <dd class="mt-0.5 text-sm">{{ application.date_of_birth ? new Date(application.date_of_birth).toLocaleDateString() : '—' }}</dd>
+                                    <dd class="mt-0.5 text-sm">{{ application.date_of_birth ? new Date(application.date_of_birth + 'T00:00:00').toLocaleDateString() : '—' }}</dd>
                                 </div>
                                 <div class="rounded-lg bg-muted/50 px-3 py-2.5">
                                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Nationality</dt>
@@ -435,7 +446,7 @@
         :current-status="application.status"
         :statuses="statuses"
         title="Change Application Status"
-        :description="`Update status for <strong>${application.first_name} ${application.last_name}</strong>.`"
+        :description="statusDialogDescription"
     />
 </template>
 
@@ -446,6 +457,7 @@ import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import EntityDocuments from '@/components/EntityDocuments.vue';
 import ReviewCard from '@/components/ReviewCard.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -461,10 +473,11 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { CheckCircle2, GraduationCap, RefreshCw, XCircle } from 'lucide-vue-next';
+import { GraduationCap, RefreshCw, XCircle } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 
 interface AcademicSession {
@@ -549,7 +562,7 @@ interface AdmissionApplication {
 interface SelectOption {
     value: string;
     label: string;
-    variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
 interface Props {
@@ -558,7 +571,6 @@ interface Props {
     genders: SelectOption[];
     guardianRelationships: SelectOption[];
     academicClasses: { id: number; name: string; capacity: number; enrolled_count: number }[];
-    schoolClasses: { id: number; name: string; code: string }[];
     requirements: AppDocumentRequirement[];
     documentableType: string;
 }
@@ -571,7 +583,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: `${props.application.first_name} ${props.application.last_name}`, href: '#' },
 ];
 
-const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' => {
     return (props.statuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
 };
 const statusLabel = (status: string) => props.statuses.find((s) => s.value === status)?.label ?? status;
@@ -588,6 +600,14 @@ const selectedClass = computed(() =>
         ? props.academicClasses.find((c) => String(c.id) === offerAcademicClassId.value)
         : null,
 );
+
+const escapeHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const statusDialogDescription = computed(() => {
+    const name = escapeHtml(`${props.application.first_name} ${props.application.last_name}`);
+    return `Update status for <strong>${name}</strong>.`;
+});
 const rejectReason = ref('');
 const rejectForm = ref({ processing: false });
 

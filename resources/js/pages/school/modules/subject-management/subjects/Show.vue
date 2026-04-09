@@ -8,8 +8,7 @@
                     <h2 class="text-xl font-bold tracking-tight">{{ subject.name }}</h2>
                     <Badge variant="outline" class="font-mono text-xs">{{ subject.code }}</Badge>
                     <Badge :variant="typeBadgeVariant(subject.type)" class="text-xs">{{ capitalize(subject.type) }}</Badge>
-                    <Badge :variant="subject.is_active ? 'default' : 'secondary'" class="text-xs">
-                        <span class="mr-1 inline-block h-1.5 w-1.5 rounded-full" :class="subject.is_active ? 'bg-green-400' : 'bg-muted-foreground'" />
+                    <Badge :variant="subject.is_active ? 'success' : 'secondary'" class="text-xs">
                         {{ subject.is_active ? 'Active' : 'Inactive' }}
                     </Badge>
                 </div>

@@ -6,8 +6,7 @@
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     <h2 class="text-xl font-bold tracking-tight">{{ textbook.title }}</h2>
-                    <Badge :variant="textbook.is_active ? 'default' : 'secondary'" class="text-xs">
-                        <span class="mr-1 inline-block h-1.5 w-1.5 rounded-full" :class="textbook.is_active ? 'bg-green-400' : 'bg-muted-foreground'" />
+                    <Badge :variant="textbook.is_active ? 'success' : 'secondary'" class="text-xs">
                         {{ textbook.is_active ? 'Active' : 'Inactive' }}
                     </Badge>
                 </div>

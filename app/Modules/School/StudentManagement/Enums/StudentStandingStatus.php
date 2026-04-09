@@ -28,8 +28,8 @@ enum StudentStandingStatus: string
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::ACTIVE      => 'default',
-            self::ON_LEAVE    => 'secondary',
+            self::ACTIVE      => 'success',
+            self::ON_LEAVE    => 'warning',
             self::SUSPENDED   => 'destructive',
             self::EXPELLED    => 'destructive',
             self::GRADUATED   => 'outline',

@@ -9,16 +9,9 @@
                     <Badge variant="outline" class="font-mono text-sm tracking-widest">{{ session.code }}</Badge>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <Badge v-if="session.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                        <CheckCircle class="mr-1 h-3 w-3" /> Active Session
+                    <Badge :variant="sessionStatusVariant(session.status)">
+                        {{ sessionStatusLabel(session.status) }}
                     </Badge>
-                    <Badge v-else-if="session.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
-                        <Clock class="mr-1 h-3 w-3" /> Upcoming
-                    </Badge>
-                    <Badge v-else-if="session.status === 'completed'" variant="secondary">
-                        <CheckCircle class="mr-1 h-3 w-3" /> Completed
-                    </Badge>
-                    <Badge v-else variant="outline">Draft</Badge>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -171,8 +164,8 @@
                                 <CalendarClock class="h-4 w-4 text-muted-foreground" />
                                 <CardTitle class="text-base">Admission Window</CardTitle>
                             </div>
-                            <Badge v-if="admissionStatus === 'open'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">Open</Badge>
-                            <Badge v-else-if="admissionStatus === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">Upcoming</Badge>
+                            <Badge v-if="admissionStatus === 'open'" variant="success">Open</Badge>
+                            <Badge v-else-if="admissionStatus === 'upcoming'" variant="info">Upcoming</Badge>
                             <Badge v-else-if="admissionStatus === 'closed'" variant="secondary">Closed</Badge>
                             <Badge v-else variant="outline" class="text-muted-foreground">Not Set</Badge>
                         </div>
@@ -242,7 +235,7 @@ import SessionTermsCard from './partials/SessionTermsCard.vue';
 import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { router } from '@inertiajs/vue3';
-import { BookOpen, CalendarCheck2, CalendarClock, CalendarDays, CheckCircle, Clock, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
+import { BookOpen, CalendarCheck2, CalendarClock, CalendarDays, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -352,5 +345,16 @@ const confirmDelete = () => {
         onSuccess: () => router.visit(sessionsIndex.url()),
     });
 };
+
+// ─── Status helpers ───────────────────────────────────────────
+const SESSION_STATUSES: Record<string, { label: string; variant: 'success' | 'info' | 'secondary' | 'outline' }> = {
+    active:    { label: 'Active Session', variant: 'success' },
+    upcoming:  { label: 'Upcoming',       variant: 'info' },
+    completed: { label: 'Completed',      variant: 'secondary' },
+    draft:     { label: 'Draft',          variant: 'outline' },
+};
+
+const sessionStatusVariant = (status: string) => SESSION_STATUSES[status]?.variant ?? 'outline';
+const sessionStatusLabel   = (status: string) => SESSION_STATUSES[status]?.label   ?? status;
 </script>
 

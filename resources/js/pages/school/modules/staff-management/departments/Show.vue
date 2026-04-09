@@ -1,20 +1,39 @@
 <template>
     <SchoolLayout container :title="department.name" class="space-y-6" :breadcrumbs="breadcrumbs">
-        <!-- Header -->
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
-                {{ department.name }}
-            </h2>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-                <Button variant="outline" @click="openEdit">
-                    <Edit class="mr-2 h-4 w-4" />
-                    Edit
-                </Button>
+        <!-- Hero Card -->
+        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div class="flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                <!-- Identity -->
+                <div class="flex gap-4">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 ring-2 ring-primary/20">
+                        <Building2 class="h-7 w-7 text-primary" />
+                    </div>
+                    <div class="min-w-0 space-y-1">
+                        <h2 class="text-xl font-bold leading-tight tracking-tight">{{ department.name }}</h2>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <Badge :variant="statusVariant(department.status)" class="text-xs">{{ statusLabel(department.status) }}</Badge>
+                            <Badge v-if="department.code" variant="outline" class="font-mono text-xs">{{ department.code }}</Badge>
+                        </div>
+                        <p v-if="department.description" class="text-xs text-muted-foreground line-clamp-1">{{ department.description }}</p>
+                    </div>
+                </div>
+                <!-- Actions -->
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" @click="openEdit">
+                        <Edit class="mr-2 h-3.5 w-3.5" />
+                        Edit
+                    </Button>
+                    <Button variant="outline" size="sm" @click="statusDialogOpen = true">
+                        <RefreshCw class="mr-2 h-3.5 w-3.5" />
+                        Change Status
+                    </Button>
+                </div>
             </div>
         </div>
 
-        <!-- Details Card -->
+        <!-- Details + Sidebar -->
         <div class="grid gap-6 md:grid-cols-3">
+            <!-- Details Card -->
             <Card class="md:col-span-2">
                 <CardHeader>
                     <CardTitle>Department Details</CardTitle>
@@ -30,14 +49,12 @@
                             <Badge variant="outline" class="font-mono">{{ department.code || '—' }}</Badge>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Status</p>
-                            <Badge :variant="statusVariant(department.status)">
-                                {{ statusLabel(department.status) }}
-                            </Badge>
-                        </div>
-                        <div>
                             <p class="text-sm font-medium text-muted-foreground">Created</p>
                             <p class="text-sm">{{ new Date(department.created_at).toLocaleDateString() }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-muted-foreground">Last Updated</p>
+                            <p class="text-sm">{{ new Date(department.updated_at).toLocaleDateString() }}</p>
                         </div>
                     </div>
                     <div v-if="department.description">
@@ -52,36 +69,24 @@
                 <CardHeader>
                     <CardTitle>Quick Info</CardTitle>
                 </CardHeader>
-                <CardContent class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-muted-foreground">Status</span>
-                        <Badge :variant="statusVariant(department.status)">
-                            {{ statusLabel(department.status) }}
-                        </Badge>
-                    </div>
-                    <Separator />
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-muted-foreground">Staff</span>
-                        <Badge variant="secondary">{{ department.staff_count ?? 0 }}</Badge>
-                    </div>
-                    <Separator />
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-muted-foreground">Code</span>
-                        <span class="font-mono text-sm font-medium">{{ department.code || '—' }}</span>
-                    </div>
-                    <Separator />
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-muted-foreground">Roles</span>
-                        <Button variant="ghost" size="sm" class="h-auto p-0 text-primary" @click="roleDialogOpen = true">
-                            <Shield class="mr-1 h-3.5 w-3.5" />
-                            {{ activeRoleIds.length }} role{{ activeRoleIds.length !== 1 ? 's' : '' }}
-                        </Button>
-                    </div>
-                    <Separator />
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-muted-foreground">Last Updated</span>
-                        <span class="text-sm">{{ new Date(department.updated_at).toLocaleDateString() }}</span>
-                    </div>
+                <CardContent class="p-0">
+                    <ul class="divide-y">
+                        <li class="flex items-center justify-between px-6 py-3">
+                            <span class="text-sm text-muted-foreground">Status</span>
+                            <Badge :variant="statusVariant(department.status)">{{ statusLabel(department.status) }}</Badge>
+                        </li>
+                        <li class="flex items-center justify-between px-6 py-3">
+                            <span class="text-sm text-muted-foreground">Staff Members</span>
+                            <Badge variant="secondary">{{ department.staff_count ?? 0 }}</Badge>
+                        </li>
+                        <li class="flex items-center justify-between px-6 py-3">
+                            <span class="text-sm text-muted-foreground">Roles</span>
+                            <Button variant="ghost" size="sm" class="h-auto p-0 text-primary" @click="roleDialogOpen = true">
+                                <Shield class="mr-1 h-3.5 w-3.5" />
+                                {{ activeRoleIds.length }} role{{ activeRoleIds.length !== 1 ? 's' : '' }}
+                            </Button>
+                        </li>
+                    </ul>
                 </CardContent>
             </Card>
         </div>
@@ -144,6 +149,16 @@
         :department="department"
     />
 
+    <!-- Status Change Dialog -->
+    <ChangeStatusDialog
+        v-model:open="statusDialogOpen"
+        :submit-url="changeStatus.url({ department: department.uuid })"
+        :current-status="department.status"
+        :statuses="statuses"
+        title="Change Department Status"
+        :description="`Update the status for <strong>${department.name}</strong>.`"
+    />
+
     <!-- Role selector dialog -->
     <RoleSelectorDialog
         v-model:open="roleDialogOpen"
@@ -158,15 +173,16 @@
 import { update as updateDeptRoles } from '@/routes/school/staff-management/departments/roles';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
 import { index as deptAttendanceIndex } from '@/routes/school/attendance-management/departments/attendance';
+import { changeStatus } from '@/routes/school/staff-management/departments';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
 import RoleSelectorDialog from '@/components/RoleSelectorDialog.vue';
+import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { CalendarCheck, ChevronRight, Edit, Shield, Users } from 'lucide-vue-next';
+import { Building2, CalendarCheck, ChevronRight, Edit, RefreshCw, Shield, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -185,6 +201,7 @@ interface Department {
 interface StatusOption {
     value: string;
     label: string;
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
 interface Props {
@@ -203,14 +220,15 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 
 const dialogOpen = ref(false);
 const roleDialogOpen = ref(false);
+const statusDialogOpen = ref(false);
 
 const openEdit = () => {
     dialogOpen.value = true;
 };
 
 const statusVariant = (status: string) => {
-    const map: Record<string, string> = { active: 'default', inactive: 'secondary', archived: 'outline' };
-    return (map[status] ?? 'outline') as 'default' | 'secondary' | 'outline';
+    const s = props.statuses.find(opt => opt.value === status);
+    return (s?.variant ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 };
 
 const statusLabel = (status: string) => {

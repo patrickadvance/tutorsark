@@ -1,45 +1,30 @@
 <template>
     <SchoolLayout container :title="division.name" class="space-y-4" :breadcrumbs="breadcrumbs">
-        <!-- Header -->
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">{{ division.name }}</h2>
-                <p class="text-muted-foreground">Division overview and classes</p>
+        <!-- Hero card -->
+        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div class="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex gap-4">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 ring-2 ring-primary/20">
+                        <LayoutGrid class="h-7 w-7 text-primary" />
+                    </div>
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xl font-bold leading-tight tracking-tight">{{ division.name }}</h2>
+                            <Badge variant="outline" class="font-mono text-xs">{{ division.code }}</Badge>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span>{{ division.classes_count }} class{{ division.classes_count !== 1 ? 'es' : '' }}</span>
+                            <span>{{ division.arms_count }} arm{{ division.arms_count !== 1 ? 's' : '' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <Button variant="outline" size="sm" @click="dialogOpen = true">
+                        <Edit class="mr-1.5 h-3.5 w-3.5" />
+                        Edit
+                    </Button>
+                </div>
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
-                <Button variant="outline" @click="dialogOpen = true">
-                    <Edit class="mr-2 h-4 w-4" />
-                    Edit
-                </Button>
-            </div>
-        </div>
-
-        <!-- Stats cards -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Code</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">{{ division.code }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Total Classes</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">{{ division.classes_count }}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader class="pb-2">
-                    <CardDescription>Total Arms</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-2xl font-semibold">{{ division.arms_count }}</p>
-                </CardContent>
-            </Card>
         </div>
 
         <!-- Description -->
@@ -150,7 +135,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Edit, Eye, Plus } from 'lucide-vue-next';
+import { Edit, Eye, LayoutGrid, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 

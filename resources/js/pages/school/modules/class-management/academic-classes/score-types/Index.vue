@@ -12,6 +12,32 @@
             </Button>
         </div>
 
+        <!-- Score budget -->
+        <Card>
+            <CardContent class="p-4">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="flex-1 space-y-1.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium">Score Budget</span>
+                            <span class="tabular-nums text-muted-foreground">
+                                <span :class="usedScore >= 100 ? 'font-semibold text-destructive' : 'font-medium text-foreground'">{{ usedScore.toFixed(0) }}</span>
+                                <span> / 100 marks</span>
+                            </span>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-muted">
+                            <div
+                                class="h-full rounded-full transition-all"
+                                :class="usedScore >= 100 ? 'bg-destructive' : 'bg-primary'"
+                                :style="{ width: `${Math.min(usedScore, 100)}%` }"
+                            />
+                        </div>
+                    </div>
+                    <Badge v-if="usedScore >= 100" variant="destructive" class="shrink-0">Budget Full</Badge>
+                    <Badge v-else variant="outline" class="shrink-0">{{ (100 - usedScore).toFixed(0) }} marks remaining</Badge>
+                </div>
+            </CardContent>
+        </Card>
+
         <Card>
             <CardContent class="p-0">
                 <Table>
@@ -37,7 +63,7 @@
                             <TableCell class="font-medium">{{ st.name }}</TableCell>
                             <TableCell class="text-right tabular-nums">{{ st.max_score }}</TableCell>
                             <TableCell class="text-center">
-                                <Badge :variant="st.is_active ? 'default' : 'secondary'">
+                                <Badge :variant="st.is_active ? 'success' : 'secondary'">
                                     {{ st.is_active ? 'Active' : 'Inactive' }}
                                 </Badge>
                             </TableCell>
@@ -46,7 +72,7 @@
                                     <Button variant="ghost" size="sm" title="Edit" @click="openEdit(st)">
                                         <Edit class="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" title="Delete" @click="remove(st)">
+                                    <Button variant="ghost" size="sm" title="Delete" @click="confirmRemove(st)">
                                         <Trash2 class="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>
@@ -64,9 +90,27 @@
         :score-type="editingScoreType ?? undefined"
         :used-score="usedScore"
     />
+
+    <AlertDialog v-model:open="deleteDialogOpen">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Delete Score Type?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    <strong>{{ deletingScoreType?.name }}</strong> will be permanently removed. This cannot be undone.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction class="bg-destructive text-destructive-foreground hover:bg-destructive/90" @click="submitDelete">
+                    Delete
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
 </template>
 
 <script setup lang="ts">
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { destroy } from '@/routes/school/class-management/academic-classes/score-types';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
@@ -127,10 +171,20 @@ const openEdit = (st: ScoreTypeItem) => {
     dialogOpen.value       = true;
 };
 
-const remove = (st: ScoreTypeItem) => {
-    if (confirm(`Delete score type "${st.name}"? This cannot be undone.`)) {
-        router.delete(destroy.url({ academic_class: props.academicClass.uuid, score_type: st.uuid }), { preserveScroll: true });
-    }
+const deleteDialogOpen  = ref(false);
+const deletingScoreType = ref<ScoreTypeItem | null>(null);
+
+const confirmRemove = (st: ScoreTypeItem) => {
+    deletingScoreType.value = st;
+    deleteDialogOpen.value  = true;
+};
+
+const submitDelete = () => {
+    if (!deletingScoreType.value) return;
+    router.delete(destroy.url({ academic_class: props.academicClass.uuid, score_type: deletingScoreType.value.uuid }), {
+        preserveScroll: true,
+        onFinish: () => { deletingScoreType.value = null; },
+    });
 };
 
 const usedScore = computed(() =>

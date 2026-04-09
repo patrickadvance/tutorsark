@@ -35,11 +35,7 @@
                         <TableCell class="text-muted-foreground">{{ cls.classRoom?.name ?? '—' }}</TableCell>
                         <TableCell class="text-muted-foreground">{{ cls.teacher?.name ?? '—' }}</TableCell>
                         <TableCell>
-                            <Badge v-if="cls.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                Active
-                            </Badge>
-                            <Badge v-else-if="cls.status === 'draft'" variant="outline">Draft</Badge>
-                            <Badge v-else variant="secondary">{{ cls.status }}</Badge>
+                            <Badge :variant="classStatusVariant(cls.status)">{{ classStatusLabel(cls.status) }}</Badge>
                         </TableCell>
                         <TableCell class="text-right">
                             <Link :href="classShow.url({ academic_class: cls.uuid })" title="View class">
@@ -101,4 +97,13 @@ defineProps<{
 }>();
 
 const dialogOpen = ref(false);
-</script>
+
+// ─── Status helpers ───────────────────────────────────────────────────────────
+const CLASS_STATUSES: Record<string, { label: string; variant: 'success' | 'secondary' | 'outline' }> = {
+    active:   { label: 'Active',   variant: 'success' },
+    draft:    { label: 'Draft',    variant: 'outline' },
+    archived: { label: 'Archived', variant: 'secondary' },
+};
+
+const classStatusVariant = (status: string) => CLASS_STATUSES[status]?.variant ?? 'secondary';
+const classStatusLabel   = (status: string) => CLASS_STATUSES[status]?.label   ?? status;</script>

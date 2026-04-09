@@ -32,17 +32,28 @@ enum TermStatus: string
         return array_column(self::cases(), 'value');
     }
 
-    /**
-     * All cases as [value => label] pairs — useful for frontend selects.
-     *
-     * @return array<string, string>
-     */
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::DRAFT     => 'outline',
+            self::UPCOMING  => 'info',
+            self::ACTIVE    => 'success',
+            self::COMPLETED => 'secondary',
+        };
+    }
+
+    public function isActive(): bool
+    {
+        return $this === self::ACTIVE;
+    }
+
     public static function options(): array
     {
-        return array_reduce(
-            self::cases(),
-            fn (array $carry, self $case) => $carry + [$case->value => $case->label()],
-            [],
-        );
+        return collect(self::cases())->map(fn ($s) => [
+            'value'       => $s->value,
+            'label'       => $s->label(),
+            'variant'     => $s->badgeVariant(),
+            'destructive' => ! $s->isActive(),
+        ])->all();
     }
 }

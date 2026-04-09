@@ -41,7 +41,7 @@
                         <Plus class="h-4 w-4" /> Submit Another Application
                     </button>
                     <a
-                        href="/admissions/track"
+                        :href="track.url()"
                         class="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted/70 transition-colors"
                     >
                         <Search class="h-4 w-4" /> Track Your Application
@@ -322,7 +322,7 @@
                                     <div><dt class="text-muted-foreground">Email</dt><dd>{{ form.email || '—' }}</dd></div>
                                     <div><dt class="text-muted-foreground">Phone</dt><dd>{{ form.phone || '—' }}</dd></div>
                                     <div><dt class="text-muted-foreground">Gender</dt><dd class="capitalize">{{ genderLabel(form.gender) || '—' }}</dd></div>
-                                    <div><dt class="text-muted-foreground">Date of Birth</dt><dd>{{ form.date_of_birth ? new Date(form.date_of_birth).toLocaleDateString() : '—' }}</dd></div>
+                                    <div><dt class="text-muted-foreground">Date of Birth</dt><dd>{{ form.date_of_birth ? new Date(form.date_of_birth + 'T00:00:00').toLocaleDateString() : '—' }}</dd></div>
                                     <div><dt class="text-muted-foreground">Nationality</dt><dd>{{ form.nationality || '—' }}</dd></div>
                                 </dl>
                             </div>
@@ -441,6 +441,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import RequiredDocumentInputs from '@/components/RequiredDocumentInputs.vue';
+import { track } from '@/routes/school/admission-management/applications';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,

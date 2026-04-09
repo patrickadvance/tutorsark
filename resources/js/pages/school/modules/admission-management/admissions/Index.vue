@@ -59,12 +59,13 @@
                                 </Button>
                             </TableHead>
                             <TableHead>Student Profile</TableHead>
+                            <TableHead>Status</TableHead>
                             <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="admissions.data.length === 0">
-                            <TableCell colspan="7" class="py-12 text-center text-muted-foreground">
+                            <TableCell colspan="8" class="py-12 text-center text-muted-foreground">
                                 No admissions found.
                             </TableCell>
                         </TableRow>
@@ -86,6 +87,11 @@
                                     <CheckCircle2 class="h-3 w-3" /> Enrolled
                                 </Badge>
                                 <span v-else class="text-xs text-muted-foreground">Not enrolled</span>
+                            </TableCell>
+                            <TableCell>
+                                <Badge v-if="adm.status" :variant="admissionStatusVariant(adm.status)" class="text-xs">
+                                    {{ admissionStatusLabel(adm.status) }}
+                                </Badge>
                             </TableCell>
                             <TableCell class="text-right">
                                 <Link :href="show.url({ admission: adm.uuid })">
@@ -152,6 +158,7 @@ interface Admission {
     uuid: string;
     admission_number: string;
     admitted_at?: string;
+    status?: string;
     admission_application?: AdmissionApplication;
     school_class?: { id: number; name: string };
     academic_session?: { id: number; name?: string; code: string };
@@ -189,6 +196,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const admissionStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' =>
+    (props.admissionStatuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
+const admissionStatusLabel = (status: string) =>
+    props.admissionStatuses.find((s) => s.value === status)?.label ?? status;
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },

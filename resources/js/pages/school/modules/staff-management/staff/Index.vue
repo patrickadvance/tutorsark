@@ -107,7 +107,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-sm text-muted-foreground">
-                                {{ sp.date_employed ? new Date(sp.date_employed).toLocaleDateString() : '—' }}
+                                {{ sp.date_employed ? new Date(sp.date_employed + 'T00:00:00').toLocaleDateString() : '—' }}
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
@@ -116,22 +116,6 @@
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </Link>
-                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(sp)">
-                                        <Edit class="h-4 w-4" />
-                                    </Button>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="openStatusDialog(sp)">
-                                                <RefreshCw class="mr-2 h-4 w-4" />
-                                                Change Status
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -163,34 +147,20 @@
         :departments="departments"
         :staff-profile="editingStaff ?? undefined"
     />
-
-    <!-- Status change dialog -->
-    <ChangeStatusDialog
-        v-model:open="statusDialogOpen"
-        :submit-url="changeStatus.url({ staff: statusStaff?.uuid ?? '' })"
-        :current-status="statusStaff?.status ?? ''"
-        :statuses="statuses"
-        :initial-status="statusInitial"
-        title="Change Staff Status"
-        :description="`Update the status for <strong>${statusStaff?.user?.name ?? 'this staff member'}</strong>.`"
-    />
 </template>
 
 <script setup lang="ts">
 import { index, show } from '@/routes/school/staff-management/staff';
-import { changeStatus } from '@/routes/school/staff-management/staff';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
-import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit, Eye, MoreHorizontal, Plus, RefreshCw } from 'lucide-vue-next';
+import { ArrowUpDown, Eye, Plus } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -235,6 +205,7 @@ interface PaginatedStaffProfiles {
 interface SelectOption {
     value: string;
     label: string;
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
 interface Filters {
@@ -311,21 +282,13 @@ const openEdit = (sp: StaffProfile) => {
     dialogOpen.value = true;
 };
 
-// ─── Status Changes ─────────────────────────────────────────────────────
-const statusDialogOpen = ref(false);
-const statusStaff = ref<StaffProfile | null>(null);
-const statusInitial = ref('');
-
-const openStatusDialog = (sp: StaffProfile, initial = '') => {
-    statusStaff.value = sp;
-    statusInitial.value = initial;
-    statusDialogOpen.value = true;
-};
+// ─── Status changes ─────────────────────────────────────────────────────
+// Status changes are handled in the staff detail (Show) page.
 
 // ─── Status helpers ───────────────────────────────────────────
 const statusVariant = (status: string) => {
-    const map: Record<string, string> = { active: 'default', 'on-leave': 'secondary', suspended: 'destructive', terminated: 'outline', resigned: 'outline' };
-    return (map[status] ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline';
+    const s = props.statuses.find(opt => opt.value === status);
+    return (s?.variant ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 };
 
 const statusLabel = (status: string) => {

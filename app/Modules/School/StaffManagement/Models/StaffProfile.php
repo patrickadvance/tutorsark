@@ -44,8 +44,8 @@ class StaffProfile extends Model
             'status' => StaffProfileStatus::class,
             'employment_type' => EmploymentType::class,
             'status_at' => 'datetime',
-            'date_employed' => 'date',
-            'probation_ends_at' => 'date',
+            'date_employed' => 'date:Y-m-d',
+            'probation_ends_at' => 'date:Y-m-d',
         ];
     }
 

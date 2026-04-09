@@ -72,7 +72,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell>
-                                <Badge :variant="subject.is_active ? 'default' : 'secondary'">
+                                <Badge :variant="subject.is_active ? 'success' : 'secondary'">
                                     {{ subject.is_active ? 'Active' : 'Inactive' }}
                                 </Badge>
                             </TableCell>

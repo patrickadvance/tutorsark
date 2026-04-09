@@ -23,7 +23,7 @@ enum AdmissionStatus: string
     {
         return match($this) {
             self::OFFERED  => 'secondary',
-            self::ACCEPTED => 'default',
+            self::ACCEPTED => 'success',
             self::REJECTED => 'destructive',
             self::EXPIRED  => 'outline',
         };

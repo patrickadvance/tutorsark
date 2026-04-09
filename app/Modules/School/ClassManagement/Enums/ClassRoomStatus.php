@@ -20,7 +20,7 @@ enum ClassRoomStatus: string
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::ACTIVE      => 'default',
+            self::ACTIVE      => 'success',
             self::INACTIVE    => 'secondary',
             self::MAINTENANCE => 'destructive',
         };

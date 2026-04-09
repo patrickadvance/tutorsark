@@ -29,12 +29,12 @@ enum ApplicationStatus: string
     {
         return match ($this) {
             self::PENDING    => 'secondary',
-            self::IN_REVIEW  => 'outline',
-            self::APPROVED   => 'default',
+            self::IN_REVIEW  => 'warning',
+            self::APPROVED   => 'info',
             self::REJECTED   => 'destructive',
             self::WAITLISTED => 'outline',
             self::WITHDRAWN  => 'outline',
-            self::ENROLLED   => 'default',
+            self::ENROLLED   => 'success',
         };
     }
 

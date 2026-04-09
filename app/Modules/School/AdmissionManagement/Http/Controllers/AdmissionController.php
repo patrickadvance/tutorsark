@@ -16,6 +16,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,7 +76,8 @@ class AdmissionController extends Controller
         $admission->load(['admissionApplication', 'schoolClass', 'academicClass', 'academicSession', 'studentProfile', 'admittedBy']);
 
         return Inertia::render('school/modules/admission-management/admissions/Show', [
-            'admission' => $admission,
+            'admission'         => $admission,
+            'admissionStatuses' => AdmissionStatus::options(),
         ]);
     }
 
@@ -92,9 +94,12 @@ class AdmissionController extends Controller
         }
 
         $application->load(['schoolClass', 'academicSession']);
-        $admission = $action->handle($application, $request->validated());
 
-        $application->changeStatus(ApplicationStatus::APPROVED, Auth::user(), 'Admission offered.');
+        $admission = DB::transaction(function () use ($application, $request, $action) {
+            $adm = $action->handle($application, $request->validated());
+            $application->changeStatus(ApplicationStatus::APPROVED, Auth::user(), 'Admission offered.');
+            return $adm;
+        });
 
         if ($application->email) {
             Notification::route('mail', $application->email)

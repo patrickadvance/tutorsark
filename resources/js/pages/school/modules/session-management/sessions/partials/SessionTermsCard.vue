@@ -48,14 +48,7 @@
                         <TableCell class="text-muted-foreground">{{ term.start_date ?? '—' }}</TableCell>
                         <TableCell class="text-muted-foreground">{{ term.end_date ?? '—' }}</TableCell>
                         <TableCell>
-                            <Badge v-if="term.status === 'active'" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100">
-                                <CheckCircle class="mr-1 h-3 w-3" />Active
-                            </Badge>
-                            <Badge v-else-if="term.status === 'upcoming'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
-                                <Clock class="mr-1 h-3 w-3" />Upcoming
-                            </Badge>
-                            <Badge v-else-if="term.status === 'completed'" variant="secondary">Completed</Badge>
-                            <Badge v-else variant="outline">Draft</Badge>
+                            <Badge :variant="termStatusVariant(term.status)">{{ termStatusLabel(term.status) }}</Badge>
                         </TableCell>
                         <TableCell class="text-right">
                             <div class="flex justify-end gap-1">
@@ -119,7 +112,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { router } from '@inertiajs/vue3';
-import { CheckCircle, Clock, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Edit, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Session {
@@ -158,6 +151,17 @@ const openEdit = (term: Term) => {
     editingTerm.value = term;
     dialogOpen.value  = true;
 };
+
+// ─── Status helpers ───────────────────────────────────────────────────────────
+const TERM_STATUSES: Record<string, { label: string; variant: 'success' | 'info' | 'secondary' | 'outline' }> = {
+    active:    { label: 'Active',    variant: 'success' },
+    upcoming:  { label: 'Upcoming',  variant: 'info' },
+    completed: { label: 'Completed', variant: 'secondary' },
+    draft:     { label: 'Draft',     variant: 'outline' },
+};
+
+const termStatusVariant = (status: string) => TERM_STATUSES[status]?.variant ?? 'outline';
+const termStatusLabel   = (status: string) => TERM_STATUSES[status]?.label   ?? status;
 
 const deleteDialogOpen = ref(false);
 const deletingTerm     = ref<Term | null>(null);

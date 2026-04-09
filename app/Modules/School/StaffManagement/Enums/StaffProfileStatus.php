@@ -30,8 +30,8 @@ enum StaffProfileStatus: string
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::ACTIVE => 'default',
-            self::ON_LEAVE => 'secondary',
+            self::ACTIVE => 'success',
+            self::ON_LEAVE => 'warning',
             self::SUSPENDED => 'destructive',
             self::TERMINATED => 'outline',
             self::RESIGNED => 'outline',

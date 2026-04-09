@@ -30,7 +30,7 @@ class StudentProfile extends Model
             'is_active'     => 'boolean',
             'status'        => StudentStandingStatus::class,
             'status_at'     => 'datetime',
-            'admission_date' => 'date',
+            'admission_date' => 'datetime:Y-m-d',
         ];
     }
 

@@ -210,7 +210,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck, CheckCircle, ChevronRight, Clock, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck, ChevronRight, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -270,18 +270,15 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.academicClass.name, href: '#' },
 ]);
 
+const STATUS_BADGES: Record<string, { label: string; variant: 'success' | 'info' | 'secondary' | 'outline' }> = {
+    active:    { label: 'Active',    variant: 'success' },
+    upcoming:  { label: 'Upcoming',  variant: 'info' },
+    completed: { label: 'Completed', variant: 'secondary' },
+    draft:     { label: 'Draft',     variant: 'outline' },
+};
+
 const StatusBadge = ({ status }: { status: string }) => {
-    if (status === 'active') {
-        return h(Badge, { class: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100' }, () => [
-            h(CheckCircle, { class: 'mr-1 h-3 w-3' }), 'Active',
-        ]);
-    }
-    if (status === 'upcoming') {
-        return h(Badge, { class: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100' }, () => [
-            h(Clock, { class: 'mr-1 h-3 w-3' }), 'Upcoming',
-        ]);
-    }
-    if (status === 'completed') return h(Badge, { variant: 'secondary' }, () => 'Completed');
-    return h(Badge, { variant: 'outline' }, () => 'Draft');
+    const cfg = STATUS_BADGES[status] ?? { label: status, variant: 'outline' };
+    return h(Badge, { variant: cfg.variant }, () => cfg.label);
 };
 </script>

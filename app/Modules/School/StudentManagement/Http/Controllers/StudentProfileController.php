@@ -7,6 +7,7 @@ use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
 use App\Enums\GuardianRelationship;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
+use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Http\Requests\StoreStudentProfileRequest;
 use App\Modules\School\StudentManagement\Http\Requests\UpdateStudentProfileRequest;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
@@ -87,6 +88,7 @@ class StudentProfileController extends Controller
         return Inertia::render('school/modules/student-management/students/Show', [
             'studentProfile'        => $student,
             'statuses'              => StudentStandingStatus::options(),
+            'enrollmentStatuses'    => EnrollmentStatus::options(),
             'guardianRelationships' => GuardianRelationship::options(),
             'documents'             => $student->documents,
             'documentRequirements'  => $documentRequirements,

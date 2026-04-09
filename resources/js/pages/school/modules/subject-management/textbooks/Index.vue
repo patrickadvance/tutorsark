@@ -70,7 +70,7 @@
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <Badge :variant="book.is_active ? 'default' : 'secondary'">
+                                <Badge :variant="book.is_active ? 'success' : 'secondary'">
                                     {{ book.is_active ? 'Active' : 'Inactive' }}
                                 </Badge>
                             </TableCell>

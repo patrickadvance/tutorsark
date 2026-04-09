@@ -140,7 +140,7 @@ interface ClassRoom {
 interface StatusOption {
     value: string;
     label: string;
-    variant: 'default' | 'secondary' | 'destructive' | 'outline';
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     destructive: boolean;
 }
 
@@ -217,7 +217,7 @@ const openStatusDialog = (room: ClassRoom) => {
 
 const statusVariant = (status: string) => {
     const s = props.statuses.find(opt => opt.value === status);
-    return (s?.variant ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline';
+    return (s?.variant ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 };
 
 const statusLabel = (status: string) => {

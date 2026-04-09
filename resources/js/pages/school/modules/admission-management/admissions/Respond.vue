@@ -182,7 +182,7 @@
                             <AlertDialogTrigger as-child>
                                 <button
                                     class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-destructive px-5 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
-                                    :disabled="rejecting"
+                                    :disabled="rejecting || isExpiredNow"
                                 >
                                     <XCircle class="h-4 w-4" />
                                     {{ rejecting ? 'Processing…' : 'Decline Offer' }}

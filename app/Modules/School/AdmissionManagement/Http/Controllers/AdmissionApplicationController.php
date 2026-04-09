@@ -50,6 +50,10 @@ class AdmissionApplicationController extends Controller
             $query->where('gender', $request->gender);
         }
 
+        if ($request->filled('session') && $request->input('session') !== 'all') {
+            $query->where('academic_session_id', $request->input('session'));
+        }
+
         $sortField     = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
@@ -60,7 +64,8 @@ class AdmissionApplicationController extends Controller
             'applications'        => $applications,
             'statuses'            => ApplicationStatus::options(),
             'genders'             => Gender::options(),
-            'filters'             => $request->only(['search', 'status', 'gender', 'sort', 'direction']),
+            'sessions'            => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
+            'filters'             => $request->only(['search', 'status', 'gender', 'session', 'sort', 'direction']),
         ]);
     }
 
@@ -158,7 +163,7 @@ class AdmissionApplicationController extends Controller
 
     public function storeReview(Request $request, AdmissionApplication $application): RedirectResponse
     {
-        $this->authorize('view', $application);
+        $this->authorize('review', $application);
 
         $request->validate([
             'rating'  => ['required', 'integer', 'min:1', 'max:5'],

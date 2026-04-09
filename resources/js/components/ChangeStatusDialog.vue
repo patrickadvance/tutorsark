@@ -85,7 +85,7 @@ export interface StatusOption {
     value: string;
     label: string;
     /** Badge variant for this status. Falls back to 'outline' if not provided. */
-    variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     /** Whether selecting this status should show a destructive submit button. */
     destructive?: boolean;
 }

@@ -12,6 +12,26 @@
             </Button>
         </div>
 
+        <!-- Context strip -->
+        <Card>
+            <CardContent class="p-4">
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class</dt>
+                        <dd class="mt-0.5 text-sm font-semibold">{{ academicClass.name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Session</dt>
+                        <dd class="mt-0.5 text-sm">{{ academicClass.session?.name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total Enrolled</dt>
+                        <dd class="mt-0.5 text-sm font-semibold">{{ enrollments.total }}</dd>
+                    </div>
+                </dl>
+            </CardContent>
+        </Card>
+
         <Card>
             <CardContent class="p-0">
                 <Table>
@@ -44,7 +64,7 @@
                                 {{ enr.enrolled_at ? new Date(enr.enrolled_at).toLocaleDateString() : '—' }}
                             </TableCell>
                             <TableCell>
-                                <Badge :variant="enrollmentStatusVariant(enr.status)">{{ enr.status }}</Badge>
+                                <Badge :variant="enrollmentStatusVariant(enr.status)">{{ capitalize(enr.status) }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex items-center justify-end gap-1">
@@ -53,9 +73,6 @@
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </Link>
-                                    <Button variant="ghost" size="sm" class="h-8 w-8 p-0" title="Change status" @click="openEnrollmentStatus(enr)">
-                                        <RefreshCw class="h-4 w-4" />
-                                    </Button>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -84,23 +101,13 @@
         :exclude-enrolled-in-session="props.academicClass.session?.id"
     />
 
-    <ChangeStatusDialog
-        v-model:open="enrollStatusDialogOpen"
-        :submit-url="enrollStatusUrl"
-        :current-status="enrollStatusTarget?.status ?? ''"
-        :statuses="enrollmentStatuses"
-        title="Change Enrollment Status"
-        :description="`Update enrollment status for <strong>${enrollStatusTarget?.user?.name ?? 'this student'}</strong>.`"
-    />
-
 </template>
 
 <script setup lang="ts">
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
-import { changeStatus as enrollChangeStatus, show as studentShow } from '@/routes/school/student-management/academic-students';
+import { show as studentShow } from '@/routes/school/student-management/academic-students';
 import EnrolStudentDialog from './partials/EnrolStudentDialog.vue';
-import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -108,7 +115,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { Eye, GraduationCap, Plus, RefreshCw } from 'lucide-vue-next';
+import { Eye, GraduationCap, Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface EnrolledStudent {
@@ -131,7 +138,7 @@ interface Paginated<T> {
 interface SelectOption {
     value: string;
     label: string;
-    variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
 interface AcademicClass {
@@ -163,22 +170,15 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Students', href: '#' },
 ]);
 
-const enrollDialogOpen       = ref(false);
-const enrollStatusDialogOpen = ref(false);
-const enrollStatusTarget     = ref<EnrolledStudent | null>(null);
-const enrollStatusUrl        = computed(() =>
-    enrollStatusTarget.value ? enrollChangeStatus.url({ academic_student: enrollStatusTarget.value.uuid }) : '',
-);
+const enrollDialogOpen = ref(false);
 
 const openEnroll = () => { enrollDialogOpen.value = true; };
-const openEnrollmentStatus = (enr: EnrolledStudent) => {
-    enrollStatusTarget.value     = enr;
-    enrollStatusDialogOpen.value = true;
-};
 
-const enrollmentStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
-    const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        enrolled: 'default', withdrawn: 'destructive', transferred: 'secondary',
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const enrollmentStatusVariant = (status: string): 'success' | 'secondary' | 'destructive' | 'outline' => {
+    const map: Record<string, 'success' | 'secondary' | 'destructive' | 'outline'> = {
+        enrolled: 'success', withdrawn: 'destructive', transferred: 'secondary',
         promoted: 'outline', graduated: 'outline',
     };
     return map[status] ?? 'outline';

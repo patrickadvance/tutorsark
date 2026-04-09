@@ -6,10 +6,6 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Student Profiles</h2>
                 <p class="text-muted-foreground">Manage school students and their records</p>
             </div>
-            <Button @click="openCreate">
-                <Plus class="mr-2 h-4 w-4" />
-                Add Student
-            </Button>
         </div>
 
         <!-- Filters -->
@@ -62,35 +58,17 @@
                             <TableCell class="font-medium">{{ sp.user?.name ?? '—' }}</TableCell>
                             <TableCell class="text-muted-foreground text-sm">{{ sp.user?.email ?? '—' }}</TableCell>
                             <TableCell class="text-sm text-muted-foreground">
-                                {{ sp.admission_date ? new Date(sp.admission_date).toLocaleDateString() : '—' }}
+                                {{ sp.admission_date ? new Date(sp.admission_date + 'T00:00:00').toLocaleDateString() : '—' }}
                             </TableCell>
                             <TableCell>
                                 <Badge :variant="statusVariant(sp.status)">{{ statusLabel(sp.status) }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end gap-1">
-                                    <Link :href="show.url({ student: sp.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(sp)">
-                                        <Edit class="h-4 w-4" />
+                                <Link :href="show.url({ student: sp.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
                                     </Button>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger as-child>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="openStatusDialog(sp)">
-                                                <RefreshCw class="mr-2 h-4 w-4" />
-                                                Change Status
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -110,37 +88,20 @@
         </div>
     </SchoolLayout>
 
-    <StudentFormDialog
-        v-model:open="dialogOpen"
-        :student-profile="editingStudent ?? undefined"
-    />
-
-    <ChangeStatusDialog
-        v-model:open="statusDialogOpen"
-        :submit-url="changeStatus.url({ student: statusStudent?.uuid ?? '' })"
-        :current-status="statusStudent?.status ?? ''"
-        :statuses="statuses"
-        :initial-status="statusInitial"
-        title="Change Student Status"
-        :description="`Update the status for <strong>${statusStudent?.user?.name ?? 'this student'}</strong>.`"
-    />
 </template>
 
 <script setup lang="ts">
-import { index, show, changeStatus } from '@/routes/school/student-management/students';
-import StudentFormDialog from './partials/StudentFormDialog.vue';
-import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
+import { index, show } from '@/routes/school/student-management/students';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit, Eye, MoreHorizontal, Plus, RefreshCw } from 'lucide-vue-next';
-import { reactive, ref } from 'vue';
+import { ArrowUpDown, Eye } from 'lucide-vue-next';
+import { reactive } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface User {
@@ -172,7 +133,7 @@ interface PaginatedStudents {
 interface SelectOption {
     value: string;
     label: string;
-    variant?: 'default' | 'secondary' | 'destructive' | 'outline';
+    variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
 interface Props {
@@ -221,35 +182,8 @@ const goToPage = (page: number) => {
     router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
-const dialogOpen = ref(false);
-const editingStudent = ref<StudentProfile | null>(null);
-
-const openCreate = () => {
-    editingStudent.value = null;
-    dialogOpen.value = true;
-};
-
-const openEdit = (sp: StudentProfile) => {
-    editingStudent.value = sp;
-    dialogOpen.value = true;
-};
-
-const statusDialogOpen = ref(false);
-const statusStudent = ref<StudentProfile | null>(null);
-const statusInitial = ref('');
-
-const openStatusDialog = (sp: StudentProfile) => {
-    statusStudent.value = sp;
-    statusInitial.value = sp.status;
-    statusDialogOpen.value = true;
-};
-
-const statusVariant = (status: string) => {
-    const map: Record<string, string> = {
-        active: 'default', 'on-leave': 'secondary', suspended: 'destructive',
-        expelled: 'destructive', graduated: 'outline', transferred: 'outline', withdrawn: 'outline',
-    };
-    return (map[status] ?? 'outline') as 'default' | 'secondary' | 'destructive' | 'outline';
+const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' => {
+    return (props.statuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
 };
 
 const statusLabel = (status: string) => props.statuses.find(s => s.value === status)?.label ?? status;

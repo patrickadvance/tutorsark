@@ -24,10 +24,10 @@ enum EnrollmentStatus: string
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::ENROLLED    => 'default',
+            self::ENROLLED    => 'success',
             self::WITHDRAWN   => 'destructive',
             self::TRANSFERRED => 'secondary',
-            self::PROMOTED    => 'outline',
+            self::PROMOTED    => 'info',
             self::GRADUATED   => 'outline',
         };
     }

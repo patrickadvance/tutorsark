@@ -210,8 +210,15 @@ interface Admission {
     admitted_by?: { id: number; name: string };
 }
 
+interface SelectOption {
+    value: string;
+    label: string;
+    variant?: string;
+}
+
 interface Props {
     admission: Admission;
+    admissionStatuses: SelectOption[];
 }
 
 const props = defineProps<Props>();
@@ -222,16 +229,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: props.admission.admission_number, href: '#' },
 ];
 
-const admissionStatuses = [
-    { value: 'offered',  label: 'Offered',  variant: 'secondary' },
-    { value: 'accepted', label: 'Accepted', variant: 'default' },
-    { value: 'rejected', label: 'Declined', variant: 'destructive' },
-    { value: 'expired',  label: 'Expired',  variant: 'outline' },
-] as const;
-
 const admissionStatusLabel = (status: string) =>
-    admissionStatuses.find((s) => s.value === status)?.label ?? status;
+    props.admissionStatuses.find((s) => s.value === status)?.label ?? status;
 
-const admissionStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' =>
-    (admissionStatuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
+const admissionStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' =>
+    (props.admissionStatuses.find((s) => s.value === status)?.variant as any) ?? 'secondary';
 </script>
