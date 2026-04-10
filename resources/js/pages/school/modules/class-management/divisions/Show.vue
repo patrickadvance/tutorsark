@@ -1,41 +1,63 @@
 <template>
-    <SchoolLayout container :title="division.name" class="space-y-4" :breadcrumbs="breadcrumbs">
-        <!-- Hero card -->
-        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
-            <div class="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
-                <div class="flex gap-4">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 ring-2 ring-primary/20">
-                        <LayoutGrid class="h-7 w-7 text-primary" />
-                    </div>
-                    <div class="min-w-0 space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-xl font-bold leading-tight tracking-tight">{{ division.name }}</h2>
-                            <Badge variant="outline" class="font-mono text-xs">{{ division.code }}</Badge>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                            <span>{{ division.classes_count }} class{{ division.classes_count !== 1 ? 'es' : '' }}</span>
-                            <span>{{ division.arms_count }} arm{{ division.arms_count !== 1 ? 's' : '' }}</span>
-                        </div>
-                    </div>
+    <SchoolLayout container :title="division.name" class="space-y-6" :breadcrumbs="breadcrumbs">
+
+        <!-- Header -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ division.name }}</h2>
+                    <Badge variant="outline" class="font-mono">{{ division.code }}</Badge>
                 </div>
-                <div class="flex shrink-0 items-center gap-2">
-                    <Button variant="outline" size="sm" @click="dialogOpen = true">
-                        <Edit class="mr-1.5 h-3.5 w-3.5" />
-                        Edit
-                    </Button>
-                </div>
+                <p v-if="division.description" class="text-muted-foreground">{{ division.description }}</p>
+                <p v-else class="text-muted-foreground">
+                    {{ division.classes_count }} class{{ division.classes_count !== 1 ? 'es' : '' }} &middot;
+                    {{ division.arms_count }} arm{{ division.arms_count !== 1 ? 's' : '' }}
+                </p>
             </div>
+            <Button variant="outline" size="sm" class="shrink-0" @click="dialogOpen = true">
+                <Edit class="mr-1.5 h-3.5 w-3.5" />
+                Edit
+            </Button>
         </div>
 
-        <!-- Description -->
-        <Card v-if="division.description">
-            <CardHeader>
-                <CardTitle class="text-base">Description</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p class="text-muted-foreground">{{ division.description }}</p>
-            </CardContent>
-        </Card>
+        <!-- Nav cards -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Link :href="classesIndex.url({ division: division.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <BookOpen class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Classes</CardTitle>
+                        <CardDescription>Manage school classes in this division</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p class="text-3xl font-bold">{{ division.classes_count }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            {{ division.classes_count === 0 ? 'No classes yet' : `class${division.classes_count !== 1 ? 'es' : ''} configured` }}
+                        </p>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link :href="periodsIndex.url({ division: division.uuid })" class="group block">
+                <Card class="h-full transition-shadow hover:shadow-md">
+                    <CardHeader>
+                        <div class="flex items-start justify-between">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                <CalendarCheck class="h-5 w-5 text-primary" />
+                            </div>
+                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <CardTitle class="mt-3">Periods</CardTitle>
+                        <CardDescription>Bell schedule for this division</CardDescription>
+                    </CardHeader>
+                </Card>
+            </Link>
+        </div>
 
         <!-- Division Heads -->
         <Card>
@@ -66,87 +88,24 @@
             </CardContent>
         </Card>
 
-        <!-- Classes list -->
-        <Card>
-            <CardHeader>
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <CardTitle>Classes</CardTitle>
-                        <CardDescription>Classes belonging to this division</CardDescription>
-                    </div>
-                    <Button size="sm" @click="classDialogOpen = true">
-                            <Plus class="mr-2 h-4 w-4" />
-                            Add Class
-                        </Button>
-                </div>
-            </CardHeader>
-            <CardContent class="p-0">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Code</TableHead>
-                            <TableHead>Level</TableHead>
-                            <TableHead>Arms</TableHead>
-                            <TableHead class="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        <TableRow v-if="division.classes.length === 0">
-                            <TableCell colspan="5" class="py-8 text-center text-muted-foreground">
-                                No classes yet. Add one to get started.
-                            </TableCell>
-                        </TableRow>
-                        <TableRow v-for="cls in division.classes" :key="cls.uuid">
-                            <TableCell class="font-medium">{{ cls.name }}</TableCell>
-                            <TableCell>
-                                <Badge variant="outline">{{ cls.code }}</Badge>
-                            </TableCell>
-                            <TableCell class="text-muted-foreground">{{ cls.level }}</TableCell>
-                            <TableCell>
-                                <Badge variant="secondary">{{ cls.arms.length }}</Badge>
-                            </TableCell>
-                            <TableCell class="text-right">
-                                <Link :href="showClass.url({ school_class: cls.uuid })">
-                                    <Button variant="ghost" size="sm" title="View">
-                                        <Eye class="h-4 w-4" />
-                                    </Button>
-                                </Link>
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </CardContent>
-        </Card>
-
         <DivisionFormDialog v-model:open="dialogOpen" :division="division" />
-        <SchoolClassFormDialog v-model:open="classDialogOpen" :division="divisionForClass" />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
 import DivisionFormDialog from './partials/DivisionFormDialog.vue';
-import SchoolClassFormDialog from '@/pages/school/modules/class-management/classes/partials/SchoolClassFormDialog.vue';
-import { index as divisionsIndex } from '@/routes/school/class-management/divisions';
-import { show as showClass } from '@/routes/school/class-management/school-classes';
+import { index as classesIndex } from '@/routes/school/class-management/divisions/classes';
+import { index as periodsIndex } from '@/routes/school/class-management/divisions/periods';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Edit, Eye, LayoutGrid, Plus } from 'lucide-vue-next';
+import { BookOpen, CalendarCheck, ChevronRight, Edit } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
-interface ClassArm  { uuid: string; name: string }
-interface SchoolClass {
-    uuid: string;
-    name: string;
-    code: string;
-    level: number;
-    arms: ClassArm[];
-}
 interface HeadAssignment {
     id: number;
     session_id: number;
@@ -165,7 +124,6 @@ interface Division {
     order: number;
     classes_count: number;
     arms_count: number;
-    classes: SchoolClass[];
 }
 
 interface Props {
@@ -175,16 +133,9 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const dialogOpen      = ref(false);
-const classDialogOpen = ref(false);
-
-const divisionForClass = computed(() => ({
-    id:   props.division.id,
-    name: props.division.name,
-}));
+const dialogOpen = ref(false);
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
-    { title: 'Dashboard', href: '/dashboard' },
     { title: 'Divisions', href: '/class-management/divisions' },
     { title: props.division.name, href: '#' },
 ]);

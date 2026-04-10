@@ -70,7 +70,6 @@ class DivisionController extends Controller
     {
         $this->authorize('view', $division);
 
-        $division->load(['classes.arms']);
         $division->loadCount(['classes', 'arms']);
 
         $heads = DivisionHead::where('division_id', $division->id)
@@ -85,8 +84,42 @@ class DivisionController extends Controller
             ]);
 
         return Inertia::render('school/modules/class-management/divisions/Show', [
-            'division' => $division,
-            'heads'    => $heads,
+            'division' => [
+                'id'          => $division->id,
+                'uuid'        => $division->uuid,
+                'name'        => $division->name,
+                'code'        => $division->code,
+                'description' => $division->description,
+                'head_title'  => $division->head_title,
+                'order'       => $division->order,
+                'classes_count' => $division->classes_count,
+                'arms_count'    => $division->arms_count,
+            ],
+            'heads' => $heads,
+        ]);
+    }
+
+    public function classes(Division $division): Response
+    {
+        $this->authorize('view', $division);
+
+        $division->load(['classes.arms']);
+        $division->loadCount(['classes', 'arms']);
+
+        return Inertia::render('school/modules/class-management/divisions/Classes', [
+            'division' => [
+                'id'   => $division->id,
+                'uuid' => $division->uuid,
+                'name' => $division->name,
+                'code' => $division->code,
+                'classes' => $division->classes->map(fn ($cls) => [
+                    'uuid'  => $cls->uuid,
+                    'name'  => $cls->name,
+                    'code'  => $cls->code,
+                    'level' => $cls->level,
+                    'arms'  => $cls->arms->map(fn ($a) => ['uuid' => $a->uuid, 'name' => $a->name]),
+                ]),
+            ],
         ]);
     }
 

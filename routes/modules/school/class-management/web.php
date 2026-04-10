@@ -1,7 +1,10 @@
 <?php
 
 use App\Features\ClassManagement;
+use App\Features\TimetableManagement;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassController;
+use App\Modules\School\TimetableManagement\Http\Controllers\TimetableController;
+use App\Modules\School\TimetableManagement\Http\Controllers\PeriodController;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassFeesController;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassStudentsController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassArmController;
@@ -27,9 +30,25 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         Route::resource('divisions', DivisionController::class)
             ->only(['index', 'show', 'store', 'update']);
 
+        Route::get('divisions/{division}/classes', [DivisionController::class, 'classes'])
+            ->name('divisions.classes.index');
+
         // ── Division Heads (per session) ───────────────────────────────────────
         Route::post('divisions/{division}/heads', [DivisionHeadController::class, 'store'])
             ->name('divisions.heads.store');
+
+        // ── Division Periods (bell schedule) ──────────────────────────────────
+        Route::get('divisions/{division}/periods', [PeriodController::class, 'index'])
+            ->name('divisions.periods.index');
+
+        Route::post('divisions/{division}/periods', [PeriodController::class, 'store'])
+            ->name('divisions.periods.store');
+
+        Route::put('divisions/{division}/periods/{period}', [PeriodController::class, 'update'])
+            ->name('divisions.periods.update');
+
+        Route::delete('divisions/{division}/periods/{period}', [PeriodController::class, 'destroy'])
+            ->name('divisions.periods.destroy');
 
         // ── School Classes ─────────────────────────────────────────────────────
         Route::resource('school-classes', SchoolClassController::class)
@@ -119,10 +138,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         Route::resource('academic-classes.score-types', ScoreTypeController::class)
             ->only(['index', 'store', 'update', 'destroy']);
 
-        // ── Student Results (aggregated across all subjects for a class × term) ──
-        Route::get('academic-classes/{academic_class}/student-results', [StudentResultController::class, 'redirect'])
-            ->name('academic-classes.terms.student-results.redirect');
-
         Route::prefix('academic-classes/{academic_class}/terms/{term}')
             ->group(function () {
                 Route::get('student-results', [StudentResultController::class, 'index'])
@@ -152,5 +167,14 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
 
                 Route::get('student-results/{student_result}/download-report-card', [StudentResultController::class, 'downloadReportCard'])
                     ->name('academic-classes.terms.student-results.downloadReportCard');
+
+                // ── Timetable ─────────────────────────────────────────────────────
+                Route::get('timetable', [TimetableController::class, 'showForClass'])
+                    ->middleware(EnsureFeaturesAreActive::using(TimetableManagement::class))
+                    ->name('academic-classes.terms.timetable.show');
+
+                Route::get('timetable/download', [TimetableController::class, 'download'])
+                    ->middleware(EnsureFeaturesAreActive::using(TimetableManagement::class))
+                    ->name('academic-classes.terms.timetable.download');
             });
     });

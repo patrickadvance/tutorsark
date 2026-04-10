@@ -10,6 +10,7 @@ use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
+use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -99,6 +100,10 @@ class AcademicClassController extends Controller
         $usedArmIds  = AcademicClass::where('academic_session_id', $sessionId)->where('id', '!=', $academicClass->id)->pluck('class_arm_id');
         $usedRoomIds = AcademicClass::where('academic_session_id', $sessionId)->whereNotNull('class_room_id')->where('id', '!=', $academicClass->id)->pluck('class_room_id');
 
+        $terms = Term::where('academic_session_id', $sessionId)
+            ->orderBy('position')
+            ->get(['uuid', 'name']);
+
         return Inertia::render('school/modules/class-management/academic-classes/Show', [
             'academicClass' => [
                 'uuid'          => $academicClass->uuid,
@@ -137,6 +142,7 @@ class AcademicClassController extends Controller
             'teachers'        => $teachers,
             'usedArmIds'      => $usedArmIds,
             'usedRoomIds'     => $usedRoomIds,
+            'terms'           => $terms,
         ]);
     }
 

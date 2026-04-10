@@ -226,6 +226,14 @@ const navGroups: NavGroup[] = [
         ]
     },
     {
+        title: 'Timetable Management',
+        icon: CalendarRange,
+        defaultOpen: true,
+        items: [
+            { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays },
+        ]
+    },
+    {
         title: 'Result Management',
         icon: ClipboardCheck,
         defaultOpen: true,

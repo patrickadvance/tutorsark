@@ -27,8 +27,8 @@
                         <dd class="mt-0.5 text-sm font-medium">{{ academicClass.arm.label }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Session</dt>
-                        <dd class="mt-0.5 text-sm">{{ academicClass.session?.name ?? '—' }}</dd>
+                        <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class Teacher</dt>
+                        <dd class="mt-0.5 text-sm">{{ academicClass.teacher?.name ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Classroom</dt>
@@ -45,138 +45,130 @@
             </CardContent>
         </Card>
 
-        <!-- Navigation cards -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <!-- Stats row -->
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 
-            <!-- Subjects card -->
             <Link :href="subjectsIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
+                    <CardContent class="pt-5">
                         <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <BookOpen class="h-5 w-5 text-primary" />
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                                <BookOpen class="h-4 w-4 text-primary" />
                             </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            <ChevronRight class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
-                        <CardTitle class="mt-3">Subjects</CardTitle>
-                        <CardDescription>Manage subject allocations</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-3xl font-bold">{{ subjectsCount }}</p>
-                        <p class="mt-0.5 text-sm text-muted-foreground">
-                            <span v-if="subjectsCount === 0">No subjects assigned yet</span>
-                            <span v-else>subject{{ subjectsCount !== 1 ? 's' : '' }} allocated</span>
-                        </p>
+                        <p class="mt-3 text-2xl font-bold">{{ subjectsCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">Subject{{ subjectsCount !== 1 ? 's' : '' }}</p>
                     </CardContent>
                 </Card>
             </Link>
 
-            <!-- Students card -->
             <Link :href="studentsIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
+                    <CardContent class="pt-5">
                         <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <GraduationCap class="h-5 w-5 text-primary" />
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                                <GraduationCap class="h-4 w-4 text-primary" />
                             </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            <ChevronRight class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
-                        <CardTitle class="mt-3">Students</CardTitle>
-                        <CardDescription>Manage enrolled students</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-3xl font-bold">{{ studentsCount }}</p>
-                        <p class="mt-0.5 text-sm text-muted-foreground">
-                            <span v-if="studentsCount === 0">No students enrolled yet</span>
-                            <span v-else>student{{ studentsCount !== 1 ? 's' : '' }} enrolled</span>
-                        </p>
+                        <p class="mt-3 text-2xl font-bold">{{ studentsCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">Student{{ studentsCount !== 1 ? 's' : '' }}</p>
                     </CardContent>
                 </Card>
             </Link>
 
-            <!-- Score Types card -->
             <Link :href="scoreTypesIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
+                    <CardContent class="pt-5">
                         <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <ClipboardList class="h-5 w-5 text-primary" />
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                                <ClipboardList class="h-4 w-4 text-primary" />
                             </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            <ChevronRight class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
-                        <CardTitle class="mt-3">Score Types</CardTitle>
-                        <CardDescription>Assessment components</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-3xl font-bold">{{ scoreTypesCount }}</p>
-                        <p class="mt-0.5 text-sm text-muted-foreground">
-                            <span v-if="scoreTypesCount === 0">No score types configured yet</span>
-                            <span v-else>score type{{ scoreTypesCount !== 1 ? 's' : '' }} configured</span>
-                        </p>
+                        <p class="mt-3 text-2xl font-bold">{{ scoreTypesCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">Score Type{{ scoreTypesCount !== 1 ? 's' : '' }}</p>
                     </CardContent>
                 </Card>
             </Link>
 
-            <!-- Student Results card -->
-            <Link :href="studentResultsRedirect.url({ academic_class: academicClass.uuid })" class="group block">
-                <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
-                        <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <Users class="h-5 w-5 text-primary" />
-                            </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                        <CardTitle class="mt-3">Student Results</CardTitle>
-                        <CardDescription>Aggregated term report</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-sm text-muted-foreground">View rankings, averages, and subject breakdown for each student this term.</p>
-                    </CardContent>
-                </Card>
-            </Link>
-
-            <!-- Attendance card -->
-            <Link :href="attendanceRedirect.url({ academic_class: academicClass.uuid })" class="group block">
-                <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
-                        <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <CalendarCheck class="h-5 w-5 text-primary" />
-                            </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                        <CardTitle class="mt-3">Attendance</CardTitle>
-                        <CardDescription>Track daily student attendance</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-sm text-muted-foreground">Record and review attendance by date, term, and per-student summary.</p>
-                    </CardContent>
-                </Card>
-            </Link>
-
-            <!-- Fees card -->
             <Link :href="feesIndex.url({ academic_class: academicClass.uuid })" class="group block">
                 <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardHeader>
+                    <CardContent class="pt-5">
                         <div class="flex items-start justify-between">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                <Banknote class="h-5 w-5 text-primary" />
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                                <Banknote class="h-4 w-4 text-primary" />
                             </div>
-                            <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            <ChevronRight class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                         </div>
-                        <CardTitle class="mt-3">Fees</CardTitle>
-                        <CardDescription>Applicable fee structures</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-3xl font-bold">{{ feesCount }}</p>
-                        <p class="mt-0.5 text-sm text-muted-foreground">
-                            <span v-if="feesCount === 0">No fees assigned yet</span>
-                            <span v-else>fee structure{{ feesCount !== 1 ? 's' : '' }} applicable</span>
-                        </p>
+                        <p class="mt-3 text-2xl font-bold">{{ feesCount }}</p>
+                        <p class="mt-0.5 text-sm text-muted-foreground">Fee Structure{{ feesCount !== 1 ? 's' : '' }}</p>
                     </CardContent>
                 </Card>
             </Link>
+
+        </div>
+
+        <!-- Activities row -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+            <div class="sm:col-span-1">
+                <!-- Attendance -->
+                <Link :href="attendanceRedirect.url({ academic_class: academicClass.uuid })" class="group block">
+                    <Card class="h-full transition-shadow hover:shadow-md">
+                        <CardHeader>
+                            <div class="flex items-start justify-between">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                    <CalendarCheck class="h-5 w-5 text-primary" />
+                                </div>
+                                <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            </div>
+                            <CardTitle class="mt-3">Attendance</CardTitle>
+                            <CardDescription>Track daily student attendance</CardDescription>
+                        </CardHeader>
+                    </Card>
+                </Link>
+            </div>
+            <div class="sm:col-span-2">
+                <!-- Term Activities -->
+                <Card>
+                    <CardHeader class="border-b pb-3">
+                        <CardTitle class="text-base">Term Activities</CardTitle>
+                        <CardDescription>Student results and timetable per term</CardDescription>
+                    </CardHeader>
+                    <CardContent class="p-0">
+                        <p v-if="terms.length === 0" class="px-4 py-8 text-center text-sm text-muted-foreground">
+                            No terms set up for this session yet.
+                        </p>
+                        <div v-else>
+                            <div
+                                v-for="term in terms"
+                                :key="term.uuid"
+                                class="flex items-center border-b px-4 py-3 last:border-0"
+                            >
+                                <span class="flex-1 text-sm font-medium">{{ term.name }}</span>
+                                <div class="flex gap-1">
+                                    <Link
+                                        :href="studentResultsIndex.url({ academic_class: academicClass.uuid, term: term.uuid })"
+                                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                                    >
+                                        <Users class="h-3.5 w-3.5" />
+                                        Results
+                                    </Link>
+                                    <Link
+                                        :href="timetableShow.url({ academic_class: academicClass.uuid, term: term.uuid })"
+                                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                                    >
+                                        <CalendarRange class="h-3.5 w-3.5" />
+                                        Timetable
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
 
     </SchoolLayout>
@@ -200,17 +192,18 @@
 import { index as subjectsIndex } from '@/routes/school/class-management/academic-classes/subjects';
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
 import { index as scoreTypesIndex } from '@/routes/school/class-management/academic-classes/score-types';
-import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
+import { index as studentResultsIndex } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { index as attendanceRedirect } from '@/routes/school/attendance-management/academic-classes/attendance';
 import { index as feesIndex } from '@/routes/school/class-management/academic-classes/fees';
+import { show as timetableShow } from '@/routes/school/class-management/academic-classes/terms/timetable';
 import AcademicClassFormDialog from './partials/AcademicClassFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck, ChevronRight, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck, CalendarRange, ChevronRight, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -244,6 +237,7 @@ interface Props {
     teachers: Teacher[];
     usedArmIds: number[];
     usedRoomIds: number[];
+    terms: { uuid: string; name: string }[];
 }
 
 const props = defineProps<Props>();

@@ -27,28 +27,6 @@ class StudentResultController extends Controller
 
     /**
      * Resolve the first available term and redirect to the student-results index.
-     * Used by navigation links that don't yet know an explicit term.
-     */
-    public function redirect(Request $request, AcademicClass $academic_class): RedirectResponse
-    {
-        $this->authorize('viewAny', Score::class);
-
-        $term = Term::where('academic_session_id', $academic_class->academic_session_id)
-            ->orderBy('position')
-            ->first();
-
-        if (! $term) {
-            return redirect()
-                ->route('school.class-management.academic-classes.show', ['academic_class' => $academic_class->uuid])
-                ->with('info', 'No terms have been set up for this session yet.');
-        }
-
-        return redirect()->route('school.class-management.academic-classes.terms.student-results.index', [
-            'academic_class' => $academic_class->uuid,
-            'term'           => $term->uuid,
-        ]);
-    }
-
     /**
      * Display aggregated student results for a class × term.
      */
