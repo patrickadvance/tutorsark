@@ -14,7 +14,7 @@
                         Score Sheet
                     </Button>
                 </Link>
-                <Link :href="studentResultsRedirect.url({ academic_class: academicClass.uuid })">
+                <Link :href="studentResultsIndex.url({ academic_class: academicClass.uuid, term: activeTerm.uuid })">
                     <Button variant="outline">
                         <Users class="mr-2 h-4 w-4" />
                         Student Report
@@ -200,7 +200,7 @@
 <script setup lang="ts">
 import { index as resultsIndex, compute as resultsCompute, publish as resultsPublish, unpublish as resultsUnpublish } from '@/routes/school/class-management/academic-classes/subjects/results';
 import { index as scoresIndex } from '@/routes/school/class-management/academic-classes/subjects/scores';
-import { redirect as studentResultsRedirect } from '@/routes/school/class-management/academic-classes/terms/student-results';
+import { index as studentResultsIndex } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Badge } from '@/components/ui/badge';
