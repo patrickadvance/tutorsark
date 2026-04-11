@@ -24,7 +24,7 @@ class ScoreTypeController extends Controller
 
         $academic_class->load(['arm.schoolClass.division', 'session']);
 
-        $scoreTypes = $academic_class->scoreTypes()->get();
+        $scoreTypes = $academic_class->scoreTypes()->orderBy('position')->get();
 
         return Inertia::render('school/modules/class-management/academic-classes/score-types/Index', [
             'academicClass' => [
@@ -73,6 +73,12 @@ class ScoreTypeController extends Controller
     public function destroy(AcademicClass $academic_class, ScoreType $score_type): RedirectResponse
     {
         $this->authorize('delete', $score_type);
+
+        abort_if(
+            $score_type->scores()->exists(),
+            422,
+            'Cannot delete a score type that already has recorded scores.'
+        );
 
         $score_type->delete();
 

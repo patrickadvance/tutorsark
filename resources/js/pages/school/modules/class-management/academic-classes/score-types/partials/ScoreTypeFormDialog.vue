@@ -145,7 +145,7 @@ watch(
         } else {
             form.name      = '';
             form.code      = '';
-            form.max_score = '100';
+            form.max_score = String(remainingScore.value);
             form.position  = 0;
             form.is_active = true;
         }

@@ -71,7 +71,6 @@ class AcademicClassController extends Controller
         $academicClass->load(['arm.schoolClass', 'session', 'classRoom', 'gradingSystem', 'teacher']);
 
         $academicClass->loadCount(['subjects', 'scoreTypes', 'students']);
-        $feesCount = $academicClass->applicableFeeStructures()->count();
 
         $arms = ClassArm::with('schoolClass')
             ->join('school_classes', 'class_arms.school_class_id', '=', 'school_classes.id')
@@ -135,7 +134,6 @@ class AcademicClassController extends Controller
             'subjectsCount'   => $academicClass->subjects_count,
             'studentsCount'   => $academicClass->students_count,
             'scoreTypesCount' => $academicClass->score_types_count,
-            'feesCount'       => $feesCount,
             'arms'            => $arms,
             'rooms'           => $rooms,
             'gradingSystems'  => $gradingSystems,

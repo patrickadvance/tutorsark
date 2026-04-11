@@ -26,9 +26,10 @@ class StoreGradingScaleRequest extends FormRequest
                     ->where('grading_system_id', $gradingSystemId)
                     ->whereNull('deleted_at'),
             ],
-            'min_score' => ['required', 'numeric', 'min:0', 'max:100'],
-            'max_score' => ['required', 'numeric', 'min:0', 'max:100', 'gte:min_score'],
-            'remark'    => ['nullable', 'string', 'max:255'],
+            'min_score'   => ['required', 'numeric', 'min:0', 'max:100'],
+            'max_score'   => ['required', 'numeric', 'min:0', 'max:100', 'gte:min_score'],
+            'grade_point' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'remark'      => ['nullable', 'string', 'max:255'],
         ];
     }
 

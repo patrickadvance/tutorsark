@@ -28,7 +28,7 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(FeesManage
 
         // ── Fee Structures ─────────────────────────────────────────────────────
         Route::resource('fee-structures', FeeStructureController::class, [
-            'only' => ['index', 'store'],
+            'only' => ['index'],
         ]);
 
         // ── Student Fees ───────────────────────────────────────────────────────

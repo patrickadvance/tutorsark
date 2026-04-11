@@ -93,20 +93,6 @@
                 </Card>
             </Link>
 
-            <Link :href="feesIndex.url({ academic_class: academicClass.uuid })" class="group block">
-                <Card class="h-full transition-shadow hover:shadow-md">
-                    <CardContent class="pt-5">
-                        <div class="flex items-start justify-between">
-                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                                <Banknote class="h-4 w-4 text-primary" />
-                            </div>
-                            <ChevronRight class="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                        <p class="mt-3 text-2xl font-bold">{{ feesCount }}</p>
-                        <p class="mt-0.5 text-sm text-muted-foreground">Fee Structure{{ feesCount !== 1 ? 's' : '' }}</p>
-                    </CardContent>
-                </Card>
-            </Link>
 
         </div>
 
@@ -135,7 +121,7 @@
                 <Card>
                     <CardHeader class="border-b pb-3">
                         <CardTitle class="text-base">Term Activities</CardTitle>
-                        <CardDescription>Student results and timetable per term</CardDescription>
+                        <CardDescription>Student results, timetable and fees per term</CardDescription>
                     </CardHeader>
                     <CardContent class="p-0">
                         <p v-if="terms.length === 0" class="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -195,7 +181,6 @@ import { index as scoreTypesIndex } from '@/routes/school/class-management/acade
 import { index as studentResultsIndex } from '@/routes/school/class-management/academic-classes/terms/student-results';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { index as attendanceRedirect } from '@/routes/school/attendance-management/academic-classes/attendance';
-import { index as feesIndex } from '@/routes/school/class-management/academic-classes/fees';
 import { show as timetableShow } from '@/routes/school/class-management/academic-classes/terms/timetable';
 import AcademicClassFormDialog from './partials/AcademicClassFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
@@ -203,7 +188,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck, CalendarRange, ChevronRight, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
+import { BookOpen, CalendarCheck, CalendarRange, ChevronRight, ClipboardList, Edit, GraduationCap, Users } from 'lucide-vue-next';
 import { computed, h, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -230,7 +215,6 @@ interface Props {
     subjectsCount: number;
     studentsCount: number;
     scoreTypesCount: number;
-    feesCount: number;
     arms: Arm[];
     rooms: ClassRoom[];
     gradingSystems: GradingSystem[];

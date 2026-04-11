@@ -37,7 +37,12 @@ class GradingScaleController extends Controller
     ): RedirectResponse {
         $this->authorize('update', $gradingSystem);
 
-        abort_if($gradingScale->grading_system_id !== $gradingSystem->id, 404);
+        abort_if((int) $gradingScale->grading_system_id !== (int) $gradingSystem->id, 404);
+        abort_if(
+            $gradingSystem->subjectResults()->where('is_published', true)->exists(),
+            403,
+            'Grading scales cannot be modified once results have been published.'
+        );
 
         $action->handle($gradingScale, $request->validated());
 
@@ -51,7 +56,12 @@ class GradingScaleController extends Controller
     ): RedirectResponse {
         $this->authorize('update', $gradingSystem);
 
-        abort_if($gradingScale->grading_system_id !== $gradingSystem->id, 404);
+        abort_if((int) $gradingScale->grading_system_id !== (int) $gradingSystem->id, 404);
+        abort_if(
+            $gradingSystem->subjectResults()->where('is_published', true)->exists(),
+            403,
+            'Grading scales cannot be modified once results have been published.'
+        );
 
         $gradingScale->delete();
 

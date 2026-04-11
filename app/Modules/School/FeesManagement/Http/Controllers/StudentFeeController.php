@@ -84,6 +84,9 @@ class StudentFeeController extends Controller
 
         $action->handle($studentFee, $request->validated(), $request->user());
 
+        // Discount changes totalCharged — resync the invoice status.
+        $studentFee->feeInvoice?->syncStatus();
+
         return redirect()->back()->with('success', 'Discount applied successfully.');
     }
 
@@ -102,6 +105,9 @@ class StudentFeeController extends Controller
                 'waived_at'   => null,
             ]);
 
+            // Reinstating a fee increases totalCharged — resync invoice status.
+            $studentFee->feeInvoice?->syncStatus();
+
             return redirect()->back()->with('success', 'Waiver removed.');
         }
 
@@ -111,6 +117,9 @@ class StudentFeeController extends Controller
             'waived_by'    => $request->user()->id,
             'waived_at'    => now(),
         ]);
+
+        // Waiving a fee reduces totalCharged — resync invoice status.
+        $studentFee->feeInvoice?->syncStatus();
 
         return redirect()->back()->with('success', 'Fee marked as waived.');
     }

@@ -43,6 +43,19 @@
                 </Link>
             </div>
 
+            <!-- Published banner -->
+            <div
+                v-if="isPublished"
+                class="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
+            >
+                <Lock class="h-4 w-4 shrink-0" />
+                Results have been published — this score sheet is locked.
+                <Link
+                    :href="resultsIndex.url({ academic_class: academicClass.uuid, subject: subject.uuid, term: activeTerm.uuid })"
+                    class="ml-auto text-xs font-normal underline opacity-80 hover:opacity-100"
+                >View Results</Link>
+            </div>
+
             <!-- Score grid -->
             <Card>
                 <CardHeader class="border-b pb-3">
@@ -57,14 +70,12 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <!-- Auto-save toggle -->
-                            <div class="flex items-center gap-2 rounded-md border px-3 py-1.5">
-                                <Switch id="auto-save" v-model:checked="autoSave" />
-                                <Label for="auto-save" class="cursor-pointer select-none text-sm">
-                                    Auto-save
-                                    <span class="ml-1 text-xs text-muted-foreground">(5 min)</span>
-                                </Label>
-                            </div>
+                            <!-- Auto-save control -->
+                            <AutosaveControl
+                                v-if="!isPublished"
+                                ref="autosaveRef"
+                                :on-save="() => { if (canSave && !form.processing) save(); }"
+                            />
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -75,6 +86,7 @@
                                 Template
                             </Button>
                             <Button
+                                v-if="!isPublished"
                                 variant="outline"
                                 size="sm"
                                 :disabled="!activeTerm"
@@ -83,7 +95,7 @@
                                 <Upload class="mr-2 h-4 w-4" />
                                 Import
                             </Button>
-                            <Button size="sm" :disabled="!canSave || form.processing" @click="save">
+                            <Button v-if="!isPublished" size="sm" :disabled="!canSave || form.processing" @click="save">
                                 <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
                                 <Save v-else class="mr-2 h-4 w-4" />
                                 Save Scores
@@ -127,7 +139,7 @@
                                                 min="0"
                                                 :max="parseFloat(st.max_score)"
                                                 step="0.01"
-                                                :disabled="!activeTerm"
+                                                :disabled="!activeTerm || isPublished"
                                                 :class="[
                                                     'w-20 text-right tabular-nums',
                                                     normalise(form.scores[`${student.id}_${st.id}`]) !== savedScores[`${student.id}_${st.id}`]
@@ -280,15 +292,14 @@ import { show as sessionShow } from '@/routes/school/session-management/sessions
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import AutosaveControl from '@/components/AutosaveControl.vue';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm } from '@inertiajs/vue3';
-import { AlertCircle, BarChart3, BookOpen, CalendarDays, ChevronRight, FileSpreadsheet, Loader2, Save, Upload, X } from 'lucide-vue-next';
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { AlertCircle, BarChart3, BookOpen, CalendarDays, ChevronRight, FileSpreadsheet, Loader2, Lock, Save, Upload, X } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
 interface Term       { uuid: string; name: string; status: string }
 interface ScoreType  { id: number; uuid: string; name: string; code: string; max_score: string }
@@ -310,6 +321,7 @@ interface Props {
     students:              Student[];
     /** { student_id: { score_type_id: value } } */
     scoreGrid:             Record<number, Record<number, string>>;
+    isPublished:           boolean;
 }
 
 const props = defineProps<Props>();
@@ -356,20 +368,12 @@ const canSave = computed(() =>
 );
 
 // ── Auto-save ────────────────────────────────────────────────────────────────
-const AUTO_SAVE_MS = 5 * 60 * 1000; // 5 minutes
-const autoSave    = ref(false);
-let   autoSaveTimer: ReturnType<typeof setInterval> | null = null;
+const autosaveRef = ref<InstanceType<typeof AutosaveControl> | null>(null);
 
-watch(autoSave, (enabled) => {
-    if (autoSaveTimer) { clearInterval(autoSaveTimer); autoSaveTimer = null; }
-    if (enabled) {
-        autoSaveTimer = setInterval(() => {
-            if (canSave.value && !form.processing) save();
-        }, AUTO_SAVE_MS);
-    }
-});
-
-onUnmounted(() => { if (autoSaveTimer) clearInterval(autoSaveTimer); });
+// Mark dirty whenever any score changes
+watch(() => ({ ...form.scores }), () => {
+    if (hasChanges.value) autosaveRef.value?.markDirty();
+}, { deep: true });
 
 // ── Excel download ───────────────────────────────────────────────────────────
 const downloadTemplate = () => {
@@ -437,11 +441,14 @@ const clampScore = (key: string, max: number) => {
 };
 
 const rowTotal = (studentId: number): string => {
+    let hasAny = false;
     const total = props.scoreTypes.reduce((sum, st) => {
-        const val = parseFloat(form.scores[`${studentId}_${st.id}`] ?? '');
+        const raw = form.scores[`${studentId}_${st.id}`];
+        if (raw !== '' && raw !== undefined) hasAny = true;
+        const val = parseFloat(raw ?? '');
         return sum + (isNaN(val) ? 0 : val);
     }, 0);
-    return total > 0 ? total.toFixed(2) : '—';
+    return hasAny ? total.toFixed(2) : '—';
 };
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [

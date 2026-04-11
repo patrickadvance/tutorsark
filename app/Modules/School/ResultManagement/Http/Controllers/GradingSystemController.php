@@ -32,8 +32,9 @@ class GradingSystemController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
-        $sortField     = $request->get('sort', 'name');
-        $sortDirection = $request->get('direction', 'asc');
+        $allowedSorts  = ['name', 'is_active', 'scales_count', 'created_at'];
+        $sortField     = in_array($request->get('sort'), $allowedSorts, true) ? $request->get('sort') : 'name';
+        $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $gradingSystems = $query->paginate(15)->withQueryString();
@@ -55,10 +56,10 @@ class GradingSystemController extends Controller
     {
         $this->authorize('create', GradingSystem::class);
 
-        $action->handle($request->validated());
+        $gradingSystem = $action->handle($request->validated());
 
-        return redirect()->route('school.result-management.grading-systems.index')
-            ->with('success', 'Grading system created successfully.');
+        return redirect()->route('school.result-management.grading-systems.show', $gradingSystem)
+            ->with('success', 'Grading system created. Add grade scales below.');
     }
 
     public function show(GradingSystem $gradingSystem): Response
@@ -66,9 +67,17 @@ class GradingSystemController extends Controller
         $this->authorize('view', $gradingSystem);
 
         $gradingSystem->load('scales');
+        $inUse        = $gradingSystem->academicClasses()->exists();
+        $scalesLocked = $gradingSystem->subjectResults()->where('is_published', true)->exists();
 
         return Inertia::render('school/modules/result-management/grading-systems/Show', [
             'gradingSystem' => $gradingSystem,
+            'can'           => [
+                'update' => request()->user()->can('update', $gradingSystem),
+                'delete' => request()->user()->can('delete', $gradingSystem) && ! $inUse,
+            ],
+            'inUse'         => $inUse,
+            'scalesLocked'  => $scalesLocked,
         ]);
     }
 
@@ -90,7 +99,7 @@ class GradingSystemController extends Controller
 
         $action->handle($gradingSystem, $request->validated());
 
-        return redirect()->route('school.result-management.grading-systems.index')
+        return redirect()->back()
             ->with('success', 'Grading system updated successfully.');
     }
 

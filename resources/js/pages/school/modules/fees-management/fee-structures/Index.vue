@@ -6,10 +6,12 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Fee Structures</h2>
                 <p class="text-muted-foreground">Define fee amounts per type, session, and class</p>
             </div>
-            <Button @click="openCreate">
-                <Plus class="mr-2 h-4 w-4" />
-                New Fee Structure
-            </Button>
+        </div>
+
+        <!-- Read-only warning -->
+        <div class="flex gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+            <TriangleAlert class="mt-0.5 size-4 shrink-0" />
+            <p>Fee structures are <strong>read-only</strong> here. To add, edit, or remove fee structures, navigate to <strong>Session Management → Sessions → Fee Structures tab</strong>.</p>
         </div>
 
         <!-- Filters -->
@@ -108,169 +110,21 @@
             </div>
         </div>
 
-        <!-- Create Dialog -->
-        <Dialog v-model:open="dialog.open">
-            <DialogContent class="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>New Fee Structure</DialogTitle>
-                    <DialogDescription>
-                        Define a new fee amount for a specific session, term, and class.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <!-- Immutability warning -->
-                <div class="flex gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                    <TriangleAlert class="mt-0.5 size-4 shrink-0" />
-                    <p><strong>Cannot be edited or deleted</strong> after saving. Double-check the fee type, term, class, and amount before submitting.</p>
-                </div>
-
-                <form @submit.prevent="submit" class="space-y-4">
-                    <!-- Fee Type -->
-                    <div class="space-y-1.5">
-                        <Label>Fee Type <span class="text-destructive">*</span></Label>
-                        <Select
-                            :model-value="form.fee_type_id ? String(form.fee_type_id) : ''"
-                            @update:model-value="(v) => form.fee_type_id = Number(v)"
-                        >
-                            <SelectTrigger :class="{ 'border-destructive': form.errors.fee_type_id }">
-                                <SelectValue placeholder="Select fee type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="ft in feeTypes" :key="ft.id" :value="String(ft.id)">
-                                    {{ ft.name }} <span class="text-muted-foreground">({{ ft.code }})</span>
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <p v-if="form.errors.fee_type_id" class="text-xs text-destructive">{{ form.errors.fee_type_id }}</p>
-                    </div>
-
-                    <!-- Academic Session -->
-                    <div class="space-y-1.5">
-                        <Label>Academic Session <span class="text-destructive">*</span></Label>
-                        <Select
-                            :model-value="form.academic_session_id ? String(form.academic_session_id) : ''"
-                            @update:model-value="(v) => { form.academic_session_id = Number(v); form.term_id = null; }"
-                        >
-                            <SelectTrigger :class="{ 'border-destructive': form.errors.academic_session_id }">
-                                <SelectValue placeholder="Select session" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="s in academicSessions" :key="s.id" :value="String(s.id)">
-                                    {{ s.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <p v-if="form.errors.academic_session_id" class="text-xs text-destructive">{{ form.errors.academic_session_id }}</p>
-                    </div>
-
-                    <!-- Term + Class (side by side) -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="space-y-1.5">
-                            <Label>Term <span class="text-destructive">*</span></Label>
-                            <Select
-                                :model-value="form.term_id ? String(form.term_id) : ''"
-                                @update:model-value="(v) => form.term_id = Number(v)"
-                            >
-                                <SelectTrigger :class="{ 'border-destructive': form.errors.term_id }">
-                                    <SelectValue placeholder="Select term" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem v-for="t in filteredTerms" :key="t.id" :value="String(t.id)">
-                                        {{ t.name }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <p v-if="form.errors.term_id" class="text-xs text-destructive">{{ form.errors.term_id }}</p>
-                        </div>
-                        <div class="space-y-1.5">
-                            <Label>Class <span class="text-destructive">*</span></Label>
-                            <Select
-                                :model-value="form.school_class_id ? String(form.school_class_id) : ''"
-                                @update:model-value="(v) => form.school_class_id = Number(v)"
-                            >
-                                <SelectTrigger :class="{ 'border-destructive': form.errors.school_class_id }">
-                                    <SelectValue placeholder="Select class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem v-for="c in schoolClasses" :key="c.id" :value="String(c.id)">
-                                        {{ c.name }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <p v-if="form.errors.school_class_id" class="text-xs text-destructive">{{ form.errors.school_class_id }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Amount -->
-                    <div class="space-y-1.5">
-                        <Label for="fs-amount">Amount <span class="text-destructive">*</span></Label>
-                        <Input
-                            id="fs-amount"
-                            v-model="form.amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder="0.00"
-                            :class="{ 'border-destructive': form.errors.amount }"
-                        />
-                        <p v-if="form.errors.amount" class="text-xs text-destructive">{{ form.errors.amount }}</p>
-                    </div>
-
-                    <!-- Description -->
-                    <div class="space-y-1.5">
-                        <Label for="fs-desc">Description</Label>
-                        <Textarea
-                            id="fs-desc"
-                            v-model="form.description"
-                            placeholder="Optional notes…"
-                            :rows="2"
-                            class="resize-none"
-                        />
-                    </div>
-
-                    <!-- Is Optional -->
-                    <div class="flex items-center gap-3">
-                        <Switch id="fs-optional" v-model:model-value="form.is_optional" />
-                        <Label for="fs-optional">Optional (not mandatory for all students)</Label>
-                    </div>
-
-                    <DialogFooter>
-                        <Button type="button" variant="outline" @click="dialog.open = false" :disabled="form.processing">
-                            Cancel
-                        </Button>
-                        <Button type="submit" :disabled="form.processing">
-                            {{ form.processing ? 'Saving…' : 'Create' }}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, store } from '@/routes/school/fees-management/fee-structures';
+import { index } from '@/routes/school/fees-management/fee-structures';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { Link, router, useForm } from '@inertiajs/vue3';
-import { Plus, TriangleAlert } from 'lucide-vue-next';
+import { Link, router } from '@inertiajs/vue3';
+import { TriangleAlert } from 'lucide-vue-next';
 import { computed, reactive } from 'vue';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -374,36 +228,5 @@ const applyFilters = () => {
 const formatAmount = (amount: string | number) =>
     new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(Number(amount));
 
-// ── Create / Edit Dialog ──────────────────────────────────────────────────────
 
-const dialog = reactive({ open: false });
-
-const form = useForm({
-    fee_type_id:         null as number | null,
-    academic_session_id: null as number | null,
-    term_id:             null as number | null,
-    school_class_id:     null as number | null,
-    amount:              '' as string | number,
-    description:         '',
-    is_optional:          false,
-});
-
-const filteredTerms = computed(() =>
-    form.academic_session_id
-        ? props.terms.filter(t => t.academic_session_id === form.academic_session_id)
-        : props.terms,
-);
-
-const openCreate = () => {
-    form.reset();
-    form.is_optional = false;
-    dialog.open = true;
-};
-
-const submit = () => {
-    form.post(store.url(), {
-        preserveScroll: true,
-        onSuccess: () => { dialog.open = false; },
-    });
-};
 </script>

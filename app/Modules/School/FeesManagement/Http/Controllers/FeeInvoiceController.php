@@ -30,7 +30,14 @@ class FeeInvoiceController extends Controller
             'term',
             'academicStudent.academicClass.schoolClass',
         ])->withCount('studentFees')
-          ->withSum('payments as total_paid', 'amount');
+          ->withSum('payments as total_paid', 'amount')
+          ->withSum(
+              ['refunds as total_refunded' => fn ($q) => $q->whereIn('status', [
+                  FeeRefundStatus::APPROVED->value,
+                  FeeRefundStatus::PROCESSED->value,
+              ])],
+              'amount'
+          );
 
         if ($request->filled('search')) {
             $query->whereHas('user', fn ($q) =>
@@ -57,6 +64,15 @@ class FeeInvoiceController extends Controller
         }
 
         $invoices = $query->orderByDesc('created_at')->paginate(25)->withQueryString();
+
+        // Normalise total_paid to reflect net (payments minus approved/processed refunds).
+        $invoices->through(function (FeeInvoice $invoice): FeeInvoice {
+            $gross    = (float) ($invoice->total_paid ?? 0);
+            $refunded = (float) ($invoice->total_refunded ?? 0);
+            $invoice->total_paid = max(0, $gross - $refunded);
+
+            return $invoice;
+        });
 
         return Inertia::render('school/modules/fees-management/fee-invoices/Index', [
             'invoices'         => $invoices,

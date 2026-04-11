@@ -188,6 +188,6 @@ const submitDelete = () => {
 };
 
 const usedScore = computed(() =>
-    props.scoreTypes.reduce((sum, st) => sum + parseFloat(st.max_score), 0),
+    props.scoreTypes.filter(st => st.is_active).reduce((sum, st) => sum + parseFloat(st.max_score), 0),
 );
 </script>

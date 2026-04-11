@@ -40,11 +40,23 @@ class ComputeSubjectResults
 
         $classSize = $entries->count();
 
-        DB::transaction(function () use ($entries, $scales, $gradingSystem, $subject, $term, $classSize) {
+        // IDs of students whose subject result is already published — must not be overwritten.
+        $publishedStudentIds = SubjectResult::where('term_id', $term->id)
+            ->where('subject_id', $subject->id)
+            ->where('is_published', true)
+            ->pluck('academic_student_id')
+            ->all();
+
+        DB::transaction(function () use ($entries, $scales, $gradingSystem, $subject, $term, $classSize, $publishedStudentIds) {
             foreach ($entries as $position => $entry) {
                 /** @var AcademicStudent $student */
                 $student = $entry['student'];
                 $total   = $entry['total'];
+
+                // Never overwrite a published result.
+                if (in_array($student->id, $publishedStudentIds)) {
+                    continue;
+                }
 
                 $scale = $scales->first(
                     fn ($s) => $total >= (float) $s->min_score && $total <= (float) $s->max_score

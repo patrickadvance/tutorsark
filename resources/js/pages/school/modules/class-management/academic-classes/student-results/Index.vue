@@ -231,7 +231,7 @@
                                     </TableCell>
                                     <!-- Teacher's comment cell -->
                                     <TableCell class="min-w-76">
-                                        <template v-if="isClassTeacher">
+                                        <template v-if="isClassTeacher && !row.is_published">
                                             <Textarea
                                                 v-model="commentDraft[row.student.uuid]"
                                                 rows="2"
@@ -252,7 +252,7 @@
                                     </TableCell>
                                     <!-- Division head remarks cell -->
                                     <TableCell class="min-w-76">
-                                        <template v-if="isDivisionHead">
+                                        <template v-if="isDivisionHead && !row.is_published">
                                             <Textarea
                                                 v-model="divisionHeadDraft[row.student.uuid]"
                                                 rows="2"
@@ -280,7 +280,7 @@
                                                 size="sm"
                                                 variant="outline"
                                                 :disabled="publishingStudent === row.student.uuid"
-                                                :title="!(commentDraft[row.student.uuid] ?? '').trim() ? 'Teacher comment required' : !(divisionHeadDraft[row.student.uuid] ?? '').trim() ? `${academicClass.headTitle} remark required` : 'Publish this result'"
+                                                :title="!(savedCommentDraft[row.student.uuid] ?? '').trim() ? 'Teacher comment required' : !(savedDivisionHeadDraft[row.student.uuid] ?? '').trim() ? `${academicClass.headTitle} remark required` : 'Publish this result'"
                                                 @click="publishStudent(row)"
                                             >
                                                 <Loader2 v-if="publishingStudent === row.student.uuid" class="mr-1.5 h-3.5 w-3.5 animate-spin" />

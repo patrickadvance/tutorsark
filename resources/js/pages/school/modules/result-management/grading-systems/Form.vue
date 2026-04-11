@@ -65,7 +65,7 @@
             <div class="flex max-w-2xl items-center space-x-3">
                 <Button type="submit" :disabled="form.processing">
                     <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
-                    {{ gradingSystem ? 'Update' : 'Create Grading System' }}
+                    {{ gradingSystem ? 'Update Grading System' : 'Create Grading System' }}
                 </Button>
                 <Link :href="gsIndex.url()">
                     <Button type="button" variant="ghost">Cancel</Button>

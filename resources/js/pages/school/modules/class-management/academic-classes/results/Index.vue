@@ -20,17 +20,17 @@
                         Student Report
                     </Button>
                 </Link>
-                <Button variant="outline" :disabled="computeForm.processing" @click="compute">
+                <Button v-if="!isPublished" variant="outline" :disabled="computeForm.processing" @click="compute">
                     <Loader2 v-if="computeForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                     <Calculator v-else class="mr-2 h-4 w-4" />
                     {{ hasResults ? 'Recompute' : 'Compute Results' }}
                 </Button>
-                <Button v-if="hasResults && isPublished" variant="outline" :disabled="unpublishForm.processing" @click="unpublish">
+                <Button v-if="hasResults && isPublished && !studentResultsPublished" variant="outline" :disabled="unpublishForm.processing" @click="unpublish">
                     <Loader2 v-if="unpublishForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                     <EyeOff v-else class="mr-2 h-4 w-4" />
                     Unpublish
                 </Button>
-                <Button v-else-if="hasResults" :disabled="publishForm.processing" @click="publish">
+                <Button v-if="hasResults && !isPublished" :disabled="publishForm.processing" @click="publish">
                     <Loader2 v-if="publishForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                     <Send v-else class="mr-2 h-4 w-4" />
                     Publish
@@ -252,6 +252,7 @@ interface Props {
     results:       ResultRow[];
     hasResults:    boolean;
     isPublished:   boolean;
+    studentResultsPublished: boolean;
     stats:         Stats | null;
 }
 

@@ -44,9 +44,20 @@ class ComputeStudentResults
         $classSize = $entries->count();
 
         DB::transaction(function () use ($entries, $term, $classSize) {
+            // Do not overwrite already-published student results
+            $publishedStudentIds = StudentResult::where('term_id', $term->id)
+                ->whereIn('academic_student_id', collect($entries)->pluck('student.id'))
+                ->where('is_published', true)
+                ->pluck('academic_student_id')
+                ->all();
+
             foreach ($entries as $position => $entry) {
                 /** @var AcademicStudent $student */
                 $student = $entry['student'];
+
+                if (in_array($student->id, $publishedStudentIds)) {
+                    continue;
+                }
 
                 StudentResult::updateOrCreate(
                     [

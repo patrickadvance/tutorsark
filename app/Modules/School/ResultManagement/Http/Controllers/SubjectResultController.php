@@ -7,6 +7,7 @@ use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ResultManagement\Actions\ComputeSubjectResults;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\ScoreType;
+use App\Modules\School\ResultManagement\Models\StudentResult;
 use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
@@ -85,6 +86,11 @@ class SubjectResultController extends Controller
         $hasResults  = $subjectResults->isNotEmpty();
         $isPublished = $hasResults && $subjectResults->every(fn ($r) => $r->is_published);
 
+        $studentResultsPublished = StudentResult::where('term_id', $term->id)
+            ->whereIn('academic_student_id', $students->pluck('id'))
+            ->where('is_published', true)
+            ->exists();
+
         $computed = $subjectResults->values();
         $stats    = $hasResults ? [
             'total_students' => $computed->count(),
@@ -123,10 +129,11 @@ class SubjectResultController extends Controller
                 'code'      => $st->code,
                 'max_score' => (string) $st->max_score,
             ]),
-            'results'     => $results,
-            'hasResults'  => $hasResults,
-            'isPublished' => $isPublished,
-            'stats'       => $stats,
+            'results'                => $results,
+            'hasResults'             => $hasResults,
+            'isPublished'            => $isPublished,
+            'studentResultsPublished'=> $studentResultsPublished,
+            'stats'                  => $stats,
         ]);
     }
 
@@ -149,8 +156,13 @@ class SubjectResultController extends Controller
     {
         $this->authorize('create', Score::class);
 
+        $studentIds = AcademicStudent::where('academic_class_id', $academic_class->id)
+            ->where('status', EnrollmentStatus::ENROLLED)
+            ->pluck('id');
+
         SubjectResult::where('term_id', $term->id)
             ->where('subject_id', $subject->id)
+            ->whereIn('academic_student_id', $studentIds)
             ->update([
                 'is_published' => true,
                 'published_at' => now(),
@@ -167,8 +179,22 @@ class SubjectResultController extends Controller
     {
         $this->authorize('create', Score::class);
 
+        $studentIds = AcademicStudent::where('academic_class_id', $academic_class->id)
+            ->where('status', EnrollmentStatus::ENROLLED)
+            ->pluck('id');
+
+        abort_if(
+            StudentResult::where('term_id', $term->id)
+                ->whereIn('academic_student_id', $studentIds)
+                ->where('is_published', true)
+                ->exists(),
+            403,
+            'Subject results cannot be unpublished after student results have been published.'
+        );
+
         SubjectResult::where('term_id', $term->id)
             ->where('subject_id', $subject->id)
+            ->whereIn('academic_student_id', $studentIds)
             ->update([
                 'is_published' => false,
                 'published_at' => null,

@@ -5,12 +5,10 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Grading Systems</h2>
                 <p class="text-muted-foreground">Manage grading systems and their grade scales</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
+            <Button @click="openGsDialog()">
                     <Plus class="mr-2 h-4 w-4" />
                     New Grading System
                 </Button>
-            </Link>
         </div>
 
         <!-- Filters -->
@@ -36,7 +34,11 @@
                         <TableRow>
                             <TableHead>
                                 <Button variant="ghost" class="h-auto p-0 font-semibold" @click="sort('name')">
-                                    Name <ArrowUpDown class="ml-2 h-4 w-4" />
+                                    Name
+                                    <component
+                                        :is="filters.sort === 'name' ? (filters.direction === 'asc' ? ArrowUp : ArrowDown) : ArrowUpDown"
+                                        class="ml-2 h-4 w-4"
+                                    />
                                 </Button>
                             </TableHead>
                             <TableHead>Scales</TableHead>
@@ -49,6 +51,7 @@
                         <TableRow v-if="gradingSystems.data.length === 0">
                             <TableCell colspan="5" class="py-10 text-center text-muted-foreground">
                                 No grading systems found.
+                                <button type="button" class="ml-1 text-primary underline" @click="openGsDialog()">Create one</button>
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="gs in gradingSystems.data" :key="gs.uuid">
@@ -65,31 +68,11 @@
                                 {{ gs.description || '—' }}
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-1">
-                                    <Link :href="show.url({ grading_system: gs.uuid })">
-                                        <Button variant="ghost" size="sm" title="View">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Link :href="edit.url({ grading_system: gs.uuid })">
-                                        <Button variant="ghost" size="sm" title="Edit">
-                                            <Edit2 class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger as-child>
-                                            <Button variant="ghost" size="sm">
-                                                <MoreHorizontal class="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem class="text-red-600" @click="deleteSystem(gs)">
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
+                                <Link :href="show.url({ grading_system: gs.uuid })">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -109,23 +92,72 @@
                 </Link>
             </div>
         </div>
+
+        <!-- GS Create Dialog -->
+        <Dialog v-model:open="gsDialogOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>New Grading System</DialogTitle>
+                    <DialogDescription>
+                        Define a new grading system for your school.
+                    </DialogDescription>
+                </DialogHeader>
+                <form class="space-y-4" @submit.prevent="submitGsForm">
+                    <div class="space-y-2">
+                        <Label for="gs-name">Name <span class="text-destructive">*</span></Label>
+                        <Input id="gs-name" v-model="gsForm.name"
+                            placeholder="e.g. Standard Grading, Junior School"
+                            :class="{ 'border-destructive': gsForm.errors.name }" />
+                        <p v-if="gsForm.errors.name" class="text-sm text-destructive">{{ gsForm.errors.name }}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <Label for="gs-desc">Description</Label>
+                        <Textarea id="gs-desc" v-model="gsForm.description" :rows="3"
+                            placeholder="Optional description of when this grading system is used..."
+                            :class="{ 'border-destructive': gsForm.errors.description }" />
+                        <p v-if="gsForm.errors.description" class="text-sm text-destructive">{{ gsForm.errors.description }}</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <Switch id="gs-active" v-model:model-value="gsForm.is_active" />
+                        <Label for="gs-active">Active</Label>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="ghost" @click="gsDialogOpen = false">Cancel</Button>
+                        <Button type="submit" :disabled="gsForm.processing">
+                            <Loader2 v-if="gsForm.processing" class="mr-2 h-4 w-4 animate-spin" />
+                            Create Grading System
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { index, create, show, edit, destroy } from '@/routes/school/result-management/grading-systems';
+import { index, show, store } from '@/routes/school/result-management/grading-systems';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Edit2, Eye, MoreHorizontal, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Loader2, Plus } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 
 interface GradingSystem {
     uuid: string;
@@ -188,9 +220,26 @@ const applyFilters = () => {
     }, { preserveState: true, replace: true });
 };
 
-const deleteSystem = (gs: GradingSystem) => {
-    if (confirm(`Delete "${gs.name}"? This cannot be undone.`)) {
-        router.delete(destroy.url({ grading_system: gs.uuid }));
-    }
+// ── GS create dialog ───────────────────────────────────────────────────
+
+const gsDialogOpen = ref(false);
+
+const gsForm = useForm({
+    name:        '',
+    description: '',
+    is_active:   true,
+});
+
+const openGsDialog = () => {
+    gsForm.reset();
+    gsForm.clearErrors();
+    gsForm.is_active = true;
+    gsDialogOpen.value = true;
+};
+
+const submitGsForm = () => {
+    gsForm.post(store.url(), {
+        onSuccess: () => { gsDialogOpen.value = false; },
+    });
 };
 </script>

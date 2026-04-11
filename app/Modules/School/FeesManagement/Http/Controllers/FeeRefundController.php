@@ -32,8 +32,20 @@ class FeeRefundController extends Controller
             return redirect()->back()->withErrors(['amount' => 'This invoice has no overpaid amount to refund.']);
         }
 
-        if ((float) $request->validated('amount') > $overpaid) {
-            return redirect()->back()->withErrors(['amount' => "Refund amount cannot exceed the overpaid amount of {$overpaid}."]);
+        // Deduct already-pending refunds so multiple simultaneous requests cannot
+        // collectively exceed the true overpaid amount (double-dipping prevention).
+        $pendingTotal = (float) $feeInvoice->refunds
+            ->where('status', FeeRefundStatus::PENDING->value)
+            ->sum('amount');
+
+        $available = max(0.0, $overpaid - $pendingTotal);
+
+        if ($available <= 0) {
+            return redirect()->back()->withErrors(['amount' => 'This invoice has no available amount to refund (a refund request is already pending).']);
+        }
+
+        if ((float) $request->validated('amount') > $available) {
+            return redirect()->back()->withErrors(['amount' => "Refund amount cannot exceed the available amount of {$available}."]);
         }
 
         $feeInvoice->refunds()->create([

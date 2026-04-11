@@ -8,6 +8,7 @@ use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\Division;
 use App\Modules\School\ClassManagement\Models\DivisionHead;
+use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\SessionManagement\Actions\CreateAcademicSession;
 use App\Modules\School\SessionManagement\Actions\UpdateAcademicSession;
@@ -143,6 +144,15 @@ class AcademicSessionController extends Controller
             'usedArmIds'                 => AcademicClass::where('academic_session_id', $session->id)->pluck('class_arm_id'),
             'usedRoomIds'                => AcademicClass::where('academic_session_id', $session->id)->whereNotNull('class_room_id')->pluck('class_room_id'),
             'multiple_academic_sessions' => (bool) config('school.multiple_academic_sessions', false),
+            'sessionSchoolClasses'       => AcademicClass::where('academic_session_id', $session->id)
+                ->with('arm.schoolClass')
+                ->get()
+                ->map(fn (AcademicClass $c) => $c->arm?->schoolClass)
+                ->filter()
+                ->unique('id')
+                ->sortBy('name')
+                ->values()
+                ->map(fn (SchoolClass $sc) => ['uuid' => $sc->uuid, 'name' => $sc->name]),
         ]);
     }
 

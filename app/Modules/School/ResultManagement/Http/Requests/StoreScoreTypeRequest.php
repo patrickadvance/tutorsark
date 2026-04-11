@@ -37,7 +37,7 @@ class StoreScoreTypeRequest extends FormRequest
                 'min:1',
                 'max:100',
                 function (string $attribute, mixed $value, \Closure $fail) use ($academicClassId) {
-                    $usedScore = ScoreType::where('academic_class_id', $academicClassId)->sum('max_score');
+                    $usedScore = ScoreType::where('academic_class_id', $academicClassId)->where('is_active', true)->sum('max_score');
                     if (($usedScore + (float) $value) > 100) {
                         $remaining = max(0, 100 - $usedScore);
                         $fail("Total max score would exceed 100. Only {$remaining} marks remaining.");

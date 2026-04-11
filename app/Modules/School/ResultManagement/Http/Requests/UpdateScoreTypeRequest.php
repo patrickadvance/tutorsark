@@ -40,6 +40,7 @@ class UpdateScoreTypeRequest extends FormRequest
                 'max:100',
                 function (string $attribute, mixed $value, \Closure $fail) use ($academicClassId, $scoreType) {
                     $usedScore = ScoreType::where('academic_class_id', $academicClassId)
+                        ->where('is_active', true)
                         ->where('id', '!=', $scoreType?->id)
                         ->sum('max_score');
                     if (($usedScore + (float) $value) > 100) {

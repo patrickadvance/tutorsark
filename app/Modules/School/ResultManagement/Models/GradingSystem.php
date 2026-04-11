@@ -3,6 +3,8 @@
 namespace App\Modules\School\ResultManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\ResultManagement\Policies\GradingSystemPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +34,16 @@ class GradingSystem extends Model
     public function scales(): HasMany
     {
         return $this->hasMany(GradingScale::class)->orderBy('position');
+    }
+
+    public function academicClasses(): HasMany
+    {
+        return $this->hasMany(AcademicClass::class);
+    }
+
+    public function subjectResults(): HasMany
+    {
+        return $this->hasMany(SubjectResult::class);
     }
 
 }

@@ -36,4 +36,9 @@ class ScoreType extends Model
     {
         return $this->belongsTo(AcademicClass::class);
     }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class);
+    }
 }

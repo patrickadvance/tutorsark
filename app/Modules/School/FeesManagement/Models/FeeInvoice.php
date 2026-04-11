@@ -41,7 +41,7 @@ class FeeInvoice extends Model
     {
         return [
             'status'   => FeeInvoiceStatus::class,
-            'due_date' => 'date',
+            'due_date' => 'datetime:Y-m-d',
         ];
     }
 
@@ -106,7 +106,10 @@ class FeeInvoice extends Model
         $totalCharged = (float) $this->totalCharged;
         $balance      = (float) $this->balance;
 
-        if ($totalCharged > 0 && $balance <= 0) {
+        if ($totalCharged === 0.0 && $this->studentFees->isNotEmpty()) {
+            // All fee lines have been waived — nothing owed, treat as paid.
+            $status = FeeInvoiceStatus::PAID;
+        } elseif ($totalCharged > 0 && $balance <= 0) {
             $status = FeeInvoiceStatus::PAID;
         } elseif ($totalPaid > 0) {
             $status = FeeInvoiceStatus::PARTIAL;

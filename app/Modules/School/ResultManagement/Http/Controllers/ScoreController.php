@@ -12,6 +12,7 @@ use App\Modules\School\ResultManagement\Actions\SyncScores;
 use App\Modules\School\ResultManagement\Http\Requests\SyncScoresRequest;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\ScoreType;
+use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
@@ -82,6 +83,12 @@ class ScoreController extends Controller
             ->sortBy('user.name')
             ->values();
 
+        $isPublished = SubjectResult::where('term_id', $term->id)
+            ->where('subject_id', $subject->id)
+            ->whereIn('academic_student_id', $students->pluck('id'))
+            ->where('is_published', true)
+            ->exists();
+
         // Existing scores grid for this subject × term
         $existingScores = Score::where('term_id', $term->id)
                 ->where('subject_id', $subject->id)
@@ -134,7 +141,8 @@ class ScoreController extends Controller
                 'uuid' => $s->uuid,
                 'name' => $s->user?->name ?? '—',
             ]),
-            'scoreGrid' => $scoreGrid,
+            'scoreGrid'   => $scoreGrid,
+            'isPublished' => $isPublished,
         ]);
     }
 
@@ -143,6 +151,16 @@ class ScoreController extends Controller
      */
     public function sync(SyncScoresRequest $request, AcademicClass $academic_class, Subject $subject, Term $term): RedirectResponse
     {
+        abort_if(
+            SubjectResult::where('term_id', $term->id)
+                ->where('subject_id', $subject->id)
+                ->whereIn('academic_student_id', AcademicStudent::where('academic_class_id', $academic_class->id)->pluck('id'))
+                ->where('is_published', true)
+                ->exists(),
+            403,
+            'Scores cannot be modified after results have been published.'
+        );
+
         /** @var User $user */
         $user = Auth::user();
 
@@ -172,6 +190,16 @@ class ScoreController extends Controller
     public function importScores(Request $request, AcademicClass $academic_class, Subject $subject, Term $term): RedirectResponse
     {
         $this->authorize('create', Score::class);
+
+        abort_if(
+            SubjectResult::where('term_id', $term->id)
+                ->where('subject_id', $subject->id)
+                ->whereIn('academic_student_id', AcademicStudent::where('academic_class_id', $academic_class->id)->pluck('id'))
+                ->where('is_published', true)
+                ->exists(),
+            403,
+            'Scores cannot be modified after results have been published.'
+        );
 
         $request->validate([
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],

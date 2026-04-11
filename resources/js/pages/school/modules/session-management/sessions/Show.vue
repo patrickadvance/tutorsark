@@ -62,6 +62,13 @@
                                     <Users class="mr-1.5 inline h-3.5 w-3.5" />
                                     Division Heads
                                 </TabsTrigger>
+                                <TabsTrigger
+                                    value="fees"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <Banknote class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Fee Structures
+                                </TabsTrigger>
                             </TabsList>
                         </div>
 
@@ -92,6 +99,31 @@
                                 :divisions="divisions"
                                 :heads="heads"
                             />
+                        </TabsContent>
+
+                        <TabsContent value="fees" class="m-0">
+                            <div v-if="terms.length === 0" class="py-16 text-center text-sm text-muted-foreground">
+                                Add terms to this session before managing fee structures.
+                            </div>
+                            <div v-else-if="sessionSchoolClasses.length === 0" class="py-16 text-center text-sm text-muted-foreground">
+                                No classes are assigned to this session yet.
+                            </div>
+                            <div v-else class="divide-y">
+                                <div v-for="sc in sessionSchoolClasses" :key="sc.uuid" class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <span class="text-sm font-medium">{{ sc.name }}</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <Link
+                                            v-for="t in terms"
+                                            :key="t.uuid"
+                                            :href="feeStructuresIndex.url({ session: session.uuid, school_class: sc.uuid, term: t.uuid })"
+                                        >
+                                            <Button variant="outline" size="sm" class="h-7 px-2.5 text-xs">
+                                                {{ t.name }}
+                                            </Button>
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
                         </TabsContent>
                     </div>
                 </Tabs>
@@ -188,6 +220,8 @@
                         </div>
                     </CardContent>
                 </Card>
+
+
             </div>
         </div>
 
@@ -223,7 +257,8 @@
 </template>
 
 <script setup lang="ts">
-import { destroy, index as sessionsIndex } from '@/routes/school/session-management/sessions';
+import { destroy, index as sessionsIndex, show as sessionShow } from '@/routes/school/session-management/sessions';
+import { index as feeStructuresIndex } from '@/routes/school/session-management/sessions/school-classes/terms/fee-structures';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -234,8 +269,8 @@ import DivisionHeadsCard from './partials/DivisionHeadsCard.vue';
 import SessionTermsCard from './partials/SessionTermsCard.vue';
 import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { router } from '@inertiajs/vue3';
-import { BookOpen, CalendarCheck2, CalendarClock, CalendarDays, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
+import { Link, router } from '@inertiajs/vue3';
+import { Banknote, BookOpen, CalendarCheck2, CalendarClock, CalendarDays, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -308,6 +343,7 @@ interface Props {
     usedArmIds:                  number[];
     usedRoomIds:                 number[];
     multiple_academic_sessions:  boolean;
+    sessionSchoolClasses:        { uuid: string; name: string }[];
 }
 
 const props = defineProps<Props>();

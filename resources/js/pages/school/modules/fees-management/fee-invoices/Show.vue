@@ -35,7 +35,7 @@
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <Button
                         size="sm"
-                        :disabled="invoice.status === 'paid'"
+                        :disabled="invoice.status === 'paid' || invoice.status === 'cancelled'"
                         @click="openPaymentDialog"
                     >
                         <Plus class="mr-1.5 h-3.5 w-3.5" />
@@ -744,6 +744,7 @@ interface PaymentRow {
     payment_date: string;
     receipt_number: string | null;
     reference_number: string | null;
+    recorded_by: string | null;
     notes: string | null;
     created_at: string;
 }

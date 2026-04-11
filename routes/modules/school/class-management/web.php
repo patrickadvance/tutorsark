@@ -5,7 +5,6 @@ use App\Features\TimetableManagement;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassController;
 use App\Modules\School\TimetableManagement\Http\Controllers\TimetableController;
 use App\Modules\School\TimetableManagement\Http\Controllers\PeriodController;
-use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassFeesController;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassStudentsController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassArmController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassRoomController;
@@ -92,12 +91,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         // ── Academic Class Students ───────────────────────────────────────────
         Route::get('academic-classes/{academic_class}/students', [AcademicClassStudentsController::class, 'index'])
             ->name('academic-classes.students.index');
-
-        // ── Academic Class Fees ───────────────────────────────────────────────
-        Route::get('academic-classes/{academic_class}/fees', [AcademicClassFeesController::class, 'index'])
-            ->name('academic-classes.fees.index');
-        Route::post('academic-classes/{academic_class}/fees/generate', [AcademicClassFeesController::class, 'generate'])
-            ->name('academic-classes.fees.generate');
 
         // ── Score Sheet (class × subject × term) ─────────────────────────────
         // Entry-point redirect: resolves the first term and forwards to the term-scoped URL.

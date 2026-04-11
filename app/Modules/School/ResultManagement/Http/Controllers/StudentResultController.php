@@ -26,8 +26,6 @@ class StudentResultController extends Controller
     use AuthorizesRequests;
 
     /**
-     * Resolve the first available term and redirect to the student-results index.
-    /**
      * Display aggregated student results for a class × term.
      */
     public function index(Request $request, AcademicClass $academic_class, Term $term): Response
@@ -204,6 +202,7 @@ class StudentResultController extends Controller
         /** @var \Illuminate\Database\Eloquent\Collection<int, StudentResult> $results */
         $results = StudentResult::where('term_id', $term->id)
             ->whereIn('academic_student_id', $studentIds)
+            ->where('is_published', false)
             ->get();
 
         foreach ($results as $result) {
@@ -274,6 +273,7 @@ class StudentResultController extends Controller
             }
             StudentResult::where('term_id', $term->id)
                 ->where('academic_student_id', $student->id)
+                ->where('is_published', false)
                 ->update(['teacher_remarks' => $remark ?: null]);
         }
 
@@ -313,6 +313,7 @@ class StudentResultController extends Controller
             }
             StudentResult::where('term_id', $term->id)
                 ->where('academic_student_id', $student->id)
+                ->where('is_published', false)
                 ->update(['division_head_remarks' => $remark ?: null]);
         }
 
