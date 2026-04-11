@@ -65,7 +65,7 @@
                             size="sm"
                             variant="ghost"
                             class="h-7 gap-1 text-xs"
-                            @click="openUploadFor(group.requirementUuid)"
+                            @click="openUploadFor(group)"
                         >
                             <Upload class="h-3 w-3" /> Upload
                         </Button>
@@ -95,7 +95,7 @@
                             <div class="flex shrink-0 items-center gap-1">
                                 <a
                                     v-if="isPreviewable(doc.mime_type)"
-                                    :href="`/document-management/documents/${doc.uuid}/preview`"
+                                    :href="preview(doc).url"
                                     target="_blank"
                                     class="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                                     title="Preview"
@@ -103,7 +103,7 @@
                                     <Eye class="h-3.5 w-3.5" />
                                 </a>
                                 <a
-                                    :href="`/document-management/documents/${doc.uuid}/download`"
+                                    :href="download(doc).url"
                                     class="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                                     title="Download"
                                 >
@@ -146,8 +146,13 @@
                         ref="fileInputRef"
                         type="file"
                         class="block w-full rounded-md border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        :accept="uploadAccept"
                         @change="onUploadFileChange"
                     />
+                    <div v-if="uploadMaxSizeLabel || uploadAccept" class="space-y-0.5 text-xs text-muted-foreground">
+                        <p v-if="uploadMaxSizeLabel">Max size: {{ uploadMaxSizeLabel }}</p>
+                        <p v-if="uploadAccept">Accepted: {{ uploadAccept }}</p>
+                    </div>
                 </div>
                 <div class="space-y-1.5">
                     <Label>Display Name</Label>
@@ -176,7 +181,8 @@
     </Dialog>
 
     <!-- Delete Confirmation -->
-    <AlertDialog v-model:open="deleteDialogOpen">        <AlertDialogContent>
+    <AlertDialog v-model:open="deleteDialogOpen">
+        <AlertDialogContent>
             <AlertDialogHeader>
                 <AlertDialogTitle>Delete Document?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -198,6 +204,7 @@
 
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
+import { destroy as destroyDoc, download, preview, store as storeDoc } from '@/actions/App/Modules/School/DocumentManagement/Http/Controllers/DocumentController';
 import {
     Download,
     Eye,
@@ -260,6 +267,8 @@ interface DocumentRequirement {
     description?: string;
     is_required: boolean;
     allow_multiple: boolean;
+    accepted_types?: string[] | null;
+    max_size_kb?: number | null;
 }
 
 interface DocumentGroup {
@@ -269,6 +278,8 @@ interface DocumentGroup {
     description?: string;
     isRequired: boolean;
     allowMultiple: boolean;
+    acceptedTypes?: string[] | null;
+    maxSizeKb?: number | null;
     docs: Document[];
 }
 
@@ -299,6 +310,8 @@ const groupedDocs = computed((): DocumentGroup[] => {
         description:     req.description,
         isRequired:      req.is_required,
         allowMultiple:   req.allow_multiple,
+        acceptedTypes:   req.accepted_types ?? null,
+        maxSizeKb:       req.max_size_kb ?? null,
         docs:            props.documents.filter((d) => d.document_requirement_id === req.id),
     }));
 
@@ -321,29 +334,44 @@ const groupedDocs = computed((): DocumentGroup[] => {
 // ── Upload ─────────────────────────────────────────────────────────────────────
 
 const uploadDialogOpen = ref(false);
-const uploadingForUuid = ref<string | null>(null);
+const uploadingGroup = ref<DocumentGroup | null>(null);
 const uploadFile = ref<File | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const uploadForm = useForm({ name: '', file: null as File | null });
 
-const openUploadFor = (requirementUuid: string | null) => {
-    uploadingForUuid.value = requirementUuid;
+const openUploadFor = (group: DocumentGroup | null) => {
+    uploadingGroup.value = group;
     uploadDialogOpen.value = true;
     uploadFile.value = null;
     uploadForm.reset();
+    if (fileInputRef.value) fileInputRef.value.value = '';
 };
 
 const cancelUpload = () => {
     uploadDialogOpen.value = false;
-    uploadingForUuid.value = null;
+    uploadingGroup.value = null;
     uploadFile.value = null;
     uploadForm.reset();
+    if (fileInputRef.value) fileInputRef.value.value = '';
 };
 
 const onUploadFileChange = (e: Event) => {
     const input = e.target as HTMLInputElement;
-    uploadFile.value = input.files?.[0] ?? null;
+    const file = input.files?.[0] ?? null;
+    uploadForm.clearErrors('file');
+    if (file && uploadingGroup.value?.maxSizeKb) {
+        const maxBytes = uploadingGroup.value.maxSizeKb * 1024;
+        if (file.size > maxBytes) {
+            const label = uploadingGroup.value.maxSizeKb >= 1024
+                ? `${(uploadingGroup.value.maxSizeKb / 1024).toFixed(0)} MB`
+                : `${uploadingGroup.value.maxSizeKb} KB`;
+            uploadForm.setError('file', `File exceeds the maximum allowed size of ${label}.`);
+            uploadFile.value = null;
+            return;
+        }
+    }
+    uploadFile.value = file;
 };
 
 const submitUpload = () => {
@@ -352,10 +380,10 @@ const submitUpload = () => {
     uploadForm.transform(() => ({
         documentable_type:        props.documentableType,
         documentable_id:          props.documentableId,
-        document_requirement_id:  uploadingForUuid.value,
+        document_requirement_id:  uploadingGroup.value?.requirementUuid ?? null,
         name:                     uploadForm.name || undefined,
         file:                     uploadFile.value,
-    })).post('/document-management/documents', {
+    })).post(storeDoc().url, {
         forceFormData: true,
         onSuccess: () => cancelUpload(),
     });
@@ -376,7 +404,7 @@ const executeDelete = () => {
     const uuid = deletingDoc.value.uuid;
     deleteDialogOpen.value = false;
     deletingDoc.value = null;
-    router.delete(`/document-management/documents/${uuid}`, { preserveScroll: true });
+    router.delete(destroyDoc(uuid).url, { preserveScroll: true });
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────
@@ -393,4 +421,15 @@ const fileIcon = (ext: string) => {
 const formatDate = (dateStr: string): string => {
     return new Date(dateStr).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 };
+
+const uploadAccept = computed((): string | undefined => {
+    const types = uploadingGroup.value?.acceptedTypes;
+    return types && types.length > 0 ? types.join(',') : undefined;
+});
+
+const uploadMaxSizeLabel = computed((): string | null => {
+    const kb = uploadingGroup.value?.maxSizeKb;
+    if (!kb) return null;
+    return kb >= 1024 ? `${(kb / 1024).toFixed(0)} MB` : `${kb} KB`;
+});
 </script>

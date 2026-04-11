@@ -61,8 +61,9 @@ class WeatherController extends Controller
 
         $school = tenant();
 
-        // Sync the selected cities with the school
-        $school->weatherReports()->sync($request->selected_cities);
+        // Sync the selected cities, ensuring is_active = true for all kept entries
+        $pivotData = array_fill_keys($request->selected_cities, ['is_active' => true]);
+        $school->weatherReports()->sync($pivotData);
 
         return redirect()
             ->route('school.system-settings.weather.index')
@@ -91,6 +92,7 @@ class WeatherController extends Controller
         $school = tenant();
 
         $cities = $school->weatherReports()
+            ->wherePivot('is_active', true)
             ->get()
             ->map(fn (CityWeather $city) => $city->weather_summary);
 

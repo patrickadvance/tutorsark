@@ -16,7 +16,7 @@ class StoreDocumentRequirementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'documentable_type' => ['required', 'string', 'max:255'],
+            'documentable_type' => ['required', 'string', Rule::in(\App\Models\DocumentRequirement::allowedDocumentableTypes())],
             'name'              => ['required', 'string', 'max:255'],
             'description'       => ['nullable', 'string', 'max:1000'],
             'category'          => ['required', Rule::in(DocumentCategory::values())],

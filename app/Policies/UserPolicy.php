@@ -26,49 +26,16 @@ class UserPolicy
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can toggle the school-level active status.
      */
-    public function create(User $user): bool
+    public function toggleActive(User $user, User $model): bool
     {
-        return $user->hasPermissionTo('users.create');
-    }
-
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, User $model): bool
-    {
-        // Users can update themselves or if they have permission
-        return $user->id === $model->id || $user->hasPermissionTo('users.edit');
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, User $model): bool
-    {
-        // Cannot delete yourself
-        if ($user->id === $model->id) {
+        // Cannot deactivate yourself
+        if ((int) $user->id === (int) $model->id) {
             return false;
         }
 
-        return $user->hasPermissionTo('users.delete');
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, User $model): bool
-    {
-        return $user->hasPermissionTo('users.delete');
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, User $model): bool
-    {
-        return $user->hasPermissionTo('users.delete');
+        return $user->hasPermissionTo('users.edit');
     }
 
     /**
@@ -77,7 +44,7 @@ class UserPolicy
     public function impersonate(User $user, User $model): bool
     {
         // Cannot impersonate yourself
-        if ($user->id === $model->id) {
+        if ((int) $user->id === (int) $model->id) {
             return false;
         }
 

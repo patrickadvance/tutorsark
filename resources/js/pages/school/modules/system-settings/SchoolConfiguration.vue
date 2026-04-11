@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import { Head, useForm } from '@inertiajs/vue3';
 import { Bell, CalendarCheck, Globe, Settings } from 'lucide-vue-next';
 
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
@@ -66,6 +66,17 @@ function opts(sectionKey: string, fieldName: string): Record<string, string> {
 
 const form = useForm({ ...props.config } as any);
 
+// When the server returns updated config (after a save), reset form defaults so
+// isDirty correctly reflects whether the user has made further changes.
+watch(
+    () => props.config,
+    (newConfig) => {
+        form.defaults({ ...newConfig } as any);
+        form.reset();
+    },
+    { deep: true },
+);
+
 function submit() {
     form.post(configStore().url, { preserveScroll: true });
 }
@@ -79,6 +90,8 @@ const sectionIconMap: Record<string, unknown> = {
 </script>
 
 <template>
+    <Head title="Configurations" />
+
     <SchoolLayout container :breadcrumbs="breadcrumbItems" title="Configurations">
         <div class="space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

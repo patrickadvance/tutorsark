@@ -6,10 +6,9 @@
                 <p class="text-sm text-muted-foreground sm:text-base">View user information and activity</p>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Link :href="edit.url({ user: user.id })" class="w-full sm:w-auto">
-                    <Button class="w-full sm:w-auto">
-                        <Edit class="mr-2 h-4 w-4" />
-                        Edit User
+                <Link :href="index.url()" class="w-full sm:w-auto">
+                    <Button variant="outline" class="w-full sm:w-auto">
+                        Back to Users
                     </Button>
                 </Link>
             </div>
@@ -59,27 +58,28 @@
                             <div>
                                 <Label class="text-sm font-medium text-muted-foreground">Email Verified</Label>
                                 <p class="mt-1 text-sm sm:text-base">
-                                    {{ user.email_verified_at ? formatDate(user.email_verified_at) : 'Not verified' }}
+                                    {{ user.email_verified_at ? formatDate(user.email_verified_at, true) : 'Not verified' }}
                                 </p>
                             </div>
                             <div>
                                 <Label class="text-sm font-medium text-muted-foreground">Member Since</Label>
-                                <p class="mt-1 text-sm sm:text-base">{{ formatDate(user.created_at) }}</p>
+                                <p class="mt-1 text-sm sm:text-base">{{ formatDate(user.created_at, true) }}</p>
                             </div>
                         </div>
 
                         <div>
                             <Label class="text-sm font-medium text-muted-foreground">Status</Label>
                             <div class="mt-1">
-                                <Badge :variant="user.email_verified_at ? 'default' : 'secondary'" class="text-xs">
-                                    {{ user.email_verified_at ? 'Active' : 'Inactive' }}
+                                <Badge :variant="user.is_active ? 'default' : 'secondary'" class="text-xs">
+                                    {{ user.is_active ? 'Active' : 'Inactive' }}
                                 </Badge>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <!-- No ProfileCard here -->
+                <!-- Profile Details -->
+                <ProfileCard :profile="user.profile ?? null" :user-id="user.id" readonly />
             </div>
 
             <!-- Roles & Permissions -->
@@ -127,14 +127,19 @@
 
                  <!-- Action Buttons -->
                 <div class="flex flex-col gap-2 sm:gap-3">
-                    
+                    <Button
+                        v-if="user.id !== $page.props.auth.user.id"
+                        :variant="user.is_active ? 'outline' : 'default'"
+                        @click="toggleActiveStatus"
+                        :disabled="processing"
+                        class="w-full justify-start"
+                    >
+                        <component :is="user.is_active ? UserX : UserCheck" class="mr-2 h-4 w-4" />
+                        {{ user.is_active ? 'Deactivate User' : 'Activate User' }}
+                    </Button>
                     <Button v-if="user.id !== $page.props.auth.user.id" variant="outline" @click="impersonateUser" :disabled="processing" class="w-full justify-start">
                         <UserCheck class="mr-2 h-4 w-4" />
                         Impersonate
-                    </Button>
-                    <Button v-if="user.id !== $page.props.auth.user.id" variant="destructive" @click="deleteUser" :disabled="processing" class="w-full justify-start">
-                        <Trash2 class="mr-2 h-4 w-4" />
-                        Delete User
                     </Button>
                 </div>
             </div>
@@ -145,14 +150,15 @@
 </template>
 
 <script setup lang="ts">
-import {edit, impersonate, destroy } from '@/routes/school/user-management/users';
+import { index, toggleActive, impersonate } from '@/routes/school/user-management/users';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Edit, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
+import ProfileCard from '@/components/school/ProfileCard.vue';
+import { UserCheck, UserX, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -175,8 +181,13 @@ interface School {
 
 interface Profile {
     id?: number;
+    first_name?: string;
+    last_name?: string;
+    other_names?: string;
     bio?: string;
     phone?: string;
+    gender?: string;
+    religion?: string;
     address?: string;
     city?: string;
     state?: string;
@@ -192,6 +203,7 @@ interface User {
     email: string;
     email_verified_at?: string;
     created_at: string;
+    is_active: boolean;
     roles: Role[];
     permissions: Permission[];
     schools?: School[];
@@ -212,14 +224,27 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 
 const processing = ref(false);
 
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+const formatDate = (date: string, includeTime = false) => {
+    const options: Intl.DateTimeFormatOptions = includeTime
+        ? { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+        : { year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(date).toLocaleDateString('en-US', options);
+};
+
+const toggleActiveStatus = () => {
+    const action = props.user.is_active ? 'deactivate' : 'activate';
+    if (confirm(`Are you sure you want to ${action} ${props.user.name}?`)) {
+        processing.value = true;
+        router.patch(
+            toggleActive.url({ user: props.user.id }),
+            {},
+            {
+                onFinish: () => {
+                    processing.value = false;
+                }
+            },
+        );
+    }
 };
 
 const impersonateUser = () => {
@@ -234,17 +259,6 @@ const impersonateUser = () => {
                 }
             },
         );
-    }
-};
-
-const deleteUser = () => {
-    if (confirm(`Are you sure you want to delete ${props.user.name}? This action cannot be undone.`)) {
-        processing.value = true;
-        router.delete(destroy.url({ user: props.user.id }), {
-            onFinish: () => {
-                processing.value = false;
-            }
-        });
     }
 };
 </script>

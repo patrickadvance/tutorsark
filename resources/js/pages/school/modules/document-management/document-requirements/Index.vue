@@ -263,7 +263,7 @@ import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import FileTypeSelect from '@/components/FileTypeSelect.vue';
 import { type BreadcrumbItem } from '@/types';
-import { destroy, store, update } from '@/actions/App/Modules/School/DocumentManagement/Http/Controllers/DocumentRequirementController';
+import { destroy, index, store, update } from '@/actions/App/Modules/School/DocumentManagement/Http/Controllers/DocumentRequirementController';
 
 interface Requirement {
     uuid: string;
@@ -317,7 +317,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 // ── Model type tab switching ──────────────────────────────────────────────────
 const switchType = (type: string | number) => {
-    router.get('/document-management/document-requirements', { type: String(type) }, { preserveState: false, replace: true });
+    router.get(index().url, { type: String(type) }, { preserveState: false, replace: true });
 };
 
 // ── Create / Edit form ────────────────────────────────────────────────────────

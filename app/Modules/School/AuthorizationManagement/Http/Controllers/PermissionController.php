@@ -20,15 +20,17 @@ class PermissionController extends Controller
         $query = Permission::withCount('roles');
         
         // Filter by has roles
-        if ($request->filled('has_roles') && $request->has_roles == true) {
+        if ($request->filled('has_roles') && $request->has_roles === 'true') {
             $query->has('roles');
-        } elseif ($request->filled('has_roles') && $request->has_roles == false) {
+        } elseif ($request->filled('has_roles') && $request->has_roles === 'false') {
             $query->doesntHave('roles');
         }
         
         // Filter by default/custom permissions
-        if ($request->filled('default_filter') && $request->default_filter == true) {
+        if ($request->filled('default_filter') && $request->default_filter === 'true') {
             $query->where('is_default', true);
+        } elseif ($request->filled('default_filter') && $request->default_filter === 'false') {
+            $query->where('is_default', false);
         } 
 
         // Filter by module
@@ -48,8 +50,9 @@ class PermissionController extends Controller
         }
 
         // Sorting
-        $sortField = $request->get('sort', 'name');
-        $sortDirection = $request->get('direction', 'asc');
+        $allowedSortFields = ['name', 'created_at', 'roles_count'];
+        $sortField = in_array($request->get('sort'), $allowedSortFields) ? $request->get('sort') : 'name';
+        $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $permissions = $query->paginate(10)->withQueryString();

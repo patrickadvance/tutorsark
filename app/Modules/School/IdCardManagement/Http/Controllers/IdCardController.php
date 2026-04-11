@@ -17,6 +17,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,13 +36,25 @@ class IdCardController extends Controller
     {
         $this->authorize('viewAny', IdCard::class);
 
-        $query = IdCard::with(['identifiable.user', 'statusChangedBy', 'academicSession']);
+        $query = IdCard::with([
+            'identifiable' => function (MorphTo $morphTo) {
+                $morphTo->constrain([
+                    StaffProfile::class    => fn ($q) => $q->with('user'),
+                    AcademicStudent::class => fn ($q) => $q->with(['user', 'studentProfile']),
+                ]);
+            },
+            'statusChangedBy',
+            'academicSession',
+        ]);
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('card_number', 'like', "%{$search}%")
-                  ->orWhere('rfid_uid', 'like', "%{$search}%");
+                  ->orWhere('rfid_uid', 'like', "%{$search}%")
+                  ->orWhereHasMorph('identifiable', [StaffProfile::class, AcademicStudent::class], function ($m) use ($search) {
+                      $m->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+                  });
             });
         }
 
@@ -77,19 +90,19 @@ class IdCardController extends Controller
                 'uuid'             => $card->uuid,
                 'card_number'      => $card->card_number,
                 'rfid_uid'         => $card->rfid_uid,
-                'issued_at'        => $card->issued_at?->toDateString(),
+                'issued_at'        => $card->issued_at?->format('d M Y'),
                 'session_code'     => $card->academicSession?->code,
                 'is_active'        => $card->is_active,
                 'status'           => $card->status?->value,
                 'status_label'     => $card->status?->label(),
                 'status_variant'   => $card->status?->badgeVariant(),
-                'status_at'        => $card->status_at?->toDateTimeString(),
+                'status_at'        => $card->status_at?->format('d M Y, H:i'),
                 'status_by_name'   => $card->statusChangedBy?->name,
                 'holder_name'      => $identifiable?->user?->name ?? '—',
                 'holder_type'      => $isStaff ? 'Staff' : 'Student',
                 'holder_number'    => $isStaff
                     ? ($identifiable?->staff_number ?? '—')
-                    : ($identifiable?->admission_number ?? '—'),
+                    : ($identifiable?->studentProfile?->admission_number ?? '—'),
                 'holder_uuid'      => $identifiable?->uuid,
                 'download_url'     => route('school.id-card-management.id-cards.download', $card->uuid),
             ];
@@ -110,8 +123,8 @@ class IdCardController extends Controller
     {
         $this->authorize('create', IdCard::class);
 
-        if ($staff->idCard()->exists()) {
-            return redirect()->back()->with('error', 'This staff member already has an active ID card. Revoke it first.');
+        if ($staff->idCard()->where('status', IdCardStatus::ACTIVE->value)->exists()) {
+            return redirect()->back()->with('error', 'This staff member already has an active ID card. Change its status before issuing a new one.');
         }
 
         $idCard = $action->handle($staff, $request->validated());
@@ -126,8 +139,8 @@ class IdCardController extends Controller
     {
         $this->authorize('create', IdCard::class);
 
-        if ($student->idCard()->exists()) {
-            return redirect()->back()->with('error', 'This student already has an active ID card. Revoke it first.');
+        if ($student->idCard()->where('status', IdCardStatus::ACTIVE->value)->exists()) {
+            return redirect()->back()->with('error', 'This student already has an active ID card. Change its status before issuing a new one.');
         }
 
         $student->loadMissing('academicClass');

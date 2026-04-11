@@ -71,7 +71,7 @@ class FormController extends Controller
 
         $action->handle($form, $request->validated());
 
-        return redirect()->route('school.form-management.forms.index')
+        return redirect()->route('school.form-management.forms.show', $form)
             ->with('success', 'Form updated successfully.');
     }
 
@@ -129,8 +129,6 @@ class FormController extends Controller
         }
 
         $form->load('fields.inputType');
-
-        Inertia::share('reference_code', session('reference_code'));
 
         return Inertia::render('school/modules/form-management/forms/Public', [
             'form' => $form,

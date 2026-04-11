@@ -358,7 +358,7 @@ const iconUrl = (code?: string) =>
 
                 <!-- ── Sticky Save Bar ──────────────────────────────── -->
                 <Transition name="slide-up">
-                    <div v-if="isDirty || selectedCount > 0" class="sticky bottom-4 mt-6">
+                    <div v-if="isDirty" class="sticky bottom-4 mt-6">
                         <div class="mx-auto flex max-w-2xl items-center justify-between gap-4 rounded-xl border bg-card/95 px-5 py-3.5 shadow-lg backdrop-blur-md">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">

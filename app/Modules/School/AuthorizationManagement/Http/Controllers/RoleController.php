@@ -49,8 +49,9 @@ class RoleController extends Controller
         }
 
         // Sorting
-        $sortField = $request->get('sort', 'name');
-        $sortDirection = $request->get('direction', 'asc');
+        $allowedSortFields = ['name', 'created_at', 'permissions_count'];
+        $sortField = in_array($request->get('sort'), $allowedSortFields) ? $request->get('sort') : 'name';
+        $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $roles = $query->paginate(10)->withQueryString();

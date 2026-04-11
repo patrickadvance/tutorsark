@@ -11,10 +11,10 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(UserManage
 ->name('user-management.')
 ->group(function () {
 
-  // Users Management (no create/store — users are added via invitations)
-  Route::resource('users', UserController::class)->except(['create', 'store']);
-  Route::patch('users/{user}/toggle-verification', [UserController::class, 'toggleVerification'])
-      ->name('users.toggle-verification');
+  // Users Management (read-only; users join via invitation)
+  Route::resource('users', UserController::class)->only(['index', 'show']);
+  Route::patch('users/{user}/toggle-active', [UserController::class, 'toggleActive'])
+      ->name('users.toggle-active');
   Route::post('users/{user}/impersonate', [UserController::class, 'impersonate'])
       ->name('users.impersonate');
   Route::post('stop-impersonating', [UserController::class, 'stopImpersonating'])

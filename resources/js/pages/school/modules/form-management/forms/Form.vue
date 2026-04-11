@@ -70,7 +70,7 @@
                                     <SelectValue :placeholder="setting.default || 'Select...'" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="opt in setting.options" :key="opt" :value="opt">{{ capitalize(opt) }}</SelectItem>
+                                    <SelectItem v-for="(label, opt) in (setting.options as Record<string, string>)" :key="opt" :value="(opt as string)">{{ label }}</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Input v-else v-model="formData.settings[key as string]" type="text" />
@@ -152,7 +152,7 @@ import { index as fieldsIndex } from '@/routes/school/form-management/forms/fiel
 interface SettingDefinition {
     type: string;
     default?: string | null;
-    options?: string[];
+    options?: Record<string, string>;
 }
 
 interface FormItem {

@@ -150,7 +150,10 @@
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="card in idCards.data" :key="card.uuid">
-                            <TableCell class="font-medium">{{ card.holder_name }}</TableCell>
+                            <TableCell class="font-medium">
+                                <div>{{ card.holder_name }}</div>
+                                <div class="text-xs text-muted-foreground font-mono">{{ card.holder_number }}</div>
+                            </TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ card.holder_type }}</Badge>
                             </TableCell>
@@ -164,7 +167,7 @@
                                         {{ card.status_label }}
                                     </Badge>
                                     <p v-if="card.status_at" class="text-xs text-muted-foreground">
-                                        {{ formatDate(card.status_at) }}
+                                        {{ card.status_at }}
                                         <span v-if="card.status_by_name"> · {{ card.status_by_name }}</span>
                                     </p>
                                 </div>
@@ -392,10 +395,5 @@ function statusVariantClass(variant: string): string {
         outline:     'border border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-400',
     };
     return map[variant] ?? map.secondary;
-}
-
-function formatDate(dateStr: string | null): string {
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 </script>

@@ -45,6 +45,7 @@ return new class extends Migration
             $table->id();
             $table->morphs('schoolable');
             $table->foreignId('school_id')->references('id')->on('schools')->onDelete('cascade');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

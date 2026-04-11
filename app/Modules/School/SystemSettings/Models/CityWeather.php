@@ -84,7 +84,7 @@ class CityWeather extends Model
     {
         return Http::get(config('openweathermap.weather_endpoint'), [
             'lat'   => $lat,
-            'lng'   => $lng,
+            'lon'   => $lng,
             'appid' => config('openweathermap.api_key'),
             'units' => config('openweathermap.units', 'metric'),
         ])->json();

@@ -132,9 +132,8 @@ class FormSubmissionController extends Controller
             'metadata' => $validated['metadata'] ?? [],
         ]);
 
-        session(['reference_code' => $submission->reference_code]);
-
-        return back()->with('success', 'Your submission has been received.');
+        return back()->with('success', 'Your submission has been received.')
+                     ->with('reference_code', $submission->reference_code);
     }
 
     public function show(FormSubmission $formSubmission): Response
@@ -264,7 +263,7 @@ class FormSubmissionController extends Controller
 
     public function bulkUpdate(Request $request, Form $form): RedirectResponse
     {
-        $this->authorize('update', FormSubmission::class);
+        $this->authorize('update', $form);
 
         $request->validate([
             'submission_ids' => 'required|array|min:1',

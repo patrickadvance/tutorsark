@@ -22,6 +22,7 @@ interface Profile {
 interface Props {
     profile?: Profile | null;
     userId: number;
+    readonly?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -71,7 +72,7 @@ const openDialog = () => {
                     <CardTitle>Profile Information</CardTitle>
                     <CardDescription>Additional user details</CardDescription>
                 </div>
-                <Button variant="ghost" size="icon" @click="openDialog">
+                <Button v-if="!readonly" variant="ghost" size="icon" @click="openDialog">
                     <EditIcon class="h-4 w-4" />
                 </Button>
             </div>
@@ -120,7 +121,7 @@ const openDialog = () => {
                     <CardTitle>Profile Information</CardTitle>
                     <CardDescription>Additional user details</CardDescription>
                 </div>
-                <Button variant="ghost" size="icon" @click="openDialog">
+                <Button v-if="!readonly" variant="ghost" size="icon" @click="openDialog">
                     <EditIcon class="h-4 w-4" />
                 </Button>
             </div>
@@ -131,7 +132,7 @@ const openDialog = () => {
                 <p class="mt-2 text-sm text-muted-foreground">
                     No additional profile information available
                 </p>
-                <Button variant="outline" size="sm" class="mt-4" @click="openDialog">
+                <Button v-if="!readonly" variant="outline" size="sm" class="mt-4" @click="openDialog">
                     Add Profile Information
                 </Button>
             </div>
@@ -140,6 +141,7 @@ const openDialog = () => {
 
     <!-- Profile Form Dialog -->
     <ProfileForm 
+        v-if="!readonly"
         v-model:open="isDialogOpen" 
         :profile="profile" 
         :user-id="userId" 

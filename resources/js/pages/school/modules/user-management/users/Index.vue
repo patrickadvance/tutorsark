@@ -13,13 +13,10 @@
                     </Button>
                 </Link>
             </div>
-            
         </div>
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-            
-                <Input v-model="filters.search" placeholder="Search users..." class="col-span-2 w-full sm:max-w-sm" @input="search" />
-            
+            <Input v-model="filters.search" placeholder="Search users..." class="col-span-2 w-full sm:max-w-sm" @input="search" />
             <Select v-model="filters.role" @update:model-value="filter">
                 <SelectTrigger class="w-full sm:w-[180px]">
                     <SelectValue placeholder="Filter by role" />
@@ -33,12 +30,22 @@
             </Select>
             <Select v-model="filters.verified" @update:model-value="filter">
                 <SelectTrigger class="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filter by status" />
+                    <SelectValue placeholder="Verification" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Users</SelectItem>
                     <SelectItem value="verified">Verified</SelectItem>
                     <SelectItem value="unverified">Unverified</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select v-model="filters.status" @update:model-value="filter">
+                <SelectTrigger class="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Active status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -88,7 +95,7 @@
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <div class="flex flex-wrap items-center justify-end gap-2 order-first sm:order-last">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <span>{{ user.email }}</span>
                                     <Badge v-if="user.email_verified_at" variant="secondary" class="text-xs">
                                         <CheckCircle class="mr-1 h-3 w-3" />
@@ -105,12 +112,12 @@
                                     <Badge v-for="role in user.roles" :key="role.id" variant="outline" class="text-xs">
                                         {{ role.name }}
                                     </Badge>
-                                    <span v-if="user.roles.length === 0" class="text-sm text-muted-foreground"> No roles assigned </span>
+                                    <span v-if="user.roles.length === 0" class="text-sm text-muted-foreground">No roles assigned</span>
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <Badge :variant="user.email_verified_at ? 'default' : 'secondary'" class="text-xs">
-                                    {{ user.email_verified_at ? 'Active' : 'Inactive' }}
+                                <Badge :variant="user.is_active ? 'default' : 'secondary'" class="text-xs">
+                                    {{ user.is_active ? 'Active' : 'Inactive' }}
                                 </Badge>
                             </TableCell>
                             <TableCell>
@@ -125,11 +132,6 @@
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </Link>
-                                    <Link :href="edit.url({ user: user.id })">
-                                        <Button variant="ghost" size="sm">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="ghost" size="sm">
@@ -137,22 +139,13 @@
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem @click="toggleVerify(user)">
-                                                <CheckCircle class="mr-2 h-4 w-4" />
-                                                {{ user.email_verified_at ? 'Remove Verification' : 'Verify Email' }}
+                                            <DropdownMenuItem @click="toggleActiveStatus(user)" v-if="user.id !== $page.props.auth.user.id">
+                                                <component :is="user.is_active ? UserX : UserCheck" class="mr-2 h-4 w-4" />
+                                                {{ user.is_active ? 'Deactivate' : 'Activate' }}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem @click="impersonateUser(user)" v-if="user.id !== $page.props.auth.user.id">
                                                 <UserCheck class="mr-2 h-4 w-4" />
                                                 Impersonate
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem
-                                                @click="deleteUser(user)"
-                                                class="text-red-600"
-                                                v-if="user.id !== $page.props.auth.user.id"
-                                            >
-                                                <Trash2 class="mr-2 h-4 w-4" />
-                                                Delete
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -176,17 +169,17 @@
 </template>
 
 <script setup lang="ts">
-import { index, show, edit, destroy, toggleVerification, impersonate } from '@/routes/school/user-management/users';
+import { index, show, toggleActive, impersonate } from '@/routes/school/user-management/users';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, CheckCircle, Edit, Eye, Mail, MoreHorizontal, Trash2, UserCheck, XCircle } from 'lucide-vue-next';
+import { ArrowUpDown, CheckCircle, Eye, Mail, MoreHorizontal, UserCheck, UserX, XCircle } from 'lucide-vue-next';
 import { reactive } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -203,6 +196,7 @@ interface User {
     email_verified_at?: string;
     created_at: string;
     formatted_created_at: string;
+    is_active: boolean;
     roles: Role[];
     roles_count: number;
 }
@@ -221,6 +215,7 @@ interface Filters {
     search?: string;
     role?: string;
     verified?: string;
+    status?: string;
     sort?: string;
     direction?: string;
 }
@@ -242,6 +237,7 @@ const filters = reactive({
     search: props.filters?.search || '',
     role: props.filters?.role || 'all',
     verified: props.filters?.verified || 'all',
+    status: props.filters?.status || 'all',
     sort: props.filters?.sort || 'created_at',
     direction: props.filters?.direction || 'desc',
 });
@@ -282,14 +278,11 @@ const goToPage = (page: number) => {
     );
 };
 
-const toggleVerify = (user: User) => {
-    router.patch(
-        toggleVerification.url({ user: user.id }),
-        {},
-        {
-            preserveState: true,
-        },
-    );
+const toggleActiveStatus = (user: User) => {
+    const action = user.is_active ? 'deactivate' : 'activate';
+    if (confirm(`Are you sure you want to ${action} ${user.name}?`)) {
+        router.patch(toggleActive.url({ user: user.id }), {}, { preserveState: true });
+    }
 };
 
 const impersonateUser = (user: User) => {
@@ -297,10 +290,5 @@ const impersonateUser = (user: User) => {
         router.post(impersonate.url({ user: user.id }));
     }
 };
-
-const deleteUser = (user: User) => {
-    if (confirm(`Are you sure you want to delete ${user.name}? This action cannot be undone.`)) {
-        router.delete(destroy.url({ user: user.id }));
-    }
-};
 </script>
+

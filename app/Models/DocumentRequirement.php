@@ -59,4 +59,17 @@ class DocumentRequirement extends Model
     {
         $query->where('documentable_type', $modelClass);
     }
+
+    /**
+     * Returns the fully-qualified class names of models that support document requirements.
+     * Keep this in sync with DocumentRequirementController::registeredModelTypes().
+     */
+    public static function allowedDocumentableTypes(): array
+    {
+        return [
+            \App\Modules\School\AdmissionManagement\Models\AdmissionApplication::class,
+            \App\Modules\School\StaffManagement\Models\StaffProfile::class,
+            \App\Modules\School\StudentManagement\Models\StudentProfile::class,
+        ];
+    }
 }

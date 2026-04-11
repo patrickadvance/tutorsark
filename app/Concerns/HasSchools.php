@@ -12,7 +12,7 @@ trait HasSchools
      */
     public function schools(): MorphToMany
     {
-        return $this->morphToMany(School::class, 'schoolable')->withTimestamps();
+        return $this->morphToMany(School::class, 'schoolable')->withPivot('is_active')->withTimestamps();
     }
 
     /**

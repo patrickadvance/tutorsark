@@ -3,6 +3,7 @@
 namespace App\Modules\Universal\FormManagement\Actions;
 
 use App\Modules\Universal\FormManagement\Models\Form;
+use App\Modules\Universal\FormManagement\Models\FormField;
 
 class SyncFormFields
 {
@@ -17,7 +18,11 @@ class SyncFormFields
             unset($fieldData['uuid']);
 
             if ($uuid && in_array($uuid, $existingUuids)) {
-                $form->fields()->where('uuid', $uuid)->update($fieldData);
+                // Use model update (not query builder) so Eloquent casts
+                // (array → JSON) are applied to fields like options and allowed_types.
+                /** @var FormField|null $field */
+                $field = $form->fields()->where('uuid', $uuid)->first();
+                $field?->update($fieldData);
                 $submittedUuids[] = $uuid;
             } else {
                 $form->fields()->create($fieldData);

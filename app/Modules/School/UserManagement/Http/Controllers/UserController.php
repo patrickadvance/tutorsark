@@ -9,13 +9,8 @@ use Inertia\Response;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Modules\School\UserManagement\Actions\CreateSchoolUser;
-use App\Modules\School\UserManagement\Actions\UpdateSchoolUser;
-use App\Modules\School\UserManagement\Http\Requests\StoreUserRequest;
-use App\Modules\School\UserManagement\Http\Requests\UpdateUserRequest;
 
 class UserController extends Controller
 {
@@ -52,6 +47,15 @@ class UserController extends Controller
             }
         }
 
+        // Filter by school-level active status
+        if ($request->filled('status') && $request->status !== 'all') {
+            $isActive = $request->status === 'active';
+            $query->whereHas('schools', function ($q) use ($isActive) {
+                $q->where('schools.id', tenant('id'))
+                  ->where('schoolables.is_active', $isActive);
+            });
+        }
+
         // Sorting
         $sortField = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
@@ -59,9 +63,12 @@ class UserController extends Controller
 
         $users = $query->paginate(15)->withQueryString();
 
-        // Add formatted dates to the users
-        $users->getCollection()->transform(function ($user) {
+        $currentSchoolId = tenant('id');
+
+        // Add formatted dates and school-level is_active to the users
+        $users->getCollection()->transform(function ($user) use ($currentSchoolId) {
             $user->formatted_created_at = $user->created_at->format('M j, Y');
+            $user->is_active = (bool) ($user->schools->firstWhere('id', $currentSchoolId)?->pivot?->is_active ?? true);
             return $user;
         });
 
@@ -71,29 +78,8 @@ class UserController extends Controller
         return Inertia::render('school/modules/user-management/users/Index', [
             'users' => $users,
             'roles' => $roles,
-            'filters' => $request->only(['search', 'role', 'verified', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'role', 'verified', 'status', 'sort', 'direction']),
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): Response
-    {
-        return Inertia::render('school/modules/user-management/users/Form');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreUserRequest $request, CreateSchoolUser $action): RedirectResponse
-    {
-        $this->authorize('create', User::class);
-
-        $user = $action->handle($request->validated());
-
-        return redirect()->route('school.user-management.users.index')
-            ->with('success', 'User created successfully and welcome email sent.');
     }
 
     /**
@@ -103,70 +89,29 @@ class UserController extends Controller
     {
         $user->load(['roles', 'schools', 'permissions', 'profile']);
 
+        $currentSchoolId = tenant('id');
+        $user->is_active = (bool) ($user->schools->firstWhere('id', $currentSchoolId)?->pivot?->is_active ?? true);
+
         return Inertia::render('school/modules/user-management/users/Show', [
             'user' => $user,
         ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Toggle the school-level active status for a user.
      */
-    public function edit(User $user): Response
+    public function toggleActive(User $user): RedirectResponse
     {
-        $user->load(['roles', 'permissions', 'profile']);
+        $this->authorize('toggleActive', $user);
 
-        return Inertia::render('school/modules/user-management/users/Form', [
-            'user' => $user,
-        ]);
-    }
+        $currentSchoolId = tenant('id');
+        $currentlyActive = (bool) ($user->schools()->where('schools.id', $currentSchoolId)->first()?->pivot?->is_active ?? true);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateUserRequest $request, User $user, UpdateSchoolUser $action): RedirectResponse
-    {
-        $this->authorize('update', $user);
-        
-        $user = $action->handle($user, $request->validated());
+        $user->schools()->updateExistingPivot($currentSchoolId, ['is_active' => ! $currentlyActive]);
 
-        return redirect()->route('school.user-management.users.index')
-            ->with('success', 'User updated successfully.');
-    }
+        $message = $currentlyActive ? 'User deactivated for this school.' : 'User activated for this school.';
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(User $user): RedirectResponse
-    {
-        $this->authorize('delete', $user);
-        
-        // Prevent deletion of the current user
-        if ($user->id === Auth::id()) {
-            return redirect()->route('school.user-management.users.index')
-                ->with('error', 'You cannot delete your own account.');
-        }
-
-        $user->delete();
-
-        return redirect()->route('school.user-management.users.index')
-            ->with('success', 'User deleted successfully.');
-    }
-
-    /**
-     * Toggle user email verification status.
-     */
-    public function toggleVerification(User $user): RedirectResponse
-    {
-        if ($user->email_verified_at) {
-            $user->update(['email_verified_at' => null]);
-            $message = 'User email verification removed.';
-        } else {
-            $user->update(['email_verified_at' => now()]);
-            $message = 'User email verified.';
-        }
-
-        return redirect()->route('school.user-management.users.index')
-            ->with('success', $message);
+        return back()->with('success', $message);
     }
 
     /**
