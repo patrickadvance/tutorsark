@@ -25,7 +25,7 @@ class ProfileUpdateRequest extends FormRequest
             'state'        => ['nullable', 'string', 'max:100'],
             'country'      => ['nullable', 'string', 'max:100'],
             'postal_code'  => ['nullable', 'string', 'max:20'],
-            'date_of_birth' => ['nullable', 'date'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
             'gender'        => ['nullable', 'string', 'max:20'],
             'religion'      => ['nullable', 'string', 'max:100'],
         ];

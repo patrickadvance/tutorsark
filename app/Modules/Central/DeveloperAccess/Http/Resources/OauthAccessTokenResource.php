@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Resources;
+namespace App\Modules\Central\DeveloperAccess\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -12,11 +12,11 @@ class OauthAccessTokenResource extends JsonResource
     {
         /** @var Token $this */
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'scopes' => $this->scopes ?? [],
-            'created_at' => $this->created_at?->toISOString(),
-            'expires_at' => $this->expires_at?->toISOString(),
+            'id'           => $this->id,
+            'name'         => $this->name,
+            'scopes'       => $this->scopes ?? [],
+            'created_at'   => $this->created_at?->toISOString(),
+            'expires_at'   => $this->expires_at?->toISOString(),
             'access_token' => $this->when(
                 isset($this->accessToken),
                 $this->accessToken

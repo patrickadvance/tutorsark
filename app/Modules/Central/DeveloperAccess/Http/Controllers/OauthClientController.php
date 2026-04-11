@@ -1,36 +1,36 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Controllers;
+namespace App\Modules\Central\DeveloperAccess\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Passport\Client;
-use Illuminate\Support\Facades\Auth;
-use Laravel\Passport\ClientRepository;
+use App\Models\User;
+use App\Modules\Central\DeveloperAccess\Http\Requests\StoreClientRequest;
+use App\Modules\Central\DeveloperAccess\Http\Requests\UpdateClientRequest;
+use App\Modules\Central\DeveloperAccess\Http\Resources\OauthClientResource;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Modules\DeveloperAccess\Http\Requests\StoreClientRequest;
-use App\Modules\DeveloperAccess\Http\Requests\UpdateClientRequest;
-use App\Modules\DeveloperAccess\Http\Resources\OauthClientResource;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Laravel\Passport\ClientRepository;
 
 class OauthClientController extends Controller
 {
     use AuthorizesRequests;
 
     /**
-     * Display a listing of the resource.
+     * Display a listing of the user's OAuth clients.
      */
     public function index()
     {
         return inertia('settings/developer/oauth-client/Index', [
-            'clients' => OauthClientResource::collection(Auth::user()->oauthApps()->latest()->get())->resolve(),
-            'status' => session('status'),
+            'clients'   => OauthClientResource::collection(Auth::user()->oauthApps()->latest()->get())->resolve(),
+            'status'    => session('status'),
             'newClient' => session('newClient', null),
         ]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created OAuth client.
      */
     public function store(StoreClientRequest $request, ClientRepository $clientRepository)
     {
@@ -45,35 +45,31 @@ class OauthClientController extends Controller
         );
 
         return back()->with([
-            'status' => 'OAuth client created successfully.',
+            'status'    => 'OAuth client created successfully.',
             'newClient' => OauthClientResource::make($client)->resolve(),
         ]);
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified OAuth client.
      */
     public function show(Client $client)
     {
-        if ($client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
-            abort(404);
-        }
+        $this->abortUnlessOwner($client);
 
         return inertia('settings/developer/oauth-client/Show', [
-            'client' => OauthClientResource::make($client)->resolve(),
+            'client'     => OauthClientResource::make($client)->resolve(),
             'new_secret' => session('new_secret'),
-            'status' => session('status'),
+            'status'     => session('status'),
         ]);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified OAuth client.
      */
     public function update(UpdateClientRequest $request, ClientRepository $clientRepository, Client $client)
     {
-        if ($client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
-            abort(404);
-        }
+        $this->abortUnlessOwner($client);
 
         $clientRepository->update(
             client: $client,
@@ -85,13 +81,11 @@ class OauthClientController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified OAuth client.
      */
     public function destroy(Client $client)
     {
-        if ($client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
-            abort(404);
-        }
+        $this->abortUnlessOwner($client);
 
         $client->delete();
 
@@ -105,19 +99,26 @@ class OauthClientController extends Controller
      */
     public function regenerateSecret(Client $client)
     {
-        if ($client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
-            abort(404);
-        }
+        $this->abortUnlessOwner($client);
 
         $secret = Str::random(40);
 
-        $client->forceFill([
-            'secret' => $secret,
-        ])->save();
+        $client->forceFill(['secret' => $secret])->save();
 
         return back()->with([
-            'status' => 'Client secret regenerated successfully.',
+            'status'     => 'Client secret regenerated successfully.',
             'new_secret' => $secret,
         ]);
+    }
+
+    /**
+     * Abort with 404 if the authenticated user does not own this client.
+     * Uses loose comparison to avoid string/int type mismatch from PDO.
+     */
+    private function abortUnlessOwner(Client $client): void
+    {
+        if ((int) $client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
+            abort(404);
+        }
     }
 }

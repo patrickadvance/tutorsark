@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Controllers;
+namespace App\Modules\Central\DeveloperAccess\Http\Controllers;
 
 use App\Enums\DeveloperAccessApplicationStatus;
 use App\Features\DeveloperAccess;
@@ -60,4 +60,3 @@ class DeveloperAccessController extends Controller
             ->with('status', 'Your application has been submitted and is pending review.');
     }
 }
-

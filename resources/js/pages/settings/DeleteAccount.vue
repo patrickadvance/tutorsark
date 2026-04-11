@@ -24,7 +24,7 @@ import AppLayout from '@/layouts/SchoolLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 
 const breadcrumbItems: BreadcrumbItem[] = [
-    { title: 'Account settings', href: show().url },
+    { title: 'Account settings', href: show.url() },
 ];
 
 const passwordInput = useTemplateRef('passwordInput');

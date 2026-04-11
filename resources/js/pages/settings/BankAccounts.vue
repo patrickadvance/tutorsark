@@ -4,6 +4,16 @@ import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -18,7 +28,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import AppLayout from '@/layouts/SchoolLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 
@@ -35,10 +45,10 @@ interface Props {
     accounts: BankAccountRow[];
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
-    { title: 'Bank Accounts', href: bankAccountsIndex.definition.url },
+    { title: 'Bank Accounts', href: bankAccountsIndex.url() },
 ];
 
 // ── Add account dialog ────────────────────────────────────────────────────────
@@ -68,15 +78,29 @@ const submit = () => {
 
 // ── Deactivate ────────────────────────────────────────────────────────────────
 
-const deactivate = (uuid: string) => {
-    useForm({}).patch(deactivateAccount.url({ bankAccount: uuid }), {
+const deactivateDialogOpen = ref(false);
+const accountToDeactivate = ref<string | null>(null);
+
+const openDeactivateDialog = (uuid: string) => {
+    accountToDeactivate.value = uuid;
+    deactivateDialogOpen.value = true;
+};
+
+const confirmDeactivate = () => {
+    if (!accountToDeactivate.value) return;
+    useForm({}).patch(deactivateAccount.url({ bankAccount: accountToDeactivate.value }), {
         preserveScroll: true,
+        onFinish: () => {
+            deactivateDialogOpen.value = false;
+            accountToDeactivate.value = null;
+        },
     });
 };
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbItems">
+        <Head title="Bank Accounts" />
         <SettingsLayout>
             <div class="space-y-6">
                 <HeadingSmall
@@ -123,7 +147,7 @@ const deactivate = (uuid: string) => {
                                         variant="ghost"
                                         size="sm"
                                         class="text-muted-foreground"
-                                        @click="deactivate(account.uuid)"
+                                        @click="openDeactivateDialog(account.uuid)"
                                     >
                                         Deactivate
                                     </Button>
@@ -135,6 +159,22 @@ const deactivate = (uuid: string) => {
             </div>
         </SettingsLayout>
     </AppLayout>
+
+    <!-- Deactivate Confirmation -->
+    <AlertDialog v-model:open="deactivateDialogOpen">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Deactivate bank account?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. The account will be marked inactive and can no longer be used.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction @click="confirmDeactivate">Deactivate</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
 
     <!-- Add Account Dialog -->
     <Dialog v-model:open="addDialog">

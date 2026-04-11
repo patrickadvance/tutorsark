@@ -30,7 +30,7 @@ class BankAccountController extends Controller
     {
         $this->authorize('create', BankAccount::class);
 
-        $request->validate([
+        $validated = $request->validate([
             'bank_name'      => ['required', 'string', 'max:255'],
             'account_name'   => ['required', 'string', 'max:255'],
             'account_number' => ['required', 'string', 'max:50'],
@@ -39,9 +39,9 @@ class BankAccountController extends Controller
         BankAccount::create([
             'owner_type'     => get_class($request->user()),
             'owner_id'       => $request->user()->id,
-            'bank_name'      => $request->bank_name,
-            'account_name'   => $request->account_name,
-            'account_number' => $request->account_number,
+            'bank_name'      => $validated['bank_name'],
+            'account_name'   => $validated['account_name'],
+            'account_number' => $validated['account_number'],
         ]);
 
         return redirect()->back()->with('success', 'Bank account added.');

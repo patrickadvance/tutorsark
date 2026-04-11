@@ -12,7 +12,7 @@ import { edit } from '@/routes/school/appearance';
 const breadcrumbItems: BreadcrumbItem[] = [
     {
         title: 'Appearance settings',
-        href: edit().url,
+        href: edit.url(),
     },
 ];
 </script>

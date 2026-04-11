@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Controllers;
+namespace App\Modules\Central\DeveloperAccess\Http\Controllers;
 
-use Inertia\Inertia;
-use Laravel\Passport\Token;
 use App\Http\Controllers\Controller;
+use App\Modules\Central\DeveloperAccess\Http\Resources\OauthAuthorizedClientResource;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
-use App\Modules\DeveloperAccess\Http\Resources\OauthAuthorizedClientResource;
+use Inertia\Inertia;
+use Laravel\Passport\Token;
 
 class AuthorizedClientController extends Controller
 {
@@ -25,21 +25,17 @@ class AuthorizedClientController extends Controller
             ->get()
             ->filter(fn (Token $token) => ! $token->client->hasGrantType('personal_access'))
             ->groupBy('client_id')
-            ->map(function ($tokens) {
-                return $tokens->sortByDesc('created_at')->first();
-            })
+            ->map(fn ($tokens) => $tokens->sortByDesc('created_at')->first())
             ->values();
 
-        $authorizedClientsCollection = OauthAuthorizedClientResource::collection($authorizedTokens)->resolve();
-
         return Inertia::render('settings/developer/AuthorizedClient', [
-            'authorizedClients' => $authorizedClientsCollection,
-            'status' => session('status'),
+            'authorizedClients' => OauthAuthorizedClientResource::collection($authorizedTokens)->resolve(),
+            'status'            => session('status'),
         ]);
     }
 
     /**
-     * Revoke access for a specific client application.
+     * Revoke all active tokens for a specific client application.
      */
     public function destroy($clientId)
     {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Requests;
+namespace App\Modules\Central\DeveloperAccess\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,9 +14,9 @@ class StorePersonalAccessTokenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'scopes' => 'sometimes|array',
-            'scopes.*' => 'string',
+            'name'     => ['required', 'string', 'max:255'],
+            'scopes'   => ['sometimes', 'array'],
+            'scopes.*' => ['string'],
         ];
     }
 
@@ -24,9 +24,9 @@ class StorePersonalAccessTokenRequest extends FormRequest
     {
         return [
             'name.required' => 'The token name is required.',
-            'name.string' => 'The token name must be a string.',
-            'name.max' => 'The token name must not exceed 255 characters.',
-            'scopes.array' => 'The scopes must be an array.',
+            'name.string'   => 'The token name must be a string.',
+            'name.max'      => 'The token name must not exceed 255 characters.',
+            'scopes.array'  => 'The scopes must be an array.',
             'scopes.*.string' => 'Each scope must be a string.',
         ];
     }
@@ -34,8 +34,8 @@ class StorePersonalAccessTokenRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'token name',
-            'scopes' => 'scopes',
+            'name'     => 'token name',
+            'scopes'   => 'scopes',
             'scopes.*' => 'scope',
         ];
     }

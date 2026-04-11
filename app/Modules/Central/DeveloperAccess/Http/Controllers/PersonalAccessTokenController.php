@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Modules\DeveloperAccess\Http\Controllers;
+namespace App\Modules\Central\DeveloperAccess\Http\Controllers;
 
-use Inertia\Inertia;
-use Laravel\Passport\Token;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Modules\Central\DeveloperAccess\Http\Requests\StorePersonalAccessTokenRequest;
+use App\Modules\Central\DeveloperAccess\Http\Resources\OauthAccessTokenResource;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
-use App\Modules\DeveloperAccess\Http\Resources\OauthAccessTokenResource;
-use App\Modules\DeveloperAccess\Http\Requests\StorePersonalAccessTokenRequest;
+use Inertia\Inertia;
+use Laravel\Passport\Token;
 
 class PersonalAccessTokenController extends Controller
 {
@@ -26,20 +26,16 @@ class PersonalAccessTokenController extends Controller
             ->get()
             ->filter(fn (Token $token) => $token->client->hasGrantType('personal_access'));
 
-        $tokensCollection = OauthAccessTokenResource::collection($tokens)->resolve();
-
-        $scopes = collect(\Laravel\Passport\Passport::scopes())->map(function ($scope) {
-            return [
-                'id' => $scope->id,
-                'description' => $scope->description,
-            ];
-        })->values();
+        $scopes = collect(\Laravel\Passport\Passport::scopes())->map(fn ($scope) => [
+            'id'          => $scope->id,
+            'description' => $scope->description,
+        ])->values();
 
         return Inertia::render('settings/developer/PersonalAccessToken', [
-            'tokens' => $tokensCollection,
-            'scopes' => $scopes,
-            'status' => session('status'),
-            'newToken' => session('newToken', null),
+            'tokens'    => OauthAccessTokenResource::collection($tokens)->resolve(),
+            'scopes'    => $scopes,
+            'status'    => session('status'),
+            'newToken'  => session('newToken', null),
         ]);
     }
 
@@ -53,18 +49,17 @@ class PersonalAccessTokenController extends Controller
             $request->getScopes()
         );
 
+        // Attach the raw token string to the model so the resource can expose it once.
         $tokenResult->token->accessToken = $tokenResult->accessToken;
 
-        $newToken = (new OauthAccessTokenResource($tokenResult->token))->resolve();
-
         return redirect()->back()->with([
-            'status' => 'Personal access token created successfully.',
-            'newToken' => $newToken,
+            'status'   => 'Personal access token created successfully.',
+            'newToken' => (new OauthAccessTokenResource($tokenResult->token))->resolve(),
         ]);
     }
 
     /**
-     * Revoke the given token.
+     * Revoke the given personal access token.
      */
     public function destroy(string $tokenId)
     {
