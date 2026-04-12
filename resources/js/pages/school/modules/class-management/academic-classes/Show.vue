@@ -98,24 +98,6 @@
 
         <!-- Activities row -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-            <div class="sm:col-span-1">
-                <!-- Attendance -->
-                <Link :href="attendanceRedirect.url({ academic_class: academicClass.uuid })" class="group block">
-                    <Card class="h-full transition-shadow hover:shadow-md">
-                        <CardHeader>
-                            <div class="flex items-start justify-between">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                                    <CalendarCheck class="h-5 w-5 text-primary" />
-                                </div>
-                                <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                            </div>
-                            <CardTitle class="mt-3">Attendance</CardTitle>
-                            <CardDescription>Track daily student attendance</CardDescription>
-                        </CardHeader>
-                    </Card>
-                </Link>
-            </div>
             <div class="sm:col-span-2">
                 <!-- Term Activities -->
                 <Card>
@@ -154,6 +136,23 @@
                         </div>
                     </CardContent>
                 </Card>
+            </div>
+            <div class="sm:col-span-1">
+                <!-- Attendance -->
+                <Link :href="attendanceRedirect.url({ academic_class: academicClass.uuid })" class="group block">
+                    <Card class="h-full transition-shadow hover:shadow-md">
+                        <CardHeader>
+                            <div class="flex items-start justify-between">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                    <CalendarCheck class="h-5 w-5 text-primary" />
+                                </div>
+                                <ChevronRight class="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            </div>
+                            <CardTitle class="mt-3">Attendance</CardTitle>
+                            <CardDescription>Track daily student attendance</CardDescription>
+                        </CardHeader>
+                    </Card>
+                </Link>
             </div>
         </div>
 

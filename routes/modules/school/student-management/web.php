@@ -4,6 +4,7 @@ use App\Features\StudentManagement;
 use App\Modules\School\StudentManagement\Http\Controllers\AcademicStudentController;
 use App\Modules\School\StudentManagement\Http\Controllers\FeeInvoiceDownloadController;
 use App\Modules\School\StudentManagement\Http\Controllers\GuardianController;
+use App\Modules\School\StudentManagement\Http\Controllers\StudentCommunicationController;
 use App\Modules\School\StudentManagement\Http\Controllers\StudentProfileController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -42,5 +43,18 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(StudentMan
 
         Route::get('academic-students/{academic_student}/terms/{term}/fees/download', FeeInvoiceDownloadController::class)
             ->name('academic-students.fees.download');
+
+        // Communication Book (nested under academic student)
+        Route::get('academic-students/{academic_student}/communications', [StudentCommunicationController::class, 'index'])
+            ->name('academic-students.communications.index');
+
+        Route::post('academic-students/{academic_student}/communications', [StudentCommunicationController::class, 'store'])
+            ->name('academic-students.communications.store');
+
+        Route::patch('academic-students/{academic_student}/communications/{communication}/acknowledge', [StudentCommunicationController::class, 'acknowledge'])
+            ->name('academic-students.communications.acknowledge');
+
+        Route::delete('academic-students/{academic_student}/communications/{communication}', [StudentCommunicationController::class, 'destroy'])
+            ->name('academic-students.communications.destroy');
 
     });

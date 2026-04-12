@@ -47,6 +47,7 @@ class AcademicStudentController extends Controller
 
         $academicStudent->load([
             'user',
+            'user.profile',
             'academicClass.session',
             'academicClass.arm.schoolClass',
             'enrolledBy',
@@ -56,11 +57,11 @@ class AcademicStudentController extends Controller
 
         $academicClass = $academicStudent->academicClass;
 
-        $firstTerm = $academicClass
+        $terms = $academicClass
             ? Term::where('academic_session_id', $academicClass->academic_session_id)
                 ->orderBy('position')
-                ->first(['uuid'])
-            : null;
+                ->get(['uuid', 'name'])
+            : collect();
 
         return Inertia::render('school/modules/class-management/academic-classes/students/Show', [
             'enrollment' => [
@@ -68,9 +69,10 @@ class AcademicStudentController extends Controller
                 'status'      => $academicStudent->status->value,
                 'enrolled_at' => $academicStudent->enrolled_at?->toDateString(),
                 'user'        => $academicStudent->user ? [
-                    'id'    => $academicStudent->user->id,
-                    'name'  => $academicStudent->user->name,
-                    'email' => $academicStudent->user->email,
+                    'id'     => $academicStudent->user->id,
+                    'name'   => $academicStudent->user->name,
+                    'email'  => $academicStudent->user->email,
+                    'avatar' => $academicStudent->user->avatar,
                 ] : null,
                 'id_card' => $academicStudent->idCard ? [
                     'uuid'         => $academicStudent->idCard->uuid,
@@ -89,7 +91,8 @@ class AcademicStudentController extends Controller
                     'name' => $academicClass->session->name,
                 ] : null,
             ] : null,
-            'firstTermUuid'      => $firstTerm?->uuid,
+            'firstTermUuid'      => $terms->first()?->uuid,
+            'terms'              => $terms->map(fn ($t) => ['uuid' => $t->uuid, 'name' => $t->name])->values(),
             'enrollmentStatuses' => EnrollmentStatus::options(),
         ]);
     }
