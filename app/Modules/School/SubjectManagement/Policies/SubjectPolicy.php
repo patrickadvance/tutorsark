@@ -2,49 +2,35 @@
 
 namespace App\Modules\School\SubjectManagement\Policies;
 
+use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Models\User;
 use App\Modules\School\SubjectManagement\Models\Subject;
 
 class SubjectPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('subjects.view');
+        return $user->hasPermissionTo(SubjectPermissions::VIEW_SUBJECTS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Subject $subject): bool
     {
-        return $user->hasPermissionTo('subjects.view');
+        return $user->hasPermissionTo(SubjectPermissions::VIEW_SUBJECTS->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('subjects.create');
+        return $user->hasPermissionTo(SubjectPermissions::CREATE_SUBJECTS->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Subject $subject): bool
     {
-        return $user->hasPermissionTo('subjects.edit');
+        return $user->hasPermissionTo(SubjectPermissions::EDIT_SUBJECTS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Subject $subject): bool
     {
-        return $user->hasPermissionTo('subjects.delete');
+        return $user->hasPermissionTo(SubjectPermissions::DELETE_SUBJECTS->value);
     }
 
     /**

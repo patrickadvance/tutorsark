@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Http\Requests;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\StudentManagement\Enums\StudentPermissions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +10,7 @@ class StoreStudentCommunicationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->hasPermissionTo(PermissionEnum::EDIT_STUDENTS->value);
+        return $this->user()->hasPermissionTo(StudentPermissions::EDIT_STUDENTS->value);
     }
 
     public function rules(): array

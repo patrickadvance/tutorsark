@@ -2,62 +2,42 @@
 
 namespace App\Modules\School\ClassManagement\Policies;
 
+use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 
 class SchoolClassPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('classes.view');
+        return $user->hasPermissionTo(SchoolClassPermissions::VIEW_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, SchoolClass $schoolClass): bool
     {
-        return $user->hasPermissionTo('classes.view');
+        return $user->hasPermissionTo(SchoolClassPermissions::VIEW_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('classes.create');
+        return $user->hasPermissionTo(SchoolClassPermissions::CREATE_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, SchoolClass $schoolClass): bool
     {
-        return $user->hasPermissionTo('classes.edit');
+        return $user->hasPermissionTo(SchoolClassPermissions::EDIT_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, SchoolClass $schoolClass): bool
     {
-        return $user->hasPermissionTo('classes.delete');
+        return $user->hasPermissionTo(SchoolClassPermissions::DELETE_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, SchoolClass $schoolClass): bool
     {
-        return $user->hasPermissionTo('classes.create');
+        return $user->hasPermissionTo(SchoolClassPermissions::CREATE_CLASSES->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, SchoolClass $schoolClass): bool
     {
         return false;

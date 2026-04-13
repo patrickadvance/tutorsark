@@ -2,50 +2,36 @@
 
 namespace App\Modules\School\SessionManagement\Policies;
 
+use App\Modules\School\SessionManagement\Permissions\TermPermissions;
 use App\Models\User;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 
 class TermPolicy
 {
-    /**
-     * Determine whether the user can view any terms.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('terms.view');
+        return $user->hasPermissionTo(TermPermissions::VIEW_TERMS->value);
     }
 
-    /**
-     * Determine whether the user can view the term.
-     */
     public function view(User $user, Term $term): bool
     {
-        return $user->hasPermissionTo('terms.view');
+        return $user->hasPermissionTo(TermPermissions::VIEW_TERMS->value);
     }
 
-    /**
-     * Determine whether the user can create terms.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('terms.create');
+        return $user->hasPermissionTo(TermPermissions::CREATE_TERMS->value);
     }
 
-    /**
-     * Determine whether the user can update the term.
-     */
     public function update(User $user, Term $term): bool
     {
-        return $user->hasPermissionTo('terms.edit');
+        return $user->hasPermissionTo(TermPermissions::EDIT_TERMS->value);
     }
 
-    /**
-     * Determine whether the user can delete the term.
-     */
     public function delete(User $user, Term $term): bool
     {
-        if(!$user->hasPermissionTo('terms.delete')){
+        if (!$user->hasPermissionTo(TermPermissions::DELETE_TERMS->value)) {
             return false;
         }
 
@@ -56,28 +42,19 @@ class TermPolicy
         return true;
     }
 
-    /**
-     * Determine whether the user can restore the term.
-     */
     public function restore(User $user, Term $term): bool
     {
-        return $user->hasPermissionTo('terms.create');
+        return $user->hasPermissionTo(TermPermissions::CREATE_TERMS->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the term.
-     */
     public function forceDelete(User $user, Term $term): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can set this term as current.
-     */
     public function activate(User $user, Term $term): bool
     {
-        return $user->hasPermissionTo('terms.activate');
+        return $user->hasPermissionTo(TermPermissions::ACTIVATE_TERMS->value);
     }
 }
 

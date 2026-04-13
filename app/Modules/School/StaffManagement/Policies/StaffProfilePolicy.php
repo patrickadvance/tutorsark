@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Policies;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\StaffManagement\Permissions\StaffProfilePermissions;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 
@@ -13,7 +13,7 @@ class StaffProfilePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_STAFF->value);
+        return $user->hasPermissionTo(StaffProfilePermissions::VIEW_STAFF_PROFILES->value);
     }
 
     /**
@@ -21,7 +21,7 @@ class StaffProfilePolicy
      */
     public function view(User $user, StaffProfile $staffProfile): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_STAFF->value);
+        return $user->hasPermissionTo(StaffProfilePermissions::VIEW_STAFF_PROFILES->value);
     }
 
     /**
@@ -29,7 +29,7 @@ class StaffProfilePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::CREATE_STAFF->value);
+        return $user->hasPermissionTo(StaffProfilePermissions::CREATE_STAFF_PROFILES->value);
     }
 
     /**
@@ -37,7 +37,7 @@ class StaffProfilePolicy
      */
     public function update(User $user, StaffProfile $staffProfile): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::EDIT_STAFF->value);
+        return $user->hasPermissionTo(StaffProfilePermissions::EDIT_STAFF_PROFILES->value);
     }
 
 }

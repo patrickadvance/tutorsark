@@ -2,62 +2,42 @@
 
 namespace App\Modules\School\ClassManagement\Policies;
 
+use App\Modules\School\ClassManagement\Permissions\ClassArmPermissions;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 
 class ClassArmPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('class_arms.view');
+        return $user->hasPermissionTo(ClassArmPermissions::VIEW_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, ClassArm $classArm): bool
     {
-        return $user->hasPermissionTo('class_arms.view');
+        return $user->hasPermissionTo(ClassArmPermissions::VIEW_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('class_arms.create');
+        return $user->hasPermissionTo(ClassArmPermissions::CREATE_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, ClassArm $classArm): bool
     {
-        return $user->hasPermissionTo('class_arms.edit');
+        return $user->hasPermissionTo(ClassArmPermissions::EDIT_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, ClassArm $classArm): bool
     {
-        return $user->hasPermissionTo('class_arms.delete');
+        return $user->hasPermissionTo(ClassArmPermissions::DELETE_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, ClassArm $classArm): bool
     {
-        return $user->hasPermissionTo('class_arms.create');
+        return $user->hasPermissionTo(ClassArmPermissions::CREATE_CLASS_ARMS->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, ClassArm $classArm): bool
     {
         return false;

@@ -2,65 +2,46 @@
 
 namespace App\Policies;
 
+use App\Permissions\ReviewPermissions;
 use App\Models\Review;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ReviewPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasPermissionTo(ReviewPermissions::VIEW_REVIEWS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Review $review): bool
     {
         return $user->hasVerifiedEmail();
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         return $user->hasVerifiedEmail();
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Review $review): bool
     {
-       return $user->id == $review->reviewer_id || $user->hasRole('admin');
+        return (int) $user->id === (int) $review->reviewer_id
+            || $user->hasPermissionTo(ReviewPermissions::EDIT_REVIEWS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Review $review): bool
     {
-        return $user->id == $review->reviewer_id || $user->hasRole('admin');
+        return (int) $user->id === (int) $review->reviewer_id
+            || $user->hasPermissionTo(ReviewPermissions::DELETE_REVIEWS->value);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Review $review): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasPermissionTo(ReviewPermissions::DELETE_REVIEWS->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Review $review): bool
     {
-        return $user->hasRole('admin');
+        return false;
     }
 }

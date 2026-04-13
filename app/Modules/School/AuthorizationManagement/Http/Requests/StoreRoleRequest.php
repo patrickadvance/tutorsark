@@ -3,6 +3,7 @@
 namespace App\Modules\School\AuthorizationManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRoleRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class StoreRoleRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', tenant()->unique('roles', 'name')],
             'description' => ['nullable', 'string', 'max:500'],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['integer', 'exists:permissions,id'],
+            'permissions.*' => ['integer', Rule::exists('permissions', 'id')->where('is_platform', false)],
         ];
     }
 

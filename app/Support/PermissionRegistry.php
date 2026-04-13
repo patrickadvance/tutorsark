@@ -1,0 +1,257 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Contracts\ModulePermission;
+use App\Enums\ModuleEnum;
+use App\Permissions\DomainPermissions;
+use App\Permissions\ModulePermissions;
+use App\Permissions\ReviewPermissions;
+use App\Permissions\SchoolPermissions;
+use App\Modules\Central\DeveloperAccess\Enums\DeveloperAccessPermissions;
+use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
+use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
+use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
+use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
+use App\Modules\School\AuthorizationManagement\Permissions\PermissionPermissions;
+use App\Modules\School\AuthorizationManagement\Permissions\RolePermissions;
+use App\Modules\School\ClassManagement\Permissions\AcademicClassPermissions;
+use App\Modules\School\ClassManagement\Permissions\ClassArmPermissions;
+use App\Modules\School\ClassManagement\Permissions\ClassRoomPermissions;
+use App\Modules\School\ClassManagement\Permissions\DivisionPermissions;
+use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
+use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
+use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
+use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
+use App\Modules\School\FeesManagement\Permissions\FeePaymentPermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
+use App\Modules\School\FeesManagement\Permissions\StudentFeePermissions;
+use App\Modules\School\IdCardManagement\Permissions\IdCardPermissions;
+use App\Modules\School\ResultManagement\Permissions\GradingScalePermissions;
+use App\Modules\School\ResultManagement\Permissions\GradingSystemPermissions;
+use App\Modules\School\ResultManagement\Permissions\ScorePermissions;
+use App\Modules\School\ResultManagement\Permissions\ScoreTypePermissions;
+use App\Modules\School\ResultManagement\Permissions\StudentResultPermissions;
+use App\Modules\School\SessionManagement\Permissions\AcademicSessionPermissions;
+use App\Modules\School\SessionManagement\Permissions\TermPermissions;
+use App\Modules\School\StaffManagement\Permissions\DepartmentPermissions;
+use App\Modules\School\StaffManagement\Permissions\StaffProfilePermissions;
+use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
+use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
+use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
+use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
+use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
+use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
+use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
+use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
+use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
+use App\Modules\School\TimetableManagement\Permissions\PeriodPermissions;
+use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
+use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
+use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
+use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
+use App\Modules\School\UserManagement\Permissions\UserPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormFieldPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
+
+class PermissionRegistry
+{
+    /**
+     * All registered module permission enum classes.
+     *
+     * @var array<class-string<ModulePermission>>
+     */
+    private static array $enumClasses = [
+        // Authorization management (per-model)
+        RolePermissions::class,
+        PermissionPermissions::class,
+        // School & system management
+        SchoolPermissions::class,
+        SchoolSettingsPermissions::class,
+        ConfigurationPermissions::class,
+        CityWeatherPermissions::class,
+        ModulePermissions::class,
+        DomainPermissions::class,
+        ReviewPermissions::class,
+        DeveloperAccessPermissions::class,
+        // User & invitation management
+        UserPermissions::class,
+        UserInvitationPermissions::class,
+        ProfilePermissions::class,
+        // Class management
+        AcademicClassPermissions::class,
+        ClassArmPermissions::class,
+        ClassRoomPermissions::class,
+        DivisionPermissions::class,
+        SchoolClassPermissions::class,
+        // Session management
+        AcademicSessionPermissions::class,
+        TermPermissions::class,
+        // Student management
+        StudentProfilePermissions::class,
+        AcademicStudentPermissions::class,
+        GuardianPermissions::class,
+        StudentCommunicationPermissions::class,
+        // Staff management
+        DepartmentPermissions::class,
+        StaffProfilePermissions::class,
+        // Fees management
+        BankAccountPermissions::class,
+        FeeInvoicePermissions::class,
+        FeePaymentPermissions::class,
+        FeeRefundPermissions::class,
+        FeeStructurePermissions::class,
+        FeeTypePermissions::class,
+        StudentFeePermissions::class,
+        // Attendance management
+        AttendancePermissions::class,
+        CalendarEventPermissions::class,
+        // Admission management
+        AdmissionPermissions::class,
+        AdmissionApplicationPermissions::class,
+        // Document management
+        DocumentPermissions::class,
+        DocumentRequirementPermissions::class,
+        // Id card management
+        IdCardPermissions::class,
+        // Result management
+        GradingSystemPermissions::class,
+        GradingScalePermissions::class,
+        ScorePermissions::class,
+        ScoreTypePermissions::class,
+        StudentResultPermissions::class,
+        // Subject management
+        SubjectPermissions::class,
+        SubjectAllocationPermissions::class,
+        TextbookPermissions::class,
+        // Timetable management
+        TimetablePermissions::class,
+        TimetableEntryPermissions::class,
+        PeriodPermissions::class,
+        // Form management (Universal)
+        FormPermissions::class,
+        FormFieldPermissions::class,
+        FormSubmissionPermissions::class,
+        FormResponsePermissions::class,
+    ];
+
+    /**
+     * Return every permission case across all modules.
+     *
+     * @return ModulePermission[]
+     */
+    public static function cases(): array
+    {
+        return array_merge(...array_map(
+            fn (string $class) => $class::cases(),
+            self::$enumClasses
+        ));
+    }
+
+    /**
+     * Return all permission string values.
+     *
+     * @return string[]
+     */
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
+
+    /**
+     * Return all permissions as [value => description].
+     *
+     * @return array<string, string>
+     */
+    public static function toArray(): array
+    {
+        return array_reduce(
+            self::cases(),
+            fn (array $carry, ModulePermission $case) => $carry + [$case->value => $case->description()],
+            []
+        );
+    }
+
+    /**
+     * Return all permissions grouped by module label.
+     *
+     * @return array<string, array<int, array{name: string, description: string}>>
+     */
+    public static function groupedByModule(): array
+    {
+        $grouped = [];
+
+        foreach (self::cases() as $permission) {
+            $moduleKey = $permission->module()->label();
+            $grouped[$moduleKey][] = [
+                'name' => $permission->value,
+                'description' => $permission->description(),
+            ];
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * Return all cases belonging to a specific module.
+     *
+     * @return ModulePermission[]
+     */
+    public static function casesForModule(ModuleEnum $module): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (ModulePermission $p) => $p->module() === $module
+        ));
+    }
+
+    /**
+     * Return only the permissions that schools are allowed to assign to roles.
+     * Platform-only permissions (is_platform = true) are excluded.
+     *
+     * @return ModulePermission[]
+     */
+    public static function schoolAssignableCases(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (ModulePermission $p) => ! $p->isPlatform()
+        ));
+    }
+
+    /**
+     * Return school-assignable permission string values.
+     *
+     * @return string[]
+     */
+    public static function schoolAssignableValues(): array
+    {
+        return array_column(self::schoolAssignableCases(), 'value');
+    }
+
+    /**
+     * Return school-assignable permissions grouped by module label.
+     *
+     * @return array<string, array<int, array{name: string, description: string}>>
+     */
+    public static function schoolAssignableGroupedByModule(): array
+    {
+        $grouped = [];
+
+        foreach (self::schoolAssignableCases() as $permission) {
+            $moduleKey = $permission->module()->label();
+            $grouped[$moduleKey][] = [
+                'name' => $permission->value,
+                'description' => $permission->description(),
+            ];
+        }
+
+        return $grouped;
+    }
+}

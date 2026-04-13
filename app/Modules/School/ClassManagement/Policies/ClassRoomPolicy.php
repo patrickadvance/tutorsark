@@ -2,62 +2,42 @@
 
 namespace App\Modules\School\ClassManagement\Policies;
 
+use App\Modules\School\ClassManagement\Permissions\ClassRoomPermissions;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 
 class ClassRoomPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('class_rooms.view');
+        return $user->hasPermissionTo(ClassRoomPermissions::VIEW_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, ClassRoom $classRoom): bool
     {
-        return $user->hasPermissionTo('class_rooms.view');
+        return $user->hasPermissionTo(ClassRoomPermissions::VIEW_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('class_rooms.create');
+        return $user->hasPermissionTo(ClassRoomPermissions::CREATE_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, ClassRoom $classRoom): bool
     {
-        return $user->hasPermissionTo('class_rooms.edit');
+        return $user->hasPermissionTo(ClassRoomPermissions::EDIT_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, ClassRoom $classRoom): bool
     {
-        return $user->hasPermissionTo('class_rooms.delete');
+        return $user->hasPermissionTo(ClassRoomPermissions::DELETE_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, ClassRoom $classRoom): bool
     {
-        return $user->hasPermissionTo('class_rooms.create');
+        return $user->hasPermissionTo(ClassRoomPermissions::CREATE_CLASS_ROOMS->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, ClassRoom $classRoom): bool
     {
         return false;

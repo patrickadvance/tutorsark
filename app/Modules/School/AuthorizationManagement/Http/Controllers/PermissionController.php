@@ -4,9 +4,9 @@ namespace App\Modules\School\AuthorizationManagement\Http\Controllers;
 
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Enums\PermissionEnum;
 use App\Models\Module;
 use App\Models\Permission;
+use App\Support\PermissionRegistry;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
@@ -17,7 +17,7 @@ class PermissionController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = Permission::withCount('roles');
+        $query = Permission::withCount('roles')->where('is_platform', false);
         
         // Filter by has roles
         if ($request->filled('has_roles') && $request->has_roles === 'true') {
@@ -58,7 +58,7 @@ class PermissionController extends Controller
         $permissions = $query->paginate(10)->withQueryString();
 
         // Get permissions grouped by module from enum
-        $groupedPermissions = PermissionEnum::groupedByModule();
+        $groupedPermissions = PermissionRegistry::schoolAssignableGroupedByModule();
 
         return Inertia::render('school/modules/authorization-management/permissions/Index', [
             'permissions' => $permissions,

@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Modules\School\StudentManagement\Permissions;
+
+use App\Enums\Contracts\ModulePermission;
+use App\Enums\ModuleEnum;
+
+enum StudentCommunicationPermissions: string implements ModulePermission
+{
+    case VIEW_STUDENT_COMMUNICATIONS = 'student-communications.view';
+    case EDIT_STUDENT_COMMUNICATIONS = 'student-communications.edit';
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::VIEW_STUDENT_COMMUNICATIONS => 'View student communication records',
+            self::EDIT_STUDENT_COMMUNICATIONS => 'Manage student communications',
+        };
+    }
+
+    public function module(): ModuleEnum
+    {
+        return ModuleEnum::STUDENT_MANAGEMENT;
+    }
+
+    public function isDefault(): bool
+    {
+        return match ($this) {
+            default => false,
+        };
+    }
+
+    public function isPlatform(): bool
+    {
+        return match ($this) {
+            default => false,
+        };
+    }
+}

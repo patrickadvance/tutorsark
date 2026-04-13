@@ -3,12 +3,15 @@
 namespace App\Modules\School\ResultManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Modules\School\ResultManagement\Policies\GradingScalePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
+#[UsePolicy(GradingScalePolicy::class)]
 class GradingScale extends Model
 {
     use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;

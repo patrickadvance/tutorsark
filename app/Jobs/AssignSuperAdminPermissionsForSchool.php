@@ -2,10 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Enums\PermissionEnum;
 use App\Enums\SchoolRoleEnum;
 use App\Models\Role;
 use App\Models\School;
+use App\Support\PermissionRegistry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -40,7 +40,7 @@ class AssignSuperAdminPermissionsForSchool implements ShouldQueue
                     return;
                 }
 
-                $permissions = array_column(PermissionEnum::cases(), 'value');
+                $permissions = PermissionRegistry::values();
 
                 $role->syncPermissions($permissions);
             } finally {

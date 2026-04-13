@@ -2,49 +2,35 @@
 
 namespace App\Policies;
 
+use App\Permissions\SchoolPermissions;
 use App\Models\School;
 use App\Models\User;
 
 class SchoolPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(SchoolPermissions::VIEW_SCHOOLS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, School $school): bool
     {
-        return false;
+        return $user->hasPermissionTo(SchoolPermissions::VIEW_SCHOOLS->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(SchoolPermissions::CREATE_SCHOOLS->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, School $school): bool
     {
-        return false;
+        return $user->hasPermissionTo(SchoolPermissions::EDIT_SCHOOLS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, School $school): bool
     {
-        return false;
+        return $user->hasPermissionTo(SchoolPermissions::DELETE_SCHOOLS->value);
     }
 
     /**

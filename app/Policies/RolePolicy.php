@@ -2,49 +2,35 @@
 
 namespace App\Policies;
 
+use App\Modules\School\AuthorizationManagement\Permissions\RolePermissions;
 use App\Models\Role;
 use App\Models\User;
 
 class RolePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(RolePermissions::VIEW_ROLES->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Role $role): bool
     {
-        return false;
+        return $user->hasPermissionTo(RolePermissions::VIEW_ROLES->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(RolePermissions::CREATE_ROLES->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Role $role): bool
     {
-        return false;
+        return $user->hasPermissionTo(RolePermissions::EDIT_ROLES->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Role $role): bool
     {
-        return false;
+        return $user->hasPermissionTo(RolePermissions::DELETE_ROLES->value);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\PermissionEnum;
+use App\Support\PermissionRegistry;
 
 return [
 
@@ -102,7 +102,7 @@ return [
     |
     */
 
-    'scopes' => PermissionEnum::toArray(),
+    'scopes' => PermissionRegistry::toArray(),
 
     /*
     |--------------------------------------------------------------------------

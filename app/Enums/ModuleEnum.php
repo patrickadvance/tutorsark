@@ -25,6 +25,9 @@ enum ModuleEnum: string
     case DOCUMENT_MANAGEMENT = 'document-management';
     case DEVELOPER_ACCESS = 'developer-access';
     case ID_CARD_MANAGEMENT = 'id-card-management';
+    case RESULT_MANAGEMENT = 'result-management';
+    case SUBJECT_MANAGEMENT = 'subject-management';
+    case TIMETABLE_MANAGEMENT = 'timetable-management';
 
     /**
      * Get the display label for the module.
@@ -52,6 +55,9 @@ enum ModuleEnum: string
             self::DOCUMENT_MANAGEMENT => 'Document Management',
             self::DEVELOPER_ACCESS => 'Developer Access',
             self::ID_CARD_MANAGEMENT => 'ID Card Management',
+            self::RESULT_MANAGEMENT => 'Result Management',
+            self::SUBJECT_MANAGEMENT => 'Subject Management',
+            self::TIMETABLE_MANAGEMENT => 'Timetable Management',
         };
     }
 
@@ -81,6 +87,9 @@ enum ModuleEnum: string
             self::DOCUMENT_MANAGEMENT => 'File uploads, document requirements, and document management',
             self::DEVELOPER_ACCESS => 'OAuth applications, personal access tokens, and API integrations',
             self::ID_CARD_MANAGEMENT => 'ID card issuance, revocation, and management',
+            self::RESULT_MANAGEMENT => 'Student results, grading systems, and score management',
+            self::SUBJECT_MANAGEMENT => 'Subjects, allocations, and textbooks',
+            self::TIMETABLE_MANAGEMENT => 'Timetables, entries, and class periods',
         };
     }
 

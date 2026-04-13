@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ConfigurationRequest extends FormRequest
@@ -12,7 +12,7 @@ class ConfigurationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->request()->user()?->can(PermissionEnum::MANAGE_SCHOOL_CONFIGURATION->value) ?? false;
+        return $this->request()->user()?->can(SchoolSettingsPermissions::MANAGE_SCHOOL_CONFIGURATION->value) ?? false;
     }
 
     /**

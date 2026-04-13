@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Policies;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\StaffManagement\Permissions\DepartmentPermissions;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Models\Department;
 
@@ -13,7 +13,7 @@ class DepartmentPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::VIEW_DEPARTMENTS->value);
     }
 
     /**
@@ -21,7 +21,7 @@ class DepartmentPolicy
      */
     public function view(User $user, Department $department): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::VIEW_DEPARTMENTS->value);
     }
 
     /**
@@ -29,7 +29,7 @@ class DepartmentPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::CREATE_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::CREATE_DEPARTMENTS->value);
     }
 
     /**
@@ -37,7 +37,7 @@ class DepartmentPolicy
      */
     public function update(User $user, Department $department): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::EDIT_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::EDIT_DEPARTMENTS->value);
     }
 
     /**
@@ -45,7 +45,7 @@ class DepartmentPolicy
      */
     public function delete(User $user, Department $department): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::DELETE_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::DELETE_DEPARTMENTS->value);
     }
 
     /**
@@ -53,7 +53,7 @@ class DepartmentPolicy
      */
     public function restore(User $user, Department $department): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::EDIT_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::EDIT_DEPARTMENTS->value);
     }
 
     /**
@@ -61,6 +61,6 @@ class DepartmentPolicy
      */
     public function forceDelete(User $user, Department $department): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::DELETE_DEPARTMENTS->value);
+        return $user->hasPermissionTo(DepartmentPermissions::DELETE_DEPARTMENTS->value);
     }
 }

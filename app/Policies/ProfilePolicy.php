@@ -2,45 +2,31 @@
 
 namespace App\Policies;
 
+use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Models\Profile;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ProfilePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Profile $profile): bool
     {
-        // Users can view any profile
         return true;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        // Profiles are created automatically, but allow manual creation if needed
         return true;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Profile $profile): bool
     {
-        // Users can only update their own profile
-        return $user->id === $profile->user_id;
+        return (int) $user->id === (int) $profile->user_id
+            || $user->hasPermissionTo(ProfilePermissions::EDIT_PROFILES->value);
     }
 
     /**

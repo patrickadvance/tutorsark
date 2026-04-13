@@ -3,6 +3,7 @@
 namespace App\Modules\School\AuthorizationManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRoleRequest extends FormRequest
 {
@@ -30,7 +31,7 @@ class UpdateRoleRequest extends FormRequest
             ],
             'description' => ['nullable', 'string', 'max:500'],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['integer', 'exists:permissions,id'],
+            'permissions.*' => ['integer', Rule::exists('permissions', 'id')->where('is_platform', false)],
         ];
     }
 

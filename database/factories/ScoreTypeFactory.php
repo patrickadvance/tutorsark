@@ -5,7 +5,7 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ScoreType>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Modules\School\ResultManagement\Models\ScoreType>
  */
 class ScoreTypeFactory extends Factory
 {

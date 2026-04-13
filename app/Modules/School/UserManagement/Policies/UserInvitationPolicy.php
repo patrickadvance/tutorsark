@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\UserManagement\Policies;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Models\User;
 use App\Modules\School\UserManagement\Models\UserInvitation;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -16,7 +16,7 @@ class UserInvitationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_INVITATIONS->value);
+        return $user->hasPermissionTo(UserInvitationPermissions::VIEW_INVITATIONS->value);
     }
 
     /**
@@ -24,7 +24,7 @@ class UserInvitationPolicy
      */
     public function view(User $user, UserInvitation $userInvitation): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::VIEW_INVITATIONS->value);
+        return $user->hasPermissionTo(UserInvitationPermissions::VIEW_INVITATIONS->value);
     }
 
     /**
@@ -32,7 +32,7 @@ class UserInvitationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::SEND_INVITATIONS->value);
+        return $user->hasPermissionTo(UserInvitationPermissions::SEND_INVITATIONS->value);
     }
 
     /**
@@ -48,7 +48,7 @@ class UserInvitationPolicy
      */
     public function delete(User $user, UserInvitation $userInvitation): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::CANCEL_INVITATIONS->value);
+        return $user->hasPermissionTo(UserInvitationPermissions::CANCEL_INVITATIONS->value);
     }
 
     /**
@@ -56,7 +56,7 @@ class UserInvitationPolicy
      */
     public function resend(User $user, UserInvitation $userInvitation): bool
     {
-        return $user->hasPermissionTo(PermissionEnum::RESEND_INVITATIONS->value);
+        return $user->hasPermissionTo(UserInvitationPermissions::RESEND_INVITATIONS->value);
     }
 
     /**

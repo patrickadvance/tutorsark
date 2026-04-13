@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Enums\PermissionEnum;
+use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
 use App\Models\BankAccount;
 use App\Models\School;
 use App\Models\User;
@@ -40,7 +40,7 @@ class BankAccountPolicy
 
         // School-owned: require MANAGE_FEE_STRUCTURE permission
         if ($bankAccount->owner_type === School::class) {
-            return $user->hasPermissionTo(PermissionEnum::MANAGE_FEE_STRUCTURE->value);
+            return $user->hasPermissionTo(BankAccountPermissions::EDIT_BANK_ACCOUNTS->value);
         }
 
         return false;

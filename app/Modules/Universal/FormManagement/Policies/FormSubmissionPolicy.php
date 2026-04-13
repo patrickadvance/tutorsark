@@ -2,6 +2,7 @@
 
 namespace App\Modules\Universal\FormManagement\Policies;
 
+use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
 use App\Models\User;
 use App\Modules\Universal\FormManagement\Models\FormSubmission;
 
@@ -9,7 +10,7 @@ class FormSubmissionPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('form_submissions.view');
+        return $user->hasPermissionTo(FormSubmissionPermissions::VIEW_FORM_SUBMISSIONS->value);
     }
 
     public function view(User $user, FormSubmission $formSubmission): bool
@@ -18,27 +19,27 @@ class FormSubmissionPolicy
             return true;
         }
 
-        return $user->hasPermissionTo('form_submissions.view');
+        return $user->hasPermissionTo(FormSubmissionPermissions::VIEW_FORM_SUBMISSIONS->value);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('form_submissions.create');
+        return $user->hasPermissionTo(FormSubmissionPermissions::CREATE_FORM_SUBMISSIONS->value);
     }
 
     public function update(User $user, FormSubmission $formSubmission): bool
     {
-        return $user->hasPermissionTo('form_submissions.edit');
+        return $user->hasPermissionTo(FormSubmissionPermissions::EDIT_FORM_SUBMISSIONS->value);
     }
 
     public function delete(User $user, FormSubmission $formSubmission): bool
     {
-        return $user->hasPermissionTo('form_submissions.delete');
+        return $user->hasPermissionTo(FormSubmissionPermissions::DELETE_FORM_SUBMISSIONS->value);
     }
 
     public function restore(User $user, FormSubmission $formSubmission): bool
     {
-        return $user->hasPermissionTo('form_submissions.create');
+        return $user->hasPermissionTo(FormSubmissionPermissions::CREATE_FORM_SUBMISSIONS->value);
     }
 
     public function forceDelete(User $user, FormSubmission $formSubmission): bool

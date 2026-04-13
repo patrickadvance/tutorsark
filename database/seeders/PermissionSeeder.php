@@ -4,9 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Module;
 use App\Models\Permission;
-use Illuminate\Support\Str;
-use App\Enums\PermissionEnum;
+use App\Support\PermissionRegistry;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
 {
@@ -16,7 +16,7 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         // Get all permissions from the enum
-        $permissions = PermissionEnum::cases();
+        $permissions = PermissionRegistry::cases();
 
         // Create each permission
         foreach ($permissions as $permissionEnum) {
@@ -39,13 +39,16 @@ class PermissionSeeder extends Seeder
                 ]
             );
 
-            // Get the permission in the database
-            $permission = Permission::firstOrCreate(
+            // Get the permission in the database (find by unique key, set metadata only on create)
+            $permission = Permission::updateOrCreate(
                 [
                     'name' => $permissionEnum->value,
                     'guard_name' => 'web',
+                ],
+                [
                     'description' => $permissionEnum->description(),
                     'is_default' => $permissionEnum->isDefault(),
+                    'is_platform' => $permissionEnum->isPlatform(),
                 ]
             );
 

@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('guard_name'); // For MyISAM use string('guard_name', 25);
             $table->string('description')->nullable(); // Optional description for the permission
             $table->boolean('is_default')->default(false); // Indicates if this permission is a default permission
+            $table->boolean('is_platform')->default(false); // Indicates if this permission is a platform-level permission
             $table->timestamps();
 
             $table->unique(['name', 'guard_name']);

@@ -17,4 +17,9 @@ class Permission extends SpatiePermission
      * @var string
      */
     public $guard_name = 'web';
+
+    protected $casts = [
+        'is_default' => 'boolean',
+        'is_platform' => 'boolean',
+    ];
 }

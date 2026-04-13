@@ -2,62 +2,47 @@
 
 namespace App\Policies;
 
+use App\Permissions\ModulePermissions;
 use App\Models\Module;
 use App\Models\User;
 
 class ModulePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::VIEW_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Module $module): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::VIEW_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::CREATE_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Module $module): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::EDIT_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
+    public function toggle(User $user, Module $module): bool
+    {
+        return $user->hasPermissionTo(ModulePermissions::TOGGLE_MODULES->value);
+    }
+
     public function delete(User $user, Module $module): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::DELETE_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Module $module): bool
     {
-        return false;
+        return $user->hasPermissionTo(ModulePermissions::CREATE_MODULES->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Module $module): bool
     {
         return false;

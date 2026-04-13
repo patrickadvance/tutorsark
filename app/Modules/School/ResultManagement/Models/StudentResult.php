@@ -6,15 +6,18 @@ use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ResultManagement\Concerns\HasReportCard;
 use App\Modules\School\ResultManagement\Notifications\ResultPublishedNotification;
+use App\Modules\School\ResultManagement\Policies\StudentResultPolicy;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\StudentManagement\Models\Guardian;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
+#[UsePolicy(StudentResultPolicy::class)]
 class StudentResult extends Model
 {
     use SoftDeletes, BelongsToTenant, HasUuids, HasReportCard;

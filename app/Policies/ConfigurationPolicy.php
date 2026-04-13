@@ -2,50 +2,35 @@
 
 namespace App\Policies;
 
+use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
 use App\Models\Configuration;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ConfigurationPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(ConfigurationPermissions::VIEW_CONFIGURATIONS->value);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Configuration $configuration): bool
     {
-        return false;
+        return $user->hasPermissionTo(ConfigurationPermissions::VIEW_CONFIGURATIONS->value);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(ConfigurationPermissions::CREATE_CONFIGURATIONS->value);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Configuration $configuration): bool
     {
-        return false;
+        return $user->hasPermissionTo(ConfigurationPermissions::EDIT_CONFIGURATIONS->value);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Configuration $configuration): bool
     {
-        return false;
+        return $user->hasPermissionTo(ConfigurationPermissions::DELETE_CONFIGURATIONS->value);
     }
 
     /**

@@ -2,73 +2,50 @@
 
 namespace App\Modules\School\SessionManagement\Policies;
 
+use App\Modules\School\SessionManagement\Permissions\AcademicSessionPermissions;
 use App\Models\User;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 
 class AcademicSessionPolicy
 {
-    /**
-     * Determine whether the user can view any academic sessions.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('sessions.view');
+        return $user->hasPermissionTo(AcademicSessionPermissions::VIEW_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can view the academic session.
-     */
     public function view(User $user, AcademicSession $academicSession): bool
     {
-        return $user->hasPermissionTo('sessions.view');
+        return $user->hasPermissionTo(AcademicSessionPermissions::VIEW_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can create academic sessions.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('sessions.create');
+        return $user->hasPermissionTo(AcademicSessionPermissions::CREATE_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can update the academic session.
-     */
     public function update(User $user, AcademicSession $academicSession): bool
     {
-        return $user->hasPermissionTo('sessions.edit');
+        return $user->hasPermissionTo(AcademicSessionPermissions::EDIT_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can delete the academic session.
-     */
     public function delete(User $user, AcademicSession $academicSession): bool
     {
-        return $user->hasPermissionTo('sessions.delete');
+        return $user->hasPermissionTo(AcademicSessionPermissions::DELETE_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can restore the academic session.
-     */
     public function restore(User $user, AcademicSession $academicSession): bool
     {
-        return $user->hasPermissionTo('sessions.create');
+        return $user->hasPermissionTo(AcademicSessionPermissions::CREATE_ACADEMIC_SESSIONS->value);
     }
 
-    /**
-     * Determine whether the user can permanently delete the academic session.
-     */
     public function forceDelete(User $user, AcademicSession $academicSession): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can set this session as current.
-     */
     public function activate(User $user, AcademicSession $academicSession): bool
     {
-        return $user->hasPermissionTo('sessions.activate');
+        return $user->hasPermissionTo(AcademicSessionPermissions::ACTIVATE_ACADEMIC_SESSIONS->value);
     }
 }
 
