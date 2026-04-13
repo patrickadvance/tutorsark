@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ScopedRole;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,6 +46,27 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => $request->user()
+                    ? $request->user()->getPermissionsViaRoles()->pluck('name')
+                        ->merge($request->user()->permissions->pluck('name'))
+                        ->unique()->values()
+                    : [],
+                'roles' => $request->user()
+                    ? $request->user()->roles->pluck('name')
+                    : [],
+                'scopedRoles' => $request->user()
+                    ? ScopedRole::where('user_id', $request->user()->id)
+                        ->active()
+                        ->with('role:id,name')
+                        ->get(['id', 'role_id', 'roleable_type', 'roleable_id'])
+                        ->filter(fn ($sr) => $sr->role !== null)
+                        ->map(fn ($sr) => [
+                            'roleableType' => $sr->roleable_type,
+                            'roleableId'   => $sr->roleable_id,
+                            'role'         => $sr->role->name,
+                        ])
+                        ->values()
+                    : [],
             ],
             'app' => [
                 'domain' => config('app.domain', 'localhost'),

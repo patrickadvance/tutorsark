@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 use App\Permissions\DomainPermissions;
 use App\Permissions\ModulePermissions;

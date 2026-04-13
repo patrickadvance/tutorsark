@@ -2,9 +2,12 @@
     <SchoolLayout container :title="isEditing ? `Edit Role: ${role?.name}` : 'Create Role'" :breadcrumbs="breadcrumbs" class="space-y-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
-                    {{ isEditing ? 'Edit Role' : 'Create Role' }}
-                </h2>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
+                        {{ isEditing ? 'Edit Role' : 'Create Role' }}
+                    </h2>
+                    <Badge v-if="isSystem" variant="secondary">System Role</Badge>
+                </div>
                 <p class="text-muted-foreground">
                     {{ isEditing ? 'Update the role details and permissions' : 'Fill in the role details and select permissions' }}
                 </p>
@@ -27,8 +30,11 @@
                             v-model="localForm.name"
                             type="text"
                             placeholder="Enter role name"
+                            :readonly="isSystem"
+                            :disabled="isSystem"
                             :class="{ 'border-red-500': localForm.errors.name }"
                         />
+                        <p v-if="isSystem" class="text-muted-foreground text-xs">System role names cannot be changed.</p>
                         <div v-if="localForm.errors.name" class="text-sm text-red-500">
                             {{ localForm.errors.name }}
                         </div>
@@ -40,8 +46,11 @@
                             id="description"
                             v-model="localForm.description"
                             placeholder="Enter role description (optional)"
+                            :readonly="isSystem"
+                            :disabled="isSystem"
                             :class="{ 'border-red-500': localForm.errors.description }"
                         />
+                        <p v-if="isSystem" class="text-muted-foreground text-xs">System role descriptions cannot be changed.</p>
                         <div v-if="localForm.errors.description" class="text-sm text-red-500">
                             {{ localForm.errors.description }}
                         </div>
@@ -83,6 +92,7 @@ import { computed, watch } from 'vue';
 import { index, store, update } from '@/routes/school/authorization-management/roles';
 
 import ModuleItemsSelector from '@/components/ModuleItemsSelector.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -101,6 +111,7 @@ interface Role {
     id: number;
     name: string;
     description: string | null;
+    is_system: boolean;
     permissions: Permission[];
 }
 
@@ -112,6 +123,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const isEditing = computed(() => !!props.role);
+const isSystem = computed(() => !!props.role?.is_system);
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },

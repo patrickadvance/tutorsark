@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\IdCardManagement\Permissions;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum IdCardPermissions: string implements ModulePermission

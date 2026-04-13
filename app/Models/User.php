@@ -13,6 +13,7 @@ use App\Concerns\HasPermissions;
 use App\Concerns\HasReviews;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
+use App\Enums\SchoolRoleEnum;
 use App\Concerns\SchoolAwareNotifiable;
 use App\Models\Scopes\SchoolScope;
 use App\Observers\UserObserver;
@@ -92,6 +93,20 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     protected $appends = [
         'avatar',
     ];
+
+    /**
+     * Determine whether the user holds any teaching role.
+     */
+    public function isTeacher(): bool
+    {
+        return $this->hasAnyRole([
+            SchoolRoleEnum::DIVISION_HEAD->value,
+            SchoolRoleEnum::CLASS_TEACHER->value,
+            SchoolRoleEnum::SUBJECT_HEAD->value,
+            SchoolRoleEnum::SUBJECT_TEACHER->value,
+            SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value,
+        ]);
+    }
 
     /**
      * Check if the user is an admin.

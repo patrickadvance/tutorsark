@@ -2,7 +2,7 @@
 
 namespace App\Modules\Central\DeveloperAccess\Enums;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum DeveloperAccessPermissions: string implements ModulePermission

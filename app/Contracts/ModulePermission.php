@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Contracts;
+namespace App\Contracts;
 
 use App\Enums\ModuleEnum;
 

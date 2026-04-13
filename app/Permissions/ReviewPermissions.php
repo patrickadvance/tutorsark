@@ -2,7 +2,7 @@
 
 namespace App\Permissions;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum ReviewPermissions: string implements ModulePermission

@@ -37,4 +37,9 @@ class UserPolicy
 
         return $user->hasPermissionTo(UserPermissions::IMPERSONATE_USERS->value);
     }
+
+    public function assignRole(User $user, User $model): bool
+    {
+        return $user->hasPermissionTo(UserPermissions::EDIT_USERS->value);
+    }
 }

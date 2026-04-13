@@ -1,227 +1,160 @@
 <template>
-    <div class="space-y-4">
-        <div
-            class="sticky top-0 z-10 flex flex-col gap-4 border-b border-border bg-background/95 py-4 backdrop-blur supports-backdrop-filter:bg-background/60"
-        >
-            <div
-                class="flex flex-col items-center justify-between gap-2 md:flex-row"
-            >
-                <div v-if="title || description" class="space-y-1">
-                    <Label v-if="title" class="text-base font-semibold">
-                        {{ title }}
-                        <span
-                            v-if="
-                                searchTerm.trim() ||
-                                (selectedModule && selectedModule !== 'all')
-                            "
-                            class="text-xs text-muted-foreground"
-                        >
-                            (filtered)
-                        </span>
-                    </Label>
-                    <p v-if="description" class="text-sm text-muted-foreground">
-                        {{ description }}
-                    </p>
-                </div>
-                <div class="flex justify-end space-x-2">
-                    <Button
-                        v-if="
-                            searchTerm.trim() ||
-                            (selectedModule && selectedModule !== 'all')
-                        "
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        @click="clearFilters"
-                    >
-                        Clear Filters
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        @click="selectAll"
-                    >
-                        Select All
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        @click="deselectAll"
-                    >
-                        Deselect All
-                    </Button>
-                </div>
+    <div class="space-y-3">
+        <!-- Header bar -->
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div v-if="title || description" class="space-y-0.5">
+                <Label v-if="title" class="text-base font-semibold">{{ title }}</Label>
+                <p v-if="description" class="text-sm text-muted-foreground">{{ description }}</p>
             </div>
-
-            <div class="flex w-full gap-3">
-                <div class="relative min-w-40 flex-1">
-                    <Input
-                        v-model="searchTerm"
-                        type="text"
-                        placeholder="Search items..."
-                        class="pl-10"
-                    />
-                    <div
-                        class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"
-                    >
-                        <Search class="h-4 w-4 text-muted-foreground" />
-                    </div>
-                </div>
-                <Select v-model="selectedModule">
-                    <SelectTrigger class="max-w-48 md:w-48">
-                        <SelectValue placeholder="All Modules" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Modules</SelectItem>
-                        <SelectItem
-                            v-for="module in modules"
-                            :key="module.id"
-                            :value="module.id.toString()"
-                        >
-                            {{ module.name }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-muted-foreground">
+                    {{ selectedItems.length }} / {{ totalItems }} selected
+                </span>
+                <Button type="button" variant="outline" size="sm" @click="selectAll">
+                    Select All
+                </Button>
+                <Button type="button" variant="outline" size="sm" @click="deselectAll">
+                    Deselect All
+                </Button>
             </div>
         </div>
 
-        <div v-if="loading" class="flex items-center justify-center p-8">
-            <div
-                class="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"
-            ></div>
+        <!-- Loading -->
+        <div v-if="loading" class="flex items-center justify-center p-12">
+            <div class="h-7 w-7 animate-spin rounded-full border-b-2 border-primary"></div>
         </div>
 
-        <div v-else-if="error" class="p-4 text-center text-destructive">
+        <!-- Error -->
+        <div v-else-if="error" class="p-4 text-center text-sm text-destructive">
             {{ error }}
         </div>
 
-        <div v-else class="space-y-6">
-            <div
-                v-for="module in filteredModules"
-                :key="module.id"
-                class="space-y-3"
-            >
-                <div
-                    class="flex flex-col items-center justify-between gap-2 md:flex-row"
-                >
-                    <h4 class="text-sm font-semibold text-foreground">
-                        {{ module.name }}
-                    </h4>
-                    <div class="flex justify-end gap-x-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            @click="selectModule(module)"
-                            class="text-xs"
-                        >
-                            Select All
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            @click="deselectModule(module)"
-                            class="text-xs"
-                        >
-                            Deselect All
-                        </Button>
-                    </div>
+        <!-- Tab strip + items panel -->
+        <div v-else class="overflow-hidden rounded-lg border border-border">
+            <!-- Search + scope actions -->
+            <div class="flex items-center gap-2 border-b border-border px-3 py-2">
+                <div class="relative min-w-0 flex-1">
+                    <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        v-model="searchTerm"
+                        type="text"
+                        placeholder="Search across all modules..."
+                        class="h-8 pl-8 pr-7 text-sm"
+                    />
+                    <button
+                        v-if="searchTerm"
+                        type="button"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        @click="searchTerm = ''"
+                    >
+                        <X class="h-3.5 w-3.5" />
+                    </button>
                 </div>
+                <span v-if="searchTerm.trim()" class="shrink-0 text-xs text-muted-foreground">
+                    {{ filteredModules.length }} module{{ filteredModules.length !== 1 ? 's' : '' }}
+                </span>
+                <template v-else-if="activeModule">
+                    <Button type="button" variant="ghost" size="sm" class="h-8 shrink-0 px-2 text-xs" @click="selectModule(activeModule)">
+                        Select All
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" class="h-8 shrink-0 px-2 text-xs" @click="deselectModule(activeModule)">
+                        None
+                    </Button>
+                </template>
+            </div>
 
+            <!-- Horizontal scrollable tab strip (filtered) -->
+            <Carousel
+                :opts="{ align: 'start', dragFree: true, containScroll: 'trimSnaps' }"
+                class="border-b border-border bg-muted/30"
+            >
+                <CarouselContent class="ml-0 px-8">
+                    <CarouselItem
+                        v-for="module in filteredModules"
+                        :key="module.id"
+                        class="basis-auto pl-0"
+                    >
+                        <button
+                            type="button"
+                            class="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm transition-colors"
+                            :class="
+                                activeModuleId === module.id
+                                    ? 'border-b-2 border-primary font-medium text-foreground'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            "
+                            @click="activeModuleId = module.id"
+                        >
+                            {{ module.name }}
+                            <span
+                                v-if="moduleSelectedCount(module) > 0"
+                                class="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground"
+                            >
+                                {{ moduleSelectedCount(module) }}
+                            </span>
+                        </button>
+                    </CarouselItem>
+                </CarouselContent>
+                <CarouselPrevious
+                    type="button"
+                    class="left-0 top-0 bottom-0 h-auto w-8 translate-y-0 rounded-none border-y-0 border-l-0 bg-muted/50 shadow-none hover:bg-muted disabled:opacity-0"
+                />
+                <CarouselNext
+                    type="button"
+                    class="right-0 top-0 bottom-0 h-auto w-8 translate-y-0 rounded-none border-y-0 border-r-0 bg-muted/50 shadow-none hover:bg-muted disabled:opacity-0"
+                />
+            </Carousel>
+
+            <!-- Items grid -->
+            <ScrollArea v-if="filteredModules.length > 0 && activeModule" class="h-80">
                 <div
-                    class="grid grid-cols-1 gap-3 border-l-2 border-border pl-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+                    v-if="visibleItems.length > 0"
+                    class="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3"
                 >
-                    <div
-                        v-for="item in module[relationship]"
+                    <label
+                        v-for="item in visibleItems"
                         :key="item.id"
-                        class="flex items-start space-x-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/50 dark:hover:bg-accent"
+                        :for="`${relationship}-${item.id}`"
+                        class="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-card p-2.5 transition-colors hover:bg-accent/50"
+                        :class="{ 'border-primary/40 bg-primary/5': selectedItems.includes(item.id) }"
                     >
                         <Checkbox
                             :id="`${relationship}-${item.id}`"
                             :model-value="selectedItems.includes(item.id)"
+                            class="mt-0.5 shrink-0"
                             @update:model-value="toggleItem(item.id)"
                         />
-                        <div class="min-w-0 flex-1">
-                            <Label
-                                :for="`${relationship}-${item.id}`"
-                                class="cursor-pointer text-sm font-medium"
-                            >
-                                {{ item.name }}
-                            </Label>
-                            <p
-                                v-if="item.description"
-                                class="mt-1 text-xs text-muted-foreground"
-                            >
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium leading-snug">{{ item.name }}</p>
+                            <p v-if="item.description" class="mt-0.5 text-xs text-muted-foreground">
                                 {{ item.description }}
                             </p>
                         </div>
-                    </div>
+                    </label>
                 </div>
+                <div v-else class="flex h-32 items-center justify-center text-sm text-muted-foreground">
+                    No items found
+                </div>
+            </ScrollArea>
+
+            <!-- Empty state -->
+            <div v-else class="flex h-32 items-center justify-center text-sm text-muted-foreground">
+                <span v-if="searchTerm.trim()">No results for "{{ searchTerm }}"</span>
+                <span v-else>No items available</span>
             </div>
-        </div>
-
-        <div
-            v-if="selectedItems.length > 0"
-            class="text-sm text-muted-foreground"
-        >
-            Selected {{ selectedItems.length }} of {{ totalItems }}
-            {{ (title || 'items').toLowerCase() }}
-            <span
-                v-if="
-                    (searchTerm.trim() ||
-                        (selectedModule && selectedModule !== 'all')) &&
-                    filteredItems < totalItems
-                "
-                class="ml-1"
-            >
-                ({{ filteredItems }} shown)
-            </span>
-        </div>
-
-        <div
-            v-else-if="
-                (searchTerm.trim() ||
-                    (selectedModule && selectedModule !== 'all')) &&
-                filteredModules.length === 0
-            "
-            class="py-8 text-center text-sm text-muted-foreground"
-        >
-            No {{ (title || 'items').toLowerCase() }} found
-            <span v-if="searchTerm.trim()">matching "{{ searchTerm }}"</span>
-            <span
-                v-if="
-                    selectedModule &&
-                    selectedModule !== 'all' &&
-                    searchTerm.trim()
-                "
-            >
-                in selected module</span
-            >
-            <span v-else-if="selectedModule && selectedModule !== 'all'">
-                in selected module</span
-            >
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAxios } from '@/composables/useAxios';
-import { Search } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { Search, X } from 'lucide-vue-next';
+import { computed, onMounted, ref, watch } from 'vue';
 
 interface ModuleItem {
     id: number;
@@ -259,139 +192,103 @@ const modules = ref<Module[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const searchTerm = ref('');
-const selectedModule = ref('all');
-
+const activeModuleId = ref<number | null>(null);
 const selectedItems = computed({
     get: () => props.modelValue,
     set: (value) => emit('update:modelValue', value),
 });
 
+const activeModule = computed(() =>
+    modules.value.find((m) => m.id === activeModuleId.value) ?? null,
+);
+
 const filteredModules = computed(() => {
-    let result = modules.value;
+    const q = searchTerm.value.trim().toLowerCase();
+    if (!q) return modules.value;
+    return modules.value.filter((module) =>
+        (module[props.relationship] || []).some(
+            (item: ModuleItem) =>
+                item.name.toLowerCase().includes(q) ||
+                item.description?.toLowerCase().includes(q),
+        ),
+    );
+});
 
-    // Filter by selected module
-    if (selectedModule.value && selectedModule.value !== 'all') {
-        result = result.filter(
-            (module) => module.id.toString() === selectedModule.value,
-        );
+// When search changes, ensure active tab is still in filtered results
+watch(filteredModules, (filtered) => {
+    if (!filtered.find((m) => m.id === activeModuleId.value)) {
+        activeModuleId.value = filtered[0]?.id ?? null;
     }
-
-    // Filter by search term
-    if (searchTerm.value.trim()) {
-        const searchLower = searchTerm.value.toLowerCase();
-
-        result = result
-            .map((module) => {
-                const filteredItems =
-                    module[props.relationship]?.filter(
-                        (item: ModuleItem) =>
-                            item.name.toLowerCase().includes(searchLower) ||
-                            item.description
-                                ?.toLowerCase()
-                                .includes(searchLower),
-                    ) || [];
-
-                return {
-                    ...module,
-                    [props.relationship]: filteredItems,
-                };
-            })
-            .filter((module) => module[props.relationship].length > 0);
-    }
-
-    return result;
 });
 
-const totalItems = computed(() => {
-    return modules.value.reduce((total, module) => {
-        return total + (module[props.relationship]?.length || 0);
-    }, 0);
+const visibleItems = computed(() => {
+    if (!activeModule.value) return [];
+    const items: ModuleItem[] = activeModule.value[props.relationship] || [];
+    const q = searchTerm.value.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+        (item) =>
+            item.name.toLowerCase().includes(q) ||
+            item.description?.toLowerCase().includes(q),
+    );
 });
 
-const filteredItems = computed(() => {
-    return filteredModules.value.reduce((total, module) => {
-        return total + (module[props.relationship]?.length || 0);
-    }, 0);
-});
+const allItems = computed<ModuleItem[]>(() =>
+    modules.value.flatMap((module) => module[props.relationship] || []),
+);
+
+const totalItems = computed(() => allItems.value.length);
+
+const moduleSelectedCount = (module: Module): number => {
+    const ids = (module[props.relationship] || []).map((i: ModuleItem) => i.id);
+    return selectedItems.value.filter((id) => ids.includes(id)).length;
+};
 
 const fetchModules = async () => {
     loading.value = true;
     error.value = null;
-
     try {
-        const params = new URLSearchParams({
-            relationship: props.relationship,
-        });
-
-        const data = await get(`/api/modules?${params}`);
+        const data = await get(`/api/modules?relationship=${props.relationship}`);
         modules.value = data || [];
+        activeModuleId.value = modules.value[0]?.id ?? null;
     } catch (err) {
-        error.value =
-            err instanceof Error ? err.message : 'Failed to fetch modules';
+        error.value = err instanceof Error ? err.message : 'Failed to fetch modules';
     } finally {
         loading.value = false;
     }
 };
 
-const getAllItems = (): ModuleItem[] => {
-    const items: ModuleItem[] = [];
-    modules.value.forEach((module) => {
-        if (module[props.relationship]) {
-            items.push(...module[props.relationship]);
-        }
-    });
-    return items;
-};
-
 const toggleItem = (itemId: number) => {
-    const current = [...selectedItems.value];
-    const index = current.indexOf(itemId);
-
-    if (index > -1) {
-        current.splice(index, 1);
+    const current = new Set(selectedItems.value);
+    if (current.has(itemId)) {
+        current.delete(itemId);
     } else {
-        current.push(itemId);
+        current.add(itemId);
     }
-
-    selectedItems.value = current;
+    selectedItems.value = [...current];
 };
 
 const selectAll = () => {
-    selectedItems.value = getAllItems().map((item) => item.id);
+    selectedItems.value = allItems.value.map((item) => item.id);
 };
 
 const deselectAll = () => {
     selectedItems.value = [];
 };
 
-const clearFilters = () => {
-    searchTerm.value = '';
-    selectedModule.value = 'all';
-};
-
 const selectModule = (module: Module) => {
-    const moduleItems = module[props.relationship] || [];
-    const moduleIds = moduleItems.map((item: ModuleItem) => item.id);
-    const current = [...selectedItems.value];
-
-    moduleIds.forEach((id: number) => {
-        if (!current.includes(id)) {
-            current.push(id);
-        }
-    });
-
-    selectedItems.value = current;
+    const ids = new Set<number>((module[props.relationship] || []).map((item: ModuleItem) => item.id));
+    selectedItems.value = [...new Set<number>([...selectedItems.value, ...ids])];
 };
 
 const deselectModule = (module: Module) => {
-    const moduleItems = module[props.relationship] || [];
-    const moduleIds = moduleItems.map((item: ModuleItem) => item.id);
-    const current = selectedItems.value.filter((id) => !moduleIds.includes(id));
-
-    selectedItems.value = current;
+    const ids = new Set((module[props.relationship] || []).map((item: ModuleItem) => item.id));
+    selectedItems.value = selectedItems.value.filter((id) => !ids.has(id));
 };
 
 onMounted(() => {
     fetchModules();
 });
 </script>
+
+

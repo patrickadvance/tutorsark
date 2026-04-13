@@ -9,7 +9,7 @@ use App\Support\PermissionRegistry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class AssignSuperAdminPermissionsForSchool implements ShouldQueue
+class AssignSchoolAdminPermissions implements ShouldQueue
 {
     use Queueable;
 
@@ -21,8 +21,8 @@ class AssignSuperAdminPermissionsForSchool implements ShouldQueue
     /**
      * Execute the job.
      *
-     * Assigns every permission defined in PermissionEnum to the school's
-     * super-admin role so that the school owner has full access out of the box.
+     * Assigns every permission defined in PermissionRegistry to the school's
+     * school-admin role so that the school owner has full access out of the box.
      */
     public function handle(): void
     {
@@ -32,7 +32,7 @@ class AssignSuperAdminPermissionsForSchool implements ShouldQueue
             setPermissionsTeamId($this->school->id);
 
             try {
-                $role = Role::where('name', SchoolRoleEnum::SUPER_ADMIN->value)
+                $role = Role::where('name', SchoolRoleEnum::SCHOOL_ADMIN->value)
                     ->where('guard_name', 'web')
                     ->first();
 
@@ -40,7 +40,7 @@ class AssignSuperAdminPermissionsForSchool implements ShouldQueue
                     return;
                 }
 
-                $permissions = PermissionRegistry::values();
+                $permissions = PermissionRegistry::schoolAssignableValues();
 
                 $role->syncPermissions($permissions);
             } finally {

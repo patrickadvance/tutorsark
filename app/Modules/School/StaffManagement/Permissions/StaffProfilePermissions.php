@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Permissions;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum StaffProfilePermissions: string implements ModulePermission

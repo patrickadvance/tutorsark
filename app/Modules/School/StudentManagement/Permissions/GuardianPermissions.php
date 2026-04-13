@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Permissions;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum GuardianPermissions: string implements ModulePermission

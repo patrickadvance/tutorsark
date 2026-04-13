@@ -3,6 +3,7 @@
 use App\Features\UserManagement;
 use App\Modules\School\UserManagement\Http\Controllers\UserController;
 use App\Modules\School\UserManagement\Http\Controllers\UserInvitationController;
+use App\Modules\School\UserManagement\Http\Controllers\UserRoleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
@@ -19,6 +20,12 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(UserManage
       ->name('users.impersonate');
   Route::post('stop-impersonating', [UserController::class, 'stopImpersonating'])
       ->name('users.stop-impersonating');
+
+  // User Global Role Assignment
+  Route::put('users/{user}/roles', [UserRoleController::class, 'update'])
+      ->name('users.roles.update');
+  Route::delete('users/{user}/roles/{role}', [UserRoleController::class, 'destroy'])
+      ->name('users.roles.destroy');
 
   // User Invitations
   Route::resource('user-invitations', UserInvitationController::class)->only(['index', 'store', 'destroy']);

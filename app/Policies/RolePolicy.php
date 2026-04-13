@@ -25,11 +25,19 @@ class RolePolicy
 
     public function update(User $user, Role $role): bool
     {
+        if ($role->is_system) {
+            return false;
+        }
+
         return $user->hasPermissionTo(RolePermissions::EDIT_ROLES->value);
     }
 
     public function delete(User $user, Role $role): bool
     {
+        if ($role->is_system) {
+            return false;
+        }
+
         return $user->hasPermissionTo(RolePermissions::DELETE_ROLES->value);
     }
 

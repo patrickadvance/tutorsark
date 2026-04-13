@@ -6,7 +6,8 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Jobs\AssignSchoolSuperAdmin;
-use App\Jobs\AssignSuperAdminPermissionsForSchool;
+use App\Jobs\AssignSchoolAdminPermissions;
+use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\CreateDefaultRolesForSchool;
 // use App\Jobs\CreateFrameworkDirectoriesForSchool; // FilesystemTenancyBootstrapper disabled
 use App\Jobs\SeedDefaultGradingSystemForSchool;
@@ -52,7 +53,8 @@ class TenancyServiceProvider extends ServiceProvider
 
                     // CreateFrameworkDirectoriesForSchool::class, // FilesystemTenancyBootstrapper disabled
                     CreateDefaultRolesForSchool::class,
-                    AssignSuperAdminPermissionsForSchool::class,
+                    AssignSchoolAdminPermissions::class,
+                    AssignDefaultRolePermissions::class,
                     AssignSchoolSuperAdmin::class,
                     SetupSchoolAdminDepartment::class,
                     SeedDefaultGradingSystemForSchool::class,

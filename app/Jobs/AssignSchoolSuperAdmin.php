@@ -45,18 +45,18 @@ class AssignSchoolSuperAdmin implements ShouldQueue
                 if ($admin) {
                     // Remove any existing super-admin role from other users
                     /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $existingAdmins */
-                    $existingAdmins = User::role(SchoolRoleEnum::SUPER_ADMIN->value)->get();
+                    $existingAdmins = User::role(SchoolRoleEnum::SCHOOL_ADMIN->value)->get();
 
                     // Revoke role from all other users except the designated admin
                     foreach ($existingAdmins as $existingAdmin) {
                         if ($existingAdmin->id !== $admin->id) {
-                            $existingAdmin->removeRole(SchoolRoleEnum::SUPER_ADMIN->value);
+                            $existingAdmin->removeRole(SchoolRoleEnum::SCHOOL_ADMIN->value);
                         }
                     }
 
-                    // Assign the super-admin role to the owner for full access
-                    if (! $admin->hasRole(SchoolRoleEnum::SUPER_ADMIN->value)) {
-                        $admin->assignRole(SchoolRoleEnum::SUPER_ADMIN->value);
+                    // Assign the school-admin role to the owner for full access
+                    if (! $admin->hasRole(SchoolRoleEnum::SCHOOL_ADMIN->value)) {
+                        $admin->assignRole(SchoolRoleEnum::SCHOOL_ADMIN->value);
                     }
                 }
             } finally {

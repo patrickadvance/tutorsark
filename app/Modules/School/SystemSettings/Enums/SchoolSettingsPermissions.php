@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\SystemSettings\Enums;
 
-use App\Enums\Contracts\ModulePermission;
+use App\Contracts\ModulePermission;
 use App\Enums\ModuleEnum;
 
 enum SchoolSettingsPermissions: string implements ModulePermission

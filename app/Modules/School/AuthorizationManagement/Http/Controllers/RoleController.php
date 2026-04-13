@@ -113,6 +113,7 @@ class RoleController extends Controller
                 'id' => $role->id,
                 'name' => $role->name,
                 'description' => $role->description,
+                'is_system' => $role->is_system,
                 'permissions' => $role->permissions,
             ],
         ]);
@@ -123,14 +124,15 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role)
     {
-        $role->update($request->validated());
-
-        // Sync permissions
-        if ($request->validated()['permissions'] ?? null) {
-            $role->syncPermissions($request->validated()['permissions']);
-        } else {
-            $role->syncPermissions([]);
+        // System roles cannot be renamed or have their description changed
+        if (! $role->is_system) {
+            // Check for policy to update non system role details
+            $this->authorize('update', $role);
+            $role->update($request->safe()->only(['name', 'description']));
         }
+
+        // Sync permissions for all roles, including system roles
+        $role->syncPermissions($request->validated()['permissions'] ?? []);
 
         return redirect()
             ->route('school.authorization-management.roles.index')
@@ -142,6 +144,8 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+        $this->authorize('delete', $role);
+
         // Check if role is being used by users
         if ($role->users()->count() > 0) {
             return back()->with('error', 'Cannot delete role that is assigned to users.');
