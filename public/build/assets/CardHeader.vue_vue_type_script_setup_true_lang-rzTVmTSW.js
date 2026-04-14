@@ -1,1 +1,0 @@
-import{c as o}from"./utils-6QhSVOaQ.js";import{d as r,c as n,B as c,n as l,u as t,o as p}from"./app-Cux38gYx.js";const i=r({__name:"CardHeader",props:{class:{}},setup(s){const e=s;return(a,m)=>(p(),n("div",{class:l(t(o)("flex flex-col gap-y-1.5 p-6",e.class))},[c(a.$slots,"default")],2))}});export{i as _};
