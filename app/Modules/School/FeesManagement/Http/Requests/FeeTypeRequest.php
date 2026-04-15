@@ -14,28 +14,54 @@ class FeeTypeRequest extends FormRequest
 
     public function rules(): array
     {
-        $feeTypeId = $this->route('fee_type')?->id;
+        /** @var \App\Modules\School\FeesManagement\Models\FeeType|null $existing */
+        $existing   = $this->route('fee_type');
+        $feeTypeId  = $existing?->id;
+
+        // Only enforce system-catalog clash if the value is actually changing
+        $nameChanging = ! $existing || $existing->name !== $this->input('name');
+        $codeChanging = ! $existing || $existing->code !== $this->input('code');
+
+        $nameRules = [
+            'required',
+            'string',
+            'max:255',
+            // Disallow duplicate names within this school's own fee types
+            Rule::unique('fee_types', 'name')
+                ->where('school_id', tenant('id'))
+                ->whereNull('deleted_at')
+                ->ignore($feeTypeId),
+        ];
+
+        if ($nameChanging) {
+            // Disallow clashing with a system catalog fee type name
+            $nameRules[] = Rule::unique('fee_types', 'name')
+                ->where('is_system', true)
+                ->whereNull('deleted_at');
+        }
+
+        $codeRules = [
+            'required',
+            'string',
+            'max:20',
+            'regex:/^[A-Z0-9_-]+$/',
+            // Disallow duplicate codes within this school's own fee types
+            Rule::unique('fee_types', 'code')
+                ->where('school_id', tenant('id'))
+                ->whereNull('deleted_at')
+                ->ignore($feeTypeId),
+        ];
+
+        if ($codeChanging) {
+            // Disallow clashing with a system catalog fee type code
+            $codeRules[] = Rule::unique('fee_types', 'code')
+                ->where('is_system', true)
+                ->whereNull('deleted_at');
+        }
 
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('fee_types', 'name')
-                    ->where('school_id', tenant('id'))
-                    ->whereNull('deleted_at')
-                    ->ignore($feeTypeId),
-            ],
-            'code' => [
-                'required',
-                'string',
-                'max:20',
-                'regex:/^[A-Z0-9_-]+$/',
-                Rule::unique('fee_types', 'code')
-                    ->where('school_id', tenant('id'))
-                    ->whereNull('deleted_at')
-                    ->ignore($feeTypeId),
-            ],
+            'name'        => $nameRules,
+            'code'        => $codeRules,
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],
         ];

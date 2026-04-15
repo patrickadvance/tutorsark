@@ -25,17 +25,20 @@ class FeeTypePolicy
 
     public function update(User $user, FeeType $feeType): bool
     {
-        return $user->hasPermissionTo(FeeTypePermissions::EDIT_FEE_TYPES->value);
+        return ! $feeType->isSystem()
+            && $user->hasPermissionTo(FeeTypePermissions::EDIT_FEE_TYPES->value);
     }
 
     public function delete(User $user, FeeType $feeType): bool
     {
-        return $user->hasPermissionTo(FeeTypePermissions::DELETE_FEE_TYPES->value);
+        return ! $feeType->isSystem()
+            && $user->hasPermissionTo(FeeTypePermissions::DELETE_FEE_TYPES->value);
     }
 
     public function restore(User $user, FeeType $feeType): bool
     {
-        return $user->hasPermissionTo(FeeTypePermissions::RESTORE_FEE_TYPES->value);
+        return ! $feeType->isSystem()
+            && $user->hasPermissionTo(FeeTypePermissions::RESTORE_FEE_TYPES->value);
     }
 
     public function forceDelete(User $user, FeeType $feeType): bool

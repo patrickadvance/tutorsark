@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('fee_types', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+            $table->boolean('is_system')->default(false);
+            $table->foreignId('school_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('code');
             $table->text('description')->nullable();

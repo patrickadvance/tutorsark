@@ -3,8 +3,8 @@
 namespace App\Modules\School\SubjectManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Models\Scopes\HybridTenantScope;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\SubjectManagement\Models\Scopes\SubjectTenantScope;
 use App\Modules\School\SubjectManagement\Policies\SubjectPolicy;
 use App\Observers\SubjectObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[UsePolicy(SubjectPolicy::class)]
-#[ScopedBy(SubjectTenantScope::class)]
+#[ScopedBy(HybridTenantScope::class)]
 #[ObservedBy(SubjectObserver::class)]
 class Subject extends Model
 {

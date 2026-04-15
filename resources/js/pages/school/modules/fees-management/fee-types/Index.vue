@@ -52,7 +52,14 @@
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="ft in feeTypes.data" :key="ft.uuid">
-                            <TableCell class="font-medium">{{ ft.name }}</TableCell>
+                            <TableCell class="font-medium">
+                                <div class="flex items-center gap-2">
+                                    {{ ft.name }}
+                                    <Badge v-if="ft.is_system" variant="secondary" class="text-[10px] py-0 px-1.5">
+                                        System
+                                    </Badge>
+                                </div>
+                            </TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ ft.code }}</Badge>
                             </TableCell>
@@ -66,33 +73,38 @@
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
-                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(ft)">
-                                        <Pencil class="h-4 w-4" />
-                                    </Button>
-                                    <AlertDialog v-if="ft.fee_structures_count === 0">
-                                        <AlertDialogTrigger as-child>
-                                            <Button variant="ghost" size="sm" title="Delete" class="text-destructive hover:text-destructive">
-                                                <Trash2 class="h-4 w-4" />
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Delete Fee Type?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Delete <strong>{{ ft.name }}</strong>? This cannot be undone.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction
-                                                    class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                                    @click="deleteFeeType(ft.uuid)"
-                                                >
-                                                    Delete
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                    <template v-if="ft.is_system">
+                                        <span class="text-muted-foreground px-2">—</span>
+                                    </template>
+                                    <template v-else>
+                                        <Button variant="ghost" size="sm" title="Edit" @click="openEdit(ft)">
+                                            <Pencil class="h-4 w-4" />
+                                        </Button>
+                                        <AlertDialog v-if="ft.fee_structures_count === 0">
+                                            <AlertDialogTrigger as-child>
+                                                <Button variant="ghost" size="sm" title="Delete" class="text-destructive hover:text-destructive">
+                                                    <Trash2 class="h-4 w-4" />
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Delete Fee Type?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Delete <strong>{{ ft.name }}</strong>? This cannot be undone.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction
+                                                        class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                        @click="deleteFeeType(ft.uuid)"
+                                                    >
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </template>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -166,7 +178,7 @@
 
                     <!-- Is Active -->
                     <div class="flex items-center gap-3">
-                        <Switch id="ft-active" :checked="!!form.is_active" @update:checked="form.is_active = $event" />
+                        <Switch id="ft-active" v-model:model-value="form.is_active" />
                         <Label for="ft-active">Active</Label>
                     </div>
 
@@ -228,6 +240,7 @@ interface FeeType {
     code: string;
     description: string | null;
     is_active: boolean;
+    is_system: boolean;
     fee_structures_count: number;
 }
 
