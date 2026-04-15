@@ -15,7 +15,7 @@ import { Form, Head, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import {
     Building2, User, Globe, Phone, Mail, MapPin, MessageSquare,
-    Eye, EyeOff, Check, ChevronRight, ChevronLeft, ArrowRight,
+    Eye, EyeOff, Check, ChevronRight, ChevronLeft, ArrowRight, GraduationCap,
 } from 'lucide-vue-next';
 
 // Get page props
@@ -32,6 +32,7 @@ const formData = ref({
     school_email: '',
     school_address: '',
     school_motto: '',
+    school_divisions: [] as string[],
     name: '',
     email: '',
     password: '',
@@ -47,7 +48,7 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
-// Validation computed
+// Per-step validation
 const isStep1Valid = computed(() => {
     return (
         formData.value.school_name.trim() !== '' &&
@@ -59,7 +60,9 @@ const isStep1Valid = computed(() => {
     );
 });
 
-const isStep2Valid = computed(() => {
+const isStep2Valid = computed(() => formData.value.school_divisions.length > 0);
+
+const isStep3Valid = computed(() => {
     return (
         formData.value.name.trim() !== '' &&
         formData.value.email.trim() !== '' &&
@@ -104,78 +107,120 @@ const debouncedCheckSubdomain = (event: Event) => {
     }, 500);
 };
 
-// Step navigation
-const goToStep2 = () => {
-    if (isStep1Valid.value) {
-        currentStep.value = 2;
+// School divisions available for selection
+const schoolDivisions = [
+    { value: 'nursery',           label: 'Nursery',           meta: 'Crèche, Nursery 1 & 2' },
+    { value: 'primary',           label: 'Primary',           meta: 'Primary 1 – 6' },
+    { value: 'junior_secondary',  label: 'Junior Secondary',  meta: 'JSS 1 – 3' },
+    { value: 'senior_secondary',  label: 'Senior Secondary',  meta: 'SS 1 – 3' },
+];
+
+const toggleSchoolDivision = (value: string) => {
+    const index = formData.value.school_divisions.indexOf(value);
+    if (index === -1) {
+        formData.value.school_divisions.push(value);
+    } else {
+        formData.value.school_divisions.splice(index, 1);
     }
 };
 
-const goBackToStep1 = () => {
-    currentStep.value = 1;
-};
+// Step navigation
+const goToStep2 = () => { if (isStep1Valid.value) currentStep.value = 2; };
+const goToStep3 = () => { if (isStep2Valid.value) currentStep.value = 3; };
+const goBackToStep1 = () => { currentStep.value = 1; };
+const goBackToStep2 = () => { currentStep.value = 2; };
 </script>
 
 <template>
     <AuthBase
-        :title="currentStep === 1 ? 'Create Your School' : 'Admin Account Setup'"
+        :title="currentStep === 1 ? 'Create Your School' : currentStep === 2 ? 'School Division' : 'Admin Account Setup'"
         :description="
             currentStep === 1
                 ? 'Enter your school details to get started'
-                : 'Set up the administrator account for your school'
+                : currentStep === 2
+                    ? 'Select the education levels your school offers'
+                    : 'Set up the administrator account for your school'
         "
     >
         <Head title="School Registration" />
 
         <!-- ── Stepper ─────────────────────────────────────────── -->
-        <div class="flex items-center w-full mb-8">
-            <!-- Step 1 bubble -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <div
-                    :class="[
-                        'flex h-9 w-9 items-center justify-center rounded-full ring-2 transition-all duration-300',
-                        currentStep === 1
-                            ? 'ring-primary bg-primary text-primary-foreground shadow-md shadow-primary/30'
-                            : 'ring-primary/40 bg-primary/10 text-primary',
-                    ]"
-                >
-                    <Check v-if="currentStep > 1" class="size-4" />
-                    <Building2 v-else class="size-4" />
-                </div>
-                <div class="hidden sm:block leading-tight">
-                    <p :class="['text-sm font-semibold', currentStep >= 1 ? 'text-foreground' : 'text-muted-foreground']">
+        <div class="w-full mb-8">
+            <div class="flex items-start">
+
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <div
+                        :class="[
+                            'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
+                            currentStep === 1
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : 'bg-primary text-primary-foreground',
+                        ]"
+                    >
+                        <Check v-if="currentStep > 1" class="size-4" />
+                        <Building2 v-else class="size-4" />
+                    </div>
+                    <span :class="['text-[11px] font-medium text-center leading-tight max-w-16', currentStep >= 1 ? 'text-foreground' : 'text-muted-foreground']">
                         School Details
-                    </p>
-                    <p class="text-xs text-muted-foreground">School information</p>
+                    </span>
                 </div>
-            </div>
 
-            <!-- Animated connector -->
-            <div class="flex-1 mx-4 h-px relative overflow-hidden rounded-full bg-border">
-                <div
-                    class="absolute inset-y-0 left-0 bg-primary/60 transition-all duration-500 ease-in-out"
-                    :style="{ width: currentStep > 1 ? '100%' : '0%' }"
-                />
-            </div>
-
-            <!-- Step 2 bubble -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <div
-                    :class="[
-                        'flex h-9 w-9 items-center justify-center rounded-full ring-2 transition-all duration-300',
-                        currentStep === 2
-                            ? 'ring-primary bg-primary text-primary-foreground shadow-md shadow-primary/30'
-                            : 'ring-border bg-muted text-muted-foreground',
-                    ]"
-                >
-                    <User class="size-4" />
+                <!-- Connector 1 → 2 -->
+                <div class="flex-1 mt-[18px] mx-2 h-px relative overflow-hidden">
+                    <div class="absolute inset-0 bg-border" />
+                    <div
+                        class="absolute inset-y-0 left-0 bg-primary transition-all duration-500 ease-in-out"
+                        :style="{ width: currentStep > 1 ? '100%' : '0%' }"
+                    />
                 </div>
-                <div class="hidden sm:block leading-tight">
-                    <p :class="['text-sm font-semibold', currentStep >= 2 ? 'text-foreground' : 'text-muted-foreground']">
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <div
+                        :class="[
+                            'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
+                            currentStep === 2
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : currentStep > 2
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted text-muted-foreground border border-border',
+                        ]"
+                    >
+                        <Check v-if="currentStep > 2" class="size-4" />
+                        <GraduationCap v-else class="size-4" />
+                    </div>
+                    <span :class="['text-[11px] font-medium text-center leading-tight max-w-16', currentStep >= 2 ? 'text-foreground' : 'text-muted-foreground']">
+                        School Division
+                    </span>
+                </div>
+
+                <!-- Connector 2 → 3 -->
+                <div class="flex-1 mt-[18px] mx-2 h-px relative overflow-hidden">
+                    <div class="absolute inset-0 bg-border" />
+                    <div
+                        class="absolute inset-y-0 left-0 bg-primary transition-all duration-500 ease-in-out"
+                        :style="{ width: currentStep > 2 ? '100%' : '0%' }"
+                    />
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <div
+                        :class="[
+                            'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
+                            currentStep === 3
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : 'bg-muted text-muted-foreground border border-border',
+                        ]"
+                    >
+                        <User class="size-4" />
+                    </div>
+                    <span :class="['text-[11px] font-medium text-center leading-tight max-w-16', currentStep >= 3 ? 'text-foreground' : 'text-muted-foreground']">
                         Admin Account
-                    </p>
-                    <p class="text-xs text-muted-foreground">Administrator details</p>
+                    </span>
                 </div>
+
             </div>
         </div>
 
@@ -341,20 +386,101 @@ const goBackToStep1 = () => {
                         @click="goToStep2"
                         :disabled="!isStep1Valid"
                     >
-                        Continue to Admin Account
+                        Continue
                         <ChevronRight class="size-4" />
                     </Button>
                 </div>
 
-                <!-- ══ STEP 2: Admin Account ════════════════════════════ -->
+                <!-- ══ STEP 2: School Division ══════════════════════════ -->
                 <div v-else-if="currentStep === 2" key="step2" class="grid gap-5">
+
+                    <!-- School summary card -->
+                    <div class="flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Building2 class="size-4" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide">Setting up</p>
+                            <p class="mt-0.5 font-semibold text-foreground truncate">{{ formData.school_name }}</p>
+                            <p class="text-xs text-muted-foreground font-mono truncate">
+                                {{ formData.subdomain }}.{{ (page.props.app as any)?.domain || 'tutorsark.com' }}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="shrink-0 text-xs text-primary hover:underline underline-offset-2 mt-0.5"
+                            @click="goBackToStep1"
+                        >Edit</button>
+                    </div>
+
+                    <!-- Type selection -->
+                    <div class="grid gap-2">
+                        <Label class="flex items-center gap-1.5">
+                            <GraduationCap class="size-3.5 text-muted-foreground" />
+                            Which levels does your school offer?
+                            <span class="text-xs text-muted-foreground font-normal">(Select all that apply)</span>
+                        </Label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button
+                                v-for="type in schoolDivisions"
+                                :key="type.value"
+                                type="button"
+                                @click="toggleSchoolDivision(type.value)"
+                                :class="[
+                                    'flex flex-col items-start gap-0.5 rounded-lg border px-3 py-3 text-left text-sm transition-all',
+                                    formData.school_divisions.includes(type.value)
+                                        ? 'border-primary bg-primary/5 text-foreground ring-1 ring-primary'
+                                        : 'border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+                                ]"
+                            >
+                                <span class="font-medium">{{ type.label }}</span>
+                                <span class="text-xs opacity-70">{{ type.meta }}</span>
+                            </button>
+                        </div>
+                        <InputError :message="errors.school_divisions" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="w-full gap-2"
+                            :tabindex="1"
+                            @click="goBackToStep1"
+                        >
+                            <ChevronLeft class="size-4" />
+                            Back
+                        </Button>
+                        <Button
+                            type="button"
+                            class="w-full gap-2"
+                            :tabindex="2"
+                            @click="goToStep3"
+                            :disabled="!isStep2Valid"
+                        >
+                            Continue
+                            <ChevronRight class="size-4" />
+                        </Button>
+                    </div>
+                </div>
+
+                <!-- ══ STEP 3: Admin Account ════════════════════════════ -->
+                <div v-else-if="currentStep === 3" key="step3" class="grid gap-5">
+
                     <!-- Hidden school fields -->
                     <input type="hidden" name="school_name"    :value="formData.school_name" />
-                    <input type="hidden" name="subdomain"       :value="formData.subdomain" />
+                    <input type="hidden" name="subdomain"      :value="formData.subdomain" />
                     <input type="hidden" name="school_phone"   :value="formData.school_phone" />
                     <input type="hidden" name="school_email"   :value="formData.school_email" />
                     <input type="hidden" name="school_address" :value="formData.school_address" />
                     <input type="hidden" name="school_motto"   :value="formData.school_motto" />
+                    <input
+                        v-for="type in formData.school_divisions"
+                        :key="type"
+                        type="hidden"
+                        name="school_divisions[]"
+                        :value="type"
+                    />
 
                     <!-- School summary card -->
                     <div class="flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
@@ -367,11 +493,19 @@ const goBackToStep1 = () => {
                             <p class="text-xs text-muted-foreground font-mono truncate">
                                 {{ formData.subdomain }}.{{ (page.props.app as any)?.domain || 'tutorsark.com' }}
                             </p>
+                            <div class="mt-1.5 flex flex-wrap gap-1">
+                                <Badge
+                                    v-for="type in formData.school_divisions"
+                                    :key="type"
+                                    variant="secondary"
+                                    class="text-[10px] py-0 px-1.5 capitalize"
+                                >{{ type.replace('_', ' ') }}</Badge>
+                            </div>
                         </div>
                         <button
                             type="button"
                             class="shrink-0 text-xs text-primary hover:underline underline-offset-2 mt-0.5"
-                            @click="goBackToStep1"
+                            @click="goBackToStep2"
                         >Edit</button>
                     </div>
 
@@ -439,7 +573,6 @@ const goBackToStep1 = () => {
                                 <Eye v-else class="h-4 w-4" />
                             </button>
                         </div>
-                        <!-- Strength bar -->
                         <PasswordStrengthBar :password="formData.password" />
                         <InputError :message="errors.password" />
                     </div>
@@ -491,7 +624,7 @@ const goBackToStep1 = () => {
                             variant="outline"
                             class="w-full gap-2"
                             :tabindex="5"
-                            @click="goBackToStep1"
+                            @click="goBackToStep2"
                             :disabled="processing"
                         >
                             <ChevronLeft class="size-4" />
@@ -501,7 +634,7 @@ const goBackToStep1 = () => {
                             type="submit"
                             class="w-full gap-2"
                             :tabindex="6"
-                            :disabled="processing || !isStep2Valid"
+                            :disabled="processing || !isStep3Valid"
                             data-test="register-user-button"
                         >
                             <Spinner v-if="processing" />
@@ -520,7 +653,7 @@ const goBackToStep1 = () => {
                 <TextLink
                     :href="login()"
                     class="underline underline-offset-4"
-                    :tabindex="currentStep === 1 ? 8 : 7"
+                    :tabindex="currentStep === 1 ? 8 : currentStep === 2 ? 3 : 7"
                 >Log in</TextLink>
             </div>
         </Form>

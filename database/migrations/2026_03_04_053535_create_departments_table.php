@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            $table->char('code', 3)->nullable()->unique();
+            $table->char('code', 3)->nullable();
             $table->text('description')->nullable();
             $table->string('status')->default('active');
             $table->boolean('is_active')->default(true);

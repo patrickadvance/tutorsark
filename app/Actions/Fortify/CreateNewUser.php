@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Domain;
 use App\Models\School;
 use App\Enums\NotificationType;
+use App\Enums\SchoolDivisionEnum;
 use Illuminate\Validation\Rule;
 use App\Events\SchoolRegistered;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,8 @@ class CreateNewUser implements CreatesNewUsers
             'school_email'   => ['required', 'string', 'email', 'max:255'],
             'school_address' => ['required', 'string', 'max:500'],
             'school_motto'   => ['nullable', 'string', 'max:255'],
+            'school_divisions'   => ['required', 'array', 'min:1'],
+            'school_divisions.*' => ['required', Rule::in(array_column(SchoolDivisionEnum::cases(), 'value'))],
 
             // Owner details
             'name' => ['required', 'string', 'max:255'],
@@ -67,11 +70,12 @@ class CreateNewUser implements CreatesNewUsers
         return DB::transaction(function () use ($input, $domain) {
             // Create the school (tenant)
             $school = School::create([
-                'name'    => $input['school_name'],
-                'phone'   => $input['school_phone'],
-                'email'   => $input['school_email'],
-                'address' => $input['school_address'],
-                'motto'   => $input['school_motto'] ?? null,
+                'name'         => $input['school_name'],
+                'phone'        => $input['school_phone'],
+                'email'        => $input['school_email'],
+                'address'      => $input['school_address'],
+                'motto'        => $input['school_motto'] ?? null,
+                'school_divisions' => $input['school_divisions'],
             ]);
 
             // Create and attach the domain
