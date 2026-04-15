@@ -30,7 +30,7 @@ class TextbookAllocationController extends Controller
 
     public function destroy(Textbook $textbook, SubjectAllocation $allocation): RedirectResponse
     {
-        $this->authorize('update', $textbook);
+        $this->authorize('update', $allocation);
 
         $textbook->allocations()->detach($allocation->id);
 

@@ -67,14 +67,13 @@ class SubjectAllocationController extends Controller
             ->orderBy('title')
             ->get()
             ->map(fn (Textbook $t) => [
-                'uuid'               => $t->uuid,
-                'title'              => $t->title,
-                'author'             => $t->author,
-                'isbn'               => $t->isbn,
-                'edition'            => $t->edition,
-                'file_original_name' => $t->file_original_name,
-                'external_url'       => $t->external_url,
-                'is_active'          => $t->is_active,
+                'uuid'         => $t->uuid,
+                'title'        => $t->title,
+                'author'       => $t->author,
+                'isbn'         => $t->isbn,
+                'edition'      => $t->edition,
+                'external_url' => $t->external_url,
+                'is_active'    => $t->is_active,
             ]);
 
         $attachedIds = $subject->textbooks()->pluck('textbooks.id')->toArray();

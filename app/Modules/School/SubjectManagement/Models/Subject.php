@@ -4,24 +4,30 @@ namespace App\Modules\School\SubjectManagement\Models;
 
 use App\Concerns\HasUuids;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\SubjectManagement\Models\Scopes\SubjectTenantScope;
 use App\Modules\School\SubjectManagement\Policies\SubjectPolicy;
+use App\Observers\SubjectObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(SubjectPolicy::class)]
+#[ScopedBy(SubjectTenantScope::class)]
+#[ObservedBy(SubjectObserver::class)]
 class Subject extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;
+    use HasFactory, SoftDeletes, HasUuids;
 
     protected $guarded = [];
 
     protected $casts = [
         'is_active'  => 'boolean',
+        'is_system'  => 'boolean',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
@@ -34,6 +40,11 @@ class Subject extends Model
     public static function types(): array
     {
         return ['core', 'elective', 'optional'];
+    }
+
+    public function isSystem(): bool
+    {
+        return (bool) $this->is_system;
     }
 
     /**

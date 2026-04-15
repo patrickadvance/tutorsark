@@ -52,9 +52,7 @@ class TextbookController extends Controller
     {
         $this->authorize('create', Textbook::class);
 
-        $textbook = $action->handle(
-            $request->validated(),
-        );
+        $action->handle($request->validated());
 
         return redirect()->back()
             ->with('success', 'Textbook created successfully.');

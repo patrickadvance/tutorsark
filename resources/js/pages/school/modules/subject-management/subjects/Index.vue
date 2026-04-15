@@ -62,7 +62,12 @@
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="subject in subjects.data" :key="subject.uuid">
-                            <TableCell class="font-medium">{{ subject.name }}</TableCell>
+                            <TableCell class="font-medium">
+                                <div class="flex items-center gap-2">
+                                    {{ subject.name }}
+                                    <Badge v-if="subject.is_system" variant="secondary" class="text-xs">System</Badge>
+                                </div>
+                            </TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ subject.code }}</Badge>
                             </TableCell>
@@ -132,6 +137,7 @@ interface Subject {
     description?: string;
     type: string;
     is_active: boolean;
+    is_system: boolean;
 }
 
 interface PaginatedSubjects {

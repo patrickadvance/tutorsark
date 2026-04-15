@@ -10,6 +10,6 @@ class UpdateTextbook
     {
         $textbook->update($data);
 
-        return $textbook;
+        return $textbook->fresh();
     }
 }

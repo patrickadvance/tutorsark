@@ -11,6 +11,7 @@
                     <Badge :variant="subject.is_active ? 'success' : 'secondary'" class="text-xs">
                         {{ subject.is_active ? 'Active' : 'Inactive' }}
                     </Badge>
+                    <Badge v-if="subject.is_system" variant="secondary" class="text-xs">System Catalog</Badge>
                 </div>
                 <p v-if="subject.description" class="mt-1 truncate text-sm text-muted-foreground">{{ subject.description }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">
@@ -19,11 +20,12 @@
                 </p>
             </div>
             <div class="flex shrink-0 items-center gap-2">
-                <Button size="sm" variant="outline" @click="dialogOpen = true">
+                <Button v-if="!subject.is_system" size="sm" variant="outline" @click="dialogOpen = true">
                     <Edit class="mr-1.5 h-3.5 w-3.5" />
                     Edit
                 </Button>
                 <Button
+                    v-if="!subject.is_system"
                     size="sm"
                     variant="destructive"
                     :disabled="allocations.total > 0"
@@ -146,6 +148,7 @@ interface Subject {
     description?: string;
     type: string;
     is_active: boolean;
+    is_system: boolean;
     created_at: string;
     updated_at: string;
 }

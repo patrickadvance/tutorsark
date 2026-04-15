@@ -20,7 +20,11 @@ class StoreSubjectAllocationRequest extends FormRequest
             'subject_id' => [
                 'required',
                 'integer',
-                Rule::exists('subjects', 'id')->where('school_id', tenant('id')),
+                // Accept both system catalog subjects (school_id = null) and the school's own custom subjects
+                Rule::exists('subjects', 'id')->where(function ($query) {
+                    $query->where('is_system', true)
+                          ->orWhere('school_id', tenant('id'));
+                }),
                 Rule::unique('subject_allocations', 'subject_id')
                     ->where('academic_class_id', $academicClassId),
             ],

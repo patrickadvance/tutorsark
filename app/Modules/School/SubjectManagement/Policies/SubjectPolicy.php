@@ -25,11 +25,19 @@ class SubjectPolicy
 
     public function update(User $user, Subject $subject): bool
     {
+        if ($subject->is_system) {
+            return false;
+        }
+
         return $user->hasPermissionTo(SubjectPermissions::EDIT_SUBJECTS->value);
     }
 
     public function delete(User $user, Subject $subject): bool
     {
+        if ($subject->is_system) {
+            return false;
+        }
+
         return $user->hasPermissionTo(SubjectPermissions::DELETE_SUBJECTS->value);
     }
 

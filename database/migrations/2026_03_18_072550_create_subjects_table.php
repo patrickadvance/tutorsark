@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('subjects', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('school_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->boolean('is_system')->default(false);
             $table->string('name');
             $table->char('code', 10);
             $table->text('description')->nullable();
@@ -25,11 +26,11 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('users')
                 ->nullOnDelete();
-            $table->timestamp('status_at')->nullable(); 
+            $table->timestamp('status_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['school_id', 'code'], 'subjects_school_code_unique');
+            $table->index('is_system');
             $table->index(['school_id', 'is_active']);
         });
 

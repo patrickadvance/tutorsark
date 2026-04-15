@@ -46,7 +46,15 @@ class SubjectController extends Controller
         $subjects = $query->paginate(15)->withQueryString();
 
         return Inertia::render('school/modules/subject-management/subjects/Index', [
-            'subjects' => $subjects,
+            'subjects' => $subjects->through(fn ($s) => [
+                'uuid'        => $s->uuid,
+                'name'        => $s->name,
+                'code'        => $s->code,
+                'description' => $s->description,
+                'type'        => $s->type,
+                'is_active'   => $s->is_active,
+                'is_system'   => $s->is_system,
+            ]),
             'types'    => Subject::types(),
             'filters'  => $request->only(['search', 'type', 'status', 'sort', 'direction']),
         ]);
