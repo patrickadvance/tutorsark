@@ -8,11 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthBase from '@/layouts/AuthLayout.vue';
-// import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head, router } from '@inertiajs/vue3';
-import { Link2, LoaderCircle } from 'lucide-vue-next';
+import { Eye, EyeOff, Link2, Lock, Mail } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 defineProps<{
@@ -21,20 +20,18 @@ defineProps<{
     canRegister: boolean;
 }>();
 
+const showPassword = ref(false);
 const magicLinkProcessing = ref(false);
 
 const sendMagicLink = () => {
-    // Get the email value from the form input
     const emailInput = document.getElementById('email') as HTMLInputElement;
     const email = emailInput?.value;
 
-    // Check if email is provided
     if (!email) {
         alert('Please enter your email address first');
         return;
     }
 
-    // Check if email is valid
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         alert('Please enter a valid email address');
@@ -43,20 +40,13 @@ const sendMagicLink = () => {
 
     magicLinkProcessing.value = true;
 
-    // Use Inertia router to make the request
     router.post(
         '/login/magic-link',
-        { email: email },
+        { email },
         {
             preserveState: true,
-            onSuccess: () => {
-                console.log('Magic link sent successfully');
-            },
             onError: (errors: any) => {
-                console.error('Magic link error:', errors);
-                if (errors.email) {
-                    alert(errors.email);
-                }
+                if (errors.email) alert(errors.email);
             },
             onFinish: () => {
                 magicLinkProcessing.value = false;
@@ -68,14 +58,14 @@ const sendMagicLink = () => {
 
 <template>
     <AuthBase
-        title="Log in to your account"
-        description="Enter your email and password below to log in"
+        title="Welcome back"
+        description="Sign in to your account to continue"
     >
         <Head title="Log in" />
 
         <div
             v-if="status"
-            class="mb-4 text-center text-sm font-medium text-green-600"
+            class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-center text-sm font-medium text-green-700 dark:border-green-800 dark:bg-green-950/50 dark:text-green-400"
         >
             {{ status }}
         </div>
@@ -84,11 +74,15 @@ const sendMagicLink = () => {
             v-bind="store.form()"
             :reset-on-success="['password']"
             v-slot="{ errors, processing }"
-            class="flex flex-col gap-6"
+            class="flex flex-col gap-5"
         >
-            <div class="grid gap-6">
-                <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
+            <div class="grid gap-5">
+                <!-- Email -->
+                <div class="grid gap-1.5">
+                    <Label for="email" class="flex items-center gap-1.5">
+                        <Mail class="size-3.5 text-muted-foreground" />
+                        Email address
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -102,93 +96,94 @@ const sendMagicLink = () => {
                     <InputError :message="errors.email" />
                 </div>
 
-                <div class="grid gap-2">
-                    <Label for="password">Password</Label>
-
-                    <div class="flex items-center justify-between gap-4">
+                <!-- Password -->
+                <div class="grid gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <Label for="password" class="flex items-center gap-1.5">
+                            <Lock class="size-3.5 text-muted-foreground" />
+                            Password
+                        </Label>
+                        <TextLink
+                            v-if="canResetPassword"
+                            :href="request()"
+                            class="text-xs"
+                            :tabindex="5"
+                        >
+                            Forgot password?
+                        </TextLink>
+                    </div>
+                    <div class="relative">
                         <Input
                             id="password"
-                            type="password"
+                            :type="showPassword ? 'text' : 'password'"
                             name="password"
                             required
                             :tabindex="2"
                             autocomplete="current-password"
-                            placeholder="Password"
+                            placeholder="Enter your password"
+                            class="pr-20"
                         />
-                        <Button
+                        <!-- Show/hide toggle -->
+                        <button
                             type="button"
-                            variant="outline"
-                            title="Passwordless login?"
+                            class="absolute right-9 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                            @click="showPassword = !showPassword"
+                            tabindex="-1"
+                        >
+                            <EyeOff v-if="showPassword" class="h-4 w-4" />
+                            <Eye v-else class="h-4 w-4" />
+                        </button>
+                        <!-- Magic link button -->
+                        <button
+                            type="button"
+                            title="Passwordless login"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                             @click="sendMagicLink"
                             :disabled="magicLinkProcessing"
-                            class="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground"
+                            tabindex="-1"
                         >
-                            <Spinner
-                                v-if="magicLinkProcessing"
-                                class="h-4 w-4"
-                            />
+                            <Spinner v-if="magicLinkProcessing" class="h-4 w-4" />
                             <Link2 v-else class="h-4 w-4" />
-                        </Button>
+                        </button>
                     </div>
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <Label for="remember" class="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" :tabindex="3" />
-                        <span>Remember me</span>
-                    </Label>
-
-                    <TextLink
-                        v-if="canResetPassword"
-                        :href="request()"
-                        class="text-sm"
-                        :tabindex="5"
-                    >
-                        Forgot password?
-                    </TextLink>
-                </div>
+                <!-- Remember me -->
+                <Label for="remember" class="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    Remember me for 30 days
+                </Label>
 
                 <Button
                     type="submit"
-                    class="mt-4 w-full"
+                    class="w-full gap-2"
                     :tabindex="4"
                     :disabled="processing"
                     data-test="login-button"
                 >
-                    <LoaderCircle
-                        v-if="processing"
-                        class="h-4 w-4 animate-spin"
-                    />
-                    Log in
+                    <Spinner v-if="processing" />
+                    <span v-else>Sign in</span>
                 </Button>
             </div>
 
+            <!-- Divider -->
             <div class="relative">
                 <div class="absolute inset-0 flex items-center">
                     <span class="w-full border-t" />
                 </div>
                 <div class="relative flex justify-center text-xs uppercase">
-                    <span class="bg-background px-2 text-muted-foreground"
-                        >Or continue with</span
-                    >
+                    <span class="bg-card px-2 text-muted-foreground">Or continue with</span>
                 </div>
             </div>
 
-            <SocialAuthLinks 
+            <SocialAuthLinks
                 variant="login"
                 :base-tab-index="6"
-                :providers="['google', 'github', 'facebook','linkedin-openid', 'x']"
+                :providers="['google', 'github', 'facebook', 'linkedin-openid', 'x']"
                 :school-id="($page.props.school as any)?.id"
             />
-
-            <!-- <div
-                class="text-center text-sm text-muted-foreground"
-                v-if="canRegister"
-            >
-                Don't have an account?
-                <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
-            </div> -->
         </Form>
     </AuthBase>
 </template>
+

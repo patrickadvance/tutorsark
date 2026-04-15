@@ -10,6 +10,7 @@ import {
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/two-factor/login';
 import { Form, Head } from '@inertiajs/vue3';
+import { KeyRound, ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface AuthConfigContent {
@@ -22,17 +23,15 @@ const authConfigContent = computed<AuthConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
             title: 'Recovery Code',
-            description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            toggleText: 'login using an authentication code',
+            description: 'Enter one of your emergency recovery codes to access your account.',
+            toggleText: 'Use authentication code instead',
         };
     }
 
     return {
-        title: 'Authentication Code',
-        description:
-            'Enter the authentication code provided by your authenticator application.',
-        toggleText: 'login using a recovery code',
+        title: 'Two-Factor Authentication',
+        description: 'Enter the 6-digit code from your authenticator app.',
+        toggleText: 'Use a recovery code instead',
     };
 });
 
@@ -55,48 +54,58 @@ const codeValue = computed<string>(() => code.value.join(''));
     >
         <Head title="Two-Factor Authentication" />
 
-        <div class="space-y-6">
+        <div class="flex flex-col gap-5">
+            <!-- OTP mode -->
             <template v-if="!showRecoveryInput">
                 <Form
                     v-bind="store.form()"
-                    class="space-y-4"
+                    class="flex flex-col gap-5"
                     reset-on-error
                     @error="code = []"
                     #default="{ errors, processing, clearErrors }"
                 >
-                    <input type="hidden" name="code" :value="codeValue" />
-                    <div
-                        class="flex flex-col items-center justify-center space-y-3 text-center"
-                    >
-                        <div class="flex w-full items-center justify-center">
-                            <PinInput
-                                id="otp"
-                                placeholder="○"
-                                v-model="code"
-                                type="number"
-                                otp
-                            >
-                                <PinInputGroup>
-                                    <PinInputSlot
-                                        v-for="(id, index) in 6"
-                                        :key="id"
-                                        :index="index"
-                                        :disabled="processing"
-                                        autofocus
-                                    />
-                                </PinInputGroup>
-                            </PinInput>
+                    <!-- Icon banner -->
+                    <div class="flex flex-col items-center gap-3 rounded-xl border bg-muted/30 py-5 px-4 text-center">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <ShieldCheck class="size-6" />
                         </div>
+                        <p class="text-xs text-muted-foreground">
+                            Open your authenticator app and enter the 6-digit code shown for this account.
+                        </p>
+                    </div>
+
+                    <input type="hidden" name="code" :value="codeValue" />
+
+                    <div class="flex flex-col items-center gap-2">
+                        <PinInput
+                            id="otp"
+                            placeholder="○"
+                            v-model="code"
+                            type="number"
+                            otp
+                        >
+                            <PinInputGroup>
+                                <PinInputSlot
+                                    v-for="(id, index) in 6"
+                                    :key="id"
+                                    :index="index"
+                                    :disabled="processing"
+                                    autofocus
+                                />
+                            </PinInputGroup>
+                        </PinInput>
                         <InputError :message="errors.code" />
                     </div>
-                    <Button type="submit" class="w-full" :disabled="processing"
-                        >Continue</Button
-                    >
+
+                    <Button type="submit" class="w-full" :disabled="processing">
+                        <Spinner v-if="processing" />
+                        <span v-else>Verify</span>
+                    </Button>
+
                     <div class="text-center text-sm text-muted-foreground">
-                        <span>or you can </span>
                         <button
                             type="button"
-                            class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                            class="text-primary underline underline-offset-4 hover:no-underline transition-all"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.toggleText }}
@@ -105,30 +114,45 @@ const codeValue = computed<string>(() => code.value.join(''));
                 </Form>
             </template>
 
+            <!-- Recovery code mode -->
             <template v-else>
                 <Form
                     v-bind="store.form()"
-                    class="space-y-4"
+                    class="flex flex-col gap-5"
                     reset-on-error
                     #default="{ errors, processing, clearErrors }"
                 >
-                    <Input
-                        name="recovery_code"
-                        type="text"
-                        placeholder="Enter recovery code"
-                        :autofocus="showRecoveryInput"
-                        required
-                    />
-                    <InputError :message="errors.recovery_code" />
-                    <Button type="submit" class="w-full" :disabled="processing"
-                        >Continue</Button
-                    >
+                    <!-- Icon banner -->
+                    <div class="flex flex-col items-center gap-3 rounded-xl border bg-muted/30 py-5 px-4 text-center">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <KeyRound class="size-6" />
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Enter one of the recovery codes you saved when you set up two-factor authentication.
+                        </p>
+                    </div>
+
+                    <div class="grid gap-1.5">
+                        <Input
+                            name="recovery_code"
+                            type="text"
+                            placeholder="e.g. abcd1-efgh2"
+                            :autofocus="showRecoveryInput"
+                            required
+                            class="font-mono text-center tracking-widest"
+                        />
+                        <InputError :message="errors.recovery_code" />
+                    </div>
+
+                    <Button type="submit" class="w-full" :disabled="processing">
+                        <Spinner v-if="processing" />
+                        <span v-else>Verify</span>
+                    </Button>
 
                     <div class="text-center text-sm text-muted-foreground">
-                        <span>or you can </span>
                         <button
                             type="button"
-                            class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                            class="text-primary underline underline-offset-4 hover:no-underline transition-all"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.toggleText }}

@@ -138,7 +138,7 @@ onUnmounted(() => {
             </transition>
             
             <!-- Gradient Overlay for better text readability -->
-            <div class="absolute inset-0 bg-linear-to-br from-primary/85 via-primary/75 to-primary/65"></div>
+            <div class="absolute inset-0 bg-linear-to-br from-primary/80 via-primary/70 to-primary/60 dark:from-slate-950/90 dark:via-slate-900/80 dark:to-slate-800/70"></div>
 
             <!-- Content -->
             <div class="relative z-10 flex flex-col justify-between p-12 w-full text-white">

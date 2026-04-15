@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import InputError from '@/components/InputError.vue';
+import PasswordStrengthBar from '@/components/PasswordStrengthBar.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -11,6 +13,10 @@ import { login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import {
+    Building2, User, Globe, Phone, Mail, MapPin, MessageSquare,
+    Eye, EyeOff, Check, ChevronRight, ChevronLeft, ArrowRight,
+} from 'lucide-vue-next';
 
 // Get page props
 const page = usePage();
@@ -36,6 +42,10 @@ const formData = ref({
 const subdomainChecking = ref(false);
 const subdomainAvailable = ref<boolean | null>(null);
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+// Password visibility
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
 
 // Validation computed
 const isStep1Valid = computed(() => {
@@ -108,7 +118,7 @@ const goBackToStep1 = () => {
 
 <template>
     <AuthBase
-        :title="currentStep === 1 ? 'Create Your School' : 'Create Admin Account'"
+        :title="currentStep === 1 ? 'Create Your School' : 'Admin Account Setup'"
         :description="
             currentStep === 1
                 ? 'Enter your school details to get started'
@@ -117,34 +127,55 @@ const goBackToStep1 = () => {
     >
         <Head title="School Registration" />
 
-        <!-- Progress Indicator -->
-        <div class="mb-6 flex items-center justify-center gap-2">
-            <div class="flex items-center">
+        <!-- ── Stepper ─────────────────────────────────────────── -->
+        <div class="flex items-center w-full mb-8">
+            <!-- Step 1 bubble -->
+            <div class="flex items-center gap-2.5 shrink-0">
                 <div
                     :class="[
-                        'flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold',
-                        currentStep >= 1
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground',
+                        'flex h-9 w-9 items-center justify-center rounded-full ring-2 transition-all duration-300',
+                        currentStep === 1
+                            ? 'ring-primary bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                            : 'ring-primary/40 bg-primary/10 text-primary',
                     ]"
                 >
-                    1
+                    <Check v-if="currentStep > 1" class="size-4" />
+                    <Building2 v-else class="size-4" />
                 </div>
-                <span class="ml-2 text-sm font-medium">School Details</span>
+                <div class="hidden sm:block leading-tight">
+                    <p :class="['text-sm font-semibold', currentStep >= 1 ? 'text-foreground' : 'text-muted-foreground']">
+                        School Details
+                    </p>
+                    <p class="text-xs text-muted-foreground">School information</p>
+                </div>
             </div>
-            <div class="mx-4 h-px w-12 bg-border"></div>
-            <div class="flex items-center">
+
+            <!-- Animated connector -->
+            <div class="flex-1 mx-4 h-px relative overflow-hidden rounded-full bg-border">
+                <div
+                    class="absolute inset-y-0 left-0 bg-primary/60 transition-all duration-500 ease-in-out"
+                    :style="{ width: currentStep > 1 ? '100%' : '0%' }"
+                />
+            </div>
+
+            <!-- Step 2 bubble -->
+            <div class="flex items-center gap-2.5 shrink-0">
                 <div
                     :class="[
-                        'flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold',
-                        currentStep >= 2
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground',
+                        'flex h-9 w-9 items-center justify-center rounded-full ring-2 transition-all duration-300',
+                        currentStep === 2
+                            ? 'ring-primary bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                            : 'ring-border bg-muted text-muted-foreground',
                     ]"
                 >
-                    2
+                    <User class="size-4" />
                 </div>
-                <span class="ml-2 text-sm font-medium">Admin Account</span>
+                <div class="hidden sm:block leading-tight">
+                    <p :class="['text-sm font-semibold', currentStep >= 2 ? 'text-foreground' : 'text-muted-foreground']">
+                        Admin Account
+                    </p>
+                    <p class="text-xs text-muted-foreground">Administrator details</p>
+                </div>
             </div>
         </div>
 
@@ -152,271 +183,362 @@ const goBackToStep1 = () => {
             v-bind="store.form()"
             :reset-on-success="['password', 'password_confirmation']"
             v-slot="{ errors, processing }"
-            class="flex flex-col gap-6"
+            class="flex flex-col gap-5"
         >
-            <!-- Step 1: School Details -->
-            <div v-if="currentStep === 1" class="grid gap-6">
-                <div class="grid gap-2">
-                    <Label for="school_name">School Name</Label>
-                    <Input
-                        id="school_name"
-                        v-model="formData.school_name"
-                        type="text"
-                        required
-                        autofocus
-                        :tabindex="1"
-                        name="school_name"
-                        placeholder="e.g., Springfield Academy"
-                    />
-                    <InputError :message="errors.school_name" />
-                </div>
+            <!-- Step transition wrapper -->
+            <Transition name="slide-step" mode="out-in">
 
-                <div class="grid gap-2">
-                    <Label for="subdomain">
-                        School Subdomain
-                        <span class="text-xs text-muted-foreground ml-1">
-                            (Your school's unique URL)
-                        </span>
-                    </Label>
-                    <div class="relative">
+                <!-- ══ STEP 1: School Details ══════════════════════════ -->
+                <div v-if="currentStep === 1" key="step1" class="grid gap-5">
+
+                    <!-- School Name -->
+                    <div class="grid gap-1.5">
+                        <Label for="school_name" class="flex items-center gap-1.5">
+                            <Building2 class="size-3.5 text-muted-foreground" />
+                            School Name
+                        </Label>
                         <Input
-                            id="subdomain"
-                            v-model="formData.subdomain"
+                            id="school_name"
+                            v-model="formData.school_name"
                             type="text"
                             required
-                            :tabindex="2"
-                            name="subdomain"
-                            placeholder="springfield"
-                            @input="debouncedCheckSubdomain"
-                            :class="[
-                                'pr-10',
-                                subdomainAvailable === true && 'border-green-500',
-                                subdomainAvailable === false && 'border-red-500',
-                            ]"
+                            autofocus
+                            :tabindex="1"
+                            name="school_name"
+                            placeholder="e.g., Springfield Academy"
                         />
-                        <div class="absolute right-3 top-1/2 -translate-y-1/2">
-                            <Spinner v-if="subdomainChecking" class="h-4 w-4" />
-                            <svg
-                                v-else-if="subdomainAvailable === true"
-                                class="h-5 w-5 text-green-600 dark:text-green-400"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M5 13l4 4L19 7"
-                                />
-                            </svg>
-                            <svg
+                        <InputError :message="errors.school_name" />
+                    </div>
+
+                    <!-- Subdomain -->
+                    <div class="grid gap-1.5">
+                        <Label for="subdomain" class="flex items-center gap-1.5">
+                            <Globe class="size-3.5 text-muted-foreground" />
+                            School Subdomain
+                            <span class="text-xs text-muted-foreground font-normal">(Unique URL)</span>
+                        </Label>
+                        <div class="relative">
+                            <Input
+                                id="subdomain"
+                                v-model="formData.subdomain"
+                                type="text"
+                                required
+                                :tabindex="2"
+                                name="subdomain"
+                                placeholder="springfield"
+                                @input="debouncedCheckSubdomain"
+                                :class="[
+                                    'pr-10',
+                                    subdomainAvailable === true && 'border-green-500 focus-visible:ring-green-500/20',
+                                    subdomainAvailable === false && 'border-red-500 focus-visible:ring-red-500/20',
+                                ]"
+                            />
+                            <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                                <Spinner v-if="subdomainChecking" class="h-4 w-4" />
+                                <Check v-else-if="subdomainAvailable === true" class="h-4 w-4 text-green-600 dark:text-green-400" />
+                                <svg v-else-if="subdomainAvailable === false" class="h-4 w-4 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- URL preview chip -->
+                        <div class="flex items-center gap-2 rounded-lg border border-dashed bg-muted/40 px-3 py-1.5 text-xs">
+                            <Globe class="size-3 shrink-0 text-muted-foreground" />
+                            <span class="font-mono text-foreground/80 break-all">
+                                <span class="font-semibold text-foreground">{{ formData.subdomain || 'subdomain' }}</span>.{{ (page.props.app as any)?.domain || 'tutorsark.com' }}
+                            </span>
+                            <Badge
+                                v-if="subdomainAvailable === true"
+                                variant="outline"
+                                class="ml-auto shrink-0 text-[10px] py-0 px-1.5 text-green-700 dark:text-green-400 border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/50"
+                            >Available</Badge>
+                            <Badge
                                 v-else-if="subdomainAvailable === false"
-                                class="h-5 w-5 text-red-600 dark:text-red-400"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
+                                variant="outline"
+                                class="ml-auto shrink-0 text-[10px] py-0 px-1.5 text-red-700 dark:text-red-400 border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/50"
+                            >Taken</Badge>
+                        </div>
+                        <InputError :message="errors.subdomain" />
+                    </div>
+
+                    <!-- Phone & Email — 2-column -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="grid gap-1.5">
+                            <Label for="school_phone" class="flex items-center gap-1.5">
+                                <Phone class="size-3.5 text-muted-foreground" />
+                                Phone
+                            </Label>
+                            <Input
+                                id="school_phone"
+                                v-model="formData.school_phone"
+                                type="tel"
+                                required
+                                :tabindex="3"
+                                name="school_phone"
+                                placeholder="+1 (555) 123-4567"
+                            />
+                            <InputError :message="errors.school_phone" />
+                        </div>
+                        <div class="grid gap-1.5">
+                            <Label for="school_email" class="flex items-center gap-1.5">
+                                <Mail class="size-3.5 text-muted-foreground" />
+                                Email
+                            </Label>
+                            <Input
+                                id="school_email"
+                                v-model="formData.school_email"
+                                type="email"
+                                required
+                                :tabindex="4"
+                                name="school_email"
+                                placeholder="contact@school.edu"
+                            />
+                            <InputError :message="errors.school_email" />
                         </div>
                     </div>
-                    <p class="text-xs text-muted-foreground">
-                        Your school will be accessible at:
-                        <span class="font-medium">{{ formData.subdomain || 'subdomain' }}.{{
-                            (page.props.app as any)?.domain || 'localhost'
-                        }}</span>
-                    </p>
-                    <InputError :message="errors.subdomain" />
-                    <p
-                        v-if="subdomainAvailable === true"
-                        class="text-xs text-green-600 dark:text-green-400"
-                    >
-                        ✓ This subdomain is available
-                    </p>
-                </div>
 
-                <div class="grid gap-2">
-                    <Label for="school_phone">School Phone Number</Label>
-                    <Input
-                        id="school_phone"
-                        v-model="formData.school_phone"
-                        type="tel"
-                        required
-                        :tabindex="3"
-                        name="school_phone"
-                        placeholder="+1 (555) 123-4567"
-                    />
-                    <InputError :message="errors.school_phone" />
-                </div>
+                    <!-- Address -->
+                    <div class="grid gap-1.5">
+                        <Label for="school_address" class="flex items-center gap-1.5">
+                            <MapPin class="size-3.5 text-muted-foreground" />
+                            School Address
+                        </Label>
+                        <Input
+                            id="school_address"
+                            v-model="formData.school_address"
+                            type="text"
+                            required
+                            :tabindex="5"
+                            name="school_address"
+                            placeholder="123 School Lane, City, State"
+                        />
+                        <InputError :message="errors.school_address" />
+                    </div>
 
-                <div class="grid gap-2">
-                    <Label for="school_email">School Email</Label>
-                    <Input
-                        id="school_email"
-                        v-model="formData.school_email"
-                        type="email"
-                        required
-                        :tabindex="4"
-                        name="school_email"
-                        placeholder="contact@school.edu"
-                    />
-                    <InputError :message="errors.school_email" />
-                </div>
+                    <!-- Motto -->
+                    <div class="grid gap-1.5">
+                        <Label for="school_motto" class="flex items-center gap-1.5">
+                            <MessageSquare class="size-3.5 text-muted-foreground" />
+                            School Motto
+                            <span class="text-xs text-muted-foreground font-normal">(Optional)</span>
+                        </Label>
+                        <Input
+                            id="school_motto"
+                            v-model="formData.school_motto"
+                            type="text"
+                            :tabindex="6"
+                            name="school_motto"
+                            placeholder="e.g., Excellence in Education"
+                        />
+                        <InputError :message="errors.school_motto" />
+                    </div>
 
-                <div class="grid gap-2">
-                    <Label for="school_address">School Address</Label>
-                    <Input
-                        id="school_address"
-                        v-model="formData.school_address"
-                        type="text"
-                        required
-                        :tabindex="5"
-                        name="school_address"
-                        placeholder="123 School Lane, City, State"
-                    />
-                    <InputError :message="errors.school_address" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="school_motto">
-                        School Motto
-                        <span class="ml-1 text-xs text-muted-foreground">(Optional)</span>
-                    </Label>
-                    <Input
-                        id="school_motto"
-                        v-model="formData.school_motto"
-                        type="text"
-                        :tabindex="6"
-                        name="school_motto"
-                        placeholder="e.g., Excellence in Education"
-                    />
-                    <InputError :message="errors.school_motto" />
-                </div>
-
-                <Button
-                    type="button"
-                    class="mt-2 w-full"
-                    :tabindex="7"
-                    @click="goToStep2"
-                    :disabled="!isStep1Valid"
-                >
-                    Continue to Admin Account
-                </Button>
-            </div>
-
-            <!-- Step 2: Administrator Account -->
-            <div v-if="currentStep === 2" class="grid gap-6">
-                <!-- Hidden inputs to carry school data from step 1 -->
-                <input type="hidden" name="school_name" :value="formData.school_name" />
-                <input type="hidden" name="subdomain" :value="formData.subdomain" />
-                <input type="hidden" name="school_phone" :value="formData.school_phone" />
-                <input type="hidden" name="school_email" :value="formData.school_email" />
-                <input type="hidden" name="school_address" :value="formData.school_address" />
-                <input type="hidden" name="school_motto" :value="formData.school_motto" />
-
-                <div class="grid gap-2">
-                    <Label for="name">Administrator Name</Label>
-                    <Input
-                        id="name"
-                        v-model="formData.name"
-                        type="text"
-                        required
-                        autofocus
-                        :tabindex="1"
-                        autocomplete="name"
-                        name="name"
-                        placeholder="Full name"
-                    />
-                    <InputError :message="errors.name" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="email">Administrator Email</Label>
-                    <Input
-                        id="email"
-                        v-model="formData.email"
-                        type="email"
-                        required
-                        :tabindex="2"
-                        autocomplete="email"
-                        name="email"
-                        placeholder="admin@school.edu"
-                    />
-                    <InputError :message="errors.email" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="password">Password</Label>
-                    <Input
-                        id="password"
-                        v-model="formData.password"
-                        type="password"
-                        required
-                        :tabindex="3"
-                        autocomplete="new-password"
-                        name="password"
-                        placeholder="Password"
-                    />
-                    <p class="text-xs text-muted-foreground">
-                        Password must be at least 8 characters
-                    </p>
-                    <InputError :message="errors.password" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="password_confirmation">Confirm Password</Label>
-                    <Input
-                        id="password_confirmation"
-                        v-model="formData.password_confirmation"
-                        type="password"
-                        required
-                        :tabindex="4"
-                        autocomplete="new-password"
-                        name="password_confirmation"
-                        placeholder="Confirm password"
-                    />
-                    <InputError :message="errors.password_confirmation" />
-                </div>
-
-                <div class="grid grid-cols-2 justify-end gap-3">
                     <Button
                         type="button"
-                        variant="outline"
-                        class="w-full"
-                        :tabindex="5"
-                        @click="goBackToStep1"
-                        :disabled="processing"
+                        class="w-full gap-2"
+                        :tabindex="7"
+                        @click="goToStep2"
+                        :disabled="!isStep1Valid"
                     >
-                        Back
-                    </Button>
-                    <Button
-                        type="submit"
-                        class="w-full"
-                        :tabindex="6"
-                        :disabled="processing || !isStep2Valid"
-                        data-test="register-user-button"
-                    >
-                        <Spinner v-if="processing" />
-                        <span v-else>Create School</span>
+                        Continue to Admin Account
+                        <ChevronRight class="size-4" />
                     </Button>
                 </div>
-            </div>
+
+                <!-- ══ STEP 2: Admin Account ════════════════════════════ -->
+                <div v-else-if="currentStep === 2" key="step2" class="grid gap-5">
+                    <!-- Hidden school fields -->
+                    <input type="hidden" name="school_name"    :value="formData.school_name" />
+                    <input type="hidden" name="subdomain"       :value="formData.subdomain" />
+                    <input type="hidden" name="school_phone"   :value="formData.school_phone" />
+                    <input type="hidden" name="school_email"   :value="formData.school_email" />
+                    <input type="hidden" name="school_address" :value="formData.school_address" />
+                    <input type="hidden" name="school_motto"   :value="formData.school_motto" />
+
+                    <!-- School summary card -->
+                    <div class="flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Building2 class="size-4" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide">Creating school for</p>
+                            <p class="mt-0.5 font-semibold text-foreground truncate">{{ formData.school_name }}</p>
+                            <p class="text-xs text-muted-foreground font-mono truncate">
+                                {{ formData.subdomain }}.{{ (page.props.app as any)?.domain || 'tutorsark.com' }}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="shrink-0 text-xs text-primary hover:underline underline-offset-2 mt-0.5"
+                            @click="goBackToStep1"
+                        >Edit</button>
+                    </div>
+
+                    <!-- Admin Name -->
+                    <div class="grid gap-1.5">
+                        <Label for="name" class="flex items-center gap-1.5">
+                            <User class="size-3.5 text-muted-foreground" />
+                            Administrator Name
+                        </Label>
+                        <Input
+                            id="name"
+                            v-model="formData.name"
+                            type="text"
+                            required
+                            autofocus
+                            :tabindex="1"
+                            autocomplete="name"
+                            name="name"
+                            placeholder="Full name"
+                        />
+                        <InputError :message="errors.name" />
+                    </div>
+
+                    <!-- Admin Email -->
+                    <div class="grid gap-1.5">
+                        <Label for="email" class="flex items-center gap-1.5">
+                            <Mail class="size-3.5 text-muted-foreground" />
+                            Administrator Email
+                        </Label>
+                        <Input
+                            id="email"
+                            v-model="formData.email"
+                            type="email"
+                            required
+                            :tabindex="2"
+                            autocomplete="email"
+                            name="email"
+                            placeholder="admin@school.edu"
+                        />
+                        <InputError :message="errors.email" />
+                    </div>
+
+                    <!-- Password -->
+                    <div class="grid gap-1.5">
+                        <Label for="password">Password</Label>
+                        <div class="relative">
+                            <Input
+                                id="password"
+                                v-model="formData.password"
+                                :type="showPassword ? 'text' : 'password'"
+                                required
+                                :tabindex="3"
+                                autocomplete="new-password"
+                                name="password"
+                                placeholder="Create a strong password"
+                                class="pr-10"
+                            />
+                            <button
+                                type="button"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                @click="showPassword = !showPassword"
+                                tabindex="-1"
+                            >
+                                <EyeOff v-if="showPassword" class="h-4 w-4" />
+                                <Eye v-else class="h-4 w-4" />
+                            </button>
+                        </div>
+                        <!-- Strength bar -->
+                        <PasswordStrengthBar :password="formData.password" />
+                        <InputError :message="errors.password" />
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="grid gap-1.5">
+                        <Label for="password_confirmation">Confirm Password</Label>
+                        <div class="relative">
+                            <Input
+                                id="password_confirmation"
+                                v-model="formData.password_confirmation"
+                                :type="showConfirmPassword ? 'text' : 'password'"
+                                required
+                                :tabindex="4"
+                                autocomplete="new-password"
+                                name="password_confirmation"
+                                placeholder="Re-enter your password"
+                                class="pr-10"
+                                :class="[
+                                    formData.password_confirmation && formData.password === formData.password_confirmation
+                                        ? 'border-green-500 focus-visible:ring-green-500/20'
+                                        : '',
+                                    formData.password_confirmation && formData.password !== formData.password_confirmation
+                                        ? 'border-red-500 focus-visible:ring-red-500/20'
+                                        : '',
+                                ]"
+                            />
+                            <button
+                                type="button"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                @click="showConfirmPassword = !showConfirmPassword"
+                                tabindex="-1"
+                            >
+                                <EyeOff v-if="showConfirmPassword" class="h-4 w-4" />
+                                <Eye v-else class="h-4 w-4" />
+                            </button>
+                        </div>
+                        <p
+                            v-if="formData.password_confirmation && formData.password !== formData.password_confirmation"
+                            class="text-xs text-red-500"
+                        >Passwords do not match</p>
+                        <InputError :message="errors.password_confirmation" />
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="w-full gap-2"
+                            :tabindex="5"
+                            @click="goBackToStep1"
+                            :disabled="processing"
+                        >
+                            <ChevronLeft class="size-4" />
+                            Back
+                        </Button>
+                        <Button
+                            type="submit"
+                            class="w-full gap-2"
+                            :tabindex="6"
+                            :disabled="processing || !isStep2Valid"
+                            data-test="register-user-button"
+                        >
+                            <Spinner v-if="processing" />
+                            <template v-else>
+                                Create School
+                                <ArrowRight class="size-4" />
+                            </template>
+                        </Button>
+                    </div>
+                </div>
+
+            </Transition>
 
             <div class="text-center text-sm text-muted-foreground">
                 Already have an account?
                 <TextLink
                     :href="login()"
                     class="underline underline-offset-4"
-                    :tabindex="currentStep === 1 ? 6 : 7"
-                    >Log in</TextLink
-                >
+                    :tabindex="currentStep === 1 ? 8 : 7"
+                >Log in</TextLink>
             </div>
         </Form>
     </AuthBase>
 </template>
+
+<style scoped>
+.slide-step-enter-active,
+.slide-step-leave-active {
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.slide-step-enter-from {
+    opacity: 0;
+    transform: translateX(18px);
+}
+.slide-step-leave-to {
+    opacity: 0;
+    transform: translateX(-18px);
+}
+</style>
+
