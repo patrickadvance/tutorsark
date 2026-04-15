@@ -55,7 +55,10 @@
                             </TableCell>
                         </TableRow>
                         <TableRow v-for="gs in gradingSystems.data" :key="gs.uuid">
-                            <TableCell class="font-medium">{{ gs.name }}</TableCell>
+                            <TableCell class="font-medium">
+                                {{ gs.name }}
+                                <Badge v-if="gs.is_system" variant="secondary" class="ml-1.5 text-xs">System</Badge>
+                            </TableCell>
                             <TableCell>
                                 <Badge variant="outline">{{ gs.scales_count }} scales</Badge>
                             </TableCell>
@@ -164,6 +167,7 @@ interface GradingSystem {
     name: string;
     description?: string;
     is_active: boolean;
+    is_system: boolean;
     scales_count: number;
 }
 

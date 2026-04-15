@@ -20,6 +20,9 @@ class StoreGradingSystemRequest extends FormRequest
                 'string',
                 'max:255',
                 Rule::unique('grading_systems', 'name')
+                    ->where('is_system', true)
+                    ->whereNull('deleted_at'),
+                Rule::unique('grading_systems', 'name')
                     ->where('school_id', tenant('id'))
                     ->whereNull('deleted_at'),
             ],

@@ -41,5 +41,11 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the system-wide Nigerian curriculum subject catalog
         $this->call(SubjectSeeder::class);
+
+        // Seeding the system-wide common fee type catalog
+        $this->call(FeeTypeSeeder::class);
+
+        // Seeding the default grading systems and scales
+        $this->call(GradingSystemSeeder::class);
     }
 }

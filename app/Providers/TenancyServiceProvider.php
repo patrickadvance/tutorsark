@@ -11,7 +11,6 @@ use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\CreateDefaultRolesForSchool;
 // use App\Jobs\CreateFrameworkDirectoriesForSchool; // FilesystemTenancyBootstrapper disabled
 use App\Jobs\SeedDefaultClassStructureForSchool;
-use App\Jobs\SeedDefaultGradingSystemForSchool;
 use App\Jobs\SetupSchoolAdminDepartment;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -58,7 +57,6 @@ class TenancyServiceProvider extends ServiceProvider
                     AssignDefaultRolePermissions::class,
                     AssignSchoolSuperAdmin::class,
                     SetupSchoolAdminDepartment::class,
-                    SeedDefaultGradingSystemForSchool::class,
                     SeedDefaultClassStructureForSchool::class,
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;

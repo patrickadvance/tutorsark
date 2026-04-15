@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('grading_scales', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('school_id')->nullable()->constrained()->nullOnDelete();
+            $table->boolean('is_system')->default(false);
             $table->foreignId('grading_system_id')->constrained()->cascadeOnDelete();
             $table->string('grade', 10);                    // e.g. "A1", "B2", "F9"
             $table->decimal('min_score', 5, 2)->unsigned();     // lower bound (inclusive)

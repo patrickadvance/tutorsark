@@ -15,8 +15,10 @@ class UpdateGradingSystemRequest extends FormRequest
     public function rules(): array
     {
         $gradingSystemId = $this->route('grading_system')?->id;
+        $currentName     = $this->route('grading_system')?->name;
+        $nameChanging    = $this->input('name') !== $currentName;
 
-        return [
+        $rules = [
             'name' => [
                 'required',
                 'string',
@@ -29,5 +31,13 @@ class UpdateGradingSystemRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],
         ];
+
+        if ($nameChanging) {
+            $rules['name'][] = Rule::unique('grading_systems', 'name')
+                ->where('is_system', true)
+                ->whereNull('deleted_at');
+        }
+
+        return $rules;
     }
 }

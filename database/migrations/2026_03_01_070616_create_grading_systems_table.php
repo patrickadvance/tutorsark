@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('grading_systems', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('school_id')->nullable()->constrained()->nullOnDelete();
+            $table->boolean('is_system')->default(false);
             $table->string('name');                          // e.g. "Standard Grading", "Junior School"
             $table->string('description')->nullable();
             $table->boolean('is_active')->default(true);
@@ -22,6 +23,7 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['school_id', 'is_active']);
+            $table->index('is_system');
         });
     }
 

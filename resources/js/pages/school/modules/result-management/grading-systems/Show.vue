@@ -5,8 +5,9 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">
-                    {{ gradingSystem.name }} 
-                    <Badge :variant="gradingSystem.is_active ? 'default' : 'secondary'">
+                    {{ gradingSystem.name }}
+                    <Badge v-if="gradingSystem.is_system" variant="secondary" class="ml-1.5">System</Badge>
+                    <Badge v-else :variant="gradingSystem.is_active ? 'default' : 'secondary'">
                         {{ gradingSystem.is_active ? 'Active' : 'Inactive' }}
                     </Badge>
                 </h2>
@@ -290,6 +291,7 @@ interface GradingSystem {
     name: string;
     description?: string;
     is_active: boolean;
+    is_system: boolean;
     scales: Scale[];
 }
 
