@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue';
 import { update } from '@/routes/school/profile';
 import { send } from '@/routes/verification';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
@@ -63,6 +64,13 @@ const form = useForm({
     gender:         props.profile?.gender ?? '',
     religion:       props.profile?.religion ?? '',
 });
+
+watch(
+    () => [form.first_name, form.last_name],
+    ([first, last]) => {
+        form.name = [first, last].filter(Boolean).join(' ');
+    },
+);
 
 const submit = () => {
     form.patch(update.url(), { preserveScroll: true });

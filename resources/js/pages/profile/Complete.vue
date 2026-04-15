@@ -358,9 +358,10 @@ const submit = () => {
                             <Alert>
                                 <Info class="h-4 w-4" />
                                 <AlertDescription>
-                                    Only the <span class="font-medium">year of birth</span> of active students and
-                                    staff is visible to school administrators. All other date of birth details are
-                                    kept strictly confidential.
+                                    The <span class="font-medium">full date of birth</span> of active staff and students
+                                    is visible to school administrators. For all other users, only the
+                                    <span class="font-medium">day and month</span> of birth are shown — the
+                                    <span class="font-medium">year</span> is kept strictly confidential.
                                 </AlertDescription>
                             </Alert>
                         </div>
