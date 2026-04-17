@@ -3,6 +3,7 @@
 use App\Features\ResultManagement;
 use App\Modules\School\ResultManagement\Http\Controllers\GradingScaleController;
 use App\Modules\School\ResultManagement\Http\Controllers\GradingSystemController;
+use App\Modules\School\ResultManagement\Http\Controllers\StudentTraitController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
@@ -29,4 +30,8 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ResultMana
             'grading-systems/{grading_system}/scales/{grading_scale}',
             [GradingScaleController::class, 'destroy']
         )->name('grading-systems.scales.destroy');
+
+        // ── Student Traits (Affective / Cognitive / Psychomotor) ──────────────
+        Route::resource('student-traits', StudentTraitController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
     });

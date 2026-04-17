@@ -9,8 +9,8 @@
             </div>
             <div class="flex items-center gap-2">
                 <Button variant="outline" size="sm" :disabled="computeForm.processing" @click="compute">
-                    <Loader2 v-if="computeForm.processing" class="mr-2 h-4 w-4 animate-spin" />
-                    <Calculator v-else class="mr-2 h-4 w-4" />
+                    <Loader2 v-if="computeForm.processing" class="animate-spin" />
+                    <Calculator v-else />
                     Recompute
                 </Button>
                 <Button
@@ -19,8 +19,8 @@
                     :disabled="publishAllForm.processing"
                     @click="publishAll"
                 >
-                    <Loader2 v-if="publishAllForm.processing" class="mr-2 h-4 w-4 animate-spin" />
-                    <Send v-else class="mr-2 h-4 w-4" />
+                    <Loader2 v-if="publishAllForm.processing" class="animate-spin" />
+                    <Send v-else />
                     Publish All
                 </Button>
             </div>
@@ -99,8 +99,8 @@
                         Compute subject results for each subject first, then click "Compute" to generate the student report.
                     </p>
                     <Button class="mt-5" :disabled="computeForm.processing" @click="compute">
-                        <Loader2 v-if="computeForm.processing" class="mr-2 h-4 w-4 animate-spin" />
-                        <Calculator v-else class="mr-2 h-4 w-4" />
+                        <Loader2 v-if="computeForm.processing" class="animate-spin" />
+                        <Calculator v-else />
                         Compute Results
                     </Button>
                 </CardContent>
@@ -120,17 +120,12 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <!-- Auto-save toggle -->
-                            <div
+                            <!-- Auto-save control -->
+                            <AutosaveControl
                                 v-if="(isClassTeacher || isDivisionHead) && !isPublished"
-                                class="flex items-center gap-2 rounded-md border px-3 py-1.5"
-                            >
-                                <Switch id="auto-save" v-model:checked="autoSave" />
-                                <Label for="auto-save" class="cursor-pointer select-none text-sm">
-                                    Auto-save
-                                    <span class="ml-1 text-xs text-muted-foreground">(5 min)</span>
-                                </Label>
-                            </div>
+                                ref="autosaveControl"
+                                :on-save="handleAutosave"
+                            />
                             <Button
                                 v-if="isClassTeacher && !isPublished"
                                 variant="outline"
@@ -138,8 +133,8 @@
                                 :disabled="savingAllComments || !hasTeacherChanges"
                                 @click="saveAllComments"
                             >
-                                <Loader2 v-if="savingAllComments" class="mr-2 h-4 w-4 animate-spin" />
-                                <MessageSquare v-else class="mr-2 h-4 w-4" />
+                                <Loader2 v-if="savingAllComments" class="animate-spin" />
+                                <MessageSquare v-else />
                                 Save Comments
                                 <span v-if="hasTeacherChanges" class="ml-1.5 h-1.5 w-1.5 rounded-full bg-orange-400" />
                             </Button>
@@ -150,12 +145,12 @@
                                 :disabled="savingDivisionHeadRemarks || !hasDivisionHeadChanges"
                                 @click="saveDivisionHeadRemarks"
                             >
-                                <Loader2 v-if="savingDivisionHeadRemarks" class="mr-2 h-4 w-4 animate-spin" />
-                                <MessageSquare v-else class="mr-2 h-4 w-4" />
+                                <Loader2 v-if="savingDivisionHeadRemarks" class="animate-spin" />
+                                <MessageSquare v-else />
                                 Save {{ academicClass.headTitle }} Remarks
                                 <span v-if="hasDivisionHeadChanges" class="ml-1.5 h-1.5 w-1.5 rounded-full bg-orange-400" />
                             </Button>
-                            
+
                         </div>
                     </div>
                 </CardHeader>
@@ -180,6 +175,7 @@
                                     <TableHead class="w-20 text-right font-semibold">Avg</TableHead>
                                     <TableHead class="w-16 text-right">GPA</TableHead>
                                     <TableHead class="w-20 text-center">Passed</TableHead>
+                                    <TableHead v-if="traits.length > 0" class="w-24 text-center">Traits</TableHead>
                                     <TableHead class="min-w-[200px]">Teacher's Comment</TableHead>
                                     <TableHead class="min-w-[200px]">{{ academicClass.headTitle }}'s Remarks</TableHead>
                                     <TableHead class="w-24 text-center"></TableHead>
@@ -190,7 +186,17 @@
                                     <TableCell class="text-center text-sm font-semibold tabular-nums">
                                         {{ row.class_position ? ordinal(row.class_position) : '—' }}
                                     </TableCell>
-                                    <TableCell class="font-medium">{{ row.student.name }}</TableCell>
+                                    <TableCell class="font-medium">
+                                        <div class="flex items-center gap-2">
+                                            <Avatar class="h-7 w-7 shrink-0">
+                                                <AvatarImage v-if="row.student.avatar" :src="row.student.avatar" :alt="row.student.name" />
+                                                <AvatarFallback class="text-[10px] font-semibold">
+                                                    {{ row.student.name.split(' ').map((w: string) => w[0]).slice(0, 2).join('') }}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                            <span class="whitespace-nowrap">{{ row.student.name }}</span>
+                                        </div>
+                                    </TableCell>
                                     <TableCell
                                         v-for="subject in subjects"
                                         :key="subject.id"
@@ -229,10 +235,45 @@
                                         </span>
                                         <span v-else class="text-xs text-muted-foreground">—</span>
                                     </TableCell>
+                                    <!-- Traits column cell -->
+                                    <TableCell v-if="traits.length > 0" class="text-center">
+                                        <TooltipProvider v-if="isClassTeacher">
+                                            <Tooltip>
+                                                <TooltipTrigger as-child>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        class="h-7 gap-1.5 px-2 text-xs"
+                                                        :class="traitButtonClass[traitState(row.student.uuid)]"
+                                                        @click="openTraitDialog(row)"
+                                                    >
+                                                        <CheckCircle2 v-if="traitState(row.student.uuid) === 'complete'" class="size-3.5" />
+                                                        <ListChecks v-else class="size-3.5" />
+                                                        {{ row.is_published ? 'View Traits' : traitButtonLabel[traitState(row.student.uuid)] }}
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent class="max-w-56 text-center text-xs">
+                                                    {{ row.is_published ? 'Result is published — ratings are locked and view-only.' : traitButtonTooltip[traitState(row.student.uuid)] }}
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                        <span v-else-if="allTraitsRated(row.student.uuid)" class="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                                            <CheckCircle2 class="h-3 w-3" /> Rated
+                                        </span>
+                                        <span v-else-if="hasTraitRatings(row.student.uuid)" class="text-xs text-amber-500">Partial</span>
+                                        <span v-else class="text-xs text-muted-foreground">—</span>
+                                    </TableCell>
                                     <!-- Teacher's comment cell -->
                                     <TableCell class="min-w-76">
                                         <template v-if="isClassTeacher && !row.is_published">
+                                            <p
+                                                v-if="traits.length > 0 && !allTraitsRated(row.student.uuid)"
+                                                class="text-xs italic text-muted-foreground"
+                                            >
+                                                Rate traits first.
+                                            </p>
                                             <Textarea
+                                                v-else
                                                 v-model="commentDraft[row.student.uuid]"
                                                 rows="2"
                                                 maxlength="500"
@@ -253,7 +294,14 @@
                                     <!-- Division head remarks cell -->
                                     <TableCell class="min-w-76">
                                         <template v-if="isDivisionHead && !row.is_published">
+                                            <p
+                                                v-if="traits.length > 0 && !allTraitsRated(row.student.uuid)"
+                                                class="text-xs italic text-muted-foreground"
+                                            >
+                                                Traits not rated yet.
+                                            </p>
                                             <Textarea
+                                                v-else
                                                 v-model="divisionHeadDraft[row.student.uuid]"
                                                 rows="2"
                                                 maxlength="500"
@@ -283,8 +331,8 @@
                                                 :title="!(savedCommentDraft[row.student.uuid] ?? '').trim() ? 'Teacher comment required' : !(savedDivisionHeadDraft[row.student.uuid] ?? '').trim() ? `${academicClass.headTitle} remark required` : 'Publish this result'"
                                                 @click="publishStudent(row)"
                                             >
-                                                <Loader2 v-if="publishingStudent === row.student.uuid" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                                                <Send v-else class="mr-1.5 h-3.5 w-3.5" />
+                                                <Loader2 v-if="publishingStudent === row.student.uuid" class="animate-spin size-3.5" />
+                                                <Send v-else class="size-3.5" />
                                                 Publish
                                             </Button>
                                             <!-- Published badge (once published) -->
@@ -307,11 +355,11 @@
                                                     v-if="row.is_published"
                                                     :href="studentResultsDownloadReportCard.url({ academic_class: academicClass.uuid, term: activeTerm.uuid, student_result: row.student_result_uuid! })"
                                                 >
-                                                    <Download class="mr-1.5 h-3.5 w-3.5" />
+                                                    <Download class="size-3.5" />
                                                     Download
                                                 </a>
                                                 <span v-else class="opacity-40 cursor-not-allowed flex items-center">
-                                                    <Download class="mr-1.5 h-3.5 w-3.5" />
+                                                    <Download class="size-3.5" />
                                                     Download
                                                 </span>
                                             </Button>
@@ -333,26 +381,39 @@
             </p>
 
         </div>
-
     </SchoolLayout>
+
+    <!-- Trait Rating Dialog -->
+    <TraitRatingDialog
+        :student="traitDialogStudent?.student ?? null"
+        :traits="traits"
+        :trait-ratings="traitRatings[activeTerm.uuid]?.[traitDialogStudent?.student.uuid ?? ''] ?? {}"
+        :is-class-teacher="isClassTeacher && !(traitDialogStudent?.is_published ?? false)"
+        :sync-url="traitRatingsSync.url({ academic_class: academicClass.uuid, term: activeTerm.uuid })"
+        @close="traitDialogStudent = null"
+    />
 </template>
 
 <script setup lang="ts">
 import { index as studentResultsIndex, compute as studentResultsCompute, publish as studentResultsPublish, publishStudent as studentResultsPublishStudent, comments as studentResultsComments, divisionHeadComments as studentResultsDivisionHeadComments, downloadReportCard as studentResultsDownloadReportCard } from '@/routes/school/class-management/academic-classes/terms/student-results';
+import { sync as traitRatingsSync } from '@/routes/school/class-management/academic-classes/terms/trait-ratings';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import AutosaveControl from '@/components/AutosaveControl.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import TraitRatingDialog from './TraitRatingDialog.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, useForm, router } from '@inertiajs/vue3';
-import { Calculator, CalendarDays, CheckCircle2, Download, Loader2, MessageSquare, Send, Users } from 'lucide-vue-next';
-import { computed, onUnmounted, reactive, ref, watch } from 'vue';
+import { Calculator, CalendarDays, CheckCircle2, Download, ListChecks, Loader2, MessageSquare, Send, Users } from 'lucide-vue-next';
+import { computed, reactive, ref, watch } from 'vue';
+
 
 interface Term    { uuid: string; name: string; status: string }
 interface Subject { id: number; uuid: string; name: string; code: string }
@@ -365,7 +426,7 @@ interface SubjectResultCell {
 }
 
 interface ResultRow {
-    student:              { id: number; uuid: string; name: string };
+    student:              { id: number; uuid: string; name: string; avatar: string | null };
     student_result_uuid:  string | null;
     subject_results:   Record<number, SubjectResultCell | null>;
     total_score:       string | null;
@@ -396,6 +457,13 @@ interface AcademicClass {
     session: { uuid: string; name: string } | null;
 }
 
+interface TraitProp {
+    uuid:     string;
+    name:     string;
+    category: string;
+    position: number;
+}
+
 interface Props {
     academicClass:  AcademicClass;
     isClassTeacher: boolean;
@@ -407,6 +475,8 @@ interface Props {
     hasResults:     boolean;
     isPublished:    boolean;
     stats:          Stats | null;
+    traits:         TraitProp[];
+    traitRatings:   Record<string, Record<string, Record<string, number>>>;  // termUuid → studentUuid → traitUuid → rating
 }
 
 const props = defineProps<Props>();
@@ -527,20 +597,56 @@ const saveDivisionHeadRemarks = () => {
     );
 };
 
+// Whether a student has any ratings saved for the active term
+const hasTraitRatings = (studentUuid: string) =>
+    Object.keys(props.traitRatings[props.activeTerm.uuid]?.[studentUuid] ?? {}).length > 0;
+
+// Whether every configured trait has been rated for a student in the active term
+const allTraitsRated = (studentUuid: string) =>
+    props.traits.length > 0 &&
+    props.traits.every(t => !!props.traitRatings[props.activeTerm.uuid]?.[studentUuid]?.[t.uuid]);
+
+type TraitState = 'none' | 'partial' | 'complete';
+const traitState = (studentUuid: string): TraitState => {
+    if (allTraitsRated(studentUuid)) return 'complete';
+    if (hasTraitRatings(studentUuid)) return 'partial';
+    return 'none';
+};
+
+const traitButtonLabel: Record<TraitState, string> = {
+    none:     'Rate Traits',
+    partial:  'Finish Rating',
+    complete: 'Traits Rated',
+};
+const traitButtonTooltip: Record<TraitState, string> = {
+    none:     'Rate all trait categories for this student. Teacher comments are locked until traits are rated.',
+    partial:  'Some traits are still unrated. Complete all categories to unlock comments.',
+    complete: 'All traits have been rated. Click to review or update.',
+};
+const traitButtonClass: Record<TraitState, string> = {
+    none:     'text-muted-foreground',
+    partial:  'text-amber-500',
+    complete: 'text-primary',
+};
+
+const traitDialogStudent = ref<ResultRow | null>(null);
+
+const openTraitDialog = (row: ResultRow) => {
+    traitDialogStudent.value = row;
+};
+
 // ── Auto-save ──────────────────────────────────────────────────────────
-const AUTO_SAVE_MS = 5 * 60 * 1000; // 5 minutes
-const autoSave    = ref(false);
-let   autoSaveTimer: ReturnType<typeof setInterval> | null = null;
+const autosaveControl = ref<InstanceType<typeof AutosaveControl> | null>(null);
 
-watch(autoSave, (enabled) => {
-    if (autoSaveTimer) { clearInterval(autoSaveTimer); autoSaveTimer = null; }
-    if (enabled) {
-        autoSaveTimer = setInterval(() => {
-            if (isClassTeacher.value && hasTeacherChanges.value && !savingAllComments.value) saveAllComments();
-            if (isDivisionHead.value && hasDivisionHeadChanges.value && !savingDivisionHeadRemarks.value) saveDivisionHeadRemarks();
-        }, AUTO_SAVE_MS);
+const handleAutosave = () => {
+    if (isClassTeacher.value && hasTeacherChanges.value && !savingAllComments.value) {
+        saveAllComments();
+    } else if (isDivisionHead.value && hasDivisionHeadChanges.value && !savingDivisionHeadRemarks.value) {
+        saveDivisionHeadRemarks();
     }
-});
+};
 
-onUnmounted(() => { if (autoSaveTimer) clearInterval(autoSaveTimer); });
+watch([hasTeacherChanges, hasDivisionHeadChanges], ([tc, dhc]) => {
+    if (tc || dhc) autosaveControl.value?.markDirty();
+});
 </script>

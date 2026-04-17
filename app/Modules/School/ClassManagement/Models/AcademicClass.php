@@ -16,6 +16,7 @@ use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
+use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use App\Observers\AcademicClassObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -89,6 +90,11 @@ class AcademicClass extends Model
         return $this->belongsToMany(Subject::class, 'subject_allocations', 'academic_class_id', 'subject_id')
             ->withPivot(['uuid', 'teacher_id'])
             ->withTimestamps();
+    }
+
+    public function subjectAllocations(): HasMany
+    {
+        return $this->hasMany(SubjectAllocation::class, 'academic_class_id');
     }
 
     public function scoreTypes(): HasMany

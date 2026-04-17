@@ -70,7 +70,7 @@ class AcademicClassController extends Controller
 
         $academicClass->load(['arm.schoolClass', 'session', 'classRoom', 'gradingSystem', 'teacher']);
 
-        $academicClass->loadCount(['subjects', 'scoreTypes', 'students']);
+        $academicClass->loadCount(['subjectAllocations as subjects_count', 'scoreTypes', 'students']);
 
         $arms = ClassArm::with('schoolClass')
             ->join('school_classes', 'class_arms.school_class_id', '=', 'school_classes.id')

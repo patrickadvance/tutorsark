@@ -26,6 +26,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('class_size')->nullable();      // total students in class
             $table->text('teacher_remarks')->nullable();
             $table->text('division_head_remarks')->nullable();
+            $table->boolean('is_promoted')->default(false);
             $table->boolean('is_published')->default(false);
             $table->timestamp('published_at')->nullable();
             $table->foreignId('published_by')

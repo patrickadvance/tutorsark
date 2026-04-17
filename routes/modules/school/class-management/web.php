@@ -16,6 +16,7 @@ use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationTextboo
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreTypeController;
 use App\Modules\School\ResultManagement\Http\Controllers\StudentResultController;
+use App\Modules\School\ResultManagement\Http\Controllers\StudentTraitRatingController;
 use App\Modules\School\ResultManagement\Http\Controllers\SubjectResultController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -153,7 +154,9 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
                 // ── Bulk division-head remarks ────────────────────────────────
                 Route::post('student-results/division-head-comments', [StudentResultController::class, 'divisionHeadComments'])
                     ->name('academic-classes.terms.student-results.divisionHeadComments');
-
+                // ── Trait Ratings (bulk upsert by class teacher) ──────────
+                Route::post('trait-ratings', [StudentTraitRatingController::class, 'sync'])
+                    ->name('academic-classes.terms.trait-ratings.sync');
                 // ── Individual student report card ────────────────────────────
                 Route::get('student-results/{student_result}/report-card', [StudentResultController::class, 'reportCard'])
                     ->name('academic-classes.terms.student-results.reportCard');

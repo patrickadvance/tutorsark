@@ -8,6 +8,8 @@ use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ResultManagement\Actions\ComputeStudentResults;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\StudentResult;
+use App\Modules\School\ResultManagement\Models\StudentTrait;
+use App\Modules\School\ResultManagement\Models\StudentTraitRating;
 use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
@@ -48,7 +50,7 @@ class StudentResultController extends Controller
 
         $students = AcademicStudent::where('academic_class_id', $academic_class->id)
             ->where('status', EnrollmentStatus::ENROLLED)
-            ->with('user')
+            ->with('user.profile')
             ->get()
             ->sortBy('user.name')
             ->values();
@@ -83,7 +85,12 @@ class StudentResultController extends Controller
             });
 
             return [
-                'student'           => ['id' => $student->id, 'uuid' => $student->uuid, 'name' => $student->user?->name ?? '—'],
+                'student'           => [
+                    'id'     => $student->id,
+                    'uuid'   => $student->uuid,
+                    'name'   => $student->user?->name ?? '—',
+                    'avatar' => $student->user?->avatar,
+                ],
                 'student_result_uuid'    => $sr?->uuid,
                 'subject_results'   => $subjectBreakdown,
                 'total_score'       => $sr ? (string) $sr->total_score : null,
@@ -117,6 +124,34 @@ class StudentResultController extends Controller
                 ->first()
             : null;
 
+        // ── Student Traits + Ratings ──────────────────────────────────────────
+        $traits = StudentTrait::where('is_active', true)
+            ->orderBy('category')
+            ->orderBy('position')
+            ->get();
+
+        $traitRatings = StudentTraitRating::where('term_id', $term->id)
+            ->whereIn('academic_student_id', $studentIds)
+            ->get()
+            ->groupBy('academic_student_id');
+
+        $traitsById   = $traits->keyBy('id');
+        $studentsById = $students->keyBy('id');
+        $traitRatingsMap = [];
+        foreach ($traitRatings as $studentId => $ratings) {
+            $student = $studentsById->get($studentId);
+            if (! $student) {
+                continue;
+            }
+            $traitRatingsMap[$student->uuid] = [];
+            foreach ($ratings as $rating) {
+                $trait = $traitsById->get($rating->student_trait_id);
+                if ($trait) {
+                    $traitRatingsMap[$student->uuid][$trait->uuid] = $rating->rating;
+                }
+            }
+        }
+
         return Inertia::render('school/modules/class-management/academic-classes/student-results/Index', [
             'academicClass' => [
                 'uuid'      => $academic_class->uuid,
@@ -147,6 +182,13 @@ class StudentResultController extends Controller
             'hasResults'  => $hasResults,
             'isPublished' => $isPublished,
             'stats'       => $stats,
+            'traits' => $traits->map(fn (StudentTrait $t) => [
+                'uuid'     => $t->uuid,
+                'name'     => $t->name,
+                'category' => $t->category->value,
+                'position' => $t->position,
+            ]),
+            'traitRatings' => [$term->uuid => $traitRatingsMap],
         ]);
     }
 

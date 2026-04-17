@@ -2,11 +2,18 @@
 
 namespace App\Modules\School\ResultManagement\Concerns;
 
+use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
+use App\Modules\School\AttendanceManagement\Models\Attendance;
+use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\DivisionHead;
+use App\Modules\School\ResultManagement\Enums\TraitCategory;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\ScoreType;
+use App\Modules\School\ResultManagement\Models\StudentTrait;
+use App\Modules\School\ResultManagement\Models\StudentTraitRating;
 use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\Term;
+use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use Dompdf\Dompdf;
@@ -35,6 +42,35 @@ trait HasReportCard
     }
 
     /**
+     * Convert an avatar URL to a base64 data URI for inline PDF embedding.
+     * DomPDF runs with isRemoteEnabled=false, so remote URLs must be inlined.
+     */
+    private function avatarToBase64(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        try {
+            // The stored URL contains a tenant subdomain (e.g. https://tenant.app.test/storage/avatars/file.jpg)
+            // asset('storage/') would use the base URL, so str_replace never matches.
+            // Instead, extract the path segment after /storage/ and resolve against the public storage root.
+            $urlPath      = parse_url($url, PHP_URL_PATH) ?? '';
+            $storageSuffix = ltrim(preg_replace('#^/storage/#', '', $urlPath), '/');
+            $storagePath  = storage_path('app/public/' . $storageSuffix);
+
+            if (! file_exists($storagePath)) {
+                return null;
+            }
+            $data = file_get_contents($storagePath);
+            $mime = mime_content_type($storagePath) ?: 'image/jpeg';
+            return 'data:' . $mime . ';base64,' . base64_encode($data);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * Return the suggested download filename for this report card.
      */
     public function reportCardFilename(): string
@@ -53,7 +89,8 @@ trait HasReportCard
     public function buildViewData(): array
     {
         $this->load([
-            'academicStudent.user',
+            'academicStudent.user.profile',
+            'academicStudent.studentProfile',
             'academicStudent.academicClass.session',
             'academicStudent.academicClass.teacher',
             'academicStudent.academicClass.arm.schoolClass.division',
@@ -96,6 +133,52 @@ trait HasReportCard
 
         $division = $academicClass->arm?->schoolClass?->division;
 
+        // ── Attendance summary for this student × class × term ─────────────
+        $attendanceQuery = Attendance::where('attendable_type', AcademicStudent::class)
+            ->where('attendable_id', $academicStudent->id)
+            ->where('contextable_type', AcademicClass::class)
+            ->where('contextable_id', $academicClass->id);
+
+        if ($term->start_date && $term->end_date) {
+            $attendanceQuery->whereBetween('date', [
+                $term->start_date->toDateString(),
+                $term->end_date->toDateString(),
+            ]);
+        }
+
+        $attendanceRecords = $attendanceQuery->get();
+
+        // Total unique school days attendance was taken for this class during the term
+        $totalSessionsQuery = Attendance::where('contextable_type', AcademicClass::class)
+            ->where('contextable_id', $academicClass->id);
+
+        if ($term->start_date && $term->end_date) {
+            $totalSessionsQuery->whereBetween('date', [
+                $term->start_date->toDateString(),
+                $term->end_date->toDateString(),
+            ]);
+        }
+
+        $totalSessions = $totalSessionsQuery->distinct('date')->count('date');
+
+        $daysPresent = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT)->count();
+        $daysLate    = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::LATE)->count();
+        $daysAbsent  = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT)->count();
+        $daysExcused = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::EXCUSED)->count();
+
+        $attendance = [
+            'total_sessions' => $totalSessions,
+            'present'        => $daysPresent,
+            'absent'         => $daysAbsent,
+            'late'           => $daysLate,
+            'excused'        => $daysExcused,
+            'percentage'     => $totalSessions > 0
+                ? round((($daysPresent + $daysLate) / $totalSessions) * 100, 1)
+                : null,
+            'term_start'     => $term->start_date?->format('d M Y'),
+            'term_end'       => $term->end_date?->format('d M Y'),
+        ];
+
         $divisionHead = $division
             ? DivisionHead::where('division_id', $division->id)
                 ->where('academic_session_id', $academicClass->academic_session_id)
@@ -129,10 +212,11 @@ trait HasReportCard
 
         return [
             'school' => [
-                'name'    => $school?->name,
-                'address' => $school?->address,
-                'phone'   => $school?->phone,
-                'email'   => $school?->email,
+                'name'       => $school?->name,
+                'address'    => $school?->address,
+                'phone'      => $school?->phone,
+                'email'      => $school?->email,
+                'logo_base64' => $this->avatarToBase64($school?->logo),
             ],
             'academicClass' => [
                 'uuid'    => $academicClass->uuid,
@@ -143,8 +227,14 @@ trait HasReportCard
                 ] : null,
             ],
             'student'    => [
-                'uuid' => $academicStudent->uuid,
-                'name' => $academicStudent->user?->name ?? '—',
+                'uuid'             => $academicStudent->uuid,
+                'name'             => $academicStudent->user?->name ?? '—',
+                'avatar_base64'    => $this->avatarToBase64($academicStudent->user?->profile?->avatar),
+                'admission_number' => $academicStudent->studentProfile?->admission_number ?? null,
+                'gender'           => $academicStudent->user?->profile?->gender ?? null,
+                'date_of_birth'    => $academicStudent->user?->profile?->date_of_birth
+                                        ? $academicStudent->user->profile->date_of_birth->format('d M Y')
+                                        : null,
             ],
             'activeTerm' => ['uuid' => $term->uuid, 'name' => $term->name],
             'terms'      => $terms->map(fn (Term $t) => ['uuid' => $t->uuid, 'name' => $t->name]),
@@ -181,6 +271,42 @@ trait HasReportCard
                     'remark'      => $s->remark,
                 ])->values(),
             ] : null,
+            'attendance'       => $attendance,
+            'isLastTerm'      => $terms->last()?->id === $term->id,
+            'isPromoted'      => (bool) $this->is_promoted,
+            'nextResumption'  => $terms->firstWhere('position', $term->position + 1)
+                                    ?->start_date?->format('d M Y'),
+            'traits'           => (function () use ($academicStudent, $term): array {
+                $traits = StudentTrait::where('is_active', true)
+                    ->orderBy('category')
+                    ->orderBy('position')
+                    ->get();
+
+                if ($traits->isEmpty()) {
+                    return [];
+                }
+
+                $ratings = StudentTraitRating::where('academic_student_id', $academicStudent->id)
+                    ->where('term_id', $term->id)
+                    ->get()
+                    ->keyBy('student_trait_id');
+
+                $ratingLabels = [5 => 'Excellent', 4 => 'Very Good', 3 => 'Good', 2 => 'Fair', 1 => 'Poor'];
+
+                return $traits
+                    ->groupBy(fn ($t) => $t->category->value)
+                    ->map(function ($groupTraits, $catValue) use ($ratings, $ratingLabels) {
+                        return $groupTraits->map(fn ($t) => [
+                            'name'         => $t->name,
+                            'rating'       => $ratings->get($t->id)?->rating,
+                            'rating_label' => isset($ratings->get($t->id)?->rating)
+                                ? ($ratingLabels[$ratings->get($t->id)->rating] ?? '—')
+                                : null,
+                        ])->values();
+                    })
+                    ->mapWithKeys(fn ($items, $cat) => [TraitCategory::from($cat)->label() => $items])
+                    ->toArray();
+            })(),
         ];
     }
 }

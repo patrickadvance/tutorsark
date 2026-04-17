@@ -34,6 +34,7 @@ class StudentResult extends Model
         'class_size'          => 'integer',
         'total_subjects'      => 'integer',
         'subjects_passed'     => 'integer',
+        'is_promoted'         => 'boolean',
         'is_published'        => 'boolean',
         'published_at'        => 'datetime',
         'created_at'          => 'datetime:Y-m-d H:i:s',

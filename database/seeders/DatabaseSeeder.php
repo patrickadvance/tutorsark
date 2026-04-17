@@ -47,5 +47,8 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the default grading systems and scales
         $this->call(GradingSystemSeeder::class);
+
+        // Seeding the system-wide student trait catalogue
+        $this->call(StudentTraitSeeder::class);
     }
 }

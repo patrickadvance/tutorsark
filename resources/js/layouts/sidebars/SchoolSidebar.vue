@@ -44,6 +44,7 @@ import {
     FileCheck2,
     Landmark,
     Library,
+    ListChecks,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -243,6 +244,11 @@ const navGroups: NavGroup[] = [
                 href: '/result-management/grading-systems',
                 icon: ClipboardCheck,
             },
+            {
+                title: 'Student Traits',
+                href: '/result-management/student-traits',
+                icon: ListChecks,
+            },
         ]
     },
 
@@ -328,6 +334,11 @@ const navGroups: NavGroup[] = [
                 title: 'Configurations',
                 href: '/system-settings/configurations',
                 icon: Settings,
+            },
+            {
+                title: 'School Information',
+                href: '/system-settings/school-info',
+                icon: Building2,
             },
             {
                 title: 'Weather',
