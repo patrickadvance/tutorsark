@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class AssignSchoolSuperAdmin implements ShouldQueue
+class AssignSchoolAdmin implements ShouldQueue
 {
     use Queueable;
 
@@ -24,8 +24,8 @@ class AssignSchoolSuperAdmin implements ShouldQueue
      */
     public function handle(): void
     {
-        // Check if the school has a super_admin_id
-        if (! $this->school->super_admin_id) {
+        // Check if the school has a school_admin_id
+        if (! $this->school->school_admin_id) {
             return;
         }
 
@@ -38,12 +38,12 @@ class AssignSchoolSuperAdmin implements ShouldQueue
             setPermissionsTeamId($this->school->id);
 
             try {
-                // Find the super-admin user
+                // Find the school-admin user
                 /** @var \App\Models\User|null $admin */
-                $admin = User::query()->find($this->school->super_admin_id);
+                $admin = User::query()->find($this->school->school_admin_id);
 
                 if ($admin) {
-                    // Remove any existing super-admin role from other users
+                    // Remove any existing school-admin role from other users
                     /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $existingAdmins */
                     $existingAdmins = User::role(SchoolRoleEnum::SCHOOL_ADMIN->value)->get();
 

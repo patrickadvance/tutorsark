@@ -4,6 +4,7 @@ use App\Http\Middleware\AfterMiddleware;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\BeforeMiddleware;
 use App\Http\Middleware\EnsureDeveloperAccess;
+use App\Http\Middleware\EnsurePortalIsActive;
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -75,12 +76,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             InitializeTenancyForFortify::class, // Initialize tenancy early for tenant domains
             HandleAppearance::class,
+            SchoolsPermission::class, // Set Spatie team ID (school_id) before any role/portal checks
+            EnsurePortalIsActive::class, // Resolve active portal before Inertia shares props
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
 
             CreateFreshApiToken::class, // This middleware is used to create a fresh API token for the user
             SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
-            SchoolsPermission::class, // This middleware is used to check if the user has permission to access schools
         ]);
 
         $middleware->api(append: [
@@ -117,6 +119,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'set_default_locale' => SetDefaultLocaleForUrls::class,
             'developer-access' => EnsureDeveloperAccess::class,
             'profile.complete' => EnsureProfileIsComplete::class,
+            'portal' => EnsurePortalIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

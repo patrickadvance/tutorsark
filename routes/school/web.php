@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\School\DashboardController;
 use App\Http\Controllers\School\ImpersonationController;
+use App\Http\Controllers\School\PortalSwitchController;
 use App\Modules\School\UserManagement\Http\Controllers\UserInvitationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -28,13 +30,17 @@ Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
     // Dashboard Route
-    Route::get('dashboard', function () {
-        return Inertia::render('school/Dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');
+    Route::get('dashboard', DashboardController::class)
+        ->middleware(['auth', 'verified'])
+        ->name('dashboard');
 
     // User Impersonation
     Route::get('/impersonate/{token}', ImpersonationController::class)
         ->name('impersonate');
+
+    // Portal Switcher
+    Route::post('/portal/switch', PortalSwitchController::class)
+        ->name('portal.switch');
 });
 
 // ─── Public Invitation Routes ─────────────────────────────────────────────────

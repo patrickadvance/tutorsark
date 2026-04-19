@@ -8,6 +8,14 @@ export interface SharedScopedRole {
     role: string;
 }
 
+export interface AvailablePortal {
+    value: string;
+    label: string;
+    description: string;
+    icon: string;
+    color: string;
+}
+
 export interface Auth {
     user: User;
     permissions: string[];
@@ -34,6 +42,8 @@ export type AppPageProps<
     quote: { message: string; author: string };
     auth: Auth;
     sidebarOpen: boolean;
+    activePortal: string | null;
+    availablePortals: AvailablePortal[];
     flash: {
         success?: string;
         error?: string;

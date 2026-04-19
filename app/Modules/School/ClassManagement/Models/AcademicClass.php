@@ -107,6 +107,11 @@ class AcademicClass extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
+    public function assistantTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assistant_teacher_id');
+    }
+
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class);

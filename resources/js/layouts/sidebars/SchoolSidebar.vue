@@ -4,62 +4,17 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import {
-    BookOpen,
-    LayoutGrid,
-    Users,
-    Shield,
-    Key,
-    FileText,
-    School,
-    GraduationCap,
-    BookOpenCheck,
-    CalendarCheck,
     ChevronRight,
-    UserCheck,
-    Cloud,
     Menu,
-    Home,
-    Mail,
-    UsersRound,
-    Settings,
-    CreditCard,
-    FileSpreadsheet,
-    Building2,
-    BookMarked,
-    CalendarDays,
-    CalendarRange,
-    UserLock,
-    ClipboardList,
     Facebook,
-    FolderOpen,
-    Paperclip,
-    ClipboardCheck,
     Twitter,
     Instagram,
     Linkedin,
     Youtube,
-    Tag,
-    Layers,
-    Receipt,
-    FileCheck2,
-    Landmark,
-    Library,
-    ListChecks,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
-
-interface NavItem {
-    title: string;
-    href: string;
-    icon: any;
-}
-
-interface NavGroup {
-    title: string;
-    defaultOpen: boolean;
-    icon?: any;
-    items: NavItem[];
-}
+import { usePortalNav } from '@/composables/usePortalNav';
+import type { NavGroup } from '@/composables/usePortalNav';
 
 const emit = defineEmits<{
     navigate: [],
@@ -68,286 +23,8 @@ const emit = defineEmits<{
 
 const page = usePage();
 
-// Define navigation groups
-const navGroups: NavGroup[] = [
-    // ── 1. Overview ───────────────────────────────────────────────
-    {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Dashboard',
-                href: '/dashboard',
-                icon: LayoutGrid,
-            },
-        ]
-    },
-
-    // ── 2. Academic Setup ─────────────────────────────────────────
-    {
-        title: 'Session Management',
-        icon: CalendarDays,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Academic Sessions',
-                href: '/session-management/sessions',
-                icon: CalendarRange,
-            },
-        ]
-    },
-    {
-        title: 'Class Management',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Divisions',
-                href: '/class-management/divisions',
-                icon: LayoutGrid,
-            },
-            {
-                title: 'Classes',
-                href: '/class-management/school-classes',
-                icon: BookOpenCheck,
-            },
-            {
-                title: 'Class Rooms',
-                href: '/class-management/class-rooms',
-                icon: School,
-            },
-            {
-                title: 'Academic Classes',
-                href: '/class-management/academic-classes',
-                icon: GraduationCap,
-            },
-        ]
-    },
-    {
-        title: 'Subject Management',
-        icon: BookMarked,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Subjects',
-                href: '/subject-management/subjects',
-                icon: BookOpen,
-            },
-            {
-                title: 'Textbooks',
-                href: '/subject-management/textbooks',
-                icon: Library,
-            },
-        ]
-    },
-
-    // ── 3. People ─────────────────────────────────────────────────
-    {
-        title: 'Admission Management',
-        icon: ClipboardList,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Applications',
-                href: '/admission-management/applications',
-                icon: FileText,
-            },
-            {
-                title: 'Admissions',
-                href: '/admission-management/admissions',
-                icon: GraduationCap,
-            },
-        ]
-    },
-    {
-        title: 'Student Management',
-        icon: UserLock,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Students',
-                href: '/student-management/students',
-                icon: GraduationCap,
-            },
-        ]
-    },
-    {
-        title: 'Staff Management',
-        icon: UserCheck,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Departments',
-                href: '/staff-management/departments',
-                icon: Building2,
-            },
-            {
-                title: 'Staff Profiles',
-                href: '/staff-management/staff',
-                icon: Users,
-            },
-        ]
-    },
-
-    // ── 4. Daily Operations ───────────────────────────────────────
-    {
-        title: 'Attendance Management',
-        icon: CalendarCheck,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Dashboard',
-                href: '/attendance-management/dashboard',
-                icon: ClipboardList,
-            },
-            {
-                title: 'Card Reader',
-                href: '/attendance-management/scanner',
-                icon: CreditCard,
-            },
-            {
-                title: 'Calendar Events',
-                href: '/attendance-management/calendar-events',
-                icon: CalendarDays,
-            },
-        ]
-    },
-    {
-        title: 'Fees Management',
-        icon: Receipt,
-        defaultOpen: true,
-        items: [
-            { title: 'Dashboard',      href: '/fees-management/dashboard',      icon: LayoutGrid },
-            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag },
-            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers },
-            { title: 'Student Fees',   href: '/fees-management/student-fees',   icon: Receipt },
-            { title: 'Fee Invoices',   href: '/fees-management/fee-invoices',   icon: FileCheck2 },
-            { title: 'Bank Accounts',  href: '/fees-management/bank-accounts',  icon: Landmark },
-        ]
-    },
-    {
-        title: 'Timetable Management',
-        icon: CalendarRange,
-        defaultOpen: true,
-        items: [
-            { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays },
-        ]
-    },
-    {
-        title: 'Result Management',
-        icon: ClipboardCheck,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Grading Systems',
-                href: '/result-management/grading-systems',
-                icon: ClipboardCheck,
-            },
-            {
-                title: 'Student Traits',
-                href: '/result-management/student-traits',
-                icon: ListChecks,
-            },
-        ]
-    },
-
-    // ── 5. Documents & Forms ──────────────────────────────────────
-    {
-        title: 'Document Management',
-        icon: FolderOpen,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Document Requirements',
-                href: '/document-management/document-requirements',
-                icon: Paperclip,
-            },
-        ]
-    },
-    {
-        title: 'Form Management',
-        icon: FileSpreadsheet,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Forms',
-                href: '/form-management/forms',
-                icon: FileText,
-            },
-        ]
-    },
-    {
-        title: 'ID Card Management',
-        icon: CreditCard,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Issued Cards',
-                href: '/id-card-management/cards',
-                icon: CreditCard,
-            },
-        ]
-    },
-
-    // ── 6. Administration ─────────────────────────────────────────
-    {
-        title: 'User Management',
-        icon: UsersRound,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Invitations',
-                href: '/user-management/user-invitations',
-                icon: Mail,
-            },
-            {
-                title: 'Users',
-                href: '/user-management/users',
-                icon: Users,
-            },
-        ]
-    },
-    {
-        title: 'Authorization Management',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Roles',
-                href: '/authorization-management/roles',
-                icon: Shield,
-            },
-            {
-                title: 'Permissions',
-                href: '/authorization-management/permissions',
-                icon: Key,
-            },
-        ]
-    },
-    {
-        title: 'System Settings',
-        icon: Settings,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Configurations',
-                href: '/system-settings/configurations',
-                icon: Settings,
-            },
-            {
-                title: 'School Information',
-                href: '/system-settings/school-info',
-                icon: Building2,
-            },
-            {
-                title: 'Weather',
-                href: '/system-settings/weather',
-                icon: Cloud,
-            },
-        ]
-    },
-];
+// Navigation groups driven by the active portal
+const { navGroups } = usePortalNav();
 
 const socialLinkMeta: Record<string, { label: string; icon: any }> = {
     facebook:  { label: 'Facebook',    icon: Facebook  },
@@ -376,16 +53,23 @@ const isGroupActive = (group: NavGroup) =>
     group.items.some(item => isActive(item.href));
 
 const findActiveGroupTitle = (url: string) =>
-    navGroups.find(g => g.items.some(i => url === i.href || url.startsWith(i.href + '/')))?.title;
+    navGroups.value.find(g => g.items.some(i => url === i.href || url.startsWith(i.href + '/')))?.title;
 
 // Controlled open state — only the active group is open by default
 const openGroups = ref<Record<string, boolean>>(
     Object.fromEntries(
-        navGroups.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
+        navGroups.value.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
     )
 );
 
 const navRef = ref<HTMLElement | null>(null);
+
+// Rebuild open state when the portal changes (navGroups change)
+watch(navGroups, (groups) => {
+    openGroups.value = Object.fromEntries(
+        groups.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
+    );
+});
 
 watch(() => page.url, (url) => {
     const activeTitle = findActiveGroupTitle(url);

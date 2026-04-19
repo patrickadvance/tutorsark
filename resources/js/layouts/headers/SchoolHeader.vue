@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/compon
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SchoolMenuContent from '@/layouts/components/SchoolMenuContent.vue';
+import PortalSwitcher from '@/components/PortalSwitcher.vue';
 import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
@@ -122,6 +123,8 @@ const handleSearchBlur = () => {
                     <span class="sr-only">Toggle sidebar</span>
                 </Button>
 
+                <!-- Portal Switcher -->
+                <PortalSwitcher />
             </div>
 
             <!-- Center Section: Search -->

@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\FeesManagement\Http\Controllers;
 
-use App\Modules\School\FeesManagement\Enums\FeesPermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
 use App\Http\Controllers\Controller;
 use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
 use App\Modules\School\FeesManagement\Enums\FeeRefundStatus;
@@ -22,7 +22,7 @@ class FeeManagementDashboardController extends Controller
     public function __invoke(Request $request): Response
     {
         abort_unless(
-            $request->user()->hasPermissionTo(FeesPermissions::VIEW_FINANCIAL_REPORTS->value),
+            $request->user()->hasPermissionTo(FeeInvoicePermissions::VIEW_FEE_INVOICES->value),
             403
         );
 

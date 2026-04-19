@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\School;
 use App\Models\User;
+use App\Modules\School\StaffManagement\Actions\CreateStaffProfile;
 use App\Modules\School\StaffManagement\Enums\DepartmentStatus;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
@@ -28,50 +29,56 @@ class SetupSchoolAdminDepartment implements ShouldQueue
      */
     public function handle(): void
     {
-        if (! $this->school->super_admin_id) {
+        if (! $this->school->school_admin_id) {
             return;
         }
 
         $this->school->run(function () {
-            /** @var \App\Models\User|null $admin */
-            $admin = User::find($this->school->super_admin_id);
+            $sessionTeamId = getPermissionsTeamId();
+            setPermissionsTeamId($this->school->id);
 
-            if (! $admin) {
-                return;
-            }
+            try {
+                /** @var \App\Models\User|null $admin */
+                $admin = User::find($this->school->school_admin_id);
 
-            // Create the Administration department
-            $department = Department::firstOrCreate(
-                ['name' => 'Administration'],
-                [
-                    'code'        => 'ADM',
-                    'description' => 'School Administration',
-                    'status'      => DepartmentStatus::ACTIVE,
-                    'is_active'   => true,
-                ]
-            );
+                if (! $admin) {
+                    return;
+                }
 
-            // Create staff profile for the super-admin
-            $staffProfile = StaffProfile::firstOrCreate(
-                ['user_id' => $admin->id],
-                [
-                    'staff_number'          => 'STF/' . now()->format('Y') . '/001',
-                    'employment_type'       => EmploymentType::FULL_TIME,
-                    'status'                => StaffProfileStatus::ACTIVE,
-                    'is_active'             => true,
-                    'date_employed'         => now(),
-                    'primary_department_id' => $department->id,
-                ]
-            );
+                // Create the Administration department
+                $department = Department::firstOrCreate(
+                    ['name' => 'Administration'],
+                    [
+                        'code'        => 'ADM',
+                        'description' => 'School Administration',
+                        'status'      => DepartmentStatus::ACTIVE,
+                        'is_active'   => true,
+                    ]
+                );
 
-            // Ensure primary department is set if profile already existed
-            if (! $staffProfile->primary_department_id) {
-                $staffProfile->update(['primary_department_id' => $department->id]);
-            }
+                // Create staff profile for the school admin if it doesn't exist yet
+                $staffProfile = StaffProfile::where('user_id', $admin->id)->first();
 
-            // Attach admin to the Administration department (morph many-to-many)
-            if (! $department->users()->where('users.id', $admin->id)->exists()) {
-                $department->users()->attach($admin->id);
+                if (! $staffProfile) {
+                    $staffProfile = app(CreateStaffProfile::class)->handle(
+                        [
+                            'user_id'         => $admin->id,
+                            'staff_number'    => 'STF/' . now()->format('Y') . '/001',
+                            'employment_type' => EmploymentType::FULL_TIME,
+                            'status'          => StaffProfileStatus::ACTIVE,
+                            'is_active'       => true,
+                            'date_employed'   => now(),
+                        ],
+                        $department->id,
+                    );
+                }
+
+                // Ensure primary department is set if profile already existed
+                if (! $staffProfile->primary_department_id) {
+                    $staffProfile->update(['primary_department_id' => $department->id]);
+                }
+            } finally {
+                setPermissionsTeamId($sessionTeamId);
             }
         });
     }

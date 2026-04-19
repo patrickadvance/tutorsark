@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Http\Middleware\EnsureProfileIsComplete;
-use App\Jobs\AssignSchoolSuperAdmin;
+use App\Jobs\AssignSchoolAdmin;
 use App\Jobs\AssignSchoolAdminPermissions;
 use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\CreateDefaultRolesForSchool;
@@ -55,7 +55,7 @@ class TenancyServiceProvider extends ServiceProvider
                     CreateDefaultRolesForSchool::class,
                     AssignSchoolAdminPermissions::class,
                     AssignDefaultRolePermissions::class,
-                    AssignSchoolSuperAdmin::class,
+                    AssignSchoolAdmin::class,
                     SetupSchoolAdminDepartment::class,
                     SeedDefaultClassStructureForSchool::class,
                 ])->send(function (Events\TenantCreated $event) {
@@ -67,7 +67,7 @@ class TenancyServiceProvider extends ServiceProvider
             Events\UpdatingTenant::class => [],
             Events\TenantUpdated::class => [
                 JobPipeline::make([
-                    AssignSchoolSuperAdmin::class,
+                    AssignSchoolAdmin::class,
                     SetupSchoolAdminDepartment::class,
                 ])->send(function (Events\TenantUpdated $event) {
                     return $event->tenant;

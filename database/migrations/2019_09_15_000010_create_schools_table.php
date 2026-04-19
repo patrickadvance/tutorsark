@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
 
             // your custom columns may go here
-            $table->foreignId('super_admin_id')->nullable()->constrained('users')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreignId('school_admin_id')->nullable()->constrained('users')->onUpdate('cascade')->onDelete('cascade');
             $table->string('name');
             $table->string('phone')->nullable();
             $table->string('email')->nullable();

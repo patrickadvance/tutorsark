@@ -124,11 +124,15 @@ class AcademicClassController extends Controller
                     'uuid' => $academicClass->gradingSystem->uuid,
                     'name' => $academicClass->gradingSystem->name,
                 ] : null,
-                'teacher'       => $academicClass->teacher ? [
+                'teacher'          => $academicClass->teacher ? [
                     'id'   => $academicClass->teacher->id,
                     'name' => $academicClass->teacher->name,
                 ] : null,
-                'created_at'    => $academicClass->created_at,
+                'assistantTeacher' => $academicClass->assistantTeacher ? [
+                    'id'   => $academicClass->assistantTeacher->id,
+                    'name' => $academicClass->assistantTeacher->name,
+                ] : null,
+                'created_at'       => $academicClass->created_at,
                 'updated_at'    => $academicClass->updated_at,
             ],
             'subjectsCount'   => $academicClass->subjects_count,
@@ -156,14 +160,15 @@ class AcademicClassController extends Controller
             : null;
 
         AcademicClass::create([
-            'academic_session_id' => $session->id,
-            'class_arm_id'        => $arm->id,
-            'school_class_id'     => $arm->school_class_id,
-            'class_room_id'       => $request->class_room_id,
-            'grading_system_id'   => $gradingSystemId,
-            'teacher_id'          => $request->teacher_id,
-            'name'                => $name,
-            'status'              => 'draft',
+            'academic_session_id'  => $session->id,
+            'class_arm_id'         => $arm->id,
+            'school_class_id'      => $arm->school_class_id,
+            'class_room_id'        => $request->class_room_id,
+            'grading_system_id'    => $gradingSystemId,
+            'teacher_id'           => $request->teacher_id,
+            'assistant_teacher_id' => $request->assistant_teacher_id,
+            'name'                 => $name,
+            'status'               => 'draft',
         ]);
 
         return back()->with('success', "{$name} created successfully.");
@@ -181,12 +186,13 @@ class AcademicClassController extends Controller
             : null;
 
         $academicClass->update([
-            'class_arm_id'      => $arm->id,
-            'school_class_id'   => $arm->school_class_id,
-            'class_room_id'     => $request->class_room_id,
-            'grading_system_id' => $gradingSystemId,
-            'teacher_id'        => $request->teacher_id,
-            'name'              => $name,
+            'class_arm_id'         => $arm->id,
+            'school_class_id'      => $arm->school_class_id,
+            'class_room_id'        => $request->class_room_id,
+            'grading_system_id'    => $gradingSystemId,
+            'teacher_id'           => $request->teacher_id,
+            'assistant_teacher_id' => $request->assistant_teacher_id,
+            'name'                 => $name,
         ]);
 
         return back()->with('success', 'Class updated successfully.');

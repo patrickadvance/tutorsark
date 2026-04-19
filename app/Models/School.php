@@ -62,7 +62,7 @@ class School extends BaseTenant implements TenantWithDatabase
         return [
             'id',
             'uuid',
-            'super_admin_id',
+            'school_admin_id',
             'name',
             'phone',
             'email',

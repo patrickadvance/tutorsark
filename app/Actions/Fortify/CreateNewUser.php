@@ -83,10 +83,10 @@ class CreateNewUser implements CreatesNewUsers
                 'domain' => $domain,
             ]);
 
-            // Create super-admin user within tenant context
-            $superAdmin = null;
-            $school->run(function () use ($input, $school, &$superAdmin) {
-                $superAdmin = User::create([
+            // Create school-admin user within tenant context
+            $schoolAdmin = null;
+            $school->run(function () use ($input, $school, &$schoolAdmin) {
+                $schoolAdmin = User::create([
                     'name' => $input['name'],
                     'email' => $input['email'],
                     'password' => Hash::make($input['password']),
@@ -94,9 +94,9 @@ class CreateNewUser implements CreatesNewUsers
                     'current_school_id' => $school->id,
                 ]);
 
-                // Store super-admin ID in school data
+                // Store school admin ID in school data
                 $school->update([
-                    'super_admin_id' => $superAdmin->id,
+                    'school_admin_id' => $schoolAdmin->id,
                 ]);
             });
 
@@ -104,7 +104,7 @@ class CreateNewUser implements CreatesNewUsers
             SchoolRegistered::dispatch($school);
 
             // Send notification to the super-admin about successful registration
-            optional($superAdmin)->notify(new SchoolUserNotification(
+            optional($schoolAdmin)->notify(new SchoolUserNotification(
                 title: 'Welcome to TutorsArk!',
                 message: "Your school '{$school->name}' has been successfully registered. Start exploring your dashboard!",
                 type: NotificationType::SUCCESS,
@@ -116,7 +116,7 @@ class CreateNewUser implements CreatesNewUsers
             ));
 
             // Return the super-admin user for authentication
-            return $superAdmin;
+            return $schoolAdmin;
         });
     }
 }

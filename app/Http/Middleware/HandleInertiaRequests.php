@@ -89,6 +89,16 @@ class HandleInertiaRequests extends Middleware
                 'status'         => $request->session()->get('status'),
                 'reference_code' => $request->session()->get('reference_code'),
             ],
+            'activePortal'     => $request->attributes->get('active_portal')?->value,
+            'availablePortals' => collect($request->attributes->get('available_portals', []))
+                ->map(fn ($portal) => [
+                    'value'       => $portal->value,
+                    'label'       => $portal->label(),
+                    'description' => $portal->description(),
+                    'icon'        => $portal->icon(),
+                    'color'       => $portal->color(),
+                ])
+                ->values(),
         ];
     }
 }
