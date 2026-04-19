@@ -30,17 +30,19 @@ const buildChart = () => {
 
     chart?.destroy();
 
-    const total = props.present + props.absent + props.late + props.excused;
+    const totalPresent = props.present;
+    const totalAbsent  = props.absent;
+    const total = totalPresent + totalAbsent;
 
     chart = new Chart(canvasRef.value, {
         type: 'doughnut',
         data: {
-            labels: ['Present', 'Absent', 'Late', 'Excused'],
+            labels: ['Present', 'Absent'],
             datasets: [
                 {
-                    data: [props.present, props.absent, props.late, props.excused],
-                    backgroundColor: ['#16a34a', '#dc2626', '#d97706', '#2563eb'],
-                    hoverBackgroundColor: ['#15803d', '#b91c1c', '#b45309', '#1d4ed8'],
+                    data: [totalPresent, totalAbsent],
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    hoverBackgroundColor: ['#15803d', '#b91c1c'],
                     borderWidth: 2,
                     borderColor: 'transparent',
                 },

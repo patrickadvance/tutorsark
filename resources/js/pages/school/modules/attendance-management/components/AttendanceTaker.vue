@@ -180,17 +180,45 @@
             </Card>
 
             <!-- Live stats -->
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                <div
-                    v-for="stat in liveStats"
-                    :key="stat.key"
-                    class="flex items-center gap-3 rounded-xl border px-4 py-3"
-                    :class="stat.bg"
-                >
-                    <component :is="stat.icon" :class="['h-5 w-5 shrink-0', stat.color]" />
+            <div class="grid grid-cols-3 gap-3">
+                <!-- Total -->
+                <div class="flex items-center gap-3 rounded-xl border px-4 py-3">
+                    <Users class="h-5 w-5 shrink-0 text-muted-foreground" />
                     <div class="min-w-0">
-                        <p class="text-xl font-bold leading-none" :class="stat.color">{{ stat.count }}</p>
-                        <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ stat.label }}</p>
+                        <p class="text-xl font-bold leading-none">{{ members.length }}</p>
+                        <p class="mt-0.5 text-xs text-muted-foreground">Total</p>
+                    </div>
+                </div>
+                <!-- Present -->
+                <div class="flex items-center gap-3 rounded-xl border bg-green-50/60 px-4 py-3 dark:bg-green-950/20">
+                    <UserCheck class="h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
+                    <div class="min-w-0">
+                        <p class="text-xl font-bold leading-none text-green-600 dark:text-green-400">{{ liveStats.present }}</p>
+                        <p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                            Present
+                            <span
+                                v-if="liveStats.late > 0"
+                                class="inline-flex items-center gap-0.5 rounded-sm bg-amber-100 px-1 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-400"
+                            >
+                                <Clock class="h-2.5 w-2.5" />{{ liveStats.late }} late
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                <!-- Absent -->
+                <div class="flex items-center gap-3 rounded-xl border bg-red-50/60 px-4 py-3 dark:bg-red-950/20">
+                    <UserX class="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+                    <div class="min-w-0">
+                        <p class="text-xl font-bold leading-none text-red-600 dark:text-red-400">{{ liveStats.absent }}</p>
+                        <p class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                            Absent
+                            <span
+                                v-if="liveStats.excused > 0"
+                                class="inline-flex items-center gap-0.5 rounded-sm bg-blue-100 px-1 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-400"
+                            >
+                                {{ liveStats.excused }} excused
+                            </span>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -243,15 +271,43 @@
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <div class="flex flex-col items-start gap-1.5">
-                                        <span
-                                            class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
-                                            :class="statusPillClass(form.records[member.id]?.status, true)"
-                                        >
-                                            <component :is="statusIcon(form.records[member.id]?.status)" class="h-3 w-3" />
-                                            {{ ({ present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' } as Record<string,string>)[form.records[member.id]?.status] ?? form.records[member.id]?.status }}
-                                        </span>
-                                    </div>
+                                    <!-- Present (on time) -->
+                                    <span
+                                        v-if="form.records[member.id]?.status === 'present' && !form.records[member.id]?.is_late"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:border-green-800 dark:bg-green-950/30 dark:text-green-400"
+                                    >
+                                        <UserCheck class="h-3 w-3" />
+                                        Present
+                                    </span>
+                                    <!-- Present (late) -->
+                                    <span
+                                        v-else-if="form.records[member.id]?.status === 'present'"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                                    >
+                                        <UserCheck class="h-3 w-3" />
+                                        Present
+                                        <span class="mx-0.5 h-3 w-px bg-amber-300 dark:bg-amber-700" />
+                                        <Clock class="h-2.5 w-2.5 opacity-80" />
+                                        <span class="text-[10px] opacity-80">Late</span>
+                                    </span>
+                                    <!-- Absent (excused) -->
+                                    <span
+                                        v-else-if="props.recordMap[member.id]?.is_excused"
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-blue-300 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 dark:border-blue-700 dark:bg-blue-950/30 dark:text-blue-400"
+                                    >
+                                        <UserX class="h-3 w-3" />
+                                        Absent
+                                        <span class="mx-0.5 h-3 w-px bg-blue-300 dark:bg-blue-700" />
+                                        <span class="text-[10px] opacity-80">Excused</span>
+                                    </span>
+                                    <!-- Absent (unexcused) -->
+                                    <span
+                                        v-else
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-400"
+                                    >
+                                        <UserX class="h-3 w-3" />
+                                        Absent
+                                    </span>
                                 </TableCell>
                                 <!-- Check-in -->
                                 <TableCell>
@@ -378,8 +434,6 @@ import {
     BarChart3,
     CalendarClock,
     CheckCircle,
-    ChevronLeft,
-    ChevronRight,
     Clock,
     Lock,
     LogIn,
@@ -389,16 +443,17 @@ import {
     Scan,
     Search,
     UserCheck,
-    UserMinus,
     UserX,
     Users,
+    ChevronLeft,
+    ChevronRight,
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface AttendableMember { id: number; uuid: string; name: string }
-interface Status           { value: string; label: string }
+
 
 interface DayStatus {
     status:          'open' | 'weekend' | 'holiday' | 'half_day';
@@ -420,10 +475,9 @@ interface Props {
     // Data
     members:           AttendableMember[];
     isSaved:           boolean;
-    recordMap:         Record<number, { status: string; remarks: string | null; check_in: string | null; check_out: string | null }>;
+    recordMap:         Record<number, { status: string; is_late: boolean; is_excused: boolean; remarks: string | null; check_in: string | null; check_out: string | null }>;
     takenDates:        string[];
     selectedDate:      string;
-    statuses:          Status[];
     // Calendar / late detection
     dayStatus:         DayStatus;
     lateAfter:         string | null; // HH:MM cutoff after which check-in is LATE
@@ -438,16 +492,17 @@ const props = defineProps<Props>();
 
 // ── Form state ────────────────────────────────────────────────────────────────
 
-interface RecordState { status: string; remarks: string; check_in: string; check_out: string }
+interface RecordState { status: string; is_late: boolean; remarks: string; check_in: string; check_out: string }
 
 const buildRecords = (): Record<number, RecordState> => {
     const out: Record<number, RecordState> = {};
     for (const member of props.members) {
         const saved = props.recordMap[member.id];
         out[member.id] = {
-            status:    saved?.status    ?? 'absent',
-            remarks:   saved?.remarks   ?? '',
-            check_in:  saved?.check_in  ?? '',
+            status:   saved?.status   ?? 'absent',
+            is_late:  saved?.is_late  ?? false,
+            remarks:  saved?.remarks  ?? '',
+            check_in: saved?.check_in ?? '',
             check_out: saved?.check_out ?? '',
         };
     }
@@ -476,17 +531,17 @@ const visibleMembers = computed(() => {
 });
 
 const liveStats = computed(() => {
-    const counts: Record<string, number> = { present: 0, absent: 0, late: 0, excused: 0 };
-    for (const r of Object.values(form.records)) {
-        if (r.status in counts) counts[r.status]++;
+    let present = 0, absent = 0, late = 0, excused = 0;
+    for (const [memberId, r] of Object.entries(form.records)) {
+        if (r.status === 'present') {
+            present++;
+            if (r.is_late) late++;
+        } else {
+            absent++;
+            if (props.recordMap[Number(memberId)]?.is_excused) excused++;
+        }
     }
-    return [
-        { key: 'total',   label: 'Total',   count: props.members.length, icon: Users,     color: 'text-foreground',                             bg: '' },
-        { key: 'present', label: 'Present', count: counts.present,       icon: UserCheck, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50/60 dark:bg-green-950/20' },
-        { key: 'absent',  label: 'Absent',  count: counts.absent,        icon: UserX,     color: 'text-red-600 dark:text-red-400',     bg: 'bg-red-50/60 dark:bg-red-950/20' },
-        { key: 'late',    label: 'Late',    count: counts.late,          icon: Clock,     color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50/60 dark:bg-amber-950/20' },
-        { key: 'excused', label: 'Excused', count: counts.excused,       icon: UserMinus, color: 'text-blue-600 dark:text-blue-400',   bg: 'bg-blue-50/60 dark:bg-blue-950/20' },
-    ];
+    return { present, absent, late, excused };
 });
 
 const sortedTakenDates = computed(() => [...props.takenDates].sort());
@@ -518,12 +573,12 @@ const willBeLate = computed((): boolean => {
 
 const setCheckIn = (memberId: number, time: string) => {
     form.records[memberId].check_in = time;
-    if (form.records[memberId].status !== 'excused') {
-        if (props.lateAfter && time > props.lateAfter) {
-            form.records[memberId].status = 'late';
-        } else {
-            form.records[memberId].status = time ? 'present' : 'absent';
-        }
+    if (time) {
+        form.records[memberId].status  = 'present';
+        form.records[memberId].is_late = !!(props.lateAfter && time > props.lateAfter);
+    } else {
+        form.records[memberId].status  = 'absent';
+        form.records[memberId].is_late = false;
     }
 };
 
@@ -538,6 +593,7 @@ const save = () => {
     const records = Object.entries(form.records).map(([memberId, r]) => ({
         attendable_id: Number(memberId),
         status:        r.status,
+        is_late:       r.status === 'present' ? r.is_late : false,
         check_in:      r.check_in  || null,
         check_out:     r.check_out || null,
         remarks:       r.remarks   || null,
@@ -571,36 +627,11 @@ const formatShortDate = (dateStr: string): string => {
 };
 
 const rowClass = (memberId: number): string => {
-    const status = form.records[memberId]?.status;
-    if (status === 'absent')  return 'bg-red-50/70 dark:bg-red-950/10';
-    if (status === 'late')    return 'bg-amber-50/70 dark:bg-amber-950/10';
-    if (status === 'excused') return 'bg-blue-50/70 dark:bg-blue-950/10';
+    const record = form.records[memberId];
+    if (!record) return '';
+    if (record.status === 'absent')                    return 'bg-red-50/70 dark:bg-red-950/10';
+    if (record.status === 'present' && record.is_late) return 'bg-amber-50/70 dark:bg-amber-950/10';
     return '';
 };
 
-const statusPillClass = (statusValue: string, active: boolean): string => {
-    const styles: Record<string, { active: string; inactive: string }> = {
-        present: {
-            active:   'border-green-600 bg-green-600 text-white shadow-sm',
-            inactive: 'border-border text-muted-foreground hover:border-green-400 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-950/30 dark:hover:text-green-400',
-        },
-        absent: {
-            active:   'border-red-600 bg-red-600 text-white shadow-sm',
-            inactive: 'border-border text-muted-foreground hover:border-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30 dark:hover:text-red-400',
-        },
-        late: {
-            active:   'border-amber-500 bg-amber-500 text-white shadow-sm',
-            inactive: 'border-border text-muted-foreground hover:border-amber-400 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-950/30 dark:hover:text-amber-400',
-        },
-        excused: {
-            active:   'border-blue-500 bg-blue-500 text-white shadow-sm',
-            inactive: 'border-border text-muted-foreground hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/30 dark:hover:text-blue-400',
-        },
-    };
-    return styles[statusValue]?.[active ? 'active' : 'inactive'] ?? '';
-};
-
-const statusIcon = (statusValue: string) => {
-    return { present: UserCheck, absent: UserX, late: Clock, excused: UserMinus }[statusValue] ?? CheckCircle;
-};
 </script>

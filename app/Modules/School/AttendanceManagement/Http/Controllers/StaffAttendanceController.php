@@ -70,7 +70,6 @@ class StaffAttendanceController extends BaseAttendanceController
             'recordMap'    => $recordMap,
             'takenDates'   => $takenDates,
             'selectedDate' => $date,
-            'statuses'     => AttendanceStatus::options(),
             'dayStatus'    => $dayStatus,
             'lateAfter'    => $lateAfter,
         ]);
@@ -143,9 +142,9 @@ class StaffAttendanceController extends BaseAttendanceController
         $femaleCount = $staffProfiles->filter(fn ($s) => strtolower($s->user?->profile?->gender ?? '') === 'female')->count();
 
         $counts = $baseQuery()
-            ->select('attendable_id', 'status', DB::raw('count(*) as total'))
+            ->select('attendable_id', 'status', 'is_late', 'is_excused', DB::raw('count(*) as total'))
             ->where('attendable_type', StaffProfile::class)
-            ->groupBy('attendable_id', 'status')
+            ->groupBy('attendable_id', 'status', 'is_late', 'is_excused')
             ->get()
             ->groupBy('attendable_id');
 

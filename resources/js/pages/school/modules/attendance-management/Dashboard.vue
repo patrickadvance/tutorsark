@@ -49,7 +49,7 @@
                 </div>
 
                 <!-- Status stat cards (clickable to filter) -->
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="grid grid-cols-2 gap-3">
                     <Card
                         v-for="stat in statusCards"
                         :key="stat.label"
@@ -61,6 +61,12 @@
                             <component :is="stat.icon" :class="['h-5 w-5', stat.color]" />
                             <span class="text-2xl font-bold" :class="stat.color">{{ stat.value }}</span>
                             <span class="text-center text-xs text-muted-foreground">{{ stat.label }}</span>
+                            <span
+                                v-if="stat.chip"
+                                :class="['mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium', stat.chip.bg, stat.chip.color]"
+                            >
+                                {{ stat.chip.count }} {{ stat.chip.label }}
+                            </span>
                         </CardContent>
                     </Card>
                 </div>
@@ -374,7 +380,6 @@ import {
     Clock,
     GraduationCap,
     UserCheck,
-    UserMinus,
     UserX,
     Users,
 } from 'lucide-vue-next';
@@ -474,13 +479,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 // ── Status metadata ───────────────────────────────────────────────────────────
 
-type StatusKey = 'present' | 'absent' | 'late' | 'excused';
+type StatusKey = 'present' | 'absent';
 
 const statusMeta: Record<StatusKey, { label: string; icon: typeof UserX; color: string; bg: string }> = {
-    present:  { label: 'Present Today',   icon: UserCheck,  color: 'text-green-600 dark:text-green-400',  bg: 'bg-green-100 dark:bg-green-950' },
-    absent:   { label: 'Absent Today',    icon: UserX,      color: 'text-red-600 dark:text-red-400',      bg: 'bg-red-100 dark:bg-red-950' },
-    late:     { label: 'Late Today',      icon: Clock,      color: 'text-amber-600 dark:text-amber-400',  bg: 'bg-amber-100 dark:bg-amber-950' },
-    excused:  { label: 'Excused Today',   icon: UserMinus,  color: 'text-blue-600 dark:text-blue-400',    bg: 'bg-blue-100 dark:bg-blue-950' },
+    present: { label: 'Present Today', icon: UserCheck, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-100 dark:bg-green-950' },
+    absent:  { label: 'Absent Today',  icon: UserX,     color: 'text-red-600 dark:text-red-400',     bg: 'bg-red-100 dark:bg-red-950'    },
 };
 
 const activeStatusMeta = computed(() => statusMeta[props.selectedStatus as StatusKey] ?? statusMeta.present);
@@ -522,6 +525,9 @@ const statusCards = computed(() => [
         color:  'text-green-600 dark:text-green-400',
         bg:     'bg-green-50 dark:bg-green-950/30',
         status: 'present',
+        chip:   props.stats.late > 0
+            ? { count: props.stats.late, label: 'late', bg: 'bg-amber-100 dark:bg-amber-900/40', color: 'text-amber-700 dark:text-amber-400' }
+            : null,
     },
     {
         label:  'Absent',
@@ -530,32 +536,17 @@ const statusCards = computed(() => [
         color:  'text-red-600 dark:text-red-400',
         bg:     'bg-red-50 dark:bg-red-950/30',
         status: 'absent',
-    },
-    {
-        label:  'Late',
-        value:  props.stats.late,
-        icon:   Clock,
-        color:  'text-amber-600 dark:text-amber-400',
-        bg:     'bg-amber-50 dark:bg-amber-950/30',
-        status: 'late',
-    },
-    {
-        label:  'Excused',
-        value:  props.stats.excused,
-        icon:   UserMinus,
-        color:  'text-blue-600 dark:text-blue-400',
-        bg:     'bg-blue-50 dark:bg-blue-950/30',
-        status: 'excused',
+        chip:   props.stats.excused > 0
+            ? { count: props.stats.excused, label: 'excused', bg: 'bg-blue-100 dark:bg-blue-900/40', color: 'text-blue-700 dark:text-blue-400' }
+            : null,
     },
 ]);
 
 // ── Status select options ─────────────────────────────────────────────────────
 
 const statusOptions = [
-    { value: 'absent',   label: 'Absent' },
-    { value: 'present',  label: 'Present' },
-    { value: 'late',     label: 'Late' },
-    { value: 'excused',  label: 'Excused' },
+    { value: 'present', label: 'Present' },
+    { value: 'absent',  label: 'Absent' },
 ];
 
 // ── Filter navigation ─────────────────────────────────────────────────────────

@@ -3,7 +3,6 @@
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\StaffManagement\Models\Department;
@@ -31,7 +30,7 @@ class AttendanceDashboardController extends Controller
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
             $date = now()->toDateString();
         }
-        $validStatuses = ['present', 'absent', 'late', 'excused'];
+        $validStatuses = ['present', 'absent'];
         if (! in_array($statusFilter, $validStatuses, true)) {
             $statusFilter = 'present';
         }
@@ -48,10 +47,10 @@ class AttendanceDashboardController extends Controller
 
         // ── Stats ─────────────────────────────────────────────────────────────
         $totalMarked  = Attendance::whereDate('date', $date)->count();
-        $totalPresent = Attendance::whereDate('date', $date)->where('status', AttendanceStatus::PRESENT->value)->count();
-        $totalAbsent  = Attendance::whereDate('date', $date)->where('status', AttendanceStatus::ABSENT->value)->count();
-        $totalLate    = Attendance::whereDate('date', $date)->where('status', AttendanceStatus::LATE->value)->count();
-        $totalExcused = Attendance::whereDate('date', $date)->where('status', AttendanceStatus::EXCUSED->value)->count();
+        $totalPresent = Attendance::whereDate('date', $date)->where('status', 'present')->count();
+        $totalAbsent  = Attendance::whereDate('date', $date)->where('status', 'absent')->count();
+        $totalLate    = Attendance::whereDate('date', $date)->where('is_late', true)->count();
+        $totalExcused = Attendance::whereDate('date', $date)->where('is_excused', true)->count();
 
         // ── Classes panel ─────────────────────────────────────────────────────
         $markedClassIds = Attendance::whereDate('date', $date)
@@ -158,11 +157,16 @@ class AttendanceDashboardController extends Controller
         }
 
         $query = Attendance::whereDate('date', $date)
-            ->where('status', $status)
             ->where('contextable_type', $contextType)
             ->where('contextable_id', $contextModel->id)
             ->with(['attendable.user'])
             ->orderBy('id');
+
+        // Filter by the two valid statuses
+        match ($status) {
+            'absent' => $query->where('status', 'absent'),
+            default  => $query->where('status', 'present'),
+        };
 
         if ($nameSearch !== '') {
             $query->whereHasMorph(

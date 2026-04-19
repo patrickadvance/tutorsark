@@ -63,10 +63,12 @@ abstract class BaseAttendanceController extends Controller
 
         foreach ($rows as $row) {
             $map[$row->attendable_id] = [
-                'status'    => $row->status->value,
-                'remarks'   => $row->remarks,
-                'check_in'  => $row->check_in?->format('H:i'),
-                'check_out' => $row->check_out?->format('H:i'),
+                'status'     => $row->status->value,
+                'is_late'    => (bool) $row->is_late,
+                'is_excused' => (bool) $row->is_excused,
+                'remarks'    => $row->remarks,
+                'check_in'   => $row->check_in?->format('H:i'),
+                'check_out'  => $row->check_out?->format('H:i'),
             ];
         }
 
@@ -112,6 +114,8 @@ abstract class BaseAttendanceController extends Controller
                     ],
                     [
                         'status'       => $record['status'],
+                        'is_late'      => $record['status'] === 'present' ? (bool) ($record['is_late']    ?? false) : false,
+                        'is_excused'   => $record['status'] === 'absent'  ? (bool) ($record['is_excused'] ?? false) : false,
                         'remarks'      => $record['remarks'] ?? null,
                         'check_in'     => $existing?->check_in    ?? ($record['check_in']  ?? null),
                         'check_out'    => $existing?->check_out   ?? ($record['check_out'] ?? null),
@@ -133,23 +137,33 @@ abstract class BaseAttendanceController extends Controller
      */
     protected function computeAttendeeMetrics(Collection $groupedCounts, int $totalSessions): array
     {
-        $byStatus = $groupedCounts->keyBy('status');
+        $present = 0;
+        $late    = 0;
+        $absent  = 0;
+        $excused = 0;
 
-        $present = (int) ($byStatus->get('present')?->total ?? 0);
-        $absent  = (int) ($byStatus->get('absent')?->total  ?? 0);
-        $late    = (int) ($byStatus->get('late')?->total    ?? 0);
-        $excused = (int) ($byStatus->get('excused')?->total ?? 0);
-        $taken   = $present + $absent + $late + $excused;
+        foreach ($groupedCounts as $row) {
+            $total = (int) $row->total;
+            if ($row->status === 'present') {
+                $present += $total;          // late arrivals are still present
+                if ($row->is_late) $late += $total;
+            } else {
+                if ($row->is_excused) $excused += $total;
+                else                  $absent  += $total;
+            }
+        }
+
+        $taken = $present + $absent + $excused;
 
         return [
             'present'        => $present,
             'absent'         => $absent,
-            'late'           => $late,
+            'late'           => $late,       // subset of present
             'excused'        => $excused,
             'total_taken'    => $taken,
             'total_sessions' => $totalSessions,
             'percentage'     => $totalSessions > 0
-                ? round(($present + $late) / $totalSessions * 100, 1)
+                ? round($present / $totalSessions * 100, 1)
                 : null,
         ];
     }

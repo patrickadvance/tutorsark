@@ -83,7 +83,6 @@ class AttendanceController extends BaseAttendanceController
             'recordMap'    => $recordMap,
             'takenDates'   => $takenDates,
             'selectedDate' => $date,
-            'statuses'     => AttendanceStatus::options(),
             'dayStatus'    => $dayStatus,
             'lateAfter'    => $lateAfter,
         ]);
@@ -177,11 +176,10 @@ class AttendanceController extends BaseAttendanceController
             return response()->json(['message' => 'Today is not a school day. No attendance to record.'], 422);
         }
 
-        // Determine PRESENT vs LATE based on current check-in time
+        // Determine PRESENT (on time vs. late) based on current check-in time
         $checkInTime = now()->format('H:i');
-        $status = $this->calendarDay->isLate($checkInTime, $attendeeType)
-            ? AttendanceStatus::LATE
-            : AttendanceStatus::PRESENT;
+        $isLate      = $this->calendarDay->isLate($checkInTime, $attendeeType);
+        $status      = AttendanceStatus::PRESENT;
 
         if ($isStaff) {
             $identifiable->loadMissing(['user', 'primaryDepartment']);
@@ -202,6 +200,7 @@ class AttendanceController extends BaseAttendanceController
                 ],
                 [
                     'status'      => $status,
+                    'is_late'     => $isLate,
                     'check_in_by' => Auth::id(),
                     'check_in'    => $checkInTime,
                 ],
@@ -213,7 +212,7 @@ class AttendanceController extends BaseAttendanceController
                 'class_name'  => $identifiable->primaryDepartment?->name ?? '—',
                 'date'        => $date,
                 'check_in'    => $attendance->check_in?->format('H:i'),
-                'status'      => $status->value,
+                'status'      => $isLate ? 'late' : 'present',
                 'already_had' => ! $attendance->wasRecentlyCreated,
                 'type'        => 'staff',
             ]);
@@ -248,6 +247,7 @@ class AttendanceController extends BaseAttendanceController
             ],
             [
                 'status'      => $status,
+                'is_late'     => $isLate,
                 'check_in_by' => Auth::id(),
                 'check_in'    => $checkInTime,
             ],
@@ -259,7 +259,7 @@ class AttendanceController extends BaseAttendanceController
             'class_name'  => $identifiable->academicClass?->name,
             'date'        => $date,
             'check_in'    => $attendance->check_in?->format('H:i'),
-            'status'      => $status->value,
+            'status'      => $isLate ? 'late' : 'present',
             'already_had' => ! $attendance->wasRecentlyCreated,
             'type'        => 'student',
         ]);
@@ -310,9 +310,9 @@ class AttendanceController extends BaseAttendanceController
 
         // Aggregate per-student counts
         $counts = $baseQuery()
-            ->select('attendable_id', 'status', DB::raw('count(*) as total'))
+            ->select('attendable_id', 'status', 'is_late', 'is_excused', DB::raw('count(*) as total'))
             ->where('attendable_type', AcademicStudent::class)
-            ->groupBy('attendable_id', 'status')
+            ->groupBy('attendable_id', 'status', 'is_late', 'is_excused')
             ->get()
             ->groupBy('attendable_id');
 

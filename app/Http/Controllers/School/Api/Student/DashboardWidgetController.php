@@ -6,7 +6,6 @@ namespace App\Http\Controllers\School\Api\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
 use App\Modules\School\ResultManagement\Models\StudentResult;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
@@ -84,29 +83,38 @@ class DashboardWidgetController extends Controller
             ->latest()
             ->first();
 
-        $counts = $academicStudent
+        $data = $academicStudent
             ? Attendance::where('attendable_type', AcademicStudent::class)
                 ->where('attendable_id', $academicStudent->id)
-                ->selectRaw('status, count(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status')
-            : collect();
+                ->selectRaw('
+                    SUM(status = "present") as present,
+                    SUM(is_late = 1) as late,
+                    SUM(status = "absent") as absent,
+                    SUM(is_excused = 1) as excused
+                ')
+                ->first()
+            : null;
 
-        $todayCounts = $academicStudent
+        $todayRecord = $academicStudent
             ? Attendance::where('attendable_type', AcademicStudent::class)
                 ->where('attendable_id', $academicStudent->id)
                 ->whereDate('date', now()->toDateString())
-                ->selectRaw('status, count(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status')
-            : collect();
+                ->first(['status', 'is_late'])
+            : null;
+
+        $todayStatus = null;
+        if ($todayRecord) {
+            $todayStatus = ($todayRecord->status->value === 'present' && $todayRecord->is_late)
+                ? 'late'
+                : $todayRecord->status->value;
+        }
 
         return response()->json([
-            'present'      => (int) ($counts[AttendanceStatus::PRESENT->value] ?? 0),
-            'absent'       => (int) ($counts[AttendanceStatus::ABSENT->value]  ?? 0),
-            'late'         => (int) ($counts[AttendanceStatus::LATE->value]    ?? 0),
-            'excused'      => (int) ($counts[AttendanceStatus::EXCUSED->value] ?? 0),
-            'today_status' => $todayCounts->keys()->first(),
+            'present'      => (int) ($data?->present ?? 0),
+            'absent'       => (int) ($data?->absent  ?? 0),
+            'late'         => (int) ($data?->late    ?? 0),
+            'excused'      => (int) ($data?->excused ?? 0),
+            'today_status' => $todayStatus,
         ]);
     }
 

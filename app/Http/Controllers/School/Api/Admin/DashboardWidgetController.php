@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\School\AdmissionManagement\Enums\ApplicationStatus;
 use App\Modules\School\AdmissionManagement\Models\AdmissionApplication;
-use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
@@ -108,15 +107,19 @@ class DashboardWidgetController extends Controller
 
         $today  = now()->toDateString();
         $counts = Attendance::whereDate('date', $today)
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+            ->selectRaw('
+                SUM(status = "present") as present,
+                SUM(is_late = 1) as late,
+                SUM(status = "absent") as absent,
+                SUM(is_excused = 1) as excused
+            ')
+            ->first();
 
         return response()->json([
-            'present' => (int) ($counts[AttendanceStatus::PRESENT->value] ?? 0),
-            'absent'  => (int) ($counts[AttendanceStatus::ABSENT->value]  ?? 0),
-            'late'    => (int) ($counts[AttendanceStatus::LATE->value]    ?? 0),
-            'excused' => (int) ($counts[AttendanceStatus::EXCUSED->value] ?? 0),
+            'present' => (int) ($counts->present ?? 0),
+            'absent'  => (int) ($counts->absent  ?? 0),
+            'late'    => (int) ($counts->late    ?? 0),
+            'excused' => (int) ($counts->excused ?? 0),
             'date'    => $today,
         ]);
     }
@@ -202,15 +205,18 @@ class DashboardWidgetController extends Controller
         $data = collect(range(6, 0))->map(function (int $i) {
             $date   = now()->subDays($i)->toDateString();
             $counts = Attendance::whereDate('date', $date)
-                ->selectRaw('status, count(*) as total')
-                ->groupBy('status')
-                ->pluck('total', 'status');
+                ->selectRaw('
+                    SUM(status = "present") as present,
+                    SUM(is_late = 1) as late,
+                    SUM(status = "absent") as absent
+                ')
+                ->first();
 
             return [
                 'date'    => Carbon::parse($date)->format('D d'),
-                'present' => (int) ($counts[AttendanceStatus::PRESENT->value] ?? 0),
-                'absent'  => (int) ($counts[AttendanceStatus::ABSENT->value]  ?? 0),
-                'late'    => (int) ($counts[AttendanceStatus::LATE->value]    ?? 0),
+                'present' => (int) ($counts->present ?? 0),
+                'absent'  => (int) ($counts->absent  ?? 0),
+                'late'    => (int) ($counts->late    ?? 0),
             ];
         });
 

@@ -27,6 +27,8 @@ return new class extends Migration
         
             $table->date('date');
             $table->string('status', 20)->default('absent');
+             $table->boolean('is_late')->default(false);
+            $table->boolean('is_excused')->default(false);
             $table->time('check_in')->nullable();
             $table->time('check_out')->nullable();
             $table->string('remarks', 500)->nullable();

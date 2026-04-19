@@ -421,52 +421,42 @@ $schoolName    = $school['name'] ?? '';
                 <td class="tri-spacer"></td>
 
                 {{-- Col 3: Term Duration + Attendance --}}
-                <td class="tri-cell" style="width:30%;padding:0;">
-                    {{-- Term Duration --}}
-                    <div class="agg-col-hdr">Term Duration</div>
-                    <table class="att-inner">
+                <td class="tri-cell" style="width:30%;">
+                    <div class="agg-col-hdr">Termly Attendance</div>
+                    <table class="lv-table">
                         <tr>
-                            <td style="width:50%;text-align:left;">
-                                <div class="att-lbl">Start</div>
-                                <div style="font-size:7pt;font-weight:bold;color:#111827;white-space:nowrap;">{{ $attendance['term_start'] ?? '---' }}</div>
-                            </td>
-                            <td style="width:50%;text-align:left;border-right:none;">
-                                <div class="att-lbl">End</div>
-                                <div style="font-size:7pt;font-weight:bold;color:#111827;white-space:nowrap;">{{ $attendance['term_end'] ?? '---' }}</div>
-                            </td>
+                            <td class="lv-td-lbl">Term Start</td>
+                            <td class="lv-td-val">{{ $attendance['term_start'] ?? '---' }}</td>
                         </tr>
-                    </table>
-
-                    {{-- Attendance --}}
-                    <div class="agg-col-hdr" style="border-top:1pt solid #d1d5db;">Attendance</div>
-                    <table class="att-inner">
                         <tr>
-                            <td>
-                                <div class="att-lbl">School Days</div>
-                                <div class="att-val">{{ $attendance['total_sessions'] ?? 0 }}</div>
-                            </td>
-                            <td>
-                                <div class="att-lbl">Present</div>
-                                <div class="att-val att-val-present">{{ $attendance['present'] ?? 0 }}</div>
-                            </td>
-                            <td>
-                                <div class="att-lbl">Absent</div>
-                                <div class="att-val att-val-absent">{{ $attendance['absent'] ?? 0 }}</div>
+                            <td class="lv-td-lbl">Term End</td>
+                            <td class="lv-td-val">{{ $attendance['term_end'] ?? '---' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="lv-td-lbl">School Days</td>
+                            <td class="lv-td-val">{{ $attendance['total_sessions'] ?? 0 }}</td>
+                        </tr>
+                        <tr>
+                            <td class="lv-td-lbl">Present</td>
+                            <td class="lv-td-val" style="color:#166534;">
+                                {{ $attendance['present'] ?? 0 }}
+                                @if(($attendance['late'] ?? 0) > 0)
+                                    <span style="font-size:6pt;color:#92400e;margin-left:2pt;">({{ $attendance['late'] }} late)</span>
+                                @endif
                             </td>
                         </tr>
                         <tr>
-                            <td>
-                                <div class="att-lbl">Late</div>
-                                <div class="att-val att-val-late">{{ $attendance['late'] ?? 0 }}</div>
+                            <td class="lv-td-lbl">Absent</td>
+                            <td class="lv-td-val" style="color:#991b1b;">
+                                {{ $attendance['absent'] ?? 0 }}
+                                @if(($attendance['excused'] ?? 0) > 0)
+                                    <span style="font-size:6pt;color:#1e40af;margin-left:2pt;">({{ $attendance['excused'] }} excused)</span>
+                                @endif
                             </td>
-                            <td>
-                                <div class="att-lbl">Excused</div>
-                                <div class="att-val att-val-excused">{{ $attendance['excused'] ?? 0 }}</div>
-                            </td>
-                            <td>
-                                <div class="att-lbl">Att. %</div>
-                                <div class="att-val">{{ $attendance['percentage'] !== null ? $attendance['percentage'] . '%' : '---' }}</div>
-                            </td>
+                        </tr>
+                        <tr>
+                            <td class="lv-td-lbl">Att. %</td>
+                            <td class="lv-td-val">{{ $attendance['percentage'] !== null ? $attendance['percentage'] . '%' : '---' }}</td>
                         </tr>
                     </table>
                 </td>

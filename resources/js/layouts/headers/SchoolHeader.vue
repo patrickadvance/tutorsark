@@ -4,24 +4,21 @@ import NotificationPanel from '@/components/notifications/NotificationPanel.vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import SchoolMenuContent from '@/layouts/components/SchoolMenuContent.vue';
 import PortalSwitcher from '@/components/PortalSwitcher.vue';
 import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import {Search, MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
-import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { MessageSquare, Calendar, BookOpen, GraduationCap, Menu } from 'lucide-vue-next';
+import { computed} from 'vue';
 
 interface Props {
-    showSearch?: boolean;
     showNotifications?: boolean;
     showQuickActions?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-    showSearch: true,
     showNotifications: true,
     showQuickActions: true,
 });
@@ -33,10 +30,6 @@ const emit = defineEmits<{
 const page = usePage();
 const user = computed(() => page.props.auth.user as User);
 const { getInitials } = useInitials();
-
-const searchQuery = ref('');
-const showSearchInput = ref(false);
-const isDesktop = ref(false);
 
 // Quick actions for tutoring platform
 const quickActions = [
@@ -66,43 +59,6 @@ const quickActions = [
     },
 ];
 
-const checkScreenSize = () => {
-    isDesktop.value = window.innerWidth >= 768;
-};
-
-onMounted(() => {
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-});
-
-onUnmounted(() => {
-    window.removeEventListener('resize', checkScreenSize);
-});
-
-const toggleSearch = () => {
-    showSearchInput.value = !showSearchInput.value;
-    if (showSearchInput.value) {
-        // Focus the search input after the next tick
-        setTimeout(() => {
-            const searchInput = document.getElementById('header-search');
-            searchInput?.focus();
-        }, 100);
-    }
-};
-
-const handleSearch = () => {
-    if (searchQuery.value.trim()) {
-        // Implement search functionality
-        console.log('Searching for:', searchQuery.value);
-        // You can navigate to search results or perform the search here
-    }
-};
-
-const handleSearchBlur = () => {
-    if (!isDesktop.value) {
-        showSearchInput.value = false;
-    }
-};
 </script>
 
 <template>
@@ -125,41 +81,6 @@ const handleSearchBlur = () => {
 
                 <!-- Portal Switcher -->
                 <PortalSwitcher />
-            </div>
-
-            <!-- Center Section: Search -->
-            <div v-if="showSearch" class="mx-4 flex max-w-md flex-1">
-                <div class="relative w-full">
-                    <!-- Search Button (Mobile) -->
-                    <Button
-                        v-if="!showSearchInput"
-                        @click="toggleSearch"
-                        variant="ghost"
-                        size="icon"
-                        class="h-9 w-9 md:hidden"
-                    >
-                        <Search class="h-4 w-4" />
-                    </Button>
-
-                    <!-- Search Input (Always visible on desktop, toggleable on mobile) -->
-                    <div
-                        v-show="showSearchInput || isDesktop"
-                        class="relative w-full"
-                    >
-                        <Search
-                            class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                        />
-                        <Input
-                            id="header-search"
-                            v-model="searchQuery"
-                            type="search"
-                            placeholder="Search courses, tutors, resources..."
-                            class="h-9 w-full border-input/50 bg-background/50 pr-4 pl-10 focus:border-input focus:bg-background"
-                            @keyup.enter="handleSearch"
-                            @blur="handleSearchBlur"
-                        />
-                    </div>
-                </div>
             </div>
 
             <!-- Right Section: Actions + User Menu -->

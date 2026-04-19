@@ -12,7 +12,6 @@
         :record-map="recordMap"
         :taken-dates="takenDates"
         :selected-date="selectedDate"
-        :statuses="statuses"
         :day-status="dayStatus"
         :late-after="lateAfter"
         :store-url="storeUrl"
@@ -31,7 +30,6 @@ import AttendanceTaker from '../components/AttendanceTaker.vue';
 
 interface Department { uuid: string; name: string }
 interface Member     { id: number; uuid: string; name: string }
-interface Status     { value: string; label: string }
 interface DayStatus {
     status:          'open' | 'weekend' | 'holiday' | 'half_day';
     event_title:     string | null;
@@ -44,10 +42,9 @@ interface Props {
     department:   Department;
     staff:        Member[];
     isSaved:      boolean;
-    recordMap:    Record<number, { status: string; remarks: string | null; check_in: string | null; check_out: string | null }>;
+    recordMap:    Record<number, { status: string; is_late: boolean; is_excused: boolean; remarks: string | null; check_in: string | null; check_out: string | null }>;
     takenDates:   string[];
     selectedDate: string;
-    statuses:     Status[];
     dayStatus:    DayStatus;
     lateAfter:    string | null;
 }

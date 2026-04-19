@@ -162,9 +162,9 @@ trait HasReportCard
         $totalSessions = $totalSessionsQuery->distinct('date')->count('date');
 
         $daysPresent = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT)->count();
-        $daysLate    = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::LATE)->count();
+        $daysLate    = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT && $a->is_late)->count();
         $daysAbsent  = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT)->count();
-        $daysExcused = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::EXCUSED)->count();
+        $daysExcused = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT && $a->is_excused)->count();
 
         $attendance = [
             'total_sessions' => $totalSessions,
@@ -173,7 +173,7 @@ trait HasReportCard
             'late'           => $daysLate,
             'excused'        => $daysExcused,
             'percentage'     => $totalSessions > 0
-                ? round((($daysPresent + $daysLate) / $totalSessions) * 100, 1)
+                ? round(($daysPresent / $totalSessions) * 100, 1)
                 : null,
             'term_start'     => $term->start_date?->format('d M Y'),
             'term_end'       => $term->end_date?->format('d M Y'),

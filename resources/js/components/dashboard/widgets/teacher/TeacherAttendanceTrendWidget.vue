@@ -45,16 +45,6 @@ function buildChart(rows: TrendRow[]) {
                     tension: 0.35,
                     fill: true,
                 },
-                {
-                    label: 'Late',
-                    data: rows.map(r => r.late),
-                    borderColor: 'rgba(234,179,8,0.9)',
-                    backgroundColor: 'rgba(234,179,8,0.06)',
-                    borderWidth: 2,
-                    pointRadius: 3,
-                    tension: 0.35,
-                    fill: true,
-                },
             ],
         },
         options: {
