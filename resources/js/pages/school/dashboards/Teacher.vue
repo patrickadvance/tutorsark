@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import TeacherAccessLinksWidget from '@/components/dashboard/widgets/teacher/TeacherAccessLinksWidget.vue';
-import TeacherAttendanceTodayWidget from '@/components/dashboard/widgets/teacher/TeacherAttendanceTodayWidget.vue';
-import TeacherAttendanceTrendWidget from '@/components/dashboard/widgets/teacher/TeacherAttendanceTrendWidget.vue';
-import TeacherMyClassesWidget from '@/components/dashboard/widgets/teacher/TeacherMyClassesWidget.vue';
-import SessionInfoWidget from '@/components/dashboard/widgets/SessionInfoWidget.vue';
 import { type BreadcrumbItem } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { GraduationCap } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-const props = defineProps<{ userName: string; widgets: string[] }>();
+const props = defineProps<{ userName: string }>();
 
 const page   = usePage();
 const school = computed(() => page.props.school as { name: string; logo: string | null; email: string | null; address: string | null } | null);
@@ -27,22 +22,6 @@ const today = computed(() =>
 );
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
-
-interface WidgetMeta { component: unknown; span: 'stat' | 'chart' | 'full'; props?: Record<string, unknown>; }
-
-const spanClass: Record<string, string> = {
-    full:  'md:col-span-2 lg:col-span-3 xl:col-span-4',
-    chart: 'md:col-span-2 lg:col-span-3 xl:col-span-2',
-    stat:  '',
-};
-
-const widgetRegistry: Record<string, WidgetMeta> = {
-    access_links:      { component: TeacherAccessLinksWidget,     span: 'full'  },
-    session_info:      { component: SessionInfoWidget,            span: 'stat',  props: { endpoint: '/api/teacher/dashboard/session-info' } },
-    my_classes:        { component: TeacherMyClassesWidget,       span: 'stat'  },
-    attendance_today:  { component: TeacherAttendanceTodayWidget, span: 'stat'  },
-    attendance_trend:  { component: TeacherAttendanceTrendWidget, span: 'chart' },
-};
 </script>
 
 <template>
@@ -73,15 +52,6 @@ const widgetRegistry: Record<string, WidgetMeta> = {
                     <span v-if="school?.email" class="text-xs text-muted-foreground">{{ school.email }}</span>
                 </div>
             </div>
-        </div>
-
-        <!-- Widget Grid -->
-        <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <template v-for="key in props.widgets" :key="key">
-                <div :class="spanClass[widgetRegistry[key]?.span ?? 'stat']">
-                    <component :is="widgetRegistry[key]?.component" v-if="widgetRegistry[key]" v-bind="widgetRegistry[key]?.props ?? {}" />
-                </div>
-            </template>
         </div>
 
     </SchoolLayout>

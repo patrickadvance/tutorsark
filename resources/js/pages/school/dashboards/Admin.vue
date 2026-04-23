@@ -1,15 +1,5 @@
 <script setup lang="ts">
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import AdmissionsWidget from '@/components/dashboard/widgets/AdmissionsWidget.vue';
-import AttendanceTodayWidget from '@/components/dashboard/widgets/AttendanceTodayWidget.vue';
-import AttendanceTrendWidget from '@/components/dashboard/widgets/AttendanceTrendWidget.vue';
-import EnrollmentByClassWidget from '@/components/dashboard/widgets/EnrollmentByClassWidget.vue';
-import FeeCollectionChartWidget from '@/components/dashboard/widgets/FeeCollectionChartWidget.vue';
-import FeesWidget from '@/components/dashboard/widgets/FeesWidget.vue';
-import OverviewWidget from '@/components/dashboard/widgets/OverviewWidget.vue';
-import RecentApplicationsWidget from '@/components/dashboard/widgets/RecentApplicationsWidget.vue';
-import SessionInfoWidget from '@/components/dashboard/widgets/SessionInfoWidget.vue';
-import AccessLinksWidget from '@/components/dashboard/widgets/AccessLinksWidget.vue';
 import { type BreadcrumbItem } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { LayoutDashboard } from 'lucide-vue-next';
@@ -17,7 +7,6 @@ import { computed } from 'vue';
 
 const props = defineProps<{
     userName: string;
-    widgets: string[];
 }>();
 
 const page  = usePage();
@@ -35,27 +24,6 @@ const today = computed(() =>
 );
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
-
-interface WidgetMeta { component: unknown; span: 'stat' | 'chart' | 'full'; props?: Record<string, unknown>; }
-
-const spanClass: Record<string, string> = {
-    full:  'md:col-span-2 lg:col-span-3 xl:col-span-4',
-    chart: 'md:col-span-2 lg:col-span-3 xl:col-span-2',
-    stat:  '',
-};
-
-const widgetRegistry: Record<string, WidgetMeta> = {
-    overview:             { component: OverviewWidget,           span: 'full'  },
-    access_links:         { component: AccessLinksWidget,        span: 'full'  },
-    session_info:         { component: SessionInfoWidget,        span: 'stat'  },
-    admissions:           { component: AdmissionsWidget,         span: 'stat'  },
-    fees:                 { component: FeesWidget,               span: 'stat'  },
-    attendance_today:     { component: AttendanceTodayWidget,    span: 'stat'  },
-    fee_collection_chart: { component: FeeCollectionChartWidget, span: 'chart' },
-    attendance_trend:     { component: AttendanceTrendWidget,    span: 'chart' },
-    enrollment_by_class:  { component: EnrollmentByClassWidget,  span: 'chart' },
-    recent_applications:  { component: RecentApplicationsWidget, span: 'chart' },
-};
 </script>
 
 <template>
@@ -99,15 +67,6 @@ const widgetRegistry: Record<string, WidgetMeta> = {
                     <span v-if="school?.email" class="text-xs text-muted-foreground">{{ school.email }}</span>
                 </div>
             </div>
-        </div>
-
-        <!-- Widget Grid -->
-        <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <template v-for="key in props.widgets" :key="key">
-                <div :class="spanClass[widgetRegistry[key]?.span ?? 'stat']">
-                    <component :is="widgetRegistry[key]?.component" v-if="widgetRegistry[key]" v-bind="widgetRegistry[key]?.props ?? {}" />
-                </div>
-            </template>
         </div>
 
     </SchoolLayout>
