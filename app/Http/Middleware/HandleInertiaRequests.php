@@ -3,6 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Models\ScopedRole;
+use App\Modules\School\SessionManagement\Models\AcademicSession;
+use App\Modules\School\SessionManagement\Models\Term;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -99,6 +102,54 @@ class HandleInertiaRequests extends Middleware
                     'color'       => $portal->color(),
                 ])
                 ->values(),
+            // ── Widget filter data ─────────────────────────────────────────
+            // Only share on tenant-initialised requests (school domains).
+            // Returns lightweight shape: id, uuid, name — no heavy relations.
+            'widgetFilters' => tenancy()->initialized ? $this->widgetFilters() : null,
+        ];
+    }
+
+    /**
+     * Build the session/term data used by the widget filter bar.
+     * Loaded once per page request; widgets read from Inertia shared props.
+     */
+    private function widgetFilters(): array
+    {
+        $sessions = AcademicSession::select('id', 'uuid', 'name', 'status')
+            ->with(['terms:id,uuid,name,status,academic_session_id'])
+            ->orderByDesc('created_at')
+            ->take(10)
+            ->get()
+            ->map(fn ($s) => [
+                'id'     => $s->id,
+                'uuid'   => $s->uuid,
+                'name'   => $s->name,
+                'status' => $s->status?->value,
+                'terms'  => $s->terms->map(fn ($t) => [
+                    'id'     => $t->id,
+                    'uuid'   => $t->uuid,
+                    'name'   => $t->name,
+                    'status' => $t->status?->value,
+                ])->values(),
+            ])
+            ->values();
+
+        // Pre-select the active session and its active term as defaults.
+        $activeSession = $sessions->firstWhere('status', TermStatus::ACTIVE->value)
+            ?? $sessions->first();
+
+        $activeTerm = null;
+        if ($activeSession) {
+            $activeTerm = collect($activeSession['terms'])->firstWhere('status', TermStatus::ACTIVE->value)
+                ?? collect($activeSession['terms'])->last();
+        }
+
+        return [
+            'sessions'             => $sessions,
+            'defaultSessionId'     => $activeSession['id']   ?? null,
+            'defaultSessionUuid'   => $activeSession['uuid'] ?? null,
+            'defaultTermId'        => $activeTerm['id']      ?? null,
+            'defaultTermUuid'      => $activeTerm['uuid']    ?? null,
         ];
     }
 }

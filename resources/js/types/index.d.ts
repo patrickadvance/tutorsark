@@ -16,6 +16,29 @@ export interface AvailablePortal {
     color: string;
 }
 
+export interface WidgetFilterTerm {
+    id:     number;
+    uuid:   string;
+    name:   string;
+    status: string | null;
+}
+
+export interface WidgetFilterSession {
+    id:     number;
+    uuid:   string;
+    name:   string;
+    status: string | null;
+    terms:  WidgetFilterTerm[];
+}
+
+export interface WidgetFilters {
+    sessions:           WidgetFilterSession[];
+    defaultSessionId:   number | null;
+    defaultSessionUuid: string | null;
+    defaultTermId:      number | null;
+    defaultTermUuid:    string | null;
+}
+
 export interface Auth {
     user: User;
     permissions: string[];
@@ -59,6 +82,7 @@ export type AppPageProps<
         linkedin?: string | null;
         youtube?: string | null;
     };
+    widgetFilters?: WidgetFilters | null;
 };
 
 export interface User {

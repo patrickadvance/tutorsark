@@ -37,11 +37,14 @@ import {
     UsersRound,
 } from 'lucide-vue-next';
 import type { AppPageProps } from '@/types';
+import { usePermission } from '@/composables/usePermission';
 
 export interface NavItem {
     title: string;
     href: string;
     icon: any;
+    /** Optional Spatie permission required to show this item. */
+    permission?: string;
 }
 
 export interface NavGroup {
@@ -63,17 +66,17 @@ const adminNavGroups: NavGroup[] = [
         title: 'Session Management',
         icon: CalendarDays,
         defaultOpen: true,
-        items: [{ title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange }],
+        items: [{ title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange, permission: 'academic-sessions.view' }],
     },
     {
         title: 'Class Management',
         icon: Building2,
         defaultOpen: true,
         items: [
-            { title: 'Divisions',        href: '/class-management/divisions',        icon: LayoutGrid    },
-            { title: 'Classes',          href: '/class-management/school-classes',   icon: BookOpenCheck },
-            { title: 'Class Rooms',      href: '/class-management/class-rooms',      icon: School        },
-            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap },
+            { title: 'Divisions',        href: '/class-management/divisions',        icon: LayoutGrid,    permission: 'divisions.view'        },
+            { title: 'Classes',          href: '/class-management/school-classes',   icon: BookOpenCheck, permission: 'school-classes.view'   },
+            { title: 'Class Rooms',      href: '/class-management/class-rooms',      icon: School,        permission: 'class-rooms.view'      },
+            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
         ],
     },
     {
@@ -81,8 +84,8 @@ const adminNavGroups: NavGroup[] = [
         icon: BookMarked,
         defaultOpen: true,
         items: [
-            { title: 'Subjects',   href: '/subject-management/subjects',   icon: BookOpen  },
-            { title: 'Textbooks',  href: '/subject-management/textbooks',  icon: Library   },
+            { title: 'Subjects',   href: '/subject-management/subjects',   icon: BookOpen, permission: 'subjects.view'   },
+            { title: 'Textbooks',  href: '/subject-management/textbooks',  icon: Library,  permission: 'textbooks.view'  },
         ],
     },
     {
@@ -90,8 +93,8 @@ const adminNavGroups: NavGroup[] = [
         icon: ClipboardList,
         defaultOpen: true,
         items: [
-            { title: 'Applications', href: '/admission-management/applications', icon: FileText      },
-            { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap },
+            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'applications.view' },
+            { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
         ],
     },
     {
@@ -99,7 +102,7 @@ const adminNavGroups: NavGroup[] = [
         icon: UserLock,
         defaultOpen: true,
         items: [
-            { title: 'Students', href: '/student-management/students', icon: GraduationCap },
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'students.view' },
         ],
     },
     {
@@ -107,8 +110,8 @@ const adminNavGroups: NavGroup[] = [
         icon: UserCheck,
         defaultOpen: true,
         items: [
-            { title: 'Departments',    href: '/staff-management/departments', icon: Building2 },
-            { title: 'Staff Profiles', href: '/staff-management/staff',       icon: Users     },
+            { title: 'Departments',    href: '/staff-management/departments', icon: Building2, permission: 'departments.view'     },
+            { title: 'Staff Profiles', href: '/staff-management/staff',       icon: Users,     permission: 'staff-profiles.view'  },
         ],
     },
     {
@@ -116,9 +119,9 @@ const adminNavGroups: NavGroup[] = [
         icon: CalendarCheck,
         defaultOpen: true,
         items: [
-            { title: 'Dashboard',       href: '/attendance-management/dashboard',       icon: ClipboardList },
-            { title: 'Card Reader',     href: '/attendance-management/scanner',         icon: CreditCard    },
-            { title: 'Calendar Events', href: '/attendance-management/calendar-events', icon: CalendarDays  },
+            { title: 'Dashboard',       href: '/attendance-management/dashboard',       icon: ClipboardList, permission: 'attendance.view'        },
+            { title: 'Card Reader',     href: '/attendance-management/scanner',         icon: CreditCard,    permission: 'attendance.create'      },
+            { title: 'Calendar Events', href: '/attendance-management/calendar-events', icon: CalendarDays,  permission: 'calendar-events.view'   },
         ],
     },
     {
@@ -126,12 +129,12 @@ const adminNavGroups: NavGroup[] = [
         icon: Receipt,
         defaultOpen: true,
         items: [
-            { title: 'Dashboard',       href: '/fees-management/dashboard',       icon: LayoutGrid },
-            { title: 'Fee Types',       href: '/fees-management/fee-types',       icon: Tag        },
-            { title: 'Fee Structures',  href: '/fees-management/fee-structures',  icon: Layers     },
-            { title: 'Student Fees',    href: '/fees-management/student-fees',    icon: Receipt    },
-            { title: 'Fee Invoices',    href: '/fees-management/fee-invoices',    icon: FileCheck2 },
-            { title: 'Bank Accounts',   href: '/fees-management/bank-accounts',   icon: Landmark   },
+            { title: 'Dashboard',       href: '/fees-management/dashboard',       icon: LayoutGrid, permission: 'fee-invoices.view'    },
+            { title: 'Fee Types',       href: '/fees-management/fee-types',       icon: Tag,        permission: 'fee-types.view'       },
+            { title: 'Fee Structures',  href: '/fees-management/fee-structures',  icon: Layers,     permission: 'fee-structures.view'  },
+            { title: 'Student Fees',    href: '/fees-management/student-fees',    icon: Receipt,    permission: 'student-fees.view'    },
+            { title: 'Fee Invoices',    href: '/fees-management/fee-invoices',    icon: FileCheck2, permission: 'fee-invoices.view'    },
+            { title: 'Bank Accounts',   href: '/fees-management/bank-accounts',   icon: Landmark,   permission: 'bank-accounts.view'   },
         ],
     },
     {
@@ -139,7 +142,7 @@ const adminNavGroups: NavGroup[] = [
         icon: CalendarRange,
         defaultOpen: true,
         items: [
-            { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays },
+            { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
         ],
     },
     {
@@ -147,8 +150,8 @@ const adminNavGroups: NavGroup[] = [
         icon: ClipboardCheck,
         defaultOpen: true,
         items: [
-            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks     },
+            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks,     permission: 'student-traits.view'  },
         ],
     },
     {
@@ -156,7 +159,7 @@ const adminNavGroups: NavGroup[] = [
         icon: FolderOpen,
         defaultOpen: true,
         items: [
-            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip },
+            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'document-requirements.view' },
         ],
     },
     {
@@ -164,7 +167,7 @@ const adminNavGroups: NavGroup[] = [
         icon: FileSpreadsheet,
         defaultOpen: true,
         items: [
-            { title: 'Forms', href: '/form-management/forms', icon: FileText },
+            { title: 'Forms', href: '/form-management/forms', icon: FileText, permission: 'forms.view' },
         ],
     },
     {
@@ -172,7 +175,7 @@ const adminNavGroups: NavGroup[] = [
         icon: CreditCard,
         defaultOpen: true,
         items: [
-            { title: 'Issued Cards', href: '/id-card-management/cards', icon: CreditCard },
+            { title: 'Issued Cards', href: '/id-card-management/cards', icon: CreditCard, permission: 'id-cards.view' },
         ],
     },
     {
@@ -180,8 +183,8 @@ const adminNavGroups: NavGroup[] = [
         icon: UsersRound,
         defaultOpen: true,
         items: [
-            { title: 'Invitations', href: '/user-management/user-invitations', icon: Mail  },
-            { title: 'Users',       href: '/user-management/users',            icon: Users },
+            { title: 'Invitations', href: '/user-management/user-invitations', icon: Mail,  permission: 'user-invitations.view' },
+            { title: 'Users',       href: '/user-management/users',            icon: Users, permission: 'users.view'            },
         ],
     },
     {
@@ -189,8 +192,8 @@ const adminNavGroups: NavGroup[] = [
         icon: Shield,
         defaultOpen: true,
         items: [
-            { title: 'Roles',       href: '/authorization-management/roles',       icon: Shield },
-            { title: 'Permissions', href: '/authorization-management/permissions', icon: Key    },
+            { title: 'Roles',       href: '/authorization-management/roles',       icon: Shield, permission: 'roles.view'       },
+            { title: 'Permissions', href: '/authorization-management/permissions', icon: Key,    permission: 'permissions.view' },
         ],
     },
     {
@@ -198,9 +201,9 @@ const adminNavGroups: NavGroup[] = [
         icon: Settings,
         defaultOpen: true,
         items: [
-            { title: 'Configurations',   href: '/system-settings/configurations', icon: Settings   },
-            { title: 'School Information', href: '/system-settings/school-info',  icon: Building2  },
-            { title: 'Weather',          href: '/system-settings/weather',        icon: Cloud      },
+            { title: 'Configurations',    href: '/system-settings/configurations', icon: Settings  },
+            { title: 'School Information', href: '/system-settings/school-info',   icon: Building2 },
+            { title: 'Weather',           href: '/system-settings/weather',        icon: Cloud     },
         ],
     },
 ];
@@ -218,7 +221,7 @@ const teacherNavGroups: NavGroup[] = [
         icon: Building2,
         defaultOpen: true,
         items: [
-            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap },
+            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
         ],
     },
     {
@@ -226,8 +229,8 @@ const teacherNavGroups: NavGroup[] = [
         icon: BookMarked,
         defaultOpen: true,
         items: [
-            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen },
-            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library  },
+            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
+            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library,  permission: 'textbooks.view' },
         ],
     },
     {
@@ -235,8 +238,8 @@ const teacherNavGroups: NavGroup[] = [
         icon: CalendarCheck,
         defaultOpen: true,
         items: [
-            { title: 'Dashboard',   href: '/attendance-management/dashboard',       icon: ClipboardList },
-            { title: 'Card Reader', href: '/attendance-management/scanner',         icon: CreditCard    },
+            { title: 'Dashboard',   href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view'   },
+            { title: 'Card Reader', href: '/attendance-management/scanner',   icon: CreditCard,    permission: 'attendance.create' },
         ],
     },
     {
@@ -244,7 +247,7 @@ const teacherNavGroups: NavGroup[] = [
         icon: CalendarRange,
         defaultOpen: true,
         items: [
-            { title: 'My Timetable', href: '/timetable-management/staff', icon: CalendarDays },
+            { title: 'My Timetable', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
         ],
     },
     {
@@ -252,8 +255,8 @@ const teacherNavGroups: NavGroup[] = [
         icon: ClipboardCheck,
         defaultOpen: true,
         items: [
-            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks     },
+            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks,     permission: 'student-traits.view'  },
         ],
     },
 ];
@@ -271,8 +274,8 @@ const studentNavGroups: NavGroup[] = [
         icon: BookMarked,
         defaultOpen: true,
         items: [
-            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen },
-            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library  },
+            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
+            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library,  permission: 'textbooks.view' },
         ],
     },
     {
@@ -324,11 +327,21 @@ function getNavGroupsForPortal(portal: string | null): NavGroup[] {
 }
 
 export const usePortalNav = () => {
-    const page = usePage<AppPageProps>();
+    const page        = usePage<AppPageProps>();
+    const { can }     = usePermission();
 
-    const navGroups = computed<NavGroup[]>(() =>
-        getNavGroupsForPortal(page.props.activePortal ?? null),
-    );
+    const navGroups = computed<NavGroup[]>(() => {
+        const raw = getNavGroupsForPortal(page.props.activePortal ?? null);
+
+        return raw
+            .map((group) => ({
+                ...group,
+                items: group.items.filter(
+                    (item) => ! item.permission || can(item.permission),
+                ),
+            }))
+            .filter((group) => group.items.length > 0);
+    });
 
     return { navGroups };
 };

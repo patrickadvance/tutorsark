@@ -1,19 +1,37 @@
 <script setup lang="ts">
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Link } from '@inertiajs/vue3';
+import { ArrowUpRight } from 'lucide-vue-next';
 
 defineProps<{
     title: string;
     loading?: boolean;
     error?: string | null;
+    href?: string;
 }>();
 </script>
 
 <template>
-    <Card class="h-full">
+    <Card>
         <CardHeader class="pb-3">
-            <CardTitle class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {{ title }}
-            </CardTitle>
+            <div class="flex min-w-0 items-center justify-between gap-2">
+                <Link
+                    v-if="href"
+                    :href="href"
+                    class="group flex min-w-0 items-center gap-1"
+                >
+                    <CardTitle class="min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-foreground">
+                        {{ title }}
+                    </CardTitle>
+                    <ArrowUpRight class="size-3 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground" />
+                </Link>
+                <CardTitle v-else class="min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {{ title }}
+                </CardTitle>
+                <div v-if="$slots.filter" class="shrink-0">
+                    <slot name="filter" />
+                </div>
+            </div>
         </CardHeader>
         <CardContent>
             <!-- Loading skeleton -->
