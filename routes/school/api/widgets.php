@@ -1,61 +1,31 @@
 <?php
 
 declare(strict_types=1);
-use App\Http\Controllers\School\Widgets\Admin\AttendanceSummaryWidget;
-use App\Http\Controllers\School\Widgets\Admin\AttendanceTrendWidget;
-use App\Http\Controllers\School\Widgets\Admin\AdmissionPipelineWidget;
-use App\Http\Controllers\School\Widgets\Admin\ClassCountWidget;
-use App\Http\Controllers\School\Widgets\Admin\FeeCollectionByTermWidget;
-use App\Http\Controllers\School\Widgets\Admin\FeeOverviewWidget;
-use App\Http\Controllers\School\Widgets\Admin\PendingAdmissionsCountWidget;
-use App\Http\Controllers\School\Widgets\Admin\RecentAdmissionsWidget;
-use App\Http\Controllers\School\Widgets\Admin\SchoolStatsWidget;
-use App\Http\Controllers\School\Widgets\Admin\StaffCountWidget;
-use App\Http\Controllers\School\Widgets\Admin\StaffOverviewWidget;
-use App\Http\Controllers\School\Widgets\Admin\StudentCountWidget;
-use App\Http\Controllers\School\Widgets\Admin\UpcomingEventsWidget;
-use App\Http\Controllers\School\Widgets\Guardian\FeeStatusWidget;
-use App\Http\Controllers\School\Widgets\Guardian\WardAttendanceWidget;
-use App\Http\Controllers\School\Widgets\Guardian\WardProgressWidget;
-use App\Http\Controllers\School\Widgets\Student\MyAttendanceWidget;
-use App\Http\Controllers\School\Widgets\Student\MyFeesWidget;
-use App\Http\Controllers\School\Widgets\Student\MyResultsWidget;
-use App\Http\Controllers\School\Widgets\Student\MyTimetableWidget;
-use App\Http\Controllers\School\Widgets\Teacher\MyClassesWidget;
-use App\Http\Controllers\School\Widgets\Teacher\TeacherAttendanceSummaryWidget;
-use App\Http\Controllers\School\Widgets\Teacher\TeacherTimetableWidget;
+
+use App\Http\Controllers\School\Api\Widgets\Admin\AttendanceSummaryWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\AttendanceTrendWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\AdmissionPipelineWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\ClassCountWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\FeeCollectionByTermWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\FeeOverviewWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\PendingAdmissionsCountWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\RecentAdmissionsWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\SchoolStatsWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\StaffCountWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\StaffOverviewWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\StudentCountWidget;
+use App\Http\Controllers\School\Api\Widgets\Admin\UpcomingEventsWidget;
+use App\Http\Controllers\School\Api\Widgets\Guardian\FeeStatusWidget;
+use App\Http\Controllers\School\Api\Widgets\Guardian\WardAttendanceWidget;
+use App\Http\Controllers\School\Api\Widgets\Guardian\WardProgressWidget;
+use App\Http\Controllers\School\Api\Widgets\Student\MyAttendanceWidget;
+use App\Http\Controllers\School\Api\Widgets\Student\MyFeesWidget;
+use App\Http\Controllers\School\Api\Widgets\Student\MyResultsWidget;
+use App\Http\Controllers\School\Api\Widgets\Student\MyTimetableWidget;
+use App\Http\Controllers\School\Api\Widgets\Teacher\MyClassesWidget;
+use App\Http\Controllers\School\Api\Widgets\Teacher\TeacherAttendanceSummaryWidget;
+use App\Http\Controllers\School\Api\Widgets\Teacher\TeacherTimetableWidget;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ModuleController;
-use App\Http\Controllers\School\Api\ReviewController;
-use App\Http\Controllers\School\Api\ProfileController as SchoolProfileController;
-
-/*
-|--------------------------------------------------------------------------
-| Tenant Routes
-|--------------------------------------------------------------------------
-|
-| Here you can register the tenant routes for your application.
-| These routes are loaded by the TenantRouteServiceProvider.
-|
-| Feel free to customize them however you want. Good luck!
-|
-*/
-
-Route::get('/', function () {
-    return 'This is your multi-tenant application. The id of the current tenant is '.tenant('id');
-})->middleware(['auth:api']);
-
-// Modules listing with optional relationship filtering
-Route::get('/modules', ModuleController::class)->name('modules.index');
-Route::apiResource('reviews', ReviewController::class)->except(['store']);
-Route::apiResource('users.profiles', SchoolProfileController::class)->except(['index']);
-
-// User Notifications API
-require __DIR__.'/../notification.php';
-require __DIR__.'/../modules/school/authorization-management/api.php';
-require __DIR__.'/../modules/school/user-management/api.php';
-require __DIR__.'/../modules/school/staff-management/api.php';
-require __DIR__.'/../modules/school/system-settings/api.php';
 
 // ─── Dashboard Widget API ─────────────────────────────────────────────────────
 Route::middleware(['auth:api', 'verified'])

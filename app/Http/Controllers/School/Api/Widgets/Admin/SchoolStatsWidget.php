@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\School\Widgets\Admin;
+namespace App\Http\Controllers\School\Api\Widgets\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;

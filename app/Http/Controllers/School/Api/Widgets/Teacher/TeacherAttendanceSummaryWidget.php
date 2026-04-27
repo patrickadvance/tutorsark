@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\School\Widgets\Teacher;
+namespace App\Http\Controllers\School\Api\Widgets\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;

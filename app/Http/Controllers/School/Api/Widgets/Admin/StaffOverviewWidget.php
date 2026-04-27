@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\School\Widgets\Admin;
+namespace App\Http\Controllers\School\Api\Widgets\Admin;
 
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;

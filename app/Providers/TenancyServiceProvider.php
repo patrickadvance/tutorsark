@@ -187,7 +187,7 @@ class TenancyServiceProvider extends ServiceProvider
     protected function mapRoutes()
     {
         $this->app->booted(function () {
-            if (file_exists(base_path('routes/school/web.php'))) {
+            if (file_exists(base_path('routes/school/web/index.php'))) {
                 Route::namespace(static::$controllerNamespace)
                     ->middleware([
                         'web',
@@ -198,10 +198,10 @@ class TenancyServiceProvider extends ServiceProvider
                         EnsureProfileIsComplete::class,
                     ])
                     ->name('school.')
-                    ->group(base_path('routes/school/web.php'));
+                    ->group(base_path('routes/school/web/index.php'));
             }
 
-            if (file_exists(base_path('routes/school/api.php'))) {
+            if (file_exists(base_path('routes/school/api/index.php'))) {
                 Route::namespace(static::$controllerNamespace)
                     ->middleware([
                         'api',
@@ -211,7 +211,7 @@ class TenancyServiceProvider extends ServiceProvider
                     ])
                     ->prefix('api')
                     ->name('school.api.')
-                    ->group(base_path('routes/school/api.php'));
+                    ->group(base_path('routes/school/api/index.php'));
             }
         });
     }

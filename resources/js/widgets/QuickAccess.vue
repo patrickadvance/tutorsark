@@ -182,12 +182,12 @@ const links = computed<QuickLink[]>(() => {
             always evenly justified with no orphaned gaps.
             aspect-square + justify/items center = true square on every screen.
         -->
-        <div class="grid gap-2 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]">
+        <div class="grid gap-2 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
             <Link
                 v-for="link in links"
                 :key="link.href + link.label"
                 :href="link.href"
-                class="group flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-accent"
+                class="group flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-transparent py-2 transition-colors hover:border-border hover:bg-accent"
             >
                 <div class="flex size-12 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/20">
                     <component :is="link.icon" class="size-6 text-primary" />
