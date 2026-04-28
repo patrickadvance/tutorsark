@@ -1,5 +1,6 @@
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-12">
+    <PublicLayout title="School Invitation" max-width="max-w-md">
+        <div class="flex justify-center">
         <Card class="w-full max-w-md">
             <CardHeader class="text-center">
                 <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
@@ -207,7 +208,8 @@
                 </template>
             </CardContent>
         </Card>
-    </div>
+        </div>
+    </PublicLayout>
 </template>
 
 <script setup lang="ts">
@@ -216,6 +218,7 @@ import { accept, decline, register } from '@/routes/school/invitations';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { AlertCircle, Ban, CheckCircle, Clock, LogIn, Mail, UserPlus, XCircle } from 'lucide-vue-next';
 

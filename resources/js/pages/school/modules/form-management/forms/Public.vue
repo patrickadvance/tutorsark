@@ -1,6 +1,6 @@
 <template>
-    <div class="min-h-screen bg-muted/40 py-12">
-        <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+    <PublicLayout :title="form.title" max-width="max-w-2xl">
+        <div>
             <!-- Form Header -->
             <div class="mb-6 rounded-lg bg-background p-8 shadow-sm border">
                 <h1 class="mb-2 text-3xl font-bold tracking-tight">{{ form.title }}</h1>
@@ -265,9 +265,9 @@
                         </Button>
                     </div>
                 </form>
-            </div>
         </div>
-    </div>
+        </div>
+    </PublicLayout>
 </template>
 
 <script setup lang="ts">
@@ -279,6 +279,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import { usePage, useForm } from '@inertiajs/vue3';
 import { AlertTriangle, CheckCircle, Info, Loader2, Paperclip, Search, X } from 'lucide-vue-next';
 import { reactive, ref, watch } from 'vue';

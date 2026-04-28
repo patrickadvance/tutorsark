@@ -1,6 +1,6 @@
 <template>
-    <div class="min-h-screen bg-muted/40 py-12">
-        <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+    <PublicLayout title="Track Your Submission" max-width="max-w-2xl">
+        <div>
             <!-- Header -->
             <div class="mb-8 text-center">
                 <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -92,7 +92,7 @@
                 </div>
             </template>
         </div>
-    </div>
+    </PublicLayout>
 </template>
 
 <script setup lang="ts">
@@ -100,6 +100,7 @@ import { trackIndex } from '@/actions/App/Modules/Universal/FormManagement/Https
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Calendar, CheckCircle, Circle, Loader2, Search } from 'lucide-vue-next';
 import { ref } from 'vue';

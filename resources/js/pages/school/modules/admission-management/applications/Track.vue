@@ -1,19 +1,6 @@
 <template>
-    <Head title="Track Application" />
-
-    <div class="min-h-screen bg-linear-to-br from-slate-50 via-background to-primary/5 dark:from-slate-950 dark:via-background dark:to-primary/10">
-
-        <!-- Header -->
-        <header class="border-b bg-background/80 backdrop-blur-sm">
-            <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4 sm:px-6">
-                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <GraduationCap class="h-5 w-5" />
-                </div>
-                <span class="font-semibold">{{ school?.name }}</span>
-            </div>
-        </header>
-
-        <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    <PublicLayout title="Track Application" max-width="max-w-2xl">
+        <div>
             <!-- Header -->
             <div class="mb-8 text-center">
                 <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -107,7 +94,7 @@
                 </div>
             </template>
         </div>
-    </div>
+    </PublicLayout>
 </template>
 
 <script setup lang="ts">
@@ -115,9 +102,10 @@ import { trackIndex } from '@/actions/App/Modules/School/AdmissionManagement/Htt
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Head, router, usePage } from '@inertiajs/vue3';
-import { Calendar, CheckCircle, Circle, GraduationCap, Loader2, Search } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
+import { router } from '@inertiajs/vue3';
+import { Calendar, CheckCircle, Circle, Loader2, Search } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface StatusChange {
     from_status: string | null;
@@ -145,8 +133,6 @@ const props = defineProps<{
 
 const referenceCode = ref(props.queriedCode);
 const loading = ref(false);
-
-const school = computed(() => (usePage().props.school as { name: string } | null) ?? null);
 
 const handleTrack = () => {
     const code = referenceCode.value.trim();

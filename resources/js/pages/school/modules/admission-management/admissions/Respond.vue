@@ -1,19 +1,6 @@
 <template>
-    <Head :title="`Admission Offer — ${school.name}`" />
-
-    <div class="min-h-screen bg-linear-to-br from-slate-50 via-background to-primary/5 dark:from-slate-950 dark:via-background dark:to-primary/10">
-
-        <!-- Header -->
-        <header class="border-b bg-background/80 backdrop-blur-sm">
-            <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-4 sm:px-6">
-                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <GraduationCap class="h-5 w-5" />
-                </div>
-                <span class="font-semibold">{{ school.name }}</span>
-            </div>
-        </header>
-
-        <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    <PublicLayout :title="`Admission Offer — ${school.name}`" max-width="max-w-2xl">
+        <div class="px-4 py-10 sm:px-6">
 
             <!-- Flash messages -->
             <div v-if="flash.success" class="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-300">
@@ -229,7 +216,7 @@
             </div>
 
         </div>
-    </div>
+    </PublicLayout>
 </template>
 
 <script setup lang="ts">
@@ -245,7 +232,8 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import PublicLayout from '@/layouts/PublicLayout.vue';
+import { router, usePage } from '@inertiajs/vue3';
 import { CheckCircle2, Clock, GraduationCap, Info, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
