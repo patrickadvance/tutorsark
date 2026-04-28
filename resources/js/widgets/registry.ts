@@ -71,6 +71,25 @@ export const widgetRegistry: WidgetDefinition[] = [
         permission: 'admission-applications.view',
         size:       'sm',
     },
+   
+    // ── Admin — detail widgets ─────────────────────────────────────────────────
+    {
+        key:        'fee_overview',
+        label:      'Fee Overview',
+        component:  () => import('@/widgets/admin/FeeOverview.vue'),
+        portals:    ['admin'],
+        permission: 'fee-invoices.view',
+        size:       'md',
+        filterable: true,
+    },
+    {
+        key:        'attendance_summary',
+        label:      "Today's Attendance",
+        component:  () => import('@/widgets/admin/AttendanceSummary.vue'),
+        portals:    ['admin'],
+        permission: 'attendance.view',
+        size:       'md',
+    },
 
     // ── Admin — chart widgets ─────────────────────────────────────────────────
     {
@@ -90,25 +109,8 @@ export const widgetRegistry: WidgetDefinition[] = [
         size:       'md',
         filterable: true,
     },
-
-    // ── Admin — detail widgets ─────────────────────────────────────────────────
-    {
-        key:        'fee_overview',
-        label:      'Fee Overview',
-        component:  () => import('@/widgets/admin/FeeOverview.vue'),
-        portals:    ['admin'],
-        permission: 'fee-invoices.view',
-        size:       'md',
-        filterable: true,
-    },
-    {
-        key:        'attendance_summary',
-        label:      "Today's Attendance",
-        component:  () => import('@/widgets/admin/AttendanceSummary.vue'),
-        portals:    ['admin'],
-        permission: 'attendance.view',
-        size:       'md',
-    },
+    
+    // ── Admin — stats widgets ─────────────────────────────────────────────────
     {
         key:        'admission_pipeline',
         label:      'Admission Pipeline',

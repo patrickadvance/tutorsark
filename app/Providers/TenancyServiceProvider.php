@@ -10,6 +10,7 @@ use App\Jobs\AssignSchoolAdminPermissions;
 use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\CreateDefaultRolesForSchool;
 // use App\Jobs\CreateFrameworkDirectoriesForSchool; // FilesystemTenancyBootstrapper disabled
+use App\Jobs\AttachDefaultWeatherCitiesToSchool;
 use App\Jobs\SeedDefaultClassStructureForSchool;
 use App\Jobs\SetupSchoolAdminDepartment;
 use Illuminate\Support\Facades\Event;
@@ -58,6 +59,7 @@ class TenancyServiceProvider extends ServiceProvider
                     AssignSchoolAdmin::class,
                     SetupSchoolAdminDepartment::class,
                     SeedDefaultClassStructureForSchool::class,
+                    AttachDefaultWeatherCitiesToSchool::class,
                 ])->send(function (Events\TenantCreated $event) {
                     return $event->tenant;
                 })->shouldBeQueued(true), // `false` by default, but you probably want to make this `true` for production.

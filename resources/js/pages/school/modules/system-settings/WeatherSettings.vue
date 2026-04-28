@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import {
     Cloud, Droplets, MapPin, Search,
-    Settings2, Thermometer, Wind, CheckCircle2, X,
+    Settings2, Thermometer, Wind, CheckCircle2, X, AlertTriangle,
 } from 'lucide-vue-next';
 
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
@@ -81,7 +81,10 @@ const filteredCities = computed(() => {
     return list;
 });
 
+const MAX_CITIES = 12;
+
 const selectedCount = computed(() => selectedIds.value.length);
+const atLimit = computed(() => selectedIds.value.length >= MAX_CITIES);
 const isDirty = computed(
     () => JSON.stringify([...selectedIds.value].sort()) !== JSON.stringify([...props.selectedCities].sort()),
 );
@@ -95,7 +98,7 @@ const filteredSelectedCount = computed(() =>
     filteredCities.value.filter(c => selectedIds.value.includes(c.id)).length,
 );
 const allFilteredSelected = computed(
-    () => filteredCities.value.length > 0 && filteredSelectedCount.value === filteredCities.value.length,
+    () => atLimit.value || (filteredCities.value.length > 0 && filteredSelectedCount.value === filteredCities.value.length),
 );
 const noneFilteredSelected = computed(() => filteredSelectedCount.value === 0);
 
@@ -103,8 +106,12 @@ const noneFilteredSelected = computed(() => filteredSelectedCount.value === 0);
 
 const toggleCity = (id: number) => {
     const idx = selectedIds.value.indexOf(id);
-    if (idx > -1) selectedIds.value.splice(idx, 1);
-    else selectedIds.value.push(id);
+    if (idx > -1) {
+        selectedIds.value.splice(idx, 1);
+    } else {
+        if (selectedIds.value.length >= MAX_CITIES) return;
+        selectedIds.value.push(id);
+    }
     form.selected_cities = [...selectedIds.value];
 };
 
@@ -112,7 +119,9 @@ const isSelected = (id: number) => selectedIds.value.includes(id);
 
 const selectFiltered = () => {
     filteredCities.value.forEach(c => {
-        if (!selectedIds.value.includes(c.id)) selectedIds.value.push(c.id);
+        if (!selectedIds.value.includes(c.id) && selectedIds.value.length < MAX_CITIES) {
+            selectedIds.value.push(c.id);
+        }
     });
     form.selected_cities = [...selectedIds.value];
 };
@@ -151,8 +160,13 @@ const iconUrl = (code?: string) =>
                     </p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="rounded-lg border bg-card px-4 py-2 text-center">
-                        <p class="text-lg font-bold tabular-nums">{{ selectedCount }}</p>
+                    <div
+                        class="rounded-lg border px-4 py-2 text-center transition-colors"
+                        :class="atLimit ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'bg-card'"
+                    >
+                        <p class="text-lg font-bold tabular-nums" :class="atLimit ? 'text-amber-600 dark:text-amber-400' : ''">
+                            {{ selectedCount }} / {{ MAX_CITIES }}
+                        </p>
                         <p class="text-[11px] text-muted-foreground">Selected</p>
                     </div>
                     <div class="rounded-lg border bg-card px-4 py-2 text-center">
@@ -220,6 +234,17 @@ const iconUrl = (code?: string) =>
                 </div>
             </div>
 
+            <!-- ── Limit Banner ──────────────────────────────────────── -->
+            <Transition name="fade">
+                <div
+                    v-if="atLimit"
+                    class="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                >
+                    <AlertTriangle class="h-4 w-4 shrink-0" />
+                    <span class="text-sm font-medium">Maximum of {{ MAX_CITIES }} cities reached. Deselect a city to add another.</span>
+                </div>
+            </Transition>
+
             <!-- ── City Grid ────────────────────────────────────────── -->
             <form @submit.prevent="submit">
 
@@ -269,11 +294,15 @@ const iconUrl = (code?: string) =>
                         v-for="city in filteredCities"
                         :key="city.id"
                         type="button"
+                        :disabled="atLimit && !isSelected(city.id)"
                         @click="toggleCity(city.id)"
                         class="group relative flex flex-col rounded-xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        :class="isSelected(city.id)
-                            ? 'border-emerald-500/40 bg-emerald-50/50 shadow-sm ring-1 ring-emerald-500/20 dark:bg-emerald-950/20'
-                            : 'border-border bg-card hover:border-border/80 hover:shadow-sm'"
+                        :class="[
+                            isSelected(city.id)
+                                ? 'border-emerald-500/40 bg-emerald-50/50 shadow-sm ring-1 ring-emerald-500/20 dark:bg-emerald-950/20'
+                                : 'border-border bg-card hover:border-border/80 hover:shadow-sm',
+                            atLimit && !isSelected(city.id) ? 'opacity-40 cursor-not-allowed' : '',
+                        ]"
                     >
                         <!-- Selection indicator -->
                         <div
@@ -366,7 +395,7 @@ const iconUrl = (code?: string) =>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold leading-tight">
-                                        {{ selectedCount }} {{ selectedCount === 1 ? 'city' : 'cities' }} selected
+                                        {{ selectedCount }} / {{ MAX_CITIES }} {{ selectedCount === 1 ? 'city' : 'cities' }} selected
                                     </p>
                                     <p class="truncate text-xs text-muted-foreground">
                                         {{ isDirty ? 'You have unsaved changes' : 'Weather data refreshes every 30 min' }}
@@ -411,7 +440,7 @@ const iconUrl = (code?: string) =>
                         <span class="text-xs font-semibold uppercase tracking-wider">108 Cities</span>
                     </div>
                     <p class="text-sm text-muted-foreground">
-                        Choose from 108 major Nigerian cities across all 6 geopolitical zones.
+                        Choose up to <strong>12 cities</strong> from 108 major Nigerian cities across all 6 geopolitical zones.
                     </p>
                 </div>
             </div>

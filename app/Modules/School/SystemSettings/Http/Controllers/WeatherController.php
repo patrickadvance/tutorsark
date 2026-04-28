@@ -55,7 +55,7 @@ class WeatherController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'selected_cities'   => ['required', 'array'],
+            'selected_cities'   => ['required', 'array', 'max:12'],
             'selected_cities.*' => ['integer', 'exists:city_weather,id'],
         ]);
 

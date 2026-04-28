@@ -35,14 +35,12 @@ const socialLinkMeta: Record<string, { label: string; icon: any }> = {
 };
 
 const socialLinks = computed(() => {
-    const links = page.props.school_social_links ?? {};
-    return Object.entries(links)
-        .filter(([, url]) => !!url)
-        .map(([platform, url]) => ({
-            title: socialLinkMeta[platform]?.label ?? platform,
-            icon:  socialLinkMeta[platform]?.icon,
-            href:  url as string,
-        }));
+    const links = (page.props.school_social_links ?? {}) as Record<string, string | null | undefined>;
+    return Object.entries(socialLinkMeta).map(([platform, meta]) => ({
+        title: meta.label,
+        icon:  meta.icon,
+        href:  links[platform] ?? null,
+    }));
 });
 
 const isActive = (href: string) => {
@@ -159,18 +157,29 @@ watch(() => page.url, (url) => {
 
         <!-- Footer: School Social Media Links -->
         <div class="border-t border-border/50 p-4 bg-background/30">
-            <div v-if="socialLinks.length" class="flex flex-row justify-center items-center gap-2 px-1">
-                <a
-                    v-for="link in socialLinks"
-                    :key="link.title"
-                    :href="link.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    :title="link.title"
-                    class="flex items-center justify-center rounded-md p-2 text-muted-foreground/70 hover:bg-muted/70 hover:text-foreground transition-all duration-200 hover:scale-110"
-                >
-                    <component :is="link.icon" class="h-4 w-4 shrink-0" />
-                </a>
+            <div class="mb-2">
+                <p class="text-xs text-center font-bold uppercase tracking-wide text-muted-foreground">Connect with us</p>
+            </div>
+            <div class="flex flex-row justify-center items-center gap-1 px-1">
+                <template v-for="link in socialLinks" :key="link.title">
+                    <a
+                        v-if="link.href"
+                        :href="link.href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        :title="link.title"
+                        class="flex items-center justify-center rounded-md p-2 text-muted-foreground/70 hover:bg-muted/70 hover:text-foreground transition-all duration-200 hover:scale-110"
+                    >
+                        <component :is="link.icon" class="h-4 w-4 shrink-0" />
+                    </a>
+                    <span
+                        v-else
+                        :title="link.title + ' (not configured)'"
+                        class="flex items-center justify-center rounded-md p-2 text-muted-foreground/25 cursor-not-allowed"
+                    >
+                        <component :is="link.icon" class="h-4 w-4 shrink-0" />
+                    </span>
+                </template>
             </div>
         </div>
     </div>

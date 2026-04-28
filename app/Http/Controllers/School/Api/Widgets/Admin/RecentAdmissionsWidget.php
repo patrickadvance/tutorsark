@@ -22,7 +22,8 @@ class RecentAdmissionsWidget
         );
 
         $query = Admission::with([
-            'studentProfile:id,user_id,first_name,last_name',
+            'studentProfile:id,user_id',
+            'studentProfile.user:id,name',
             'schoolClass:id,name',
             'academicSession:id,name',
         ]);
@@ -38,9 +39,7 @@ class RecentAdmissionsWidget
                    'student_profile_id', 'class_id'])
             ->map(fn ($a) => [
                 'admission_number' => $a->admission_number,
-                'student_name'     => $a->studentProfile
-                    ? trim($a->studentProfile->first_name . ' ' . $a->studentProfile->last_name)
-                    : '—',
+                'student_name'     => $a->studentProfile?->user?->name ?? '—',
                 'class'            => $a->schoolClass?->name ?? '—',
                 'session'          => $a->academicSession?->name ?? '—',
                 'status'           => $a->status?->value,
