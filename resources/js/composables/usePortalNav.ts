@@ -74,7 +74,7 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Divisions',        href: '/class-management/divisions',        icon: LayoutGrid,    permission: 'divisions.view'        },
-            { title: 'Classes',          href: '/class-management/school-classes',   icon: BookOpenCheck, permission: 'school-classes.view'   },
+            { title: 'Classes',          href: '/class-management/school-classes',   icon: BookOpenCheck, permission: 'classes.view'        },
             { title: 'Class Rooms',      href: '/class-management/class-rooms',      icon: School,        permission: 'class-rooms.view'      },
             { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
         ],
@@ -93,7 +93,7 @@ const adminNavGroups: NavGroup[] = [
         icon: ClipboardList,
         defaultOpen: true,
         items: [
-            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'applications.view' },
+            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'admission-applications.view' },
             { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
         ],
     },
@@ -102,7 +102,7 @@ const adminNavGroups: NavGroup[] = [
         icon: UserLock,
         defaultOpen: true,
         items: [
-            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'students.view' },
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
         ],
     },
     {
@@ -151,7 +151,7 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks,     permission: 'student-traits.view'  },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks },
         ],
     },
     {
@@ -159,7 +159,7 @@ const adminNavGroups: NavGroup[] = [
         icon: FolderOpen,
         defaultOpen: true,
         items: [
-            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'document-requirements.view' },
+            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
         ],
     },
     {
@@ -183,7 +183,7 @@ const adminNavGroups: NavGroup[] = [
         icon: UsersRound,
         defaultOpen: true,
         items: [
-            { title: 'Invitations', href: '/user-management/user-invitations', icon: Mail,  permission: 'user-invitations.view' },
+            { title: 'Invitations', href: '/user-management/user-invitations', icon: Mail,  permission: 'invitations.view' },
             { title: 'Users',       href: '/user-management/users',            icon: Users, permission: 'users.view'            },
         ],
     },
@@ -256,7 +256,7 @@ const teacherNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks,     permission: 'student-traits.view'  },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks },
         ],
     },
 ];
