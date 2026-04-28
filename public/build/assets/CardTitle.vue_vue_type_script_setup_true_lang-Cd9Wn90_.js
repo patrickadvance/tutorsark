@@ -1,1 +1,0 @@
-import{a as n}from"./index-CWhgNwNP.js";import{d as o,c as t,E as r,n as l,u as c,o as i}from"./app-Bq0q1MlO.js";const f=o({__name:"CardTitle",props:{class:{}},setup(s){const e=s;return(a,m)=>(i(),t("h3",{class:l(c(n)("text-2xl font-semibold leading-none tracking-tight",e.class))},[r(a.$slots,"default")],2))}});export{f as _};

@@ -1,1 +1,0 @@
-import{a}from"./index-CWhgNwNP.js";import{d as r,c as t,E as n,n as c,u as p,o as l}from"./app-Bq0q1MlO.js";const f=r({__name:"CardDescription",props:{class:{}},setup(s){const e=s;return(o,m)=>(l(),t("p",{class:c(p(a)("text-sm text-muted-foreground",e.class))},[n(o.$slots,"default")],2))}});export{f as _};
