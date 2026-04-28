@@ -4,6 +4,7 @@ import {
     Sheet,
     SheetContent,
     SheetDescription,
+    SheetFooter,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
@@ -16,8 +17,10 @@ import {
     CheckCheck,
     Inbox,
     Loader2,
+    LayoutList,
     Trash2,
 } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
 import { computed, ref, watch, onUnmounted } from 'vue';
 import {
     AlertDialog,
@@ -363,6 +366,16 @@ onUnmounted(() => {
                     </div>
                 </TabsContent>
             </Tabs>
+
+            <!-- View All Footer -->
+            <SheetFooter class="border-t px-6 py-3">
+                <Link href="/notifications" class="w-full" @click="open = false">
+                    <Button variant="outline" class="w-full" size="sm">
+                        <LayoutList class="mr-2 h-4 w-4" />
+                        View all notifications
+                    </Button>
+                </Link>
+            </SheetFooter>
         </SheetContent>
     </Sheet>
 

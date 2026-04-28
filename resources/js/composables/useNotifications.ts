@@ -38,8 +38,9 @@ export const useNotifications = () => {
      * Fetch notifications with pagination
      * @param pageNumber - Page number to fetch
      * @param append - If true, append to existing notifications instead of replacing
+     * @param filterParams - Optional filter parameters for the request
      */
-    const fetchNotifications = async (pageNumber = 1, append = false): Promise<void> => {
+    const fetchNotifications = async (pageNumber = 1, append = false, filterParams?: Record<string, string>): Promise<void> => {
         // Prevent duplicate requests
         if (append && isFetchingMore.value) return;
         if (!append && isLoading.value) return;
@@ -52,8 +53,15 @@ export const useNotifications = () => {
         error.value = null;
         
         try {
+            const params = new URLSearchParams({ page: String(pageNumber) });
+            if (filterParams) {
+                Object.entries(filterParams).forEach(([key, value]) => {
+                    if (value) params.set(key, value);
+                });
+            }
+
             const response = await get<NotificationPagination>(
-                `/api/notifications?page=${pageNumber}`,
+                `/api/notifications?${params.toString()}`,
             );
             
             // Deduplicate notifications when appending

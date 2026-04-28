@@ -33,7 +33,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)
         ->middleware(['auth', 'verified'])
         ->name('dashboard');
-
+    
     // User Impersonation
     Route::get('/impersonate/{token}', ImpersonationController::class)
         ->name('impersonate');
@@ -57,6 +57,7 @@ Route::post('invitations/{token}/register', [UserInvitationController::class, 'r
 Route::post('invitations/{token}/decline', [UserInvitationController::class, 'decline'])
     ->name('invitations.decline');
 
+require __DIR__.'/../../notification/web.php';
 require __DIR__.'/../../auth.php';
 require __DIR__.'/../../settings.php';
 require __DIR__.'/../../modules/school/user-management/web.php';

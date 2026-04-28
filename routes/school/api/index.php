@@ -29,7 +29,7 @@ Route::apiResource('reviews', ReviewController::class)->except(['store']);
 Route::apiResource('users.profiles', SchoolProfileController::class)->except(['index']);
 
 // User Notifications API
-require __DIR__.'/../../notification.php';
+require __DIR__.'/../../notification/api.php';
 require __DIR__.'/../../modules/school/authorization-management/api.php';
 require __DIR__.'/../../modules/school/user-management/api.php';
 require __DIR__.'/../../modules/school/staff-management/api.php';

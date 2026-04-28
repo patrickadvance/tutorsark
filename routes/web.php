@@ -24,5 +24,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('users.impersonate');
 });
 
+require __DIR__.'/notification/web.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/modules/central/developer-access/web.php';

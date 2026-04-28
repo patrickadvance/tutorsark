@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\DatabaseNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class DatabaseNotificationController extends Controller
+class NotificationController extends Controller
 {
     /**
      * Get all notifications for the authenticated user.
@@ -14,14 +15,38 @@ class DatabaseNotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', DatabaseNotification::class);
-        
-        $perPage = $request->input('per_page', 15);
-        
-        $notifications = $request->user()
-            ->notifications()
-            ->paginate($perPage);
 
-        return response()->json($notifications);
+        $perPage = $request->input('per_page', 15);
+        $filter = $request->input('filter', 'all');
+        $search = $request->input('search');
+        $tag = $request->input('tag');
+        $type = $request->input('type');
+
+        $query = $request->user()->notifications();
+
+        if ($filter === 'unread') {
+            $query->whereNull('read_at');
+        } elseif ($filter === 'read') {
+            $query->whereNotNull('read_at');
+        }
+
+        if ($search) {
+            $search = strip_tags($search);
+            $query->where(function ($q) use ($search) {
+                $q->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.title')) LIKE ?", ["%{$search}%"])
+                  ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.message')) LIKE ?", ["%{$search}%"]);
+            });
+        }
+
+        if ($tag) {
+            $query->whereJsonContains('data->tags', $tag);
+        }
+
+        if ($type) {
+            $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?", [$type]);
+        }
+
+        return response()->json($query->paginate($perPage));
     }
 
     /**
@@ -30,12 +55,10 @@ class DatabaseNotificationController extends Controller
     public function unread(Request $request): JsonResponse
     {
         $perPage = $request->input('per_page', 15);
-        
-        $notifications = $request->user()
-            ->unreadNotifications()
-            ->paginate($perPage);
 
-        return response()->json($notifications);
+        return response()->json(
+            $request->user()->unreadNotifications()->paginate($perPage)
+        );
     }
 
     /**
@@ -44,12 +67,10 @@ class DatabaseNotificationController extends Controller
     public function read(Request $request): JsonResponse
     {
         $perPage = $request->input('per_page', 15);
-        
-        $notifications = $request->user()
-            ->readNotifications()
-            ->paginate($perPage);
 
-        return response()->json($notifications);
+        return response()->json(
+            $request->user()->readNotifications()->paginate($perPage)
+        );
     }
 
     /**
@@ -58,7 +79,7 @@ class DatabaseNotificationController extends Controller
     public function markAsRead(Request $request, string $id): JsonResponse
     {
         $notification = DatabaseNotification::findOrFail($id);
-        
+
         $this->authorize('update', $notification);
 
         $notification->markAsRead();
@@ -87,14 +108,12 @@ class DatabaseNotificationController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $notification = DatabaseNotification::findOrFail($id);
-        
+
         $this->authorize('delete', $notification);
 
         $notification->delete();
 
-        return response()->json([
-            'message' => 'Notification deleted',
-        ], 200);
+        return response()->json(['message' => 'Notification deleted']);
     }
 
     /**
@@ -104,9 +123,7 @@ class DatabaseNotificationController extends Controller
     {
         $request->user()->notifications()->delete();
 
-        return response()->json([
-            'message' => 'All notifications deleted',
-        ]);
+        return response()->json(['message' => 'All notifications deleted']);
     }
 
     /**

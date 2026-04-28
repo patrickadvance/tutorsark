@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\ModuleController;
-use App\Http\Controllers\DatabaseNotificationController;
 use App\Models\Domain;
 use Illuminate\Support\Facades\Route;
 
@@ -23,4 +22,4 @@ Route::post('check-subdomain', function () {
 Route::get('/modules', ModuleController::class)->middleware('api')->name('modules.index');
 
 // User Notifications API
-require __DIR__.'/notification.php';
+require __DIR__.'/notification/api.php';

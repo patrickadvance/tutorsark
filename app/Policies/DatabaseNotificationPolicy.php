@@ -4,73 +4,66 @@ namespace App\Policies;
 
 use App\Models\DatabaseNotification;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class DatabaseNotificationPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Verify the notification belongs to the given user.
+     *
+     * In the central app (tenancy not initialized), notifications have
+     * school_id = null, so we only check ownership. In the tenant app we
+     * additionally verify the notification belongs to the current school.
      */
+    private function owns(User $user, DatabaseNotification $notification): bool
+    {
+        $ownsNotification = $notification->notifiable_id === $user->id
+            && $notification->notifiable_type === User::class;
+
+        if (! $ownsNotification) {
+            return false;
+        }
+
+        // Central-app notifications have no school_id — ownership check is sufficient.
+        if (is_null($notification->school_id)) {
+            return true;
+        }
+
+        // Tenant context: notification must belong to the user's current school.
+        return $notification->school_id === $user->current_school_id;
+    }
+
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, DatabaseNotification $databaseNotification): bool
     {
-        return $databaseNotification->notifiable_id === $user->id 
-            && $databaseNotification->notifiable_type === User::class
-            && $databaseNotification->school_id === $user->current_school_id;
+        return $this->owns($user, $databaseNotification);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, DatabaseNotification $databaseNotification): bool
     {
-        return $databaseNotification->notifiable_id === $user->id 
-            && $databaseNotification->notifiable_type === User::class
-            && $databaseNotification->school_id === $user->current_school_id;
+        return $this->owns($user, $databaseNotification);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, DatabaseNotification $databaseNotification): bool
     {
-        return $databaseNotification->notifiable_id === $user->id 
-            && $databaseNotification->notifiable_type === User::class
-            && $databaseNotification->school_id === $user->current_school_id;
+        return $this->owns($user, $databaseNotification);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, DatabaseNotification $databaseNotification): bool
     {
-        return $databaseNotification->notifiable_id === $user->id 
-            && $databaseNotification->notifiable_type === User::class
-            && $databaseNotification->school_id === $user->current_school_id;
+        return $this->owns($user, $databaseNotification);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, DatabaseNotification $databaseNotification): bool
     {
-        return $databaseNotification->notifiable_id === $user->id 
-            && $databaseNotification->notifiable_type === User::class
-            && $databaseNotification->school_id === $user->current_school_id;
+        return $this->owns($user, $databaseNotification);
     }
 }
