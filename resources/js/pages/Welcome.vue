@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAppearance } from '@/composables/useAppearance';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -33,7 +34,7 @@ import {
     Users,
     Zap,
 } from 'lucide-vue-next';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import PricingCalculator from '@/components/PricingCalculator.vue';
 
@@ -217,12 +218,30 @@ const highlights = [
 
 const isVisible = ref(false);
 
+// ─── Theme detection ────────────────────────────────────────────────────────
+const { appearance } = useAppearance();
+const systemPrefersDark = ref(false);
+
+const isDark = computed(() => {
+    if (appearance.value === 'dark') return true;
+    if (appearance.value === 'light') return false;
+    return systemPrefersDark.value;
+});
+
+// ─── Hero images — swap paths to your actual light / dark screenshots ────
+const heroDarkImage  = '/storage/images/app-dashboard-light.png';
+const heroLightImage = '/storage/images/app-dashboard-dark.png';
+const heroImage = computed(() => (isDark.value ? heroDarkImage : heroLightImage));
+
 const scrollToFeatures = () => {
     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
 };
 
 onMounted(() => {
     isVisible.value = true;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    systemPrefersDark.value = mq.matches;
+    mq.addEventListener('change', (e) => { systemPrefersDark.value = e.matches; });
 });
 
 useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
@@ -242,22 +261,26 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
     </Head>
 
     <!-- Hero -->
-        <section class="relative overflow-hidden bg-neutral-950 py-20 md:py-32">
-            <!-- Dot-grid pattern -->
+        <section class="relative overflow-hidden bg-neutral-50 py-20 md:py-32 dark:bg-neutral-950">
+            <!-- Dot-grid pattern — dark mode: white dots; light mode: dark dots -->
             <div
-                class="absolute inset-0 opacity-[0.15]"
+                class="absolute inset-0 pointer-events-none opacity-[0.06] dark:hidden"
+                style="background-image: radial-gradient(circle, #000000 1px, transparent 1px); background-size: 32px 32px;"
+            ></div>
+            <div
+                class="absolute inset-0 pointer-events-none hidden opacity-[0.15] dark:block"
                 style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 32px 32px;"
             ></div>
             <!-- Colour blobs -->
-            <div class="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-emerald-500 opacity-20 blur-3xl"></div>
-            <div class="absolute -right-32 -bottom-20 h-120 w-120 rounded-full bg-primary opacity-15 blur-3xl"></div>
+            <div class="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-emerald-400 opacity-20 blur-3xl dark:bg-emerald-500"></div>
+            <div class="absolute -right-32 -bottom-20 h-120 w-120 rounded-full bg-primary opacity-10 blur-3xl dark:opacity-15"></div>
 
             <div class="container relative mx-auto px-4">
                 <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                     <!-- Left: copy -->
                     <div>
                         <div
-                            class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-400 backdrop-blur"
+                            class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-600 backdrop-blur dark:text-emerald-400"
                             :class="{ 'animate-in duration-500 fade-in slide-in-from-bottom-3': isVisible }"
                         >
                             <TrendingUp class="h-4 w-4" />
@@ -265,17 +288,17 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         </div>
 
                         <h1
-                            class="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl"
+                            class="mb-6 text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl md:text-6xl dark:text-white"
                             :class="{ 'animate-in delay-100 duration-700 fade-in slide-in-from-bottom-4': isVisible }"
                         >
                             Run Your School with
-                            <span class="bg-linear-to-r from-emerald-400 to-emerald-600 bg-clip-text text-transparent">
+                            <span class="bg-linear-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent dark:from-emerald-400 dark:to-emerald-600">
                                 Confidence
                             </span>
                         </h1>
 
                         <p
-                            class="mb-8 max-w-xl text-lg leading-relaxed text-neutral-300 sm:text-xl"
+                            class="mb-8 max-w-xl text-lg leading-relaxed text-neutral-600 sm:text-xl dark:text-neutral-300"
                             :class="{ 'animate-in delay-200 duration-700 fade-in slide-in-from-bottom-5': isVisible }"
                         >
                             School management built for Nigerian institutions.
@@ -297,7 +320,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             <Button
                                 variant="outline"
                                 size="lg"
-                                class="border-neutral-500 bg-transparent px-8 text-base text-white hover:bg-white/10 hover:text-white"
+                                class="border-neutral-300 bg-transparent px-8 text-base text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-500 dark:text-white dark:hover:bg-white/10 dark:hover:text-white"
                                 @click="scrollToFeatures"
                             >
                                 Explore Features
@@ -305,7 +328,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         </div>
 
                         <div
-                            class="mt-8 flex flex-wrap gap-6 text-sm text-neutral-400"
+                            class="mt-8 flex flex-wrap gap-6 text-sm text-neutral-500 dark:text-neutral-400"
                             :class="{ 'animate-in delay-500 duration-700 fade-in': isVisible }"
                         >
                             <div class="flex items-center gap-2">
@@ -323,16 +346,16 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         </div>
                     </div>
 
-                    <!-- Hero image — visible on all screens, stacks below copy on mobile -->
+                    <!-- Hero image — switches between light and dark screenshot -->
                     <div
                         class="relative"
                         :class="{ 'animate-in delay-200 duration-700 fade-in slide-in-from-bottom-4 lg:slide-in-from-right-8': isVisible }"
                     >
-                        <div class="absolute -inset-3 rounded-2xl bg-linear-to-br from-emerald-500/20 to-primary/20 blur-xl"></div>
+                        <div class="absolute -inset-3 rounded-2xl bg-linear-to-br from-emerald-500/10 to-primary/10 blur-xl dark:from-emerald-500/20 dark:to-primary/20"></div>
                         <img
-                            src="/storage/images/app-dashboard.png"
-                            alt="Students in a well-managed classroom"
-                            class="relative w-full rounded-2xl shadow-2xl ring-1 ring-white/10 object-cover"
+                            :src="heroImage"
+                            alt="TutorsArk school management dashboard"
+                            class="relative w-full rounded-2xl shadow-2xl ring-1 ring-neutral-200 object-cover dark:ring-white/10"
                             loading="eager"
                         />
                     </div>
@@ -410,32 +433,30 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
         </section>
 
         <!-- Security & Architecture -->
-        <section class="relative overflow-hidden py-20 md:py-28">
-            <!-- Background: server/tech image with dark overlay -->
-            <div class="absolute inset-0">
-                <img
-                    src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1600&q=80&auto=format&fit=crop"
-                    alt=""
-                    class="h-full w-full object-cover"
-                    loading="lazy"
-                />
-                <div class="absolute inset-0 bg-neutral-950/88"></div>
-                <div
-                    class="absolute inset-0 opacity-10"
-                    style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 24px 24px;"
-                ></div>
-            </div>
+        <section class="relative overflow-hidden bg-neutral-50 py-20 md:py-28 dark:bg-neutral-950">
+            <!-- Dot pattern — dark dots on light, white dots on dark -->
+            <div
+                class="absolute inset-0 pointer-events-none opacity-[0.06] dark:hidden"
+                style="background-image: radial-gradient(circle, #000000 1px, transparent 1px); background-size: 24px 24px;"
+            ></div>
+            <div
+                class="absolute inset-0 pointer-events-none hidden opacity-[0.10] dark:block"
+                style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 24px 24px;"
+            ></div>
+            <!-- Colour blobs -->
+            <div class="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-emerald-300 opacity-20 blur-3xl dark:bg-emerald-500 dark:opacity-15"></div>
+            <div class="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-primary opacity-10 blur-3xl dark:opacity-15"></div>
 
             <div class="container relative mx-auto px-4">
                 <div class="mx-auto max-w-5xl">
                     <div class="mb-12 text-center">
-                        <div class="mb-4 inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-semibold text-emerald-400">
+                        <div class="mb-4 inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                             Security & Architecture
                         </div>
-                        <h2 class="mb-4 text-3xl font-bold text-white sm:text-4xl">
+                        <h2 class="mb-4 text-3xl font-bold text-neutral-900 sm:text-4xl dark:text-white">
                             Security Built In, Not Bolted On
                         </h2>
-                        <p class="mx-auto max-w-2xl text-lg text-neutral-300">
+                        <p class="mx-auto max-w-2xl text-lg text-neutral-600 dark:text-neutral-300">
                             TutorsArk is built on a strict multi-tenant architecture. Every school
                             runs in a fully isolated environment, separated at the infrastructure level.
                         </p>
@@ -446,29 +467,29 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         <div
                             v-for="point in securityPoints"
                             :key="point.title"
-                            class="group flex gap-4 rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur transition-colors hover:border-emerald-500/40 hover:bg-white/8"
+                            class="group flex gap-4 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-white/10 dark:bg-white/5 dark:hover:border-emerald-500/40 dark:hover:bg-white/8"
                         >
                             <div class="shrink-0">
-                                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-500/15 transition-colors group-hover:bg-emerald-500/25">
-                                    <component :is="point.icon" class="h-5 w-5 text-emerald-400" />
+                                <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-100 transition-colors group-hover:bg-emerald-200 dark:bg-emerald-500/15 dark:group-hover:bg-emerald-500/25">
+                                    <component :is="point.icon" class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                                 </div>
                             </div>
                             <div>
-                                <div class="mb-1.5 font-semibold text-white">{{ point.title }}</div>
-                                <div class="text-sm leading-relaxed text-neutral-300">{{ point.description }}</div>
+                                <div class="mb-1.5 font-semibold text-neutral-900 dark:text-white">{{ point.title }}</div>
+                                <div class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{{ point.description }}</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Subdomain illustration -->
-                    <div class="mt-8 rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur sm:p-6">
-                        <div class="mb-2 text-sm font-medium text-neutral-300">Your school's private workspace</div>
-                        <div class="flex flex-wrap items-center gap-1 font-mono text-lg text-white sm:text-xl">
-                            <span class="text-neutral-300">https://</span>
-                            <span class="rounded-md bg-emerald-500/20 px-2 py-0.5 text-emerald-400">yourschool</span>
-                            <span class="text-neutral-300">.tutorsark.com</span>
+                    <div class="mt-8 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-white/5">
+                        <div class="mb-2 text-sm font-medium text-neutral-500 dark:text-neutral-300">Your school's private workspace</div>
+                        <div class="flex flex-wrap items-center gap-1 font-mono text-lg text-neutral-900 sm:text-xl dark:text-white">
+                            <span class="text-neutral-400 dark:text-neutral-300">https://</span>
+                            <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">yourschool</span>
+                            <span class="text-neutral-400 dark:text-neutral-300">.tutorsark.com</span>
                         </div>
-                        <p class="mt-3 text-sm text-neutral-300">
+                        <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-300">
                             Every school runs on its own subdomain. Data, settings, and user accounts
                             are fully isolated with no overlap between institutions.
                         </p>
@@ -477,22 +498,22 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                     <!-- Portal types -->
                     <div class="mt-8">
                         <div class="mb-5 text-center">
-                            <div class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                            <div class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                                 Built-in Portals
                             </div>
-                            <p class="mt-2 text-sm text-neutral-300">Every plan ships with a dedicated portal for each user type</p>
+                            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-300">Every plan ships with a dedicated portal for each user type</p>
                         </div>
                         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                             <div
                                 v-for="portal in portals"
                                 :key="portal.title"
-                                class="group flex flex-col items-center rounded-xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur transition-colors hover:border-emerald-500/30 hover:bg-white/8"
+                                class="group flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-4 text-center shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-white/10 dark:bg-white/5 dark:hover:border-emerald-500/30 dark:hover:bg-white/8"
                             >
-                                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/15 transition-colors group-hover:bg-emerald-500/25">
-                                    <component :is="portal.icon" class="h-5 w-5 text-emerald-400" />
+                                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 transition-colors group-hover:bg-emerald-200 dark:bg-emerald-500/15 dark:group-hover:bg-emerald-500/25">
+                                    <component :is="portal.icon" class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                                 </div>
-                                <div class="mb-1 text-sm font-semibold text-white">{{ portal.title }}</div>
-                                <div class="text-xs leading-relaxed text-neutral-300">{{ portal.description }}</div>
+                                <div class="mb-1 text-sm font-semibold text-neutral-900 dark:text-white">{{ portal.title }}</div>
+                                <div class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">{{ portal.description }}</div>
                             </div>
                         </div>
                     </div>
