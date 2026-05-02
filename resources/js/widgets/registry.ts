@@ -71,44 +71,6 @@ export const widgetRegistry: WidgetDefinition[] = [
         permission: 'admission-applications.view',
         size:       'sm',
     },
-   
-    // ── Admin — detail widgets ─────────────────────────────────────────────────
-    {
-        key:        'fee_overview',
-        label:      'Fee Overview',
-        component:  () => import('@/widgets/admin/FeeOverview.vue'),
-        portals:    ['admin'],
-        permission: 'fee-invoices.view',
-        size:       'md',
-        filterable: true,
-    },
-    {
-        key:        'attendance_summary',
-        label:      "Today's Attendance",
-        component:  () => import('@/widgets/admin/AttendanceSummary.vue'),
-        portals:    ['admin'],
-        permission: 'attendance.view',
-        size:       'md',
-    },
-
-    // ── Admin — chart widgets ─────────────────────────────────────────────────
-    {
-        key:        'attendance_trend',
-        label:      'Attendance Trend',
-        component:  () => import('@/widgets/admin/AttendanceTrend.vue'),
-        portals:    ['admin'],
-        permission: 'attendance.view',
-        size:       'md',
-    },
-    {
-        key:        'fee_collection_chart',
-        label:      'Fee Collection Chart',
-        component:  () => import('@/widgets/admin/FeeCollectionChart.vue'),
-        portals:    ['admin'],
-        permission: 'fee-invoices.view',
-        size:       'md',
-        filterable: true,
-    },
     
     // ── Admin — stats widgets ─────────────────────────────────────────────────
     {
@@ -144,6 +106,44 @@ export const widgetRegistry: WidgetDefinition[] = [
         portals:    ['admin'],
         permission: 'calendar-events.view',
         size:       'sm',
+    },
+    
+    // ── Admin — detail widgets ─────────────────────────────────────────────────
+    {
+        key:        'fee_overview',
+        label:      'Fee Overview',
+        component:  () => import('@/widgets/admin/FeeOverview.vue'),
+        portals:    ['admin'],
+        permission: 'fee-invoices.view',
+        size:       'md',
+        filterable: true,
+    },
+    {
+        key:        'attendance_summary',
+        label:      "Today's Attendance",
+        component:  () => import('@/widgets/admin/AttendanceSummary.vue'),
+        portals:    ['admin'],
+        permission: 'attendance.view',
+        size:       'md',
+    },
+    
+    // ── Admin — chart widgets ─────────────────────────────────────────────────
+    {
+        key:        'attendance_trend',
+        label:      'Attendance Trend',
+        component:  () => import('@/widgets/admin/AttendanceTrend.vue'),
+        portals:    ['admin'],
+        permission: 'attendance.view',
+        size:       'md',
+    },
+    {
+        key:        'fee_collection_chart',
+        label:      'Fee Collection Chart',
+        component:  () => import('@/widgets/admin/FeeCollectionChart.vue'),
+        portals:    ['admin'],
+        permission: 'fee-invoices.view',
+        size:       'md',
+        filterable: true,
     },
 
     // ── Teacher ───────────────────────────────────────────────────────────────

@@ -11,6 +11,26 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+Route::get('/pricing', function () {
+    return Inertia::render('Pricing');
+})->name('pricing');
+
+Route::get('/contact', function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
+Route::get('/privacy-policy', function () {
+    return Inertia::render('Privacy');
+})->name('privacy');
+
+Route::get('/terms-of-service', function () {
+    return Inertia::render('Terms');
+})->name('terms');
+
+Route::get('/faq', function () {
+    return Inertia::render('Faq');
+})->name('faq');
+
 Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
