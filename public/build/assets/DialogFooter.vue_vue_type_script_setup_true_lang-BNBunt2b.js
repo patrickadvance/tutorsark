@@ -1,0 +1,1 @@
+import{c as a}from"./createLucideIcon-Bg2qNxF4.js";import{d as r,c as l,x as n,u as t,p as c,o as m}from"./app-UnNYlARW.js";const u=r({__name:"DialogFooter",props:{class:{}},setup(s){const e=s;return(o,p)=>(m(),l("div",{class:n(t(a)("flex flex-col-reverse sm:flex-row sm:justify-end sm:gap-x-2",e.class))},[c(o.$slots,"default")],2))}});export{u as _};
