@@ -17,9 +17,19 @@ class PreventAccessFromSchoolDomains
     public function handle(Request $request, Closure $next): Response
     {
         // Get the request host
-        $host = $request->getHost();
+        $host = strtolower($request->getHost());
 
-        foreach (config('tenancy.central_domains') as $domain) {
+        $centralDomains = collect(config('tenancy.central_domains', []))
+            ->filter()
+            ->map(fn (string $domain) => strtolower($domain))
+            ->values();
+
+        // Exact central domain matches are always allowed.
+        if ($centralDomains->contains($host)) {
+            return $next($request);
+        }
+
+        foreach ($centralDomains as $domain) {
 
             // Check if the host is a subdomain of the main domain
             if ($host !== $domain && Str::endsWith($host, '.'.$domain)) {

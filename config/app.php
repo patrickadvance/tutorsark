@@ -68,6 +68,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Staff Domain
+    |--------------------------------------------------------------------------
+    | The domain for the staff platform. This should be a separate subdomain
+    | (e.g., 'staff.example.com') that is used exclusively for staff access.
+    |
+    */
+    'staff_domain' => env('STAFF_DOMAIN', 'staff.localhost'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Force HTTPS
     |--------------------------------------------------------------------------
     |

@@ -4,6 +4,7 @@ use App\Http\Middleware\AfterMiddleware;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\BeforeMiddleware;
 use App\Http\Middleware\EnsureDeveloperAccess;
+use App\Http\Middleware\EnsureIsPlatformStaff;
 use App\Http\Middleware\EnsurePortalIsActive;
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\HandleAppearance;
@@ -35,26 +36,34 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
         using: function (Application $app) {
+            $centralDomain = config('app.domain');
+            $staffDomain = config('app.staff_domain');
 
-            foreach (config('tenancy.central_domains') as $domain) {
-
+            if ($centralDomain) {
                 Route::prefix('api')
-                    ->domain($domain)
+                    ->domain($centralDomain)
                     ->middleware([
                         'api',
                         PreventAccessFromSchoolDomains::class,
-                        // InitializeTenancyByRequestData::class,
                     ])
-                    // ->namespace($this->namespace)
                     ->group(base_path('routes/api.php'));
 
                 Route::middleware([
                     'web',
                     PreventAccessFromSchoolDomains::class,
                 ])
-                    ->domain($domain)
-                    // ->namespace($this->namespace)
+                    ->domain($centralDomain)
                     ->group(base_path('routes/web.php'));
+            }
+
+            if ($staffDomain) {
+                Route::middleware([
+                    'web',
+                    PreventAccessFromSchoolDomains::class,
+                ])
+                    ->name('staff.')
+                    ->domain($staffDomain)
+                    ->group(base_path('routes/staff/web.php'));
             }
         }
     )
@@ -120,6 +129,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'developer-access' => EnsureDeveloperAccess::class,
             'profile.complete' => EnsureProfileIsComplete::class,
             'portal' => EnsurePortalIsActive::class,
+            'staff.only' => EnsureIsPlatformStaff::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

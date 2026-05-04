@@ -15,6 +15,7 @@ return [
      */
     'central_domains' => [
         env('APP_DOMAIN', 'localhost'),
+        env('STAFF_DOMAIN', 'staff.localhost'),
     ],
 
     /**
