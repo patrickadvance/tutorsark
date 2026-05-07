@@ -2,6 +2,8 @@
 
 namespace App\Modules\School\ClassManagement\Http\Controllers;
 
+use App\Models\Subscription;
+use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Http\Requests\StoreAcademicClassRequest;
 use App\Modules\School\ClassManagement\Http\Requests\UpdateAcademicClassRequest;
@@ -151,6 +153,28 @@ class AcademicClassController extends Controller
     public function store(StoreAcademicClassRequest $request, AcademicSession $session): RedirectResponse
     {
         $this->authorize('create', AcademicClass::class);
+
+        // Enforce subscription class arm cap
+        $subscription = Subscription::query()
+            ->where('school_id', $session->school_id)
+            ->where(function ($q) {
+                $q->where('status', SubscriptionStatus::ACTIVE->value)
+                  ->orWhere('status', SubscriptionStatus::TRIAL->value);
+            })
+            ->where('ends_at', '>', now())
+            ->with('plan')
+            ->latest()
+            ->first();
+
+        if ($subscription && $subscription->plan) {
+            $maxArms   = $subscription->plan->limit('class_arms');
+            $usedCount = AcademicClass::where('academic_session_id', $session->id)->count();
+            if ($maxArms !== null && $usedCount >= $maxArms) {
+                return back()->with('error',
+                    "Your {$subscription->plan->name} plan allows a maximum of {$maxArms} class arms per session. Upgrade to add more."
+                );
+            }
+        }
 
         $arm  = ClassArm::with('schoolClass')->findOrFail($request->class_arm_id);
         $name = $arm->schoolClass->name . ' — ' . $arm->name;

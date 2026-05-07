@@ -3,12 +3,21 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Enums\PlatformRole;
 use Database\Seeders\Auth\Passport\ClientSeeder;
 use Database\Seeders\CityWeatherSeeder;
+use Database\Seeders\FeeTypeSeeder;
+use Database\Seeders\GradingSystemSeeder;
+use Database\Seeders\InputTypeSeeder;
 use Database\Seeders\ModuleSeeder;
 use Database\Seeders\PermissionSeeder;
+use Database\Seeders\PlanSeeder;
 use Database\Seeders\RoleSeeder;
+use Database\Seeders\StudentTraitSeeder;
+use Database\Seeders\SubjectSeeder;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
@@ -50,5 +59,28 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the system-wide student trait catalogue
         $this->call(StudentTraitSeeder::class);
+
+        // Seeding the default subscription plans
+        $this->call(PlanSeeder::class);
+
+        // Seed the platform super admin user
+        setPermissionsTeamId(null);
+
+        $superAdmin = User::updateOrCreate(
+            ['email' => 'patrickadvance@gmail.com'],
+            [
+                'name'              => 'Patrick Duruamadi',
+                'password'          => Hash::make('P@ssword1234'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $superAdmin->syncRoles([PlatformRole::SUPER_ADMIN->value]);
+
+        $this->command->info('
+            Platform super admin seeded: Patrick Duruamadi <patrickadvance@gmail.com> 
+            with password "P@ssword1234". Please change this password immediately after 
+            logging in.
+        ');
     }
 }

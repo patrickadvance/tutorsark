@@ -29,18 +29,28 @@ Route::get('/', function () {
 Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
-    // Dashboard Route
-    Route::get('dashboard', DashboardController::class)
-        ->middleware(['auth', 'verified'])
-        ->name('dashboard');
-    
-    // User Impersonation
-    Route::get('/impersonate/{token}', ImpersonationController::class)
-        ->name('impersonate');
+    // Subscription required landing page (must stay outside subscribed middleware)
+    Route::get('subscription-required', function () {
+        return Inertia::render('school/SubscriptionRequired');
+    })->middleware(['verified'])->name('subscription.required');
 
-    // Portal Switcher
-    Route::post('/portal/switch', PortalSwitchController::class)
-        ->name('portal.switch');
+    // School subscription management module (must stay outside subscribed middleware)
+    require __DIR__.'/../../modules/school/subscription-management/web.php';
+
+    Route::middleware(['subscribed'])->group(function () {
+        // Dashboard Route
+        Route::get('dashboard', DashboardController::class)
+            ->middleware(['auth', 'verified'])
+            ->name('dashboard');
+        
+        // User Impersonation
+        Route::get('/impersonate/{token}', ImpersonationController::class)
+            ->name('impersonate');
+
+        // Portal Switcher
+        Route::post('/portal/switch', PortalSwitchController::class)
+            ->name('portal.switch');
+    });
 });
 
 // ─── Public Invitation Routes ─────────────────────────────────────────────────
@@ -57,22 +67,25 @@ Route::post('invitations/{token}/register', [UserInvitationController::class, 'r
 Route::post('invitations/{token}/decline', [UserInvitationController::class, 'decline'])
     ->name('invitations.decline');
 
-require __DIR__.'/../../notification/web.php';
 require __DIR__.'/../../auth.php';
-require __DIR__.'/../../settings.php';
-require __DIR__.'/../../modules/school/user-management/web.php';
-require __DIR__.'/../../modules/school/authorization-management/web.php';
-require __DIR__.'/../../modules/school/system-settings/web.php';
-require __DIR__.'/../../modules/school/session-management/web.php';
-require __DIR__.'/../../modules/school/class-management/web.php';
-require __DIR__.'/../../modules/school/staff-management/web.php';
-require __DIR__.'/../../modules/school/subject-management/web.php';
-require __DIR__.'/../../modules/school/student-management/web.php';
-require __DIR__.'/../../modules/school/admission-management/web.php';
-require __DIR__.'/../../modules/universal/form-management/web.php';
-require __DIR__.'/../../modules/school/document-management/web.php';
-require __DIR__.'/../../modules/school/result-management/web.php';
-require __DIR__.'/../../modules/school/attendance-management/web.php';
-require __DIR__.'/../../modules/school/id-card-management/web.php';
-require __DIR__.'/../../modules/school/fees-management/web.php';
-require __DIR__.'/../../modules/school/timetable-management/web.php';
+
+Route::middleware(['subscribed'])->group(function () {
+    require __DIR__.'/../../notification/web.php';
+    require __DIR__.'/../../settings.php';
+    require __DIR__.'/../../modules/school/user-management/web.php';
+    require __DIR__.'/../../modules/school/authorization-management/web.php';
+    require __DIR__.'/../../modules/school/system-settings/web.php';
+    require __DIR__.'/../../modules/school/session-management/web.php';
+    require __DIR__.'/../../modules/school/class-management/web.php';
+    require __DIR__.'/../../modules/school/staff-management/web.php';
+    require __DIR__.'/../../modules/school/subject-management/web.php';
+    require __DIR__.'/../../modules/school/student-management/web.php';
+    require __DIR__.'/../../modules/school/admission-management/web.php';
+    require __DIR__.'/../../modules/universal/form-management/web.php';
+    require __DIR__.'/../../modules/school/document-management/web.php';
+    require __DIR__.'/../../modules/school/result-management/web.php';
+    require __DIR__.'/../../modules/school/attendance-management/web.php';
+    require __DIR__.'/../../modules/school/id-card-management/web.php';
+    require __DIR__.'/../../modules/school/fees-management/web.php';
+    require __DIR__.'/../../modules/school/timetable-management/web.php';
+});

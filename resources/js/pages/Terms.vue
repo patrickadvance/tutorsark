@@ -206,19 +206,11 @@ const toc = [
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <h3 class="mb-3 font-semibold text-gray-900 dark:text-white">Billing Model</h3>
                                 <ul class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />TutorsArk uses session-based billing — you are invoiced once per academic session</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Each payment covers a session setup fee, a per-class-arm fee, and a one-time onboarding fee in Year 1</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Payment unlocks 12 months of platform access from the date it is confirmed</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />TutorsArk uses subscription-based billing — monthly, termly (4 months), or annual cycles</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Three plan tiers are available: Basic, Scholar, and Prestige</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Every new subscription includes a 14-day free trial; no payment is collected during the trial</li>
                                     <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />All fees are quoted and payable in Nigerian Naira (₦)</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Payment must be confirmed before onboarding or session renewal begins</li>
-                                </ul>
-                            </div>
-                            <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                                <h3 class="mb-3 font-semibold text-gray-900 dark:text-white">Onboarding Fee</h3>
-                                <ul class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />A one-time onboarding fee is charged in Year 1 only (Scholar: ₦150,000 / Prestige: ₦200,000)</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />The onboarding fee covers workspace configuration, data migration, and staff training</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />It is not charged on renewal for subsequent sessions</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />There are no per-class-arm charges and no one-time setup fees</li>
                                 </ul>
                             </div>
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">

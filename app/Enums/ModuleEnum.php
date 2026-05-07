@@ -28,10 +28,8 @@ enum ModuleEnum: string
     case RESULT_MANAGEMENT = 'result-management';
     case SUBJECT_MANAGEMENT = 'subject-management';
     case TIMETABLE_MANAGEMENT = 'timetable-management';
+    case SUBSCRIPTION_MANAGEMENT = 'subscription-management';
 
-    /**
-     * Get the display label for the module.
-     */
     public function label(): string
     {
         return match ($this) {
@@ -58,12 +56,10 @@ enum ModuleEnum: string
             self::RESULT_MANAGEMENT => 'Result Management',
             self::SUBJECT_MANAGEMENT => 'Subject Management',
             self::TIMETABLE_MANAGEMENT => 'Timetable Management',
+            self::SUBSCRIPTION_MANAGEMENT => 'Subscription Management',
         };
     }
 
-    /**
-     * Get the module description.
-     */
     public function description(): string
     {
         return match ($this) {
@@ -90,14 +86,10 @@ enum ModuleEnum: string
             self::RESULT_MANAGEMENT => 'Student results, grading systems, and score management',
             self::SUBJECT_MANAGEMENT => 'Subjects, allocations, and textbooks',
             self::TIMETABLE_MANAGEMENT => 'Timetables, entries, and class periods',
+            self::SUBSCRIPTION_MANAGEMENT => 'Subscription plans, billing, and invoice management',
         };
     }
 
-    /**
-     * Get all modules as an array.
-     *
-     * @return array<string, string>
-     */
     public static function toArray(): array
     {
         return array_reduce(
@@ -107,11 +99,6 @@ enum ModuleEnum: string
         );
     }
 
-    /**
-     * Get all modules with descriptions.
-     *
-     * @return array<string, array<string, string>>
-     */
     public static function withDescriptions(): array
     {
         return array_reduce(

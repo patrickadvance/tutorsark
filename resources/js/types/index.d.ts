@@ -58,6 +58,34 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface PlanPrice {
+    billing_cycle: 'monthly' | 'termly' | 'annual';
+    amount: string;
+    access_period: number;
+    percentage_saved: number;
+    is_active: boolean;
+}
+
+export interface PlanModule {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+export interface Plan {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    currency: string;
+    trial_days: number;
+    limits: Record<string, number | null>;
+    sort_order: number;
+    is_featured: boolean;
+    prices: PlanPrice[];
+    modules: PlanModule[];
+}
+
 export type AppPageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {

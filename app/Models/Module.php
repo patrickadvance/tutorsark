@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\HasUuids;
 use App\Models\Permission;
+use App\Models\Plan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +46,14 @@ class Module extends Model
     public function permissions()
     {
         return $this->morphedByMany(Permission::class,'modulable')->withTimestamps();
+    }
+
+    /**
+     * Get all plans that include this module.
+     */
+    public function plans()
+    {
+        return $this->morphedByMany(Plan::class, 'modulable')->withTimestamps();
     }
 
     /**

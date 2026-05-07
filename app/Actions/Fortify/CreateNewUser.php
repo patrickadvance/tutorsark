@@ -2,18 +2,22 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\User;
-use App\Models\Domain;
-use App\Models\School;
+use App\Enums\BillingCycle;
 use App\Enums\NotificationType;
 use App\Enums\SchoolDivisionEnum;
-use Illuminate\Validation\Rule;
+use App\Enums\SubscriptionStatus;
 use App\Events\SchoolRegistered;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Domain;
+use App\Models\Plan;
+use App\Models\School;
+use App\Models\User;
 use App\Notifications\SchoolUserNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -31,7 +35,7 @@ class CreateNewUser implements CreatesNewUsers
         $host = request()->getHost();
 
         foreach (config('tenancy.central_domains') as $domain) {
-            if ($host !== $domain && \Illuminate\Support\Str::endsWith($host, '.'.$domain)) {
+            if ($host !== $domain && Str::endsWith($host, '.'.$domain)) {
                 abort(403, 'Registration is not available on school domains.');
             }
         }
@@ -49,7 +53,8 @@ class CreateNewUser implements CreatesNewUsers
                 'min:3',
                 'max:63',
                 function ($attribute, $value, $fail) use ($domain) {
-                    if (Domain::where('domain', $domain)->exists()) {
+                    $q = Domain::query();
+                    if ($q->where('domain', '=', $domain)->exists()) {
                         $fail('This subdomain is already taken.');
                     }
                 },
@@ -61,9 +66,13 @@ class CreateNewUser implements CreatesNewUsers
             'school_divisions'   => ['required', 'array', 'min:1'],
             'school_divisions.*' => ['required', Rule::in(array_column(SchoolDivisionEnum::cases(), 'value'))],
 
+            // Plan selection
+            'plan_slug'     => ['nullable', 'string', 'exists:plans,slug'],
+            'billing_cycle' => ['nullable', 'string', Rule::in(array_column(BillingCycle::cases(), 'value'))],
+
             // Owner details
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => $this->passwordRules(),
         ])->validate();
 
@@ -85,14 +94,30 @@ class CreateNewUser implements CreatesNewUsers
 
             // Create school-admin user within tenant context
             $schoolAdmin = null;
+
+            // We need to create the school first to get its ID for the user association.
             $school->run(function () use ($input, $school, &$schoolAdmin) {
-                $schoolAdmin = User::create([
-                    'name' => $input['name'],
-                    'email' => $input['email'],
-                    'password' => Hash::make($input['password']),
-                    'email_verified_at' => now(),
-                    'current_school_id' => $school->id,
-                ]);
+                // Check if a user with the same email already exists (could be from another school)
+                $existingUser = User::withoutGlobalScopes()->where('email', $input['email'])->first();
+
+                if ($existingUser) {
+                    // Update current_school_id for existing user
+                    $existingUser->update(['current_school_id' => $school->id]);
+                    // If a user with the same email exists, associate them with the new school
+                    $schoolAdmin = $existingUser;
+                } else {
+                    // Create a new user and associate with the school
+                    $schoolAdmin = User::create([
+                        'name' => $input['name'],
+                        'email' => $input['email'],
+                        'password' => Hash::make($input['password']),
+                        'email_verified_at' => now(),
+                        'current_school_id' => $school->id,
+                    ]);
+                }
+
+                // Attach the user to the school with the 'school_admin' role
+                $schoolAdmin->schools()->attach($school->id);
 
                 // Store school admin ID in school data
                 $school->update([
@@ -102,6 +127,26 @@ class CreateNewUser implements CreatesNewUsers
 
             // Dispatch event for the new school registration
             SchoolRegistered::dispatch($school);
+
+            // Create a trial subscription if a plan was selected
+            if (!empty($input['plan_slug'])) {
+                $planQuery = Plan::query();
+                $plan = $planQuery->where('slug', '=', $input['plan_slug'])->first();
+                if ($plan) {
+                    $billingCycle = BillingCycle::tryFrom($input['billing_cycle'] ?? 'monthly') ?? BillingCycle::MONTHLY;
+                    $trialEndsAt  = now()->addDays($plan->trial_days);
+                    $school->subscriptions()->create([
+                        'plan_id'       => $plan->id,
+                        'status'        => SubscriptionStatus::TRIAL,
+                        'billing_cycle' => $billingCycle,
+                        'amount'        => $plan->priceFor($billingCycle),
+                        'currency'      => $plan->currency,
+                        'trial_ends_at' => $trialEndsAt,
+                        'starts_at'     => now(),
+                        'ends_at'       => $trialEndsAt,
+                    ]);
+                }
+            }
 
             // Send notification to the super-admin about successful registration
             optional($schoolAdmin)->notify(new SchoolUserNotification(

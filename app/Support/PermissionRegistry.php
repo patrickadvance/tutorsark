@@ -9,6 +9,9 @@ use App\Permissions\ModulePermissions;
 use App\Permissions\ReviewPermissions;
 use App\Permissions\SchoolPermissions;
 use App\Modules\Central\DeveloperAccess\Enums\DeveloperAccessPermissions;
+use App\Modules\Central\Subscription\Permissions\PlanPermissions;
+use App\Modules\Central\Subscription\Permissions\SubscriptionInvoicePermissions;
+use App\Modules\Central\Subscription\Permissions\SubscriptionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
@@ -46,6 +49,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\SubscriptionManagement\Permissions\SchoolSubscriptionPermissions;
 use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
 use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
 use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
@@ -80,6 +84,12 @@ class PermissionRegistry
         DomainPermissions::class,
         ReviewPermissions::class,
         DeveloperAccessPermissions::class,
+        // Central subscription management
+        PlanPermissions::class,
+        SubscriptionPermissions::class,
+        SubscriptionInvoicePermissions::class,
+        // School subscription management
+        SchoolSubscriptionPermissions::class,
         // User & invitation management
         UserPermissions::class,
         UserInvitationPermissions::class,

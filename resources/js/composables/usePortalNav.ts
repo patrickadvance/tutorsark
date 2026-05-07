@@ -197,6 +197,16 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
+        title: 'Subscription Management',
+        icon: CreditCard,
+        defaultOpen: true,
+        items: [
+            { title: 'Subscriptions', href: '/subscription-management/subscriptions', icon: CreditCard },
+            { title: 'Plans',         href: '/subscription-management/plans', icon: Layers },
+            { title: 'Invoices',      href: '/subscription-management/invoices', icon: Receipt },
+        ],
+    },
+    {
         title: 'System Settings',
         icon: Settings,
         defaultOpen: true,

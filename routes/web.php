@@ -1,18 +1,36 @@
 <?php
 
 use App\Http\Controllers\UserImpersonationController;
+use App\Models\Plan;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
 Route::get('/', function () {
+    $plans = Plan::active()
+        ->where('is_featured', true)
+        ->with(['modules:id,name,slug'])
+        ->orderBy('sort_order')
+        ->limit(3)
+        ->get();
+
     return Inertia::render('Welcome', [
         'canRegister' => Features::enabled(Features::registration()),
+        'plans'       => $plans,
     ]);
 })->name('home');
 
 Route::get('/pricing', function () {
-    return Inertia::render('Pricing');
+    $plans = Plan::active()
+        ->where('is_featured', true)
+        ->with(['modules:id,name,slug'])
+        ->orderBy('sort_order')
+        ->limit(3)
+        ->get();
+
+    return Inertia::render('Pricing', [
+        'plans' => $plans,
+    ]);
 })->name('pricing');
 
 Route::get('/contact', function () {

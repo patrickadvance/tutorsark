@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAppearance } from '@/composables/useAppearance';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
@@ -37,11 +38,13 @@ import {
 import { computed, onMounted, ref } from 'vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import PlanCards from '@/components/PlanCards.vue';
+import type { Plan } from '@/types';
 
 defineOptions({ layout: MarketingLayout });
 
 defineProps<{
     canRegister?: boolean;
+    plans: Plan[];
 }>();
 
 const features = [
@@ -127,14 +130,14 @@ const features = [
         title: 'Timetable Management',
         description:
             'Build weekly class timetables, assign periods to subjects and teachers, and catch scheduling conflicts before anything goes live.',
-        badge: 'Prestige',
+        badge: 'Scholar',
     },
     {
         icon: ClipboardList,
         title: 'Admission Management',
         description:
             'Manage the full admission pipeline from application to enrolment, with status tracking, applicant communication, and shortlisting tools.',
-        badge: 'Prestige',
+        badge: 'Scholar',
     },
     {
         icon: FileText,
@@ -148,7 +151,7 @@ const features = [
         title: 'ID Card Generation',
         description:
             'Design branded student and staff ID cards with school logos and photos, then generate print-ready exports directly from the platform.',
-        badge: 'Prestige',
+        badge: 'Scholar',
     },
     {
         icon: FileText,
@@ -210,10 +213,10 @@ const portals = [
 ];
 
 const highlights = [
-    { label: 'Modules Available', value: '12+', icon: LayoutGrid },
+    { label: 'Modules Available', value: '23+', icon: LayoutGrid },
     { label: 'Uptime SLA', value: '99.9%', icon: Zap },
     { label: 'Support Response', value: '< 1 hr', icon: MessageSquare },
-    { label: 'Onboarding Time', value: '1 Week', icon: TrendingUp },
+    { label: 'Free Trial', value: '14 Days', icon: TrendingUp },
 ];
 
 const isVisible = ref(false);
@@ -309,12 +312,12 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             class="flex flex-wrap gap-4"
                             :class="{ 'animate-in delay-300 duration-700 fade-in slide-in-from-bottom-6': isVisible }"
                         >
-                            <a href="/contact">
+                            <a href="/register">
                                 <Button
                                     size="lg"
                                     class="bg-emerald-600 px-8 text-base text-white shadow-lg hover:bg-emerald-700"
                                 >
-                                    Request a Demo →
+                                    Start Free Trial →
                                 </Button>
                             </a>
                             <Button
@@ -324,7 +327,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                                 @click="scrollToFeatures"
                             >
                                 Explore Features
-                            </Button>
+                                </Button>
                         </div>
 
                         <div
@@ -341,7 +344,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             </div>
                             <div class="flex items-center gap-2">
                                 <CheckCircle2 class="h-4 w-4 text-emerald-500" />
-                                <span>Managed onboarding</span>
+                                <span>14-day free trial</span>
                             </div>
                         </div>
                     </div>
@@ -395,9 +398,11 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         Everything Your School Needs
                     </h2>
                     <p class="mx-auto max-w-2xl text-lg text-muted-foreground">
-                        Built for Nigerian school operations, covering everything from fees and results to admissions and ID cards. Modules labelled
-                        <span class="mx-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-400">Prestige</span>
-                        require the Prestige plan.
+                        Built for Nigerian school operations, covering everything from fees and results to admissions and ID cards. Modules marked
+                        <Badge variant="warning" class="mx-1">Scholar</Badge>
+                        or
+                        <Badge variant="warning" class="mx-1">Prestige</Badge>
+                        require the matching plan.
                     </p>
                 </div>
 
@@ -407,12 +412,13 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         :key="feature.title"
                         class="group relative border transition-all hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-50 dark:hover:border-emerald-700 dark:hover:shadow-emerald-950/50"
                     >
-                        <span
+                        <Badge
                             v-if="feature.badge"
-                            class="absolute right-3 top-3 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-400"
+                            variant="warning"
+                            class="absolute right-3 top-3"
                         >
-                            Prestige
-                        </span>
+                            {{ feature.badge }}
+                        </Badge>
                         <CardHeader class="pb-3">
                             <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 transition-colors group-hover:bg-emerald-600 dark:bg-emerald-950 dark:group-hover:bg-emerald-600">
                                 <component
@@ -542,12 +548,12 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         Clear, Honest Pricing
                     </h2>
                     <p class="mx-auto max-w-2xl text-lg text-neutral-500 dark:text-neutral-400">
-                        Priced per session and per class arm. No recurring subscriptions,
-                        no hidden extras. Choose the plan that suits your school.
+                        Monthly, termly, or annual subscriptions. No setup fees, no per-arm charges,
+                        no hidden extras. Start with a 14-day free trial.
                     </p>
                 </div>
 
-                <PlanCards />
+                <PlanCards :plans="plans" />
             </div>
         </section>
 
@@ -568,16 +574,16 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         Ready to Modernise<br />Your School?
                     </h2>
                     <p class="mb-8 text-lg text-muted-foreground">
-                        Get in touch for a personalised demo. We handle the full setup
-                        from start to finish, and your school is live within a week.
+                        Register your school in minutes, choose your plan, and explore
+                        every feature free for 14 days. No payment required to get started.
                     </p>
                     <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                        <a href="/contact">
+                        <a href="/register">
                             <Button
                                 size="lg"
                                 class="bg-emerald-600 px-10 text-base text-white shadow-lg hover:bg-emerald-700"
                             >
-                                Request a Demo →
+                                Start Free Trial →
                             </Button>
                         </a>
                         <a href="/pricing">

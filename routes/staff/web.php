@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
+use App\Modules\Central\Subscription\Http\Controllers\PlanController;
+use App\Modules\Central\Subscription\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -17,13 +20,38 @@ use Inertia\Inertia;
 */
 
 Route::get('/', function () {
-    return redirect()->route('staff.dashboard');
+    return redirect()->route('staff.staff.dashboard');
 })->name('home');
 
-Route::middleware(['auth', 'staff.only'])->group(function () {
+Route::middleware(['auth', 'staff.only'])->name('staff.')->group(function () {
 
     Route::get('dashboard', function () {
         return Inertia::render('staff/Dashboard');
     })->name('dashboard');
+
+    // ── Subscription Management ──────────────────────────────────────────
+
+    Route::prefix('plans')->name('plans.')->group(function () {
+        Route::get('/',               [PlanController::class, 'index']  )->name('index');
+        Route::get('/create',         [PlanController::class, 'create'] )->name('create');
+        Route::post('/',              [PlanController::class, 'store']  )->name('store');
+        Route::get('/{plan}/edit',    [PlanController::class, 'edit']   )->name('edit');
+        Route::patch('/{plan}',       [PlanController::class, 'update'] )->name('update');
+        Route::delete('/{plan}',      [PlanController::class, 'destroy'])->name('destroy');
+        Route::post('/{plan}/restore',[PlanController::class, 'restore'])->withTrashed()->name('restore');
+    });
+
+    Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
+        Route::get('/',              [SubscriptionController::class, 'index'] )->name('index');
+        Route::post('/',             [SubscriptionController::class, 'store'] )->name('store');
+        Route::get('/{subscription}',[SubscriptionController::class, 'show']  )->name('show');
+        Route::patch('/{subscription}',[SubscriptionController::class,'update'])->name('update');
+    });
+
+    Route::prefix('invoices')->name('invoices.')->group(function () {
+        Route::get('/',             [InvoiceController::class, 'index'] )->name('index');
+        Route::get('/{invoice}',    [InvoiceController::class, 'show']  )->name('show');
+        Route::patch('/{invoice}',  [InvoiceController::class, 'update'])->name('update');
+    });
 
 });

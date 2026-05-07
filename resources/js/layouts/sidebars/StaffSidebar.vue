@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { dashboard } from '@/routes/staff/staff';
+import * as plansRoute from '@/routes/staff/staff/plans';
+import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
+import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,24 +32,25 @@ const navGroups = [
         title: 'Overview',
         icon: LayoutDashboard,
         items: [
-            { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { title: 'Dashboard', href: dashboard.url(), icon: LayoutDashboard },
         ],
     },
     {
         title: 'Platform',
         icon: Building2,
         items: [
-            { title: 'Schools',       href: '/schools',       icon: Building2 },
-            { title: 'Staff Members', href: '/staff-members', icon: Shield    },
-            { title: 'Users',         href: '/users',         icon: Users     },
+            { title: 'Schools',       href: '/schools',                        icon: Building2 },
+            { title: 'Staff Members', href: '/staff-members',                  icon: Shield    },
+            { title: 'Users',         href: '/users',                          icon: Users     },
         ],
     },
     {
         title: 'Subscription',
         icon: CreditCard,
         items: [
-            { title: 'Plans',   href: '/plans',   icon: CreditCard },
-            { title: 'Billing', href: '/billing', icon: Receipt    },
+            { title: 'Plans',          href: plansRoute.index.url(),         icon: CreditCard },
+            { title: 'Subscriptions',  href: subscriptionsRoute.index.url(), icon: Receipt    },
+            { title: 'Invoices',       href: invoicesRoute.index.url(),      icon: Receipt    },
         ],
     },
     {

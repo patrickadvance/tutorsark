@@ -1,0 +1,318 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    CalendarDays,
+    CheckCircle2,
+    CreditCard,
+    FileText,
+    RefreshCw,
+    ShieldAlert,
+    Timer,
+    TrendingUp,
+    XCircle,
+} from 'lucide-vue-next';
+
+export interface ActiveSubscription {
+    id: number;
+    status: string;
+    status_label: string;
+    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    billing_cycle: 'monthly' | 'termly' | 'annual';
+    amount: number;
+    currency: string;
+    trial_ends_at: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+    grace_period_ends_at: string | null;
+    cancelled_at: string | null;
+    cancellation_reason: string | null;
+    plan: { id: number; name: string; slug: string; sort_order?: number } | null;
+}
+
+const props = defineProps<{
+    subscription: ActiveSubscription;
+    schoolName: string;
+    canManage: boolean;
+}>();
+
+const emit = defineEmits<{
+    (e: 'renew', subscription: ActiveSubscription): void;
+    (e: 'cancel', subscription: ActiveSubscription): void;
+}>();
+
+// ── Computed helpers ──────────────────────────────────────────────────────────
+
+const now = new Date();
+
+const endsAt  = computed(() => props.subscription.ends_at  ? new Date(props.subscription.ends_at)  : null);
+const startsAt = computed(() => props.subscription.starts_at ? new Date(props.subscription.starts_at) : null);
+const graceEndsAt = computed(() => props.subscription.grace_period_ends_at ? new Date(props.subscription.grace_period_ends_at) : null);
+
+/** Total cycle length in days */
+const totalDays = computed(() => {
+    if (!startsAt.value || !endsAt.value) return 0;
+    return Math.max(1, Math.round((endsAt.value.getTime() - startsAt.value.getTime()) / 86_400_000));
+});
+
+/** Days consumed so far */
+const daysUsed = computed(() => {
+    if (!startsAt.value) return 0;
+    return Math.min(totalDays.value, Math.max(0, Math.round((now.getTime() - startsAt.value.getTime()) / 86_400_000)));
+});
+
+/** Days remaining in the main subscription period */
+const daysRemaining = computed(() => {
+    if (!endsAt.value) return 0;
+    return Math.max(0, Math.round((endsAt.value.getTime() - now.getTime()) / 86_400_000));
+});
+
+/** Days remaining in grace period */
+const graceDaysRemaining = computed(() => {
+    if (!graceEndsAt.value) return 0;
+    return Math.max(0, Math.round((graceEndsAt.value.getTime() - now.getTime()) / 86_400_000));
+});
+
+/** 0–100 progress through the billing cycle */
+const progressPct = computed(() => {
+    if (totalDays.value === 0) return 100;
+    return Math.min(100, Math.round((daysUsed.value / totalDays.value) * 100));
+});
+
+const status = computed(() => props.subscription.status);
+
+const isGrace   = computed(() => status.value === 'past_due');
+const isExpired = computed(() => status.value === 'expired');
+const isCancelled = computed(() => status.value === 'cancelled');
+
+const canRenew = computed(() =>
+    props.canManage
+    && ['past_due', 'expired'].includes(status.value),
+);
+
+const canCancel = computed(() =>
+    props.canManage && !['cancelled', 'expired'].includes(status.value),
+);
+
+// ── Theming by status ─────────────────────────────────────────────────────────
+
+const theme = computed(() => {
+    switch (status.value) {
+        case 'active':   return { from: 'from-emerald-50 dark:from-emerald-950/20', bar: 'bg-emerald-500', icon: CheckCircle2, iconClass: 'text-emerald-500' };
+        case 'trial':    return { from: 'from-blue-50 dark:from-blue-950/20',     bar: 'bg-blue-500',    icon: Timer,         iconClass: 'text-blue-500'    };
+        case 'past_due': return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: ShieldAlert,   iconClass: 'text-amber-500'   };
+        case 'expired':  return { from: 'from-red-50 dark:from-red-950/20',       bar: 'bg-red-400',     icon: XCircle,       iconClass: 'text-red-500'     };
+        default:         return { from: 'from-muted/30',                           bar: 'bg-muted',       icon: CreditCard,    iconClass: 'text-muted-foreground' };
+    }
+});
+
+const statusBadgeClass = computed(() => {
+    switch (props.subscription.status_color) {
+        case 'green':  return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+        case 'blue':   return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+        case 'orange': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        case 'red':    return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800';
+        case 'yellow': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
+        default:       return 'bg-muted text-muted-foreground border-border';
+    }
+});
+
+const badgeVariant = computed((): 'default' | 'secondary' | 'destructive' | 'outline' => {
+    switch (props.subscription.status_color) {
+        case 'green':  return 'default';
+        case 'red':    return 'destructive';
+        case 'orange':
+        case 'yellow': return 'outline';
+        default:       return 'secondary';
+    }
+});
+
+// ── Formatters ─────────────────────────────────────────────────────────────────
+
+function money(amount: number, currency = 'NGN') {
+    return new Intl.NumberFormat('en-NG', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+}
+
+function fmtDate(iso: string | null) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-NG', { dateStyle: 'medium' });
+}
+</script>
+
+<template>
+    <Card
+        class="overflow-hidden rounded-2xl bg-linear-to-br to-background"
+        :class="theme.from"
+    >
+        <!-- ── Card Header: icon · plan name · status badge · amount pill ── -->
+        <CardHeader class="border-b bg-background/40 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-background shadow-sm">
+                        <component :is="theme.icon" class="h-5 w-5" :class="theme.iconClass" />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <CardTitle class="text-2xl font-bold tracking-tight sm:text-3xl">
+                            {{ subscription.plan?.name ?? 'No Plan' }}
+                        </CardTitle>
+                        <Badge :variant="badgeVariant" :class="statusBadgeClass">
+                            {{ subscription.status_label }}
+                        </Badge>
+                    </div>
+                </div>
+
+                <!-- Amount pill -->
+                <div class="w-full sm:w-auto rounded-xl border bg-background/80 px-4 py-2.5 text-right shadow-sm backdrop-blur-sm">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Amount</div>
+                    <div class="text-xl font-bold">{{ money(subscription.amount, subscription.currency) }}</div>
+                    <div class="mt-0.5 text-xs capitalize text-muted-foreground">{{ subscription.billing_cycle }} billing</div>
+                </div>
+            </div>
+        </CardHeader>
+
+        <!-- ── Card Content: school name · progress bar · data grid · notices ── -->
+        <CardContent class="space-y-5 pt-5">
+            <!-- School name -->
+            <p class="text-sm text-muted-foreground">{{ schoolName }}</p>
+
+            <!-- Progress bar -->
+            <div v-if="!isExpired && !isCancelled && totalDays > 0">
+                <div class="flex mb-1.5 items-center justify-center sm:justify-between gap-4 text-xs text-muted-foreground">
+                    <span class="hidden sm:flex items-center gap-1">
+                        <CalendarDays class="h-3.5 w-3.5" />
+                        {{ fmtDate(subscription.starts_at) }}
+                    </span>
+                    <span class="font-medium">
+                        {{ daysRemaining }} day{{ daysRemaining !== 1 ? 's' : '' }} remaining
+                        <span class="font-normal text-muted-foreground/70">of {{ totalDays }}</span>
+                    </span>
+                    <span class="hidden sm:flex items-center gap-1">
+                        <CalendarDays class="h-3.5 w-3.5" />
+                        {{ fmtDate(subscription.ends_at) }}
+                    </span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-muted/60">
+                    <div
+                        class="h-full rounded-full transition-all duration-500"
+                        :class="theme.bar"
+                        :style="{ width: progressPct + '%' }"
+                    />
+                </div>
+            </div>
+
+            <!-- Data grid -->
+            <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Start Date</div>
+                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.starts_at) }}</div>
+                </div>
+                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">
+                        {{ isGrace ? 'Expired On' : 'End Date' }}
+                    </div>
+                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.ends_at) }}</div>
+                </div>
+                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Billing Cycle</div>
+                    <div class="mt-0.5 text-sm font-semibold capitalize">{{ subscription.billing_cycle }}</div>
+                </div>
+                <div v-if="subscription.trial_ends_at" class="rounded-lg border bg-background/60 px-3 py-2.5">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Trial Ends</div>
+                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.trial_ends_at) }}</div>
+                </div>
+                <div v-else-if="isCancelled && subscription.cancelled_at" class="rounded-lg border bg-background/60 px-3 py-2.5">
+                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Cancelled On</div>
+                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.cancelled_at) }}</div>
+                </div>
+            </div>
+
+            <!-- Grace period warning -->
+            <div
+                v-if="isGrace"
+                class="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
+            >
+                <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div class="text-sm">
+                    <span class="font-semibold text-amber-800 dark:text-amber-300">Grace period active</span>
+                    <span class="ml-1 text-amber-700 dark:text-amber-400">
+                        — your subscription has expired but access continues.
+                        <template v-if="graceEndsAt">
+                            Access ends {{ fmtDate(subscription.grace_period_ends_at) }}
+                            ({{ graceDaysRemaining }} day{{ graceDaysRemaining !== 1 ? 's' : '' }} left).
+                        </template>
+                        Renew or pay outstanding invoices to restore your subscription.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Expired notice -->
+            <div
+                v-else-if="isExpired"
+                class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/60 dark:bg-red-900/20"
+            >
+                <XCircle class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                <div class="text-sm text-red-700 dark:text-red-400">
+                    <span class="font-semibold">Subscription expired.</span>
+                    Renew your plan to restore access for your school.
+                </div>
+            </div>
+
+
+        </CardContent>
+
+        <!-- ── Card Footer: action buttons · nav links ── -->
+        <CardFooter class="flex flex-wrap items-center gap-2.5 border-t bg-muted/20 py-4">
+            <div class="w-full sm:w-auto mr-auto flex items-center gap-2">
+                <Button
+                    v-if="canRenew"
+                    size="sm"
+                    class="flex-1 gap-1.5"
+                    @click="emit('renew', subscription)"
+                >
+                    <RefreshCw class="h-3.5 w-3.5" />
+                    Renew Now
+                </Button>
+                <Button
+                    v-if="canManage"
+                    size="sm"
+                    variant="outline"
+                    class="flex-1 gap-1.5"
+                    as-child
+                >
+                    <Link href="/subscription-management/plans">
+                        <TrendingUp class="h-3.5 w-3.5" />
+                        Upgrade Plan
+                    </Link>
+                </Button>
+                <Button
+                    v-if="canCancel"
+                    size="sm"
+                    variant="outline"
+                    class="flex-1 gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    @click="emit('cancel', subscription)"
+                >
+                    <XCircle class="h-3.5 w-3.5" />
+                    Cancel
+                </Button>
+            </div>
+
+            <div class="w-full sm:w-auto ml-auto flex items-center gap-4">
+                <Button size="sm" variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
+                    <Link href="/subscription-management/plans">
+                        <CreditCard class="h-3.5 w-3.5" />
+                        Plans
+                    </Link>
+                </Button>
+                <Button size="sm" variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
+                    <Link href="/subscription-management/invoices">
+                        <FileText class="h-3.5 w-3.5" />
+                        Invoices
+                    </Link>
+                </Button>
+            </div>
+        </CardFooter>
+    </Card>
+</template>

@@ -13,6 +13,7 @@ use App\Http\Middleware\InitializeTenancyForFortify;
 use App\Http\Middleware\PreventAccessFromSchoolDomains;
 use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\SetDefaultLocaleForUrls;
+use App\Http\Middleware\SyncSubscriptionStatus;
 use App\Http\Middleware\TerminatingMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -87,6 +88,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             SchoolsPermission::class, // Set Spatie team ID (school_id) before any role/portal checks
             EnsurePortalIsActive::class, // Resolve active portal before Inertia shares props
+            SyncSubscriptionStatus::class,       // Transition subscription statuses in real-time per school domain
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
 
@@ -129,7 +131,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'developer-access' => EnsureDeveloperAccess::class,
             'profile.complete' => EnsureProfileIsComplete::class,
             'portal' => EnsurePortalIsActive::class,
-            'staff.only' => EnsureIsPlatformStaff::class,
+            'staff.only'   => EnsureIsPlatformStaff::class,
+            'subscribed'   => \App\Http\Middleware\EnsureSchoolIsSubscribed::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

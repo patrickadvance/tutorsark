@@ -12,20 +12,27 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head, usePage } from '@inertiajs/vue3';
+import type { Plan } from '@/types';
 import axios from 'axios';
 import {
     Building2, User, Globe, Phone, Mail, MapPin, MessageSquare,
-    Eye, EyeOff, Check, ChevronRight, ChevronLeft, ArrowRight, GraduationCap,
+    Eye, EyeOff, Check, ChevronRight, ChevronLeft, ArrowRight, GraduationCap, Layers,
 } from 'lucide-vue-next';
 
 // Get page props
 const page = usePage();
 
-// Multi-step state
-const currentStep = ref(1);
+const props = defineProps<{
+    plans?: Plan[];
+}>();
+
+// Multi-step state — step 0 = plan, 1 = school details, 2 = divisions, 3 = admin
+const currentStep = ref(0);
 
 // Form data
 const formData = ref({
+    plan_slug: new URLSearchParams(window.location.search).get('plan') ?? '',
+    billing_cycle: new URLSearchParams(window.location.search).get('cycle') ?? 'monthly',
     school_name: '',
     subdomain: '',
     school_phone: '',
@@ -49,6 +56,8 @@ const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
 // Per-step validation
+const isPlanStepValid = computed(() => formData.value.plan_slug !== '' && formData.value.billing_cycle !== '');
+
 const isStep1Valid = computed(() => {
     return (
         formData.value.school_name.trim() !== '' &&
@@ -125,21 +134,34 @@ const toggleSchoolDivision = (value: string) => {
 };
 
 // Step navigation
+const goToStep1 = () => { if (isPlanStepValid.value) currentStep.value = 1; };
 const goToStep2 = () => { if (isStep1Valid.value) currentStep.value = 2; };
 const goToStep3 = () => { if (isStep2Valid.value) currentStep.value = 3; };
+const goBackToStep0 = () => { currentStep.value = 0; };
 const goBackToStep1 = () => { currentStep.value = 1; };
 const goBackToStep2 = () => { currentStep.value = 2; };
+function priceForCycle(plan: Plan, cycle: string): string {
+    const p = plan.prices?.find(pp => pp.billing_cycle === cycle);
+    if (!p) return '—';
+    return new Intl.NumberFormat('en-NG', {
+        style:                 'currency',
+        currency:              plan.currency || 'NGN',
+        maximumFractionDigits: 0,
+    }).format(Number(p.amount));
+}
 </script>
 
 <template>
     <AuthBase
-        :title="currentStep === 1 ? 'Create Your School' : currentStep === 2 ? 'School Division' : 'Admin Account Setup'"
+        :title="currentStep === 0 ? 'Choose Your Plan' : currentStep === 1 ? 'Create Your School' : currentStep === 2 ? 'School Division' : 'Admin Account Setup'"
         :description="
-            currentStep === 1
-                ? 'Enter your school details to get started'
-                : currentStep === 2
-                    ? 'Select the education levels your school offers'
-                    : 'Set up the administrator account for your school'
+            currentStep === 0
+                ? 'Select the plan that fits your school'
+                : currentStep === 1
+                    ? 'Enter your school details to get started'
+                    : currentStep === 2
+                        ? 'Select the education levels your school offers'
+                        : 'Set up the administrator account for your school'
         "
     >
         <Head title="School Registration" />
@@ -148,14 +170,43 @@ const goBackToStep2 = () => { currentStep.value = 2; };
         <div class="w-full mb-8">
             <div class="flex items-start">
 
-                <!-- Step 1 -->
+                <!-- Step 0: Plan -->
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <div
+                        :class="[
+                            'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
+                            currentStep === 0
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : 'bg-primary text-primary-foreground',
+                        ]"
+                    >
+                        <Check v-if="currentStep > 0" class="size-4" />
+                        <Layers v-else class="size-4" />
+                    </div>
+                    <span :class="['text-[11px] font-medium text-center leading-tight max-w-16', currentStep >= 0 ? 'text-foreground' : 'text-muted-foreground']">
+                        Choose Plan
+                    </span>
+                </div>
+
+                <!-- Connector 0 → 1 -->
+                <div class="flex-1 mt-[18px] mx-2 h-px relative overflow-hidden">
+                    <div class="absolute inset-0 bg-border" />
+                    <div
+                        class="absolute inset-y-0 left-0 bg-primary transition-all duration-500 ease-in-out"
+                        :style="{ width: currentStep > 0 ? '100%' : '0%' }"
+                    />
+                </div>
+
+                <!-- Step 1: School Details -->
                 <div class="flex flex-col items-center gap-2 shrink-0">
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
                             currentStep === 1
                                 ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
-                                : 'bg-primary text-primary-foreground',
+                                : currentStep > 1
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted text-muted-foreground border border-border',
                         ]"
                     >
                         <Check v-if="currentStep > 1" class="size-4" />
@@ -175,7 +226,7 @@ const goBackToStep2 = () => { currentStep.value = 2; };
                     />
                 </div>
 
-                <!-- Step 2 -->
+                <!-- Step 2: School Division -->
                 <div class="flex flex-col items-center gap-2 shrink-0">
                     <div
                         :class="[
@@ -204,7 +255,7 @@ const goBackToStep2 = () => { currentStep.value = 2; };
                     />
                 </div>
 
-                <!-- Step 3 -->
+                <!-- Step 3: Admin Account -->
                 <div class="flex flex-col items-center gap-2 shrink-0">
                     <div
                         :class="[
@@ -233,8 +284,103 @@ const goBackToStep2 = () => { currentStep.value = 2; };
             <!-- Step transition wrapper -->
             <Transition name="slide-step" mode="out-in">
 
-                <!-- ══ STEP 1: School Details ══════════════════════════ -->
-                <div v-if="currentStep === 1" key="step1" class="grid gap-5">
+                <!-- ══ STEP 0: Plan Selection ═══════════════════════ -->
+                <div v-if="currentStep === 0" key="step0" class="grid gap-4">
+
+                    <!-- Billing cycle — segmented pill control -->
+                    <div class="flex rounded-lg bg-muted p-1 gap-1">
+                        <button
+                            v-for="cycle in [
+                                { value: 'monthly', label: 'Monthly' },
+                                { value: 'termly',  label: 'Per Term' },
+                                { value: 'annual',  label: 'Annual' },
+                            ]"
+                            :key="cycle.value"
+                            type="button"
+                            @click="formData.billing_cycle = cycle.value"
+                            :class="[
+                                'relative flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200',
+                                formData.billing_cycle === cycle.value
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground hover:text-foreground',
+                            ]"
+                        >
+                            {{ cycle.label }}
+                            <template v-if="cycle.value !== 'monthly' && (props.plans ?? []).length">
+                                <span
+                                    v-if="props.plans![0].prices.find(p => p.billing_cycle === cycle.value)?.percentage_saved"
+                                    class="ml-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"
+                                >-{{ props.plans![0].prices.find(p => p.billing_cycle === cycle.value)?.percentage_saved }}%</span>
+                            </template>
+                        </button>
+                    </div>
+
+                    <!-- Plan cards -->
+                    <div class="grid gap-2.5">
+                        <button
+                            v-for="plan in (props.plans ?? [])"
+                            :key="plan.id"
+                            type="button"
+                            @click="formData.plan_slug = plan.slug"
+                            :class="[
+                                'relative flex items-start gap-4 rounded-xl border px-4 py-4 text-left transition-all duration-200',
+                                formData.plan_slug === plan.slug
+                                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                    : 'border-border bg-background hover:border-muted-foreground/30 hover:bg-muted/30',
+                            ]"
+                        >
+                            <!-- Selected indicator -->
+                            <div
+                                :class="[
+                                    'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200',
+                                    formData.plan_slug === plan.slug
+                                        ? 'border-primary bg-primary'
+                                        : 'border-muted-foreground/40 bg-transparent',
+                                ]"
+                            >
+                                <Check v-if="formData.plan_slug === plan.slug" class="size-2.5 text-primary-foreground" />
+                            </div>
+
+                            <!-- Plan info -->
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-sm text-foreground">{{ plan.name }}</span>
+                                </div>
+                                <p class="mt-0.5 text-xs text-muted-foreground leading-snug line-clamp-1">{{ plan.description }}</p>
+                                <div class="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+                                    <span>{{ plan.limits?.class_arms ?? '∞' }} class arms</span>
+                                    <span class="text-border">·</span>
+                                    <span>{{ plan.limits?.students ?? '∞' }} students</span>
+                                    <span class="text-border">·</span>
+                                    <span>{{ plan.trial_days }}-day trial</span>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="shrink-0 text-right">
+                                <div class="text-base font-bold text-foreground leading-none">
+                                    {{ priceForCycle(plan, formData.billing_cycle) }}
+                                </div>
+                                <div class="mt-0.5 text-[11px] text-muted-foreground">
+                                    {{ formData.billing_cycle === 'monthly' ? '/ mo' : formData.billing_cycle === 'termly' ? '/ term' : '/ yr' }}
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <Button
+                        type="button"
+                        class="w-full gap-2"
+                        :disabled="!isPlanStepValid"
+                        @click="goToStep1"
+                    >
+                        Continue
+                        <ChevronRight class="size-4" />
+                    </Button>
+                </div>
+
+                <!-- ══ STEP 1: School Details ═══════════════════════ -->
+                <div v-else-if="currentStep === 1" key="step1" class="grid gap-5">
 
                     <!-- School Name -->
                     <div class="grid gap-1.5">
@@ -379,16 +525,28 @@ const goBackToStep2 = () => { currentStep.value = 2; };
                         <InputError :message="errors.school_motto" />
                     </div>
 
-                    <Button
-                        type="button"
-                        class="w-full gap-2"
-                        :tabindex="7"
-                        @click="goToStep2"
-                        :disabled="!isStep1Valid"
-                    >
-                        Continue
-                        <ChevronRight class="size-4" />
-                    </Button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="w-full gap-2"
+                            :tabindex="7"
+                            @click="goBackToStep0"
+                        >
+                            <ChevronLeft class="size-4" />
+                            Back
+                        </Button>
+                        <Button
+                            type="button"
+                            class="w-full gap-2"
+                            :tabindex="8"
+                            @click="goToStep2"
+                            :disabled="!isStep1Valid"
+                        >
+                            Continue
+                            <ChevronRight class="size-4" />
+                        </Button>
+                    </div>
                 </div>
 
                 <!-- ══ STEP 2: School Division ══════════════════════════ -->
@@ -474,6 +632,8 @@ const goBackToStep2 = () => { currentStep.value = 2; };
                     <input type="hidden" name="school_email"   :value="formData.school_email" />
                     <input type="hidden" name="school_address" :value="formData.school_address" />
                     <input type="hidden" name="school_motto"   :value="formData.school_motto" />
+                    <input type="hidden" name="plan_slug"      :value="formData.plan_slug" />
+                    <input type="hidden" name="billing_cycle"  :value="formData.billing_cycle" />
                     <input
                         v-for="type in formData.school_divisions"
                         :key="type"
@@ -653,7 +813,7 @@ const goBackToStep2 = () => { currentStep.value = 2; };
                 <TextLink
                     :href="login()"
                     class="underline underline-offset-4"
-                    :tabindex="currentStep === 1 ? 8 : currentStep === 2 ? 3 : 7"
+                    :tabindex="currentStep === 0 ? 2 : currentStep === 1 ? 9 : currentStep === 2 ? 3 : 7"
                 >Log in</TextLink>
             </div>
         </Form>

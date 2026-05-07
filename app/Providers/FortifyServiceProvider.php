@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\SchoolRegistrationResponse;
+use App\Models\Plan;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -79,7 +81,17 @@ class FortifyServiceProvider extends ServiceProvider
                 }
             }
 
-            return Inertia::render('auth/Register');
+            /** @var Builder $query */
+            $query = Plan::active();
+            $plans = $query
+                ->where('is_featured', '=', true)
+                ->orderBy('sort_order', 'asc')
+                ->limit(3)
+                ->get();
+
+            return Inertia::render('auth/Register', [
+                'plans' => $plans,
+            ]);
         });
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));

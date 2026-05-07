@@ -35,12 +35,12 @@ const categories = [
             {
                 id: 'how-to-start',
                 q: 'How do I get started?',
-                a: 'Contact our team to request a demo. We\'ll walk you through the platform and, once you\'re ready, our onboarding team will configure your school\'s workspace, import your existing data, create staff accounts, and provide hands-on training. You do not self-register — every school is set up by the TutorsArk team to ensure everything is configured correctly from day one.',
+                a: 'Getting started is quick and entirely self-serve. Head to the Register page, choose your plan (Basic, Scholar, or Prestige) and billing cycle (monthly, termly, or annual), then fill in your school details and account credentials. Your workspace is created instantly and your 14-day free trial begins immediately — no payment required upfront.\n\nIf you would prefer a guided walkthrough before committing, you can request a live demo from the Contact page and our team will walk you through the platform using realistic school data.',
             },
             {
                 id: 'onboarding-duration',
-                q: 'How long does the onboarding process take?',
-                a: 'Our standard onboarding window is one week from the date payment is confirmed. During that time, our team handles your school\'s configuration, data migration, and staff training. The exact timeline depends on the size of your school and the volume of historical data to be imported, but most schools are fully operational within five business days.',
+                q: 'How long does setup take?',
+                a: 'Because TutorsArk is self-serve, your workspace is ready the moment you complete registration — there is no waiting period. You can log in, configure your school profile, create sessions, add staff, and begin recording data on the same day.\n\nIf you need help migrating historical data from a previous system, our team is available to assist. Most schools complete their initial setup within a day or two of registering.',
             },
             {
                 id: 'no-technical-skills',
@@ -58,22 +58,22 @@ const categories = [
             {
                 id: 'core-modules',
                 q: 'What modules does TutorsArk include?',
-                a: 'TutorsArk ships with 15 fully operational modules:\n\n• Admission Management — online application portal, custom forms, document uploads, status workflow, auto-enrolment on approval\n• Student Management — rich profiles, guardian records, academic enrolment\n• Fees Management — fee types, structures, invoices, discounts, partial payments, refunds, PDF invoices\n• Result Management — configurable score types, grading systems, report cards, auto-computation, publish workflow\n• Attendance Management — student & staff attendance, check-in/out, late thresholds, attendance calendar\n• Class Management — classes, arms, divisions, classrooms, academic class sessions\n• Timetable Management — period definitions, timetable builder, conflict detection\n• Subject Management — subject library, textbooks, allocation per class\n• Staff Management — profiles, departments, roles, permissions\n• Session Management — academic sessions, terms, session-scoped data\n• Authorization Management — custom roles, granular permissions, audit trails\n• ID Card Management — generate and print branded student and staff ID cards\n• Form Management — custom form builder, public links, submission tracking\n• Document Management — requests, generation, status tracking\n• User Management — user accounts, profile management, access control',
+                a: 'TutorsArk ships with up to 23 fully operational modules across three plan tiers:\n\nAll plans (Basic and above):\n• Student Management — rich profiles, guardian records, academic enrolment\n• Staff Management — profiles, departments, roles, permissions\n• Fees Management — fee types, structures, invoices, discounts, partial payments, refunds, PDF invoices\n• Result Management — configurable score types, grading systems, report cards, auto-computation, publish workflow\n• Attendance Management — student & staff attendance, late thresholds, attendance calendar\n• Class Management — classes, arms, classrooms, academic class sessions\n• Subject Management — subject library, textbooks, allocation per class\n• Session Management — academic sessions, terms, session-scoped data\n• User Management — user accounts, profile management, access control\n• Authorization Management — custom roles, granular permissions, audit trails\n• School Configuration — school profile, branding, and system-wide settings\n\nScholar plan adds:\n• Admission Management — online application portal, document uploads, status workflow, auto-enrolment on approval\n• ID Card Management — generate and print branded student and staff ID cards\n• Timetable Management — period definitions, timetable builder, conflict detection\n\nPrestige plan adds:\n• Form Management — custom form builder, public links, submission tracking\n• Document Management — document requests, generation, and status tracking',
             },
             {
                 id: 'scholar-vs-prestige',
-                q: 'What is the difference between the Scholar and Prestige plans?',
-                a: 'Scholar includes the 11 core operational modules: Student, Staff, Fees, Results, Attendance, Class, Subject, Session, User, Authorization, and School Configuration management.\n\nPrestige includes everything in Scholar plus five advanced modules: Timetable Management, Admission Management, Form Builder, ID Card Generation, and Document Management.\n\nPrestige is recommended for schools that manage online admissions, need timetable coordination, or want to issue branded ID cards and handle document requests from within the platform.',
+                q: 'What is the difference between the Basic, Scholar, and Prestige plans?',
+                a: 'All three plans share a foundation of 18 core operational modules — covering student and staff management, fees, results, attendance, class organisation, subjects, sessions, user accounts, and authorization.\n\nScholar builds on Basic by adding three modules: Admission Management (online application pipeline), ID Card Generation (branded student and staff IDs), and Timetable Management (period-based timetable builder with conflict detection).\n\nPrestige builds on Scholar by adding two more: Form Builder (custom forms for applications and surveys) and Document Management (document requests, generation, and tracking).\n\nChoose Basic for full day-to-day operational management. Upgrade to Scholar if you need online admissions and ID cards. Choose Prestige if you also need custom form workflows and document management.',
             },
             {
                 id: 'class-arms',
                 q: 'Can TutorsArk handle multiple arms per class (e.g. JSS1A, JSS1B, JSS1C)?',
-                a: 'Yes. TutorsArk is built around the Nigerian class-arm model. You can create any number of arms per class (JSS1A, JSS1B, JSS2A, etc.), assign subject teachers per arm, track attendance per arm, and generate results and broadsheets per arm independently. Billing is per class arm, so you only pay for what you actually use.',
+                a: 'Yes. TutorsArk is built around the Nigerian class-arm model. You can create any number of arms per class (JSS1A, JSS1B, JSS2A, etc.), assign subject teachers per arm, track attendance per arm, and generate results and broadsheets per arm independently. Each plan includes a class arm limit: Basic supports up to 10 arms, Scholar up to 25, and Prestige up to 50.',
             },
             {
                 id: 'admission',
                 q: 'How does the online admission process work?',
-                a: 'TutorsArk provides a fully digital, end-to-end admissions pipeline (Prestige plan). Prospective parents or students submit applications through a public-facing, mobile-friendly form. Applications move through configurable stages (Submitted → Under Review → Approved / Rejected) with automatic notifications at each step. Applicants can track their own application status online. Once approved, the applicant is automatically converted into a full student profile — eliminating duplicate data entry.',
+                a: 'TutorsArk provides a fully digital, end-to-end admissions pipeline (Scholar plan). Prospective parents or students submit applications through a public-facing, mobile-friendly form. Applications move through configurable stages (Submitted → Under Review → Approved / Rejected) with automatic notifications at each step. Applicants can track their own application status online. Once approved, the applicant is automatically converted into a full student profile — eliminating duplicate data entry.',
             },
             {
                 id: 'results',
@@ -103,7 +103,7 @@ const categories = [
             {
                 id: 'id-cards',
                 q: 'Can TutorsArk generate student and staff ID cards?',
-                a: 'Yes (Prestige plan). The ID Card Management module lets school administrators generate and print professionally branded ID cards for students and staff directly from the platform. Photos and key details are drawn automatically from existing profiles, so no manual data re-entry is needed.',
+                a: 'Yes (Scholar plan). The ID Card Management module lets school administrators generate and print professionally branded ID cards for students and staff directly from the platform. Photos and key details are drawn automatically from existing profiles, so no manual data re-entry is needed.',
             },
         ],
     },
@@ -116,27 +116,27 @@ const categories = [
             {
                 id: 'cost',
                 q: 'How much does TutorsArk cost?',
-                a: 'Pricing is based on your plan and the number of class arms.\n\nScholar Plan:\n• Onboarding Fee: ₦150,000 (one-time, Year 1 only)\n• Session Setup Fee: ₦100,000 per academic session\n• Per Class Arm: ₦60,000 per session (volume discounts apply)\n\nPrestige Plan:\n• Onboarding Fee: ₦200,000 (one-time, Year 1 only)\n• Session Setup Fee: ₦150,000 per academic session\n• Per Class Arm: ₦90,000 per session (volume discounts apply)\n\nAll prices are in Nigerian Naira (₦). Use our pricing calculator on the Pricing page to get an instant estimate for your school size.',
+                a: 'TutorsArk offers three subscription plans with monthly, termly (4-month), or annual billing:\n\nBasic Plan — up to 10 class arms\n• Monthly: ₦60,000/month\n• Termly: ₦216,000 every 4 months (saves 10% vs monthly)\n• Annual: ₦540,000/year (saves 25% vs monthly)\n\nScholar Plan — up to 25 class arms\n• Monthly: ₦90,000/month\n• Termly: ₦324,000 every 4 months\n• Annual: ₦810,000/year (saves 25%)\n\nPrestige Plan — up to 50 class arms\n• Monthly: ₦120,000/month\n• Termly: ₦432,000 every 4 months\n• Annual: ₦1,080,000/year (saves 25%)\n\nAll prices are in Nigerian Naira (₦). Every plan starts with a 14-day free trial — no payment required to get started. See the Pricing page for a full side-by-side breakdown.',
             },
             {
                 id: 'billing-model',
                 q: 'How is billing structured?',
-                a: 'TutorsArk uses session-based billing, not monthly subscriptions. You are invoiced once per academic session — covering the session setup fee plus the per-class-arm fee multiplied by your number of active class arms. Payment unlocks 12 months of platform access from the date it is confirmed. The one-time onboarding fee applies in Year 1 only and is not charged on renewal.',
+                a: 'TutorsArk uses subscription-based billing. You choose a plan (Basic, Scholar, or Prestige) and a billing cycle (monthly, termly, or annual) when you register. Termly billing covers four months of access; annual billing covers twelve months and offers a 25% saving compared to the monthly rate.\n\nAll new subscriptions start with a 14-day free trial — no payment is collected during the trial. There are no per-class-arm charges and no setup fees. Prices are quoted and payable in Nigerian Naira (₦).',
             },
             {
                 id: 'volume-discounts',
-                q: 'Are there volume discounts for schools with many class arms?',
-                a: 'Yes. Volume discounts apply to the per-class-arm component:\n\n• 1–15 class arms: Standard rate (₦60k Scholar / ₦90k Prestige)\n• 16–25 class arms: 10% discount (₦54k Scholar / ₦81k Prestige)\n• 26+ class arms: 15% discount (₦51k Scholar / ₦76.5k Prestige)\n\nThe session setup fee remains fixed regardless of class count.',
+                q: 'What are the class arm limits for each plan?',
+                a: 'Each plan is designed to accommodate schools of different sizes:\n\n• Basic — up to 10 class arms\n• Scholar — up to 25 class arms\n• Prestige — up to 50 class arms\n\nIf your school has more than 50 class arms, please contact us to discuss a custom arrangement. Upgrading to a higher plan is available at any time — you gain access to the higher tier\'s modules immediately and billing adjusts from the next cycle.',
             },
             {
                 id: 'no-free-trial',
                 q: 'Is there a free trial?',
-                a: 'TutorsArk does not offer a self-serve free trial. Instead, we offer a fully guided live demo where our team walks you through the platform using realistic school data. This is more valuable than a trial account you explore alone — you see exactly how TutorsArk would work for your specific school. Onboarding begins only after payment is confirmed.',
+                a: 'Yes — every new school registration includes a 14-day free trial with full access to all features in your selected plan. No payment information is required to start your trial.\n\nSimply register, choose your plan and billing cycle, and your trial begins immediately. You can explore the platform, configure your school, add staff, and test every module. At the end of 14 days, subscribe to continue — or walk away with no charges and no obligations.',
             },
             {
                 id: 'renewal',
                 q: 'What happens when we renew for the next academic session?',
-                a: 'Renewal is straightforward. You pay the session setup fee plus the per-class-arm fee for your current number of arms. The onboarding fee is not charged again. Our team will update your session configuration, carry over all persistent records (students, staff, fees history, results), and have your school ready for the new session within one to two business days.',
+                a: 'Subscription renewal happens automatically at the end of each billing cycle. We send a reminder before the renewal date so you can review or update your plan.\n\nIf you upgrade your plan before renewal, you gain access to higher-tier modules immediately. Downgrades take effect from the next billing period.\n\nIf you choose not to renew, your account enters a 30-day read-only window during which you can export all your data at no charge. After 30 days the account is deactivated; data is retained for a further 60 days before permanent deletion.',
             },
         ],
     },
