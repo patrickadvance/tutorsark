@@ -29,8 +29,12 @@ class GenerateSubscriptionInvoice implements ShouldQueue
         if ($subscription->prior_subscription_id) {
             $prior = Subscription::withTrashed()->find($subscription->prior_subscription_id);
 
-            if ($prior && (int) $prior->plan_id !== (int) $subscription->plan_id) {
-                // Different plan → prorated upgrade
+            $samePlan  = $prior && (int) $prior->plan_id === (int) $subscription->plan_id;
+            $diffPlan  = $prior && (int) $prior->plan_id !== (int) $subscription->plan_id;
+            $diffCycle = $prior && $prior->billing_cycle->value !== $subscription->billing_cycle->value;
+
+            if ($diffPlan || ($samePlan && $diffCycle)) {
+                // Different plan, OR same plan with a different billing cycle → upgrade
                 $chargeType    = ChargeType::UPGRADE;
                 $totalDays     = max(1, (int) abs($prior->starts_at->diffInDays($prior->ends_at)));
                 $remainingDays = max(0, (int) abs($subscription->starts_at->diffInDays($subscription->ends_at)));
@@ -45,7 +49,7 @@ class GenerateSubscriptionInvoice implements ShouldQueue
                     $totalDays,
                 );
             } else {
-                // Same plan → renewal
+                // Same plan, same cycle → renewal
                 $chargeType = ChargeType::RENEWAL;
                 $amount     = (float) $subscription->amount;
                 $notes      = sprintf(

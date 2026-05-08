@@ -50,12 +50,12 @@ class ProcessSubscriptionStatuses extends Command
 
                 if ($graceDays > 0) {
                     $subscription->update([
-                        'status'               => SubscriptionStatus::PAST_DUE->value,
                         'grace_period_ends_at' => Carbon::parse($subscription->ends_at)->addDays($graceDays),
                     ]);
+                    $subscription->changeStatus(SubscriptionStatus::PAST_DUE, automated: true);
                     $toGrace++;
                 } else {
-                    $subscription->update(['status' => SubscriptionStatus::EXPIRED->value]);
+                    $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
                     $this->expireInvoices($subscription, $now);
                     $directExpire++;
                 }
@@ -69,7 +69,7 @@ class ProcessSubscriptionStatuses extends Command
 
             foreach ($pastDue as $subscription) {
                 /** @var Subscription $subscription */
-                $subscription->update(['status' => SubscriptionStatus::EXPIRED->value]);
+                $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
                 $this->expireInvoices($subscription, $now);
                 $toExpired++;
             }

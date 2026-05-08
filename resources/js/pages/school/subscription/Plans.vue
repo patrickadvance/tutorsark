@@ -21,7 +21,7 @@ interface CurrentSubscription {
     id: number;
     status: string;
     status_label: string;
-    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: 'monthly' | 'termly' | 'annual';
     amount: number;
     currency: string;

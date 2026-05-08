@@ -9,15 +9,14 @@ import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { CreditCard, Loader2, XCircle } from 'lucide-vue-next';
+import { CreditCard, Loader2 } from 'lucide-vue-next';
 
 interface SubscriptionRow {
     id: number;
     status: string;
     status_label: string;
-    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: 'monthly' | 'termly' | 'annual';
     amount: number;
     currency: string;
@@ -26,6 +25,7 @@ interface SubscriptionRow {
     ends_at: string | null;
     cancelled_at: string | null;
     cancellation_reason: string | null;
+    auto_renew: boolean;
     plan: { id: number; name: string; slug: string } | null;
 }
 
@@ -76,37 +76,7 @@ function toggleAutoRenew(subscription: ActiveSubscription) {
     });
 }
 
-// ── Cancel ─────────────────────────────────────────────────────────────────
-const cancelForm = useForm({ reason: '' });
-const cancelDialogOpen = ref(false);
-const selectedForCancel = ref<ActiveSubscription | null>(null);
-
-function openCancelDialog(subscription: ActiveSubscription) {
-    selectedForCancel.value = subscription;
-    cancelDialogOpen.value = true;
-}
-
-function confirmCancel() {
-    if (!selectedForCancel.value) return;
-    cancelForm.post(`/subscription-management/subscriptions/${selectedForCancel.value.id}/cancel`, {
-        preserveScroll: true,
-        onSuccess: () => {
-            cancelDialogOpen.value = false;
-            selectedForCancel.value = null;
-            cancelForm.reset();
-        },
-    });
-}
-
 // ── Table helpers ──────────────────────────────────────────────────────────
-function statusVariant(color: SubscriptionRow['status_color']): 'default' | 'secondary' | 'destructive' | 'outline' {
-    const map: Record<SubscriptionRow['status_color'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        yellow: 'secondary', green: 'default', blue: 'secondary',
-        orange: 'outline',   gray: 'outline',  red: 'destructive',
-    };
-    return map[color] ?? 'secondary';
-}
-
 function money(amount: number, currency = 'NGN') {
     return new Intl.NumberFormat('en-NG', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
 }
@@ -130,7 +100,6 @@ function fmtDate(iso: string | null) {
                 :school-name="school.name"
                 :can-manage="permissions.canManage"
                 @renew="openRenewDialog"
-                @cancel="openCancelDialog"
                 @toggle-auto-renew="toggleAutoRenew"
             />
 
@@ -180,7 +149,7 @@ function fmtDate(iso: string | null) {
                                 >
                                     <td class="px-4 py-3 font-medium">{{ row.plan?.name ?? '—' }}</td>
                                     <td class="px-4 py-3">
-                                        <Badge :variant="statusVariant(row.status_color)" class="text-xs">
+                                        <Badge :variant="row.status_variant" class="text-xs">
                                             {{ row.status_label }}
                                         </Badge>
                                     </td>
@@ -251,52 +220,6 @@ function fmtDate(iso: string | null) {
                     <Button :disabled="renewForm.processing" @click="confirmRenew">
                         <Loader2 v-if="renewForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                         {{ renewForm.processing ? 'Processing…' : 'Confirm Renewal' }}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-
-        <!-- ── Cancel dialog ─────────────────────────────────────────────── -->
-        <Dialog v-model:open="cancelDialogOpen">
-            <DialogContent class="sm:max-w-md">
-                <DialogHeader>
-                    <div class="flex items-start gap-3">
-                        <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destructive/10">
-                            <XCircle class="h-5 w-5 text-destructive" />
-                        </div>
-                        <div>
-                            <DialogTitle>Cancel Subscription</DialogTitle>
-                            <DialogDescription class="mt-1">
-                                This will mark the subscription as cancelled. You can still view invoices afterwards.
-                            </DialogDescription>
-                        </div>
-                    </div>
-                </DialogHeader>
-
-                <div class="space-y-2">
-                    <Label class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Reason <span class="normal-case font-normal">(optional)</span>
-                    </Label>
-                    <textarea
-                        v-model="cancelForm.reason"
-                        rows="3"
-                        class="w-full rounded-lg border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                        placeholder="Enter cancellation reason…"
-                    />
-                    <p v-if="cancelForm.errors.reason" class="text-xs text-destructive">{{ cancelForm.errors.reason }}</p>
-                </div>
-
-                <DialogFooter>
-                    <Button variant="outline" :disabled="cancelForm.processing" @click="cancelDialogOpen = false">
-                        Back
-                    </Button>
-                    <Button
-                        variant="destructive"
-                        :disabled="cancelForm.processing"
-                        @click="confirmCancel"
-                    >
-                        <Loader2 v-if="cancelForm.processing" class="mr-2 h-4 w-4 animate-spin" />
-                        {{ cancelForm.processing ? 'Cancelling…' : 'Confirm Cancel' }}
                     </Button>
                 </DialogFooter>
             </DialogContent>

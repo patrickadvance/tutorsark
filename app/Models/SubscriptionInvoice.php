@@ -6,6 +6,8 @@ use App\Concerns\HasUuids;
 use App\Enums\ChargeType;
 use App\Enums\InvoiceStatus;
 use App\Modules\Central\Subscription\Policies\SubscriptionInvoicePolicy;
+use App\Observers\SubscriptionInvoiceObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
+#[ObservedBy(SubscriptionInvoiceObserver::class)]
 #[UsePolicy(SubscriptionInvoicePolicy::class)]
 class SubscriptionInvoice extends Model
 {
@@ -33,8 +36,6 @@ class SubscriptionInvoice extends Model
         'currency',
         'due_date',
         'paid_at',
-        'payment_method',
-        'payment_reference',
         'notes',
         'recorded_by',
     ];
@@ -69,6 +70,11 @@ class SubscriptionInvoice extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(InvoicePayment::class, 'invoice_id');
     }
 
     // ─── Scopes ─────────────────────────────────────────────────────────────

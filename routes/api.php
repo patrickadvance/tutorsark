@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\PaystackWebhookController;
 use App\Models\Domain;
 use Illuminate\Support\Facades\Route;
 
@@ -9,7 +10,7 @@ Route::post('check-subdomain', function () {
     $subdomain = request()->input('subdomain');
     $domain = $subdomain.'.'.config('app.domain', 'localhost');
 
-    $exists = Domain::where('domain', $domain)->exists();
+    $exists = Domain::query()->where('domain', $domain)->exists();
 
     if ($exists) {
         return response()->json(['available' => false], 422);
@@ -23,3 +24,6 @@ Route::get('/modules', ModuleController::class)->middleware('api')->name('module
 
 // User Notifications API
 require __DIR__.'/notification/api.php';
+
+// Paystack webhook — no auth, signature verified in controller
+Route::post('/webhooks/paystack', PaystackWebhookController::class)->name('webhooks.paystack');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasStatusTracking;
 use App\Concerns\HasSubscriptionHelpers;
 use App\Concerns\HasSubscriptionScopes;
 use App\Concerns\HasUuids;
@@ -23,13 +24,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UsePolicy(SubscriptionPolicy::class)]
 class Subscription extends Model
 {
-    use HasFactory, HasSubscriptionHelpers, HasSubscriptionScopes, HasUuids, SoftDeletes;
+    use HasFactory, HasStatusTracking, HasSubscriptionHelpers, HasSubscriptionScopes, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'school_id',
         'plan_id',
         'prior_subscription_id',
         'status',
+        'status_by',
+        'status_at',
         'billing_cycle',
         'auto_renew',
         'amount',
@@ -46,6 +49,7 @@ class Subscription extends Model
 
     protected $casts = [
         'status'        => SubscriptionStatus::class,
+        'status_at'     => 'datetime',
         'billing_cycle' => BillingCycle::class,
         'auto_renew'    => 'boolean',
         'amount'        => 'decimal:2',

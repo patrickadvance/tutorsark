@@ -8,16 +8,34 @@ use App\Http\Controllers\Controller;
 use App\Models\SubscriptionInvoice;
 use App\Modules\Central\Subscription\Http\Requests\UpdateInvoiceRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class InvoiceController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $invoices = SubscriptionInvoice::with(['school:id,name', 'subscription:id,uuid'])
-            ->latest()
-            ->paginate(25)
+        $query = SubscriptionInvoice::with(['school:id,name', 'subscription:id,uuid'])->latest();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'like', "%{$search}%")
+                  ->orWhereHas('school', fn($s) => $s->where('name', 'like', "%{$search}%"));
+            });
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('charge_type')) {
+            $query->where('charge_type', $request->input('charge_type'));
+        }
+        if ($request->filled('school_id')) {
+            $query->where('school_id', $request->input('school_id'));
+        }
+
+        $invoices = $query->paginate(25)->withQueryString()
             ->through(fn(SubscriptionInvoice $inv) => [
                 'id'                    => $inv->id,
                 'uuid'                  => $inv->uuid,
@@ -26,7 +44,7 @@ class InvoiceController extends Controller
                 'subscription_id'       => $inv->subscription_id,
                 'status'                => $inv->status->value,
                 'status_label'          => $inv->status->label(),
-                'status_color'          => $inv->status->color(),
+                'status_variant'        => $inv->status->badgeVariant(),
                 'charge_type'           => $inv->charge_type->value,
                 'charge_type_label'     => $inv->charge_type->label(),
                 'academic_session_uuid' => $inv->academic_session_uuid,
@@ -50,12 +68,14 @@ class InvoiceController extends Controller
                 'value' => $c->value,
                 'label' => $c->label(),
             ]),
+            'schools'     => \App\Models\School::orderBy('name', 'asc')->select(['id', 'name'])->get(),
+            'filters'     => $request->only(['search', 'status', 'charge_type', 'school_id']),
         ]);
     }
 
     public function show(SubscriptionInvoice $invoice): Response
     {
-        $invoice->load(['school', 'subscription.plan', 'recordedBy:id,name']);
+        $invoice->load(['school', 'subscription.plan', 'recordedBy:id,name', 'payments.createdBy:id,name']);
 
         return Inertia::render('staff/subscription/invoices/Show', [
             'invoice' => [
@@ -70,7 +90,7 @@ class InvoiceController extends Controller
                 ],
                 'status'                => $invoice->status->value,
                 'status_label'          => $invoice->status->label(),
-                'status_color'          => $invoice->status->color(),
+                'status_variant'        => $invoice->status->badgeVariant(),
                 'charge_type'           => $invoice->charge_type->value,
                 'charge_type_label'     => $invoice->charge_type->label(),
                 'academic_session_uuid' => $invoice->academic_session_uuid,
@@ -86,6 +106,19 @@ class InvoiceController extends Controller
                 'notes'                 => $invoice->notes,
                 'recorded_by'           => $invoice->recordedBy?->name,
                 'created_at'            => $invoice->created_at->toISOString(),
+                'payments'              => $invoice->payments->map(fn ($p) => [
+                    'id'           => $p->id,
+                    'reference'    => $p->reference,
+                    'status'       => $p->status->value,
+                    'status_label' => $p->status->label(),
+                    'status_variant' => $p->status->badgeVariant(),
+                    'amount'       => (float) $p->amount,
+                    'currency'     => $p->currency,
+                    'channel'      => $p->channel,
+                    'paid_at'      => $p->paid_at?->toISOString(),
+                    'created_at'   => $p->created_at->toISOString(),
+                    'created_by'   => $p->createdBy?->name,
+                ])->values()->all(),
             ],
         ]);
     }

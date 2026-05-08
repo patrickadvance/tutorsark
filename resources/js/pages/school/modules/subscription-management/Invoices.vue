@@ -12,7 +12,7 @@ interface InvoiceRow {
     invoice_number: string;
     status: string;
     status_label: string;
-    status_color: 'green' | 'blue' | 'orange' | 'gray' | 'red' | 'yellow';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     charge_type: string;
     total: number;
     currency: string;
@@ -45,18 +45,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Invoices', href: '/subscription-management/invoices' },
 ];
 
-function statusVariant(color: InvoiceRow['status_color']): 'default' | 'secondary' | 'destructive' | 'outline' {
-    const variants: Record<InvoiceRow['status_color'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        yellow: 'secondary',
-        green: 'default',
-        blue: 'secondary',
-        orange: 'outline',
-        gray: 'outline',
-        red: 'destructive',
-    };
-
-    return variants[color] ?? 'outline';
-}
+// ── Helpers ───────────────────────────────────────────────────────────────
 
 function money(amount: number, currency = 'NGN'): string {
     return new Intl.NumberFormat('en-NG', {
@@ -126,7 +115,7 @@ function date(iso: string | null): string {
                                     <td class="px-4 py-3">{{ invoice.subscription?.plan?.name ?? '—' }}</td>
                                     <td class="px-4 py-3 capitalize">{{ invoice.charge_type.replace('_', ' ') }}</td>
                                     <td class="px-4 py-3">
-                                        <Badge :variant="statusVariant(invoice.status_color)">
+                                        <Badge :variant="invoice.status_variant">
                                             {{ invoice.status_label }}
                                         </Badge>
                                     </td>

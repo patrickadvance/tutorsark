@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * @property mixed       $status
+ * @property int|null    $status_by
+ * @property \Illuminate\Support\Carbon|null $status_at
+ */
 trait HasStatusTracking
 {
     /**
@@ -29,16 +34,24 @@ trait HasStatusTracking
 
     /**
      * Change the model's status, update columns, and record the change.
+     *
+     * @param  bool  $automated  Set to true for system/scheduled transitions so
+     *                           status_by is stored as NULL rather than the
+     *                           currently authenticated user.
      */
     public function changeStatus(
         string|\BackedEnum $newStatus,
         ?User $changedBy = null,
         ?string $reason = null,
+        bool $automated = false,
     ): StatusChange {
         $fromStatus = $this->getRawOriginal('status') ?? $this->status;
         $resolvedStatus = $newStatus instanceof \BackedEnum ? $newStatus->value : $newStatus;
         $fromResolved = $fromStatus instanceof \BackedEnum ? $fromStatus->value : $fromStatus;
-        $userId = $changedBy?->id ?? Auth::id();
+
+        // Automated/system changes always record NULL for the actor.
+        // User-initiated changes fall back to the authenticated user when no actor is passed.
+        $userId = $automated ? null : ($changedBy?->id ?? Auth::id());
 
         // Update the model's status columns
         $attributes = [

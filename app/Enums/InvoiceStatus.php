@@ -19,13 +19,13 @@ enum InvoiceStatus: string
         };
     }
 
-    public function color(): string
+    public function badgeVariant(): string
     {
         return match ($this) {
-            self::PENDING   => 'yellow',
-            self::PAID      => 'green',
-            self::OVERDUE   => 'red',
-            self::CANCELLED => 'gray',
+            self::PENDING   => 'secondary',
+            self::PAID      => 'success',
+            self::OVERDUE   => 'destructive',
+            self::CANCELLED => 'outline',
         };
     }
 }

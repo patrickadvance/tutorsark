@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,7 @@ import {
     CheckCircle2,
     CreditCard,
     FileText,
+    Loader2,
     RefreshCw,
     ShieldAlert,
     Timer,
@@ -21,7 +22,7 @@ export interface ActiveSubscription {
     id: number;
     status: string;
     status_label: string;
-    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: 'monthly' | 'termly' | 'annual';
     amount: number;
     currency: string;
@@ -32,6 +33,10 @@ export interface ActiveSubscription {
     cancelled_at: string | null;
     cancellation_reason: string | null;
     auto_renew: boolean;
+    unpaid_invoices_count: number;
+    unpaid_invoice_id: number | null;
+    unpaid_invoice_amount: number | null;
+    unpaid_invoice_currency: string | null;
     plan: { id: number; name: string; slug: string; sort_order?: number } | null;
 }
 
@@ -43,9 +48,66 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     (e: 'renew', subscription: ActiveSubscription): void;
-    (e: 'cancel', subscription: ActiveSubscription): void;
     (e: 'toggle-auto-renew', subscription: ActiveSubscription): void;
 }>();
+
+// ── Paystack inline payment ───────────────────────────────────────────────────
+
+const paying = ref(false);
+
+onMounted(() => {
+    if (!document.querySelector('script[src*="js.paystack.co"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://js.paystack.co/v2/inline.js';
+        script.async = true;
+        document.head.appendChild(script);
+    }
+});
+
+async function payNow() {
+    const invoiceId = props.subscription.unpaid_invoice_id;
+    if (!invoiceId || paying.value) return;
+
+    paying.value = true;
+
+    try {
+        const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+
+        const res = await fetch(`/subscription-management/invoices/${invoiceId}/pay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+            alert(json.message ?? 'Could not initiate payment. Please try again.');
+            paying.value = false;
+            return;
+        }
+
+        const { access_code, reference } = json as { access_code: string; reference: string };
+
+        const PaystackPop = (window as unknown as { PaystackPop: new () => { resumeTransaction: (code: string, opts: object) => void } }).PaystackPop;
+        const popup = new PaystackPop();
+
+        popup.resumeTransaction(access_code, {
+            onSuccess: () => {
+                router.get(`/subscription-management/invoices/${invoiceId}/pay/callback?reference=${reference}`);
+            },
+            onCancel: () => {
+                paying.value = false;
+            },
+        });
+    } catch {
+        alert('An unexpected error occurred. Please try again.');
+        paying.value = false;
+    }
+}
 
 // ── Computed helpers ──────────────────────────────────────────────────────────
 
@@ -96,10 +158,6 @@ const canRenew = computed(() =>
     && ['past_due', 'expired'].includes(status.value),
 );
 
-const canCancel = computed(() =>
-    props.canManage && !['cancelled', 'expired'].includes(status.value),
-);
-
 // ── Theming by status ─────────────────────────────────────────────────────────
 
 const theme = computed(() => {
@@ -113,25 +171,17 @@ const theme = computed(() => {
 });
 
 const statusBadgeClass = computed(() => {
-    switch (props.subscription.status_color) {
-        case 'green':  return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-        case 'blue':   return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800';
-        case 'orange': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-        case 'red':    return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800';
-        case 'yellow': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
-        default:       return 'bg-muted text-muted-foreground border-border';
+    switch (status.value) {
+        case 'active':   return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+        case 'trial':    return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+        case 'past_due': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        case 'expired':  return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800';
+        case 'pending':  return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
+        default:         return 'bg-muted text-muted-foreground border-border';
     }
 });
 
-const badgeVariant = computed((): 'default' | 'secondary' | 'destructive' | 'outline' => {
-    switch (props.subscription.status_color) {
-        case 'green':  return 'default';
-        case 'red':    return 'destructive';
-        case 'orange':
-        case 'yellow': return 'outline';
-        default:       return 'secondary';
-    }
-});
+const badgeVariant = computed(() => props.subscription.status_variant);
 
 // ── Formatters ─────────────────────────────────────────────────────────────────
 
@@ -284,6 +334,41 @@ function fmtDate(iso: string | null) {
                 </div>
             </div>
 
+            <!-- Unpaid invoices notice -->
+            <div
+                v-if="subscription.unpaid_invoices_count > 0"
+                class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
+            >
+                <CreditCard class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div class="flex flex-1 flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                        <span class="font-semibold text-amber-800 dark:text-amber-300">
+                            {{ subscription.unpaid_invoices_count }} unpaid invoice{{ subscription.unpaid_invoices_count > 1 ? 's' : '' }}
+                        </span>
+                        <span class="ml-1 text-amber-700 dark:text-amber-400">
+                            <template v-if="subscription.unpaid_invoice_amount">
+                                — 
+                                <span class="font-medium">Please settle your outstanding balance </span>
+                                <span class="font-bold">{{ money(subscription.unpaid_invoice_amount, subscription.unpaid_invoice_currency ?? 'NGN') }}</span>
+                                <span class="font-meduim"> to avoid service interruption.</span>
+                            </template>
+                            <template v-else>— please settle your outstanding balance to avoid service interruption.</template>
+                        </span>
+                    </div>
+                    <Button
+                        v-if="canManage && subscription.unpaid_invoice_id"
+                        size="sm"
+                        :disabled="paying"
+                        class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white"
+                        @click="payNow"
+                    >
+                        <Loader2 v-if="paying" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
+                        Pay Now
+                    </Button>
+                </div>
+            </div>
+
 
         </CardContent>
 
@@ -309,15 +394,6 @@ function fmtDate(iso: string | null) {
                         Upgrade Plan
                     </Link>
                 </Button>
-                <Button
-                    v-if="canCancel"
-                    variant="outline"
-                    class="flex-1 gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    @click="emit('cancel', subscription)"
-                >
-                    <XCircle class="h-3.5 w-3.5" />
-                    Cancel
-                </Button>
             </div>
 
             <div class="w-full sm:w-auto ml-auto flex items-center gap-4">
@@ -331,6 +407,12 @@ function fmtDate(iso: string | null) {
                     <Link href="/subscription-management/invoices">
                         <FileText class="h-3.5 w-3.5" />
                         Invoices
+                        <span
+                            v-if="subscription.unpaid_invoices_count > 0"
+                            class="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground"
+                        >
+                            {{ subscription.unpaid_invoices_count }}
+                        </span>
                     </Link>
                 </Button>
             </div>

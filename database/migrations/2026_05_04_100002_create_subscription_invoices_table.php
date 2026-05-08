@@ -24,8 +24,6 @@ return new class extends Migration
             $table->string('currency', 3)->default('NGN');
             $table->timestamp('due_date')->nullable();
             $table->timestamp('paid_at')->nullable();
-            $table->string('payment_method')->nullable();
-            $table->string('payment_reference')->nullable();
             $table->text('notes')->nullable();
             $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->softDeletes();

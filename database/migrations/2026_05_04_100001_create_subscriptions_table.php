@@ -15,6 +15,8 @@ return new class extends Migration
             $table->foreignId('plan_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('prior_subscription_id')->nullable()->constrained('subscriptions')->nullOnDelete();
             $table->string('status')->default('trial'); // SubscriptionStatus enum
+            $table->foreignId('status_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('status_at')->nullable();
             $table->string('billing_cycle')->default('monthly'); // BillingCycle enum
             $table->boolean('auto_renew')->default(false);
             $table->decimal('amount', 10, 2)->default(0)->comment('Amount charged at renewal');

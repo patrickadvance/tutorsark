@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { Button } from '@/components/ui/button';
@@ -16,8 +16,9 @@ import { Input } from '@/components/ui/input';
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { Plus, ExternalLink } from 'lucide-vue-next';
-import { ref } from 'vue';
+import SchoolSelect from '@/components/SchoolSelect.vue';
+import { Plus, ExternalLink, Search, X } from 'lucide-vue-next';
+import { ref, reactive } from 'vue';
 
 interface PaginatedItem<T> {
     data: T[];
@@ -34,7 +35,7 @@ interface Subscription {
     plan: { id: number; name: string };
     status: string;
     status_label: string;
-    status_color: string;
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: string;
     amount: number;
     currency: string;
@@ -48,19 +49,73 @@ interface Plan { id: number; name: string; slug: string }
 interface School { id: number; name: string }
 interface StatusOption { value: string; label: string }
 
-defineProps<{
+const props = defineProps<{
     subscriptions: PaginatedItem<Subscription>;
     plans: Plan[];
     schools: School[];
     statuses: StatusOption[];
+    filters: { search?: string; status?: string; plan_id?: string; school_id?: string };
 }>();
 
 const showCreate = ref(false);
 
+// ── Filters ──────────────────────────────────────────────────────────────────
+const ALL = '_all';
+
+const filterValues = reactive({
+    search:    props.filters.search    ?? '',
+    status:    props.filters.status    || ALL,
+    plan_id:   props.filters.plan_id   || ALL,
+    school_id: props.filters.school_id ? Number(props.filters.school_id) : null,
+});
+
+function onSchoolChange(id: number | null) {
+    filterValues.school_id = id;
+    applyFilters();
+}
+
+// Local value drives the input — filterValues.search only updated when we actually search
+const localSearch = ref(filterValues.search);
+
+let searchTimer: ReturnType<typeof setTimeout>;
+function onSearchInput(val: string) {
+    localSearch.value = val;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        filterValues.search = localSearch.value;
+        applyFilters();
+    }, 600);
+}
+function onSearchBlur() {
+    clearTimeout(searchTimer);
+    filterValues.search = localSearch.value;
+    applyFilters();
+}
+function onSearchEnter() {
+    clearTimeout(searchTimer);
+    filterValues.search = localSearch.value;
+    applyFilters();
+}
+function clearSearch() {
+    clearTimeout(searchTimer);
+    localSearch.value = '';
+    filterValues.search = '';
+    applyFilters();
+}
+
+function applyFilters() {
+    router.get(subscriptionsRoute.index.url(), {
+        search:    filterValues.search    || undefined,
+        status:    filterValues.status    !== ALL ? filterValues.status    : undefined,
+        plan_id:   filterValues.plan_id   !== ALL ? filterValues.plan_id   : undefined,
+        school_id: filterValues.school_id ?? undefined,
+    }, { preserveState: true, replace: true });
+}
+
+// ── Create form ───────────────────────────────────────────────────────────────
 const form = useForm({
     school_id:    null as number | null,
     plan_id:      null as number | null,
-    status:       'active',
     billing_cycle:'monthly',
     starts_at:    '',
 });
@@ -68,18 +123,10 @@ const form = useForm({
 function submit() {
     form.transform(data => ({
         ...data,
-        school_id: data.school_id ? Number(data.school_id) : null,
-        plan_id:   data.plan_id   ? Number(data.plan_id)   : null,
+        plan_id: data.plan_id ? Number(data.plan_id) : null,
     })).post(subscriptionsRoute.store.url(), {
         onSuccess: () => { showCreate.value = false; form.reset(); },
     });
-}
-
-function statusVariant(color: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-    const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        green: 'default', blue: 'secondary', red: 'destructive', orange: 'outline', gray: 'outline',
-    };
-    return map[color] ?? 'secondary';
 }
 
 function formatDate(iso: string | null) {
@@ -109,6 +156,69 @@ function formatAmount(amount: number, currency: string) {
                 </Button>
             </div>
 
+            <!-- Filter bar -->
+            <div class="flex flex-wrap items-end gap-3">
+                <!-- Text search -->
+                <div class="min-w-48 flex-2 space-y-1">
+                    <Label class="text-xs font-medium text-muted-foreground">Search</Label>
+                    <div class="relative">
+                        <Search class="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            v-model="localSearch"
+                            placeholder="School name, plan…"
+                            class="pl-8"
+                            :class="localSearch ? 'pr-8' : ''"
+                            @input="onSearchInput(($event.target as HTMLInputElement).value)"
+                            @blur="onSearchBlur"
+                            @keydown.enter="onSearchEnter"
+                        />
+                        <button
+                            v-if="localSearch"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            @click="clearSearch"
+                        >
+                            <X class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="min-w-36 flex-1 space-y-1">
+                    <Label class="text-xs font-medium text-muted-foreground">Status</Label>
+                    <Select v-model="filterValues.status" @update:model-value="applyFilters">
+                        <SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="ALL">All statuses</SelectItem>
+                            <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <!-- Plan -->
+                <div class="min-w-36 flex-1 space-y-1">
+                    <Label class="text-xs font-medium text-muted-foreground">Plan</Label>
+                    <Select v-model="filterValues.plan_id" @update:model-value="applyFilters">
+                        <SelectTrigger><SelectValue placeholder="All plans" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="ALL">All plans</SelectItem>
+                            <SelectItem v-for="p in plans" :key="p.id" :value="String(p.id)">{{ p.name }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <!-- School — searchable combobox -->
+                <div class="min-w-48 flex-2 space-y-1">
+                    <Label class="text-xs font-medium text-muted-foreground">School</Label>
+                    <SchoolSelect
+                        :schools="schools"
+                        :model-value="filterValues.school_id"
+                        allow-all
+                        @update:model-value="onSchoolChange"
+                    />
+                </div>
+            </div>
+
             <Card>
                 <CardContent class="p-0">
                     <Table>
@@ -129,7 +239,7 @@ function formatAmount(amount: number, currency: string) {
                                 <TableCell class="font-medium">{{ sub.school.name }}</TableCell>
                                 <TableCell>{{ sub.plan.name }}</TableCell>
                                 <TableCell>
-                                    <Badge :variant="statusVariant(sub.status_color)">
+                                    <Badge :variant="sub.status_variant">
                                         {{ sub.status_label }}
                                     </Badge>
                                 </TableCell>
@@ -180,14 +290,14 @@ function formatAmount(amount: number, currency: string) {
                 <form @submit.prevent="submit" class="space-y-4">
                     <div class="space-y-2">
                         <Label>School <span class="text-destructive">*</span></Label>
-                        <Select v-model="form.school_id">
-                            <SelectTrigger><SelectValue placeholder="Select school…" /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="s in schools" :key="s.id" :value="String(s.id)">
-                                    {{ s.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <SchoolSelect
+                            :schools="schools"
+                            :model-value="form.school_id"
+                            placeholder="Search schools…"
+                            :error="form.errors.school_id"
+                            required
+                            @update:model-value="form.school_id = $event"
+                        />
                         <p v-if="form.errors.school_id" class="text-sm text-destructive">{{ form.errors.school_id }}</p>
                     </div>
 
@@ -204,29 +314,16 @@ function formatAmount(amount: number, currency: string) {
                         <p v-if="form.errors.plan_id" class="text-sm text-destructive">{{ form.errors.plan_id }}</p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="space-y-2">
-                            <Label>Status</Label>
-                            <Select v-model="form.status">
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">
-                                        {{ s.label }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div class="space-y-2">
-                            <Label>Billing Cycle</Label>
-                            <Select v-model="form.billing_cycle">
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="monthly">Monthly</SelectItem>
-                                    <SelectItem value="termly">Termly</SelectItem>
-                                    <SelectItem value="annual">Annual</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
+                   <div class="space-y-2">
+                        <Label>Billing Cycle</Label>
+                        <Select v-model="form.billing_cycle">
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="monthly">Monthly</SelectItem>
+                                <SelectItem value="termly">Termly</SelectItem>
+                                <SelectItem value="annual">Annual</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div class="space-y-2">

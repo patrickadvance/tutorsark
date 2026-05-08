@@ -15,7 +15,7 @@ interface CurrentSubscription {
     id: number;
     status: string;
     status_label: string;
-    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: 'monthly' | 'termly' | 'annual';
     amount: number;
     currency: string;
@@ -89,14 +89,14 @@ const actionEndpoint = computed(() =>
 
 const statusBadgeClass = computed(() => {
     const map: Record<string, string> = {
-        green:  'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800',
-        blue:   'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800',
-        orange: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800',
-        yellow: 'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-800',
-        red:    'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800',
-        gray:   'bg-muted text-muted-foreground border-border',
+        success:     'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800',
+        info:        'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800',
+        warning:     'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800',
+        destructive: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800',
+        secondary:   'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-800',
+        outline:     'bg-muted text-muted-foreground border-border',
     };
-    return map[props.currentSubscription?.status_color ?? 'gray'] ?? map.gray;
+    return map[props.currentSubscription?.status_variant ?? 'outline'] ?? map.outline;
 });
 
 const daysRemaining = computed(() => {

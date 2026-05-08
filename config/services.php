@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'paystack' => [
+        'key'    => env('PAYSTACK_PUBLIC_KEY'),
+        'secret' => env('PAYSTACK_SECRET_KEY'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Social Authentication

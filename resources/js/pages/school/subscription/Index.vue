@@ -20,7 +20,7 @@ interface SubscriptionRow {
     id: number;
     status: string;
     status_label: string;
-    status_color: 'yellow' | 'green' | 'blue' | 'orange' | 'gray' | 'red';
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: 'monthly' | 'termly' | 'annual';
     amount: number;
     currency: string;
@@ -53,18 +53,6 @@ const renewDialogOpen = ref(false);
 const cancelDialogOpen = ref(false);
 const selectedForRenew = ref<SubscriptionRow | null>(null);
 const selectedForCancel = ref<SubscriptionRow | null>(null);
-
-function statusVariant(color: SubscriptionRow['status_color']): 'default' | 'secondary' | 'destructive' | 'outline' {
-    const variants: Record<SubscriptionRow['status_color'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        yellow: 'secondary',
-        green: 'default',
-        blue: 'secondary',
-        orange: 'outline',
-        gray: 'outline',
-        red: 'destructive',
-    };
-    return variants[color] ?? 'secondary';
-}
 
 function money(amount: number, currency = 'NGN') {
     return new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(amount);
@@ -156,7 +144,7 @@ function cancel(subscription: SubscriptionRow) {
                         </div>
                         <div class="space-y-2">
                             <div class="text-xs uppercase tracking-wide text-muted-foreground">Status</div>
-                            <Badge :variant="statusVariant(currentSubscription.status_color)">
+                            <Badge :variant="currentSubscription.status_variant">
                                 {{ currentSubscription.status_label }}
                             </Badge>
                         </div>
@@ -216,7 +204,7 @@ function cancel(subscription: SubscriptionRow) {
                                 <tr v-for="subscription in subscriptions" :key="subscription.id" class="border-t">
                                     <td class="px-4 py-3 font-medium">{{ subscription.plan?.name ?? '—' }}</td>
                                     <td class="px-4 py-3">
-                                        <Badge :variant="statusVariant(subscription.status_color)">
+                                        <Badge :variant="subscription.status_variant">
                                             {{ subscription.status_label }}
                                         </Badge>
                                     </td>

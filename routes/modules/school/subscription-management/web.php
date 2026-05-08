@@ -25,11 +25,15 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Subscripti
         Route::get('/invoices', [SchoolSubscriptionController::class, 'invoices'])
             ->name('subscription-invoices.index');
 
+        // Invoice Payment (Paystack)
+        Route::post('/invoices/{invoice}/pay', [SchoolSubscriptionController::class, 'initiatePayment'])
+            ->name('subscription-invoices.pay');
+        Route::get('/invoices/{invoice}/pay/callback', [SchoolSubscriptionController::class, 'verifyPayment'])
+            ->name('subscription-invoices.pay.callback');
+
         // Subscription Actions
         Route::post('/subscriptions/{subscription}/renew', [SchoolSubscriptionController::class, 'renew'])
             ->name('subscriptions.renew');
         Route::patch('/subscriptions/{subscription}/auto-renew', [SchoolSubscriptionController::class, 'toggleAutoRenew'])
             ->name('subscriptions.auto-renew');
-        Route::post('/subscriptions/{subscription}/cancel', [SchoolSubscriptionController::class, 'cancel'])
-            ->name('subscriptions.cancel');
     });

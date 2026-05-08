@@ -23,15 +23,15 @@ enum SubscriptionStatus: string
         };
     }
 
-    public function color(): string
+    public function badgeVariant(): string
     {
         return match ($this) {
-            self::PENDING   => 'yellow',
-            self::TRIAL     => 'blue',
-            self::ACTIVE    => 'green',
-            self::PAST_DUE  => 'orange',
-            self::CANCELLED => 'gray',
-            self::EXPIRED   => 'red',
+            self::PENDING   => 'secondary',
+            self::TRIAL     => 'info',
+            self::ACTIVE    => 'success',
+            self::PAST_DUE  => 'warning',
+            self::CANCELLED => 'outline',
+            self::EXPIRED   => 'destructive',
         };
     }
 

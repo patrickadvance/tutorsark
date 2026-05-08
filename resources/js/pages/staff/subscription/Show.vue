@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import StaffLayout from '@/layouts/StaffLayout.vue';
@@ -10,23 +11,38 @@ import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft } from 'lucide-vue-next';
 
 interface Invoice {
     id: number;
     invoice_number: string;
     status: string;
     status_label: string;
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
+    charge_type_label: string;
     total: number;
     currency: string;
     due_date: string | null;
     paid_at: string | null;
+    created_at: string;
+}
+
+interface StatusChangeRecord {
+    from_status: string | null;
+    to_status: string;
+    changed_by: string | null;
+    reason: string | null;
+    changed_at: string;
 }
 
 interface Subscription {
@@ -36,53 +52,78 @@ interface Subscription {
     plan: { id: number; name: string; slug: string };
     status: string;
     status_label: string;
-    status_color: string;
+    status_variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
     billing_cycle: string;
+    billing_cycle_label: string;
+    auto_renew: boolean;
     amount: number;
     currency: string;
     trial_ends_at: string | null;
     starts_at: string | null;
     ends_at: string | null;
+    grace_period_ends_at: string | null;
     cancelled_at: string | null;
     cancellation_reason: string | null;
     created_at: string;
+    created_by: string | null;
+    invoices_count: number;
+    paid_invoices_count: number;
     invoices: Invoice[];
+    status_changes: StatusChangeRecord[];
 }
-
-interface Plan { id: number; name: string; slug: string }
-interface StatusOption { value: string; label: string }
 
 const props = defineProps<{
     subscription: Subscription;
-    plans: Plan[];
-    statuses: StatusOption[];
 }>();
 
-const form = useForm({
-    plan_id:             String(props.subscription.plan.id),
-    status:              props.subscription.status,
-    billing_cycle:       props.subscription.billing_cycle,
-    starts_at:           props.subscription.starts_at ? new Date(props.subscription.starts_at).toISOString().split('T')[0] : '',
-    cancellation_reason: props.subscription.cancellation_reason ?? '',
+// ─── Cancel dialog ──────────────────────────────────────────────────────────
+
+const cancelOpen        = ref(false);
+const cancelReason      = ref('');
+const cancelling        = ref(false);
+const cancelReasonError = ref('');
+
+function submitCancel() {
+    if (!cancelReason.value.trim()) {
+        cancelReasonError.value = 'A reason is required to cancel this subscription.';
+        return;
+    }
+    cancelReasonError.value = '';
+    cancelling.value = true;
+    router.post(
+        subscriptionsRoute.cancel.url({ subscription: props.subscription.id }),
+        { reason: cancelReason.value.trim() },
+        {
+            onFinish: () => {
+                cancelling.value = false;
+                cancelOpen.value = false;
+                cancelReason.value = '';
+            },
+        },
+    );
+}
+
+const isCancelled = computed(() => props.subscription.status === 'cancelled');
+
+const daysLabel = computed(() => {
+    if (!props.subscription.ends_at) return null;
+    const now  = Date.now();
+    const ends = new Date(props.subscription.ends_at).getTime();
+    const diff = Math.ceil((ends - now) / 86_400_000);
+    if (diff > 0) return `${diff} days remaining`;
+    return `Expired ${Math.abs(diff)} days ago`;
 });
-
-function submit() {
-    form.transform(data => ({
-        ...data,
-        plan_id: data.plan_id ? Number(data.plan_id) : null,
-    })).patch(subscriptionsRoute.update.url({ subscription: props.subscription.id }));
-}
-
-function statusVariant(color: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-    const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-        green: 'default', blue: 'secondary', red: 'destructive', orange: 'outline', gray: 'outline',
-    };
-    return map[color] ?? 'secondary';
-}
 
 function formatDate(iso: string | null) {
     if (!iso) return '—';
     return new Date(iso).toLocaleDateString('en-NG', { dateStyle: 'medium' });
+}
+
+function formatDateTime(iso: string | null) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('en-NG', {
+        dateStyle: 'medium', timeStyle: 'short',
+    });
 }
 
 function formatAmount(amount: number, currency: string) {
@@ -95,25 +136,106 @@ function formatAmount(amount: number, currency: string) {
         <Head :title="`Subscription — ${subscription.school.name}`" />
 
         <div class="space-y-6">
-            <!-- Header -->
-            <div class="flex items-center gap-4">
-                <Button variant="ghost" size="icon" as-child>
-                    <Link :href="subscriptionsRoute.index.url()"><ArrowLeft class="h-4 w-4" /></Link>
-                </Button>
-                <div class="flex-1">
-                    <div class="flex items-center gap-3">
-                        <h1 class="text-2xl font-bold tracking-tight">{{ subscription.school.name }}</h1>
-                        <Badge :variant="statusVariant(subscription.status_color)">
-                            {{ subscription.status_label }}
-                        </Badge>
+            <!-- ── Hero ──────────────────────────────────────────────────── -->
+            <Card class="overflow-hidden">
+                <CardContent class="pt-6 pb-0">
+                    <!-- Name row + actions -->
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Badge :variant="subscription.status_variant" class="uppercase tracking-wider text-xs px-2.5">
+                                    {{ subscription.status_label }}
+                                </Badge>
+                                <Badge variant="secondary">{{ subscription.plan.name }}</Badge>
+                                <Badge variant="outline">{{ subscription.billing_cycle_label }}</Badge>
+                            </div>
+                            <h1 class="text-3xl font-bold tracking-tight">
+                                {{ subscription.school.name }}
+                            </h1>
+                            <p class="text-xs text-muted-foreground font-mono select-all">
+                                {{ subscription.uuid }}
+                            </p>
+                        </div>
+
+                        <!-- Cancel dialog -->
+                        <Dialog v-model:open="cancelOpen">
+                            <DialogTrigger as-child>
+                                <Button v-if="!isCancelled" variant="destructive" size="sm">
+                                    Cancel Subscription
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Cancel Subscription</DialogTitle>
+                                    <DialogDescription>
+                                        This will immediately cancel
+                                        <strong>{{ subscription.school.name }}'s</strong>
+                                        subscription. A reason is required.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div class="space-y-2 py-2">
+                                    <Label for="cancel-reason">
+                                        Reason <span class="text-destructive">*</span>
+                                    </Label>
+                                    <Textarea
+                                        id="cancel-reason"
+                                        v-model="cancelReason"
+                                        placeholder="e.g. School requested cancellation"
+                                        :rows="3"
+                                        :class="cancelReasonError ? 'border-destructive focus-visible:ring-destructive' : ''"
+                                        @input="cancelReasonError = ''"
+                                    />
+                                    <p v-if="cancelReasonError" class="text-sm text-destructive">
+                                        {{ cancelReasonError }}
+                                    </p>
+                                </div>
+                                <DialogFooter>
+                                    <Button variant="outline" @click="cancelOpen = false">Keep Subscription</Button>
+                                    <Button
+                                        variant="destructive"
+                                        :disabled="cancelling"
+                                        @click="submitCancel"
+                                    >
+                                        {{ cancelling ? 'Cancelling…' : 'Yes, Cancel' }}
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </div>
-                    <p class="text-sm text-muted-foreground">{{ subscription.plan.name }} · {{ { monthly: 'Monthly', termly: 'Termly', annual: 'Annual' }[subscription.billing_cycle] ?? subscription.billing_cycle }}</p>
-                </div>
-            </div>
+
+                    <!-- Stat strip -->  
+                    <div class="mt-6 -mx-6 border-t grid grid-cols-2 sm:grid-cols-4 divide-x">
+                        <div class="px-6 py-5">
+                            <p class="text-xs text-muted-foreground uppercase tracking-wider">Amount</p>
+                            <p class="text-xl font-semibold mt-1">{{ formatAmount(subscription.amount, subscription.currency) }}</p>
+                            <p class="text-xs text-muted-foreground mt-0.5">{{ subscription.billing_cycle_label }}</p>
+                        </div>
+                        <div class="px-6 py-5">
+                            <p class="text-xs text-muted-foreground uppercase tracking-wider">Period</p>
+                            <p class="text-sm font-semibold mt-1">{{ formatDate(subscription.starts_at) }}</p>
+                            <p class="text-xs text-muted-foreground mt-0.5">→ {{ formatDate(subscription.ends_at) }}</p>
+                        </div>
+                        <div class="px-6 py-5">
+                            <p class="text-xs text-muted-foreground uppercase tracking-wider">Timeline</p>
+                            <p class="text-sm font-semibold mt-1">{{ daysLabel ?? '—' }}</p>
+                            <p v-if="subscription.grace_period_ends_at" class="text-xs text-muted-foreground mt-0.5">
+                                Grace → {{ formatDate(subscription.grace_period_ends_at) }}
+                            </p>
+                        </div>
+                        <div class="px-6 py-5">
+                            <p class="text-xs text-muted-foreground uppercase tracking-wider">Invoices Paid</p>
+                            <p class="text-xl font-semibold mt-1">
+                                {{ subscription.paid_invoices_count }}<span class="text-muted-foreground font-normal text-base"> / {{ subscription.invoices_count }}</span>
+                            </p>
+                            <p class="text-xs text-muted-foreground mt-0.5">invoices</p>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
 
             <div class="grid gap-6 lg:grid-cols-3">
-                <!-- Summary cards -->
-                <div class="space-y-4 lg:col-span-1">
+                <!-- ── Details card (sidebar) ──────────────────────────── -->
+                <div class="lg:col-span-1">
                     <Card>
                         <CardHeader><CardTitle class="text-base">Details</CardTitle></CardHeader>
                         <CardContent class="space-y-3 text-sm">
@@ -123,18 +245,18 @@ function formatAmount(amount: number, currency: string) {
                             </div>
                             <Separator />
                             <div class="flex justify-between">
+                                <span class="text-muted-foreground">Billing Cycle</span>
+                                <span class="font-medium">{{ subscription.billing_cycle_label }}</span>
+                            </div>
+                            <Separator />
+                            <div class="flex justify-between">
                                 <span class="text-muted-foreground">Amount</span>
                                 <span class="font-mono font-medium">{{ formatAmount(subscription.amount, subscription.currency) }}</span>
                             </div>
                             <Separator />
                             <div class="flex justify-between">
-                                <span class="text-muted-foreground">Billing</span>
-                                <span>{{ { monthly: 'Monthly', termly: 'Termly', annual: 'Annual' }[subscription.billing_cycle] ?? subscription.billing_cycle }}</span>
-                            </div>
-                            <Separator />
-                            <div class="flex justify-between">
-                                <span class="text-muted-foreground">Trial ends</span>
-                                <span>{{ formatDate(subscription.trial_ends_at) }}</span>
+                                <span class="text-muted-foreground">Auto-Renew</span>
+                                <span class="font-medium">{{ subscription.auto_renew ? 'Yes' : 'No' }}</span>
                             </div>
                             <Separator />
                             <div class="flex justify-between">
@@ -146,6 +268,20 @@ function formatAmount(amount: number, currency: string) {
                                 <span class="text-muted-foreground">Expires</span>
                                 <span>{{ formatDate(subscription.ends_at) }}</span>
                             </div>
+                            <template v-if="subscription.trial_ends_at">
+                                <Separator />
+                                <div class="flex justify-between">
+                                    <span class="text-muted-foreground">Trial Ends</span>
+                                    <span>{{ formatDate(subscription.trial_ends_at) }}</span>
+                                </div>
+                            </template>
+                            <template v-if="subscription.grace_period_ends_at">
+                                <Separator />
+                                <div class="flex justify-between">
+                                    <span class="text-muted-foreground">Grace Period</span>
+                                    <span>{{ formatDate(subscription.grace_period_ends_at) }}</span>
+                                </div>
+                            </template>
                             <template v-if="subscription.cancelled_at">
                                 <Separator />
                                 <div class="flex justify-between">
@@ -153,77 +289,32 @@ function formatAmount(amount: number, currency: string) {
                                     <span>{{ formatDate(subscription.cancelled_at) }}</span>
                                 </div>
                             </template>
+                            <template v-if="subscription.cancellation_reason">
+                                <Separator />
+                                <div>
+                                    <p class="text-muted-foreground mb-1">Cancellation Reason</p>
+                                    <p class="italic">{{ subscription.cancellation_reason }}</p>
+                                </div>
+                            </template>
+                            <Separator />
+                            <div class="flex justify-between">
+                                <span class="text-muted-foreground">Created</span>
+                                <span>{{ formatDate(subscription.created_at) }}</span>
+                            </div>
+                            <template v-if="subscription.created_by">
+                                <Separator />
+                                <div class="flex justify-between">
+                                    <span class="text-muted-foreground">Created By</span>
+                                    <span class="font-medium">{{ subscription.created_by }}</span>
+                                </div>
+                            </template>
                         </CardContent>
                     </Card>
                 </div>
 
-                <!-- Edit form + invoices -->
+                <!-- ── Main column: invoices + status history ─────────── -->
                 <div class="space-y-6 lg:col-span-2">
-                    <!-- Edit form -->
-                    <Card>
-                        <CardHeader><CardTitle class="text-base">Update Subscription</CardTitle></CardHeader>
-                        <CardContent>
-                            <form @submit.prevent="submit" class="space-y-4">
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div class="space-y-2">
-                                        <Label>Plan</Label>
-                                        <Select v-model="form.plan_id">
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem v-for="p in plans" :key="p.id" :value="String(p.id)">
-                                                    {{ p.name }}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div class="space-y-2">
-                                        <Label>Status</Label>
-                                        <Select v-model="form.status">
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">
-                                                    {{ s.label }}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div class="space-y-2">
-                                        <Label>Billing Cycle</Label>
-                                        <Select v-model="form.billing_cycle">
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="monthly">Monthly</SelectItem>
-                                                <SelectItem value="termly">Termly</SelectItem>
-                                                <SelectItem value="annual">Annual</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div></div>
-                                </div>
-
-                                <div class="space-y-2">
-                                    <Label for="starts_at">Starts At</Label>
-                                    <Input id="starts_at" v-model="form.starts_at" type="date" />
-                                </div>
-
-                                <div v-if="form.status === 'cancelled'" class="space-y-2">
-                                    <Label for="cancellation_reason">Cancellation Reason</Label>
-                                    <Textarea id="cancellation_reason" v-model="form.cancellation_reason" rows="2" />
-                                </div>
-
-                                <div class="flex justify-end">
-                                    <Button type="submit" :disabled="form.processing">
-                                        {{ form.processing ? 'Saving…' : 'Save Changes' }}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
-
-                    <!-- Recent invoices -->
+                    <!-- Recent Invoices -->
                     <Card>
                         <CardHeader>
                             <div class="flex items-center justify-between">
@@ -238,33 +329,87 @@ function formatAmount(amount: number, currency: string) {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Invoice #</TableHead>
+                                        <TableHead>Type</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead>Total</TableHead>
-                                        <TableHead>Due</TableHead>
-                                        <TableHead>Paid</TableHead>
+                                        <TableHead>Due / Paid</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     <TableRow v-for="inv in subscription.invoices" :key="inv.id">
                                         <TableCell>
-                                            <Link :href="invoicesRoute.show.url({ invoice: inv.id })" class="font-mono text-sm hover:underline">
+                                            <Link
+                                                :href="invoicesRoute.show.url({ invoice: inv.id })"
+                                                class="font-mono text-sm hover:underline"
+                                            >
                                                 {{ inv.invoice_number }}
                                             </Link>
                                         </TableCell>
+                                        <TableCell class="text-sm text-muted-foreground">
+                                            {{ inv.charge_type_label }}
+                                        </TableCell>
                                         <TableCell>
-                                            <Badge :variant="inv.status === 'paid' ? 'default' : inv.status === 'overdue' ? 'destructive' : 'secondary'">
+                                            <Badge :variant="inv.status_variant" class="text-xs">
                                                 {{ inv.status_label }}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell class="font-mono text-sm">{{ formatAmount(inv.total, inv.currency) }}</TableCell>
-                                        <TableCell class="text-sm text-muted-foreground">{{ formatDate(inv.due_date) }}</TableCell>
-                                        <TableCell class="text-sm text-muted-foreground">{{ formatDate(inv.paid_at) }}</TableCell>
+                                        <TableCell class="font-mono text-sm">
+                                            {{ formatAmount(inv.total, inv.currency) }}
+                                        </TableCell>
+                                        <TableCell class="text-sm text-muted-foreground">
+                                            {{ inv.paid_at ? formatDate(inv.paid_at) : formatDate(inv.due_date) }}
+                                        </TableCell>
                                     </TableRow>
                                     <TableRow v-if="subscription.invoices.length === 0">
-                                        <TableCell colspan="5" class="py-8 text-center text-muted-foreground">No invoices yet.</TableCell>
+                                        <TableCell colspan="5" class="py-8 text-center text-muted-foreground">
+                                            No invoices yet.
+                                        </TableCell>
                                     </TableRow>
                                 </TableBody>
                             </Table>
+                        </CardContent>
+                    </Card>
+
+                    <!-- Status History timeline -->
+                    <Card>
+                        <CardHeader>
+                            <CardTitle class="text-base">Status History</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div
+                                v-if="subscription.status_changes.length === 0"
+                                class="py-6 text-center text-sm text-muted-foreground"
+                            >
+                                No status changes recorded.
+                            </div>
+                            <ol v-else class="relative border-l border-muted space-y-6 ml-3">
+                                <li
+                                    v-for="(sc, idx) in subscription.status_changes"
+                                    :key="idx"
+                                    class="ml-6"
+                                >
+                                    <span
+                                        class="absolute -left-2 flex h-4 w-4 items-center justify-center rounded-full bg-background border-2 border-primary"
+                                    />
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <Badge v-if="sc.from_status" variant="outline" class="text-xs capitalize">
+                                            {{ sc.from_status.replace('_', ' ') }}
+                                        </Badge>
+                                        <span v-if="sc.from_status" class="text-muted-foreground text-xs">→</span>
+                                        <Badge variant="default" class="text-xs capitalize">
+                                            {{ sc.to_status.replace('_', ' ') }}
+                                        </Badge>
+                                        <span class="text-xs text-muted-foreground ml-1">
+                                            {{ formatDateTime(sc.changed_at) }}
+                                            <template v-if="sc.changed_by"> · {{ sc.changed_by }}</template>
+                                            <template v-else> · System</template>
+                                        </span>
+                                    </div>
+                                    <p v-if="sc.reason" class="mt-1 text-sm text-muted-foreground italic">
+                                        "{{ sc.reason }}"
+                                    </p>
+                                </li>
+                            </ol>
                         </CardContent>
                     </Card>
                 </div>

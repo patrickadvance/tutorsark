@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
+use App\Modules\Central\Subscription\Http\Controllers\PaymentController;
 use App\Modules\Central\Subscription\Http\Controllers\PlanController;
 use App\Modules\Central\Subscription\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
@@ -42,16 +43,22 @@ Route::middleware(['auth', 'staff.only'])->name('staff.')->group(function () {
     });
 
     Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
-        Route::get('/',              [SubscriptionController::class, 'index'] )->name('index');
-        Route::post('/',             [SubscriptionController::class, 'store'] )->name('store');
-        Route::get('/{subscription}',[SubscriptionController::class, 'show']  )->name('show');
-        Route::patch('/{subscription}',[SubscriptionController::class,'update'])->name('update');
+        Route::get('/',                            [SubscriptionController::class, 'index']  )->name('index');
+        Route::post('/',                           [SubscriptionController::class, 'store']  )->name('store');
+        Route::get('/{subscription}',              [SubscriptionController::class, 'show']   )->name('show');
+        Route::patch('/{subscription}',            [SubscriptionController::class, 'update'] )->name('update');
+        Route::post('/{subscription}/cancel',      [SubscriptionController::class, 'cancel'] )->name('cancel');
     });
 
     Route::prefix('invoices')->name('invoices.')->group(function () {
         Route::get('/',             [InvoiceController::class, 'index'] )->name('index');
         Route::get('/{invoice}',    [InvoiceController::class, 'show']  )->name('show');
         Route::patch('/{invoice}',  [InvoiceController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('payments')->name('payments.')->group(function () {
+        Route::get('/',             [PaymentController::class, 'index'])->name('index');
+        Route::get('/{payment}',    [PaymentController::class, 'show'] )->name('show');
     });
 
 });

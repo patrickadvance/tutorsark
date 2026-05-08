@@ -3,6 +3,7 @@
 namespace App\Modules\School\SubscriptionManagement\Http\Controllers;
 
 use App\Enums\BillingCycle;
+use App\Enums\InvoicePaymentStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
@@ -10,10 +11,11 @@ use App\Models\Plan;
 use App\Models\School;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
-use App\Modules\School\SubscriptionManagement\Http\Requests\CancelSubscriptionRequest;
 use App\Modules\School\SubscriptionManagement\Http\Requests\SubscribeRequest;
 use App\Modules\School\SubscriptionManagement\Http\Requests\SwitchPlanRequest;
 use App\Modules\School\SubscriptionManagement\Permissions\SchoolSubscriptionPermissions;
+use App\Services\PaystackService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,7 +51,7 @@ class SchoolSubscriptionController extends Controller
                 'id'                  => $subscription->id,
                 'status'              => $subscription->status->value,
                 'status_label'        => $subscription->status->label(),
-                'status_color'        => $subscription->status->color(),
+                'status_variant'      => $subscription->status->badgeVariant(),
                 'billing_cycle'       => $subscription->billing_cycle->value,
                 'amount'              => (float) $subscription->amount,
                 'currency'            => $subscription->currency,
@@ -66,6 +68,13 @@ class SchoolSubscriptionController extends Controller
             ]);
 
         $current = $school->subscription;
+        $current?->loadCount([
+            'invoices as unpaid_invoices_count' => fn ($q) => $q->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value]),
+        ]);
+        $unpaidInvoice = $current?->invoices()
+            ->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value])
+            ->latest()
+            ->first(['id', 'total', 'currency']);
 
         return inertia('school/modules/subscription-management/Subscriptions', [
             'school' => [
@@ -76,7 +85,7 @@ class SchoolSubscriptionController extends Controller
                 'id'                   => $current->id,
                 'status'               => $current->status->value,
                 'status_label'         => $current->status->label(),
-                'status_color'         => $current->status->color(),
+                'status_variant'       => $current->status->badgeVariant(),
                 'billing_cycle'        => $current->billing_cycle->value,
                 'amount'               => (float) $current->amount,
                 'currency'             => $current->currency,
@@ -87,6 +96,10 @@ class SchoolSubscriptionController extends Controller
                 'cancelled_at'         => $current->cancelled_at?->toISOString(),
                 'cancellation_reason'  => $current->cancellation_reason,
                 'auto_renew'           => (bool) $current->auto_renew,
+                'unpaid_invoices_count'    => (int) $current->unpaid_invoices_count,
+                'unpaid_invoice_id'         => $unpaidInvoice?->id,
+                'unpaid_invoice_amount'     => $unpaidInvoice ? (float) $unpaidInvoice->total : null,
+                'unpaid_invoice_currency'   => $unpaidInvoice?->currency,
                 'plan'                 => $current->plan ? [
                     'id'         => $current->plan->id,
                     'name'       => $current->plan->name,
@@ -151,7 +164,7 @@ class SchoolSubscriptionController extends Controller
                 'id'                  => $current->id,
                 'status'              => $current->status->value,
                 'status_label'        => $current->status->label(),
-                'status_color'        => $current->status->color(),
+                'status_variant'      => $current->status->badgeVariant(),
                 'billing_cycle'       => $current->billing_cycle->value,
                 'amount'              => (float) $current->amount,
                 'currency'            => $current->currency,
@@ -192,7 +205,7 @@ class SchoolSubscriptionController extends Controller
                 'invoice_number' => $invoice->invoice_number,
                 'status'         => $invoice->status->value,
                 'status_label'   => $invoice->status->label(),
-                'status_color'   => $invoice->status->color(),
+                'status_variant'  => $invoice->status->badgeVariant(),
                 'charge_type'    => $invoice->charge_type->value,
                 'total'          => (float) $invoice->total,
                 'currency'       => $invoice->currency,
@@ -324,11 +337,15 @@ class SchoolSubscriptionController extends Controller
         ): void {
             // 1. Cancel the current subscription and record the upgrade reason
             $currentSubscription->update([
-                'status'              => SubscriptionStatus::CANCELLED->value,
                 'cancelled_at'        => $now,
                 'cancellation_reason' => 'Upgraded to ' . $newPlan->name,
                 'updated_by'          => Auth::id(),
             ]);
+            $currentSubscription->changeStatus(
+                SubscriptionStatus::CANCELLED,
+                Auth::user(),
+                'Upgraded to ' . $newPlan->name,
+            );
 
             // 2. Create the new subscription: starts today, expires at the same ends_at
             $newSubscription = new Subscription([
@@ -416,29 +433,71 @@ class SchoolSubscriptionController extends Controller
         return back()->with('success', "Auto-renewal {$label} successfully.");
     }
 
-    public function cancel(CancelSubscriptionRequest $request, Subscription $subscription): RedirectResponse
+    // ── Paystack Payment ────────────────────────────────────────────────────
+
+    public function initiatePayment(Request $request, SubscriptionInvoice $invoice): JsonResponse
     {
         abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
-        $validated = $request->validated();
-
-        $schoolId = (int) tenant('id');
-
-        if ((int) $subscription->school_id !== $schoolId) {
+        if ((int) $invoice->school_id !== (int) tenant('id')) {
             abort(404);
         }
 
-        if (in_array($subscription->status, [SubscriptionStatus::CANCELLED, SubscriptionStatus::EXPIRED], true)) {
-            return back()->with('error', 'This subscription cannot be cancelled.');
+        if (! in_array($invoice->status->value, [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value], true)) {
+            return response()->json(['message' => 'This invoice is not payable.'], 422);
         }
 
-        $subscription->update([
-            'status'              => SubscriptionStatus::CANCELLED->value,
-            'cancelled_at'        => now(),
-            'cancellation_reason' => $validated['reason'] ?? null,
-            'updated_by'          => Auth::id(),
-        ]);
+        try {
+            $paystack = new PaystackService();
+            $result   = $paystack->initializeTransaction($invoice, $request->user()->email);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
 
-        return back()->with('success', 'Subscription cancelled successfully.');
+        return response()->json([
+            'access_code' => $result['access_code'],
+            'reference'   => $result['reference'],
+            'public_key'  => config('services.paystack.key'),
+        ]);
+    }
+
+    public function verifyPayment(Request $request, SubscriptionInvoice $invoice): RedirectResponse
+    {
+        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
+
+        if ((int) $invoice->school_id !== (int) tenant('id')) {
+            abort(404);
+        }
+
+        $reference = (string) ($request->query('reference') ?? '');
+
+        if (! $reference) {
+            return redirect()->route('school.subscription-management.subscription-invoices.index')
+                ->with('error', 'No payment reference found.');
+        }
+
+        try {
+            $paystack = new PaystackService();
+            $payment  = $paystack->verifyAndRecord($reference);
+        } catch (\RuntimeException $e) {
+            return redirect()->route('school.subscription-management.subscription-invoices.index')
+                ->with('error', $e->getMessage());
+        }
+
+        if ($payment->status === InvoicePaymentStatus::SUCCESS) {
+            // Only update invoice if not already paid (webhook may have handled it first)
+            if (in_array($invoice->status->value, [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value], true)) {
+                $invoice->update([
+                    'status'  => InvoiceStatus::PAID->value,
+                    'paid_at' => now(),
+                ]);
+            }
+
+            return redirect()->route('school.subscription-management.subscription-invoices.index')
+                ->with('success', 'Payment confirmed. Invoice marked as paid.');
+        }
+
+        return redirect()->route('school.subscription-management.subscription-invoices.index')
+            ->with('error', 'Payment could not be verified. Please try again or contact support.');
     }
 }
