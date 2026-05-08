@@ -67,6 +67,15 @@ function confirmRenew() {
     });
 }
 
+// ── Auto-renew ────────────────────────────────────────────────────────────
+const autoRenewForm = useForm({});
+
+function toggleAutoRenew(subscription: ActiveSubscription) {
+    autoRenewForm.patch(`/subscription-management/subscriptions/${subscription.id}/auto-renew`, {
+        preserveScroll: true,
+    });
+}
+
 // ── Cancel ─────────────────────────────────────────────────────────────────
 const cancelForm = useForm({ reason: '' });
 const cancelDialogOpen = ref(false);
@@ -122,6 +131,7 @@ function fmtDate(iso: string | null) {
                 :can-manage="permissions.canManage"
                 @renew="openRenewDialog"
                 @cancel="openCancelDialog"
+                @toggle-auto-renew="toggleAutoRenew"
             />
 
             <!-- ── No subscription ─────────────────────────────────────── -->

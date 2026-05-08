@@ -79,3 +79,16 @@ Schedule::command('terms:sync-status')
     ->dailyAt('04:00')
     ->evenInMaintenanceMode()
     ->runInBackground();
+
+/**
+ * Subscription lifecycle commands.
+ */
+Schedule::command('subscriptions:process-statuses')
+    ->dailyAt('01:00')
+    ->evenInMaintenanceMode()
+    ->runInBackground();
+
+Schedule::command('subscriptions:process-auto-renewals')
+    ->dailyAt('01:30')
+    ->evenInMaintenanceMode()
+    ->runInBackground();

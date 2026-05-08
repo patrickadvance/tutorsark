@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Concerns\HasConfigurations;
 use App\Concerns\HasReviews;
-use App\Concerns\HasSubscription;
+use App\Concerns\Subscribable;
 use App\Concerns\HasUuids;
 use App\Modules\Universal\FormManagement\Concerns\HasForms;
 use App\Modules\School\SystemSettings\Concerns\HasWeatherReports;
@@ -26,7 +26,7 @@ class School extends BaseTenant implements TenantWithDatabase
     HasDomains, 
     HasFactory, 
     HasScopedValidationRules, 
-    HasSubscription,
+    Subscribable,
     HasUuids, 
     MaintenanceMode, 
     SoftDeletes,

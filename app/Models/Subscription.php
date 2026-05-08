@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Concerns\HasSubscriptionHelpers;
+use App\Concerns\HasSubscriptionScopes;
 use App\Concerns\HasUuids;
 use App\Enums\BillingCycle;
 use App\Enums\SubscriptionStatus;
-use App\Modules\Central\Subscription\Policies\SubscriptionPolicy;
+use App\Models\Plan;
 use App\Models\SubscriptionInvoice;
+use App\Modules\Central\Subscription\Policies\SubscriptionPolicy;
+use App\Observers\SubscriptionObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,10 +19,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+#[ObservedBy(SubscriptionObserver::class)]
 #[UsePolicy(SubscriptionPolicy::class)]
 class Subscription extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasSubscriptionHelpers, HasSubscriptionScopes, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'school_id',
@@ -25,6 +31,7 @@ class Subscription extends Model
         'prior_subscription_id',
         'status',
         'billing_cycle',
+        'auto_renew',
         'amount',
         'currency',
         'trial_ends_at',
@@ -40,6 +47,7 @@ class Subscription extends Model
     protected $casts = [
         'status'        => SubscriptionStatus::class,
         'billing_cycle' => BillingCycle::class,
+        'auto_renew'    => 'boolean',
         'amount'        => 'decimal:2',
         'trial_ends_at'       => 'datetime',
         'starts_at'           => 'datetime',
@@ -73,45 +81,5 @@ class Subscription extends Model
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
-    }
-
-    // ─── Scopes ─────────────────────────────────────────────────────────────
-
-    public function scopeActive($query)
-    {
-        return $query->whereIn('status', [
-            SubscriptionStatus::TRIAL->value,
-            SubscriptionStatus::ACTIVE->value,
-        ]);
-    }
-
-    // ─── Helpers ────────────────────────────────────────────────────────────
-
-    public function isActive(): bool
-    {
-        return $this->status->isActive();
-    }
-
-    public function isOnTrial(): bool
-    {
-        return $this->status === SubscriptionStatus::TRIAL
-            && $this->trial_ends_at?->isFuture();
-    }
-
-    /**
-     * Whether the subscription is in a grace period (past_due but not yet expired).
-     */
-    public function isInGracePeriod(): bool
-    {
-        return $this->status === SubscriptionStatus::PAST_DUE
-            && $this->grace_period_ends_at?->isFuture();
-    }
-
-    /**
-     * Whether the subscription is usable (active, trial, or within grace period).
-     */
-    public function isUsable(): bool
-    {
-        return $this->isActive() || $this->isOnTrial() || $this->isInGracePeriod();
     }
 }

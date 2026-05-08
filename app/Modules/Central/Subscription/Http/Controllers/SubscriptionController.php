@@ -4,7 +4,6 @@ namespace App\Modules\Central\Subscription\Http\Controllers;
 
 use App\Enums\BillingCycle;
 use App\Enums\SubscriptionStatus;
-use App\Events\SubscriptionCreated;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\School;
@@ -119,9 +118,7 @@ class SubscriptionController extends Controller
             $data['trial_ends_at'] = now()->addDays($plan->trial_days);
         }
 
-        $subscription = Subscription::create($data);
-
-        SubscriptionCreated::dispatch($subscription);
+        Subscription::create($data);
 
         return redirect()
             ->route('staff.staff.subscriptions.index')

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\SubscriptionStatus;
+use App\Models\School;
 use App\Models\Subscription;
 use Closure;
 use Illuminate\Http\Request;
@@ -17,27 +18,9 @@ class EnsureSchoolIsSubscribed
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $schoolId = tenant('id') ?? $request->route('school_id');
+        if (tenancy()->initialized) {
 
-        if ($schoolId) {
-            $now = now();
-
-            $usable = Subscription::query()
-                ->where('school_id', $schoolId)
-                ->where(function ($q) use ($now) {
-                    $q->whereIn('status', [
-                        SubscriptionStatus::ACTIVE->value,
-                        SubscriptionStatus::TRIAL->value,
-                    ])
-                    ->where('ends_at', '>', $now)
-                    ->orWhere(function ($q) use ($now) {
-                        $q->where('status', SubscriptionStatus::PAST_DUE->value)
-                          ->where('grace_period_ends_at', '>', $now);
-                    });
-                })
-                ->exists();
-
-            if (! $usable) {
+            if (! tenant()->subscribed()) {
                 if ($request->expectsJson()) {
                     return response()->json(['message' => 'Subscription required.'], 402);
                 }

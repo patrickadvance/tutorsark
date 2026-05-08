@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import {
     CalendarDays,
     CheckCircle2,
@@ -30,6 +31,7 @@ export interface ActiveSubscription {
     grace_period_ends_at: string | null;
     cancelled_at: string | null;
     cancellation_reason: string | null;
+    auto_renew: boolean;
     plan: { id: number; name: string; slug: string; sort_order?: number } | null;
 }
 
@@ -42,6 +44,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'renew', subscription: ActiveSubscription): void;
     (e: 'cancel', subscription: ActiveSubscription): void;
+    (e: 'toggle-auto-renew', subscription: ActiveSubscription): void;
 }>();
 
 // ── Computed helpers ──────────────────────────────────────────────────────────
@@ -164,11 +167,32 @@ function fmtDate(iso: string | null) {
                     </div>
                 </div>
 
-                <!-- Amount pill -->
-                <div class="w-full sm:w-auto rounded-xl border bg-background/80 px-4 py-2.5 text-right shadow-sm backdrop-blur-sm">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Amount</div>
-                    <div class="text-xl font-bold">{{ money(subscription.amount, subscription.currency) }}</div>
-                    <div class="mt-0.5 text-xs capitalize text-muted-foreground">{{ subscription.billing_cycle }} billing</div>
+                <!-- Amount pill (with optional auto-renew toggle inside) -->
+                <div class="w-full sm:w-auto min-w-xs rounded-xl border bg-background/80 px-4 py-2.5 shadow-sm backdrop-blur-sm flex items-center justify-between gap-6">
+                    <!-- Auto-renew toggle group -->
+                    <div
+                        v-if="canManage && !['cancelled', 'expired'].includes(status)"
+                        class="flex flex-col items-center gap-1.5"
+                    >
+                        <Switch
+                            :id="`auto-renew-${subscription.id}`"
+                            :model-value="subscription.auto_renew"
+                            @update:model-value="emit('toggle-auto-renew', subscription)"
+                        />
+                        <label
+                            :for="`auto-renew-${subscription.id}`"
+                            class="text-[11px] uppercase tracking-wide text-muted-foreground cursor-pointer select-none"
+                        >
+                            Auto-renew
+                        </label>
+                    </div>
+
+                    <!-- Amount group -->
+                    <div class="text-right">
+                        <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Amount</div>
+                        <div class="text-xl font-bold">{{ money(subscription.amount, subscription.currency) }}</div>
+                        <div class="mt-0.5 text-xs capitalize text-muted-foreground">{{ subscription.billing_cycle }} billing</div>
+                    </div>
                 </div>
             </div>
         </CardHeader>
@@ -268,7 +292,6 @@ function fmtDate(iso: string | null) {
             <div class="w-full sm:w-auto mr-auto flex items-center gap-2">
                 <Button
                     v-if="canRenew"
-                    size="sm"
                     class="flex-1 gap-1.5"
                     @click="emit('renew', subscription)"
                 >
@@ -277,7 +300,6 @@ function fmtDate(iso: string | null) {
                 </Button>
                 <Button
                     v-if="canManage"
-                    size="sm"
                     variant="outline"
                     class="flex-1 gap-1.5"
                     as-child
@@ -289,7 +311,6 @@ function fmtDate(iso: string | null) {
                 </Button>
                 <Button
                     v-if="canCancel"
-                    size="sm"
                     variant="outline"
                     class="flex-1 gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     @click="emit('cancel', subscription)"
@@ -300,13 +321,13 @@ function fmtDate(iso: string | null) {
             </div>
 
             <div class="w-full sm:w-auto ml-auto flex items-center gap-4">
-                <Button size="sm" variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
+                <Button variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
                     <Link href="/subscription-management/plans">
                         <CreditCard class="h-3.5 w-3.5" />
                         Plans
                     </Link>
                 </Button>
-                <Button size="sm" variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
+                <Button variant="ghost" class="flex-1 gap-1.5 text-muted-foreground" as-child>
                     <Link href="/subscription-management/invoices">
                         <FileText class="h-3.5 w-3.5" />
                         Invoices

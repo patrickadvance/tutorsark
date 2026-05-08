@@ -28,6 +28,8 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Subscripti
         // Subscription Actions
         Route::post('/subscriptions/{subscription}/renew', [SchoolSubscriptionController::class, 'renew'])
             ->name('subscriptions.renew');
+        Route::patch('/subscriptions/{subscription}/auto-renew', [SchoolSubscriptionController::class, 'toggleAutoRenew'])
+            ->name('subscriptions.auto-renew');
         Route::post('/subscriptions/{subscription}/cancel', [SchoolSubscriptionController::class, 'cancel'])
             ->name('subscriptions.cancel');
     });

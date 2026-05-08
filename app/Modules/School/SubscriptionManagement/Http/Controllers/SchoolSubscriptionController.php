@@ -3,10 +3,8 @@
 namespace App\Modules\School\SubscriptionManagement\Http\Controllers;
 
 use App\Enums\BillingCycle;
-use App\Enums\ChargeType;
 use App\Enums\InvoiceStatus;
 use App\Enums\SubscriptionStatus;
-use App\Events\SubscriptionCreated;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\School;
@@ -67,7 +65,7 @@ class SchoolSubscriptionController extends Controller
                 ] : null,
             ]);
 
-        $current = $school->activeSubscription();
+        $current = $school->subscription;
 
         return inertia('school/modules/subscription-management/Subscriptions', [
             'school' => [
@@ -88,6 +86,7 @@ class SchoolSubscriptionController extends Controller
                 'grace_period_ends_at' => $current->grace_period_ends_at?->toISOString(),
                 'cancelled_at'         => $current->cancelled_at?->toISOString(),
                 'cancellation_reason'  => $current->cancellation_reason,
+                'auto_renew'           => (bool) $current->auto_renew,
                 'plan'                 => $current->plan ? [
                     'id'         => $current->plan->id,
                     'name'       => $current->plan->name,
@@ -141,7 +140,7 @@ class SchoolSubscriptionController extends Controller
             ])
             ->values();
 
-        $current = $school->activeSubscription();
+        $current = $school->subscription;
 
         return inertia('school/modules/subscription-management/Plans', [
             'school' => [
@@ -231,7 +230,7 @@ class SchoolSubscriptionController extends Controller
 
         $school = School::query()->findOrFail((int) tenant('id'));
 
-        if ($school->isSubscribed()) {
+        if ($school->subscribed()) {
             return back()->with('error', 'Your school already has an active subscription.');
         }
 
@@ -242,7 +241,7 @@ class SchoolSubscriptionController extends Controller
         $status = $plan->trial_days > 0 ? SubscriptionStatus::TRIAL : SubscriptionStatus::ACTIVE;
 
         DB::transaction(function () use ($school, $plan, $cycle, $status, $startsAt): void {
-            $subscription = Subscription::query()->create([
+            Subscription::query()->create([
                 'school_id'      => (int) $school->id,
                 'plan_id'        => (int) $plan->id,
                 'status'         => $status->value,
@@ -255,8 +254,6 @@ class SchoolSubscriptionController extends Controller
                 'created_by'     => Auth::id(),
                 'updated_by'     => Auth::id(),
             ]);
-
-            SubscriptionCreated::dispatch($subscription);
         });
 
         return back()->with('success', 'Subscription started successfully.');
@@ -271,7 +268,7 @@ class SchoolSubscriptionController extends Controller
         $school = School::query()->findOrFail((int) tenant('id'));
 
         /** @var Subscription|null $currentSubscription */
-        $currentSubscription = $school->activeSubscription();
+        $currentSubscription = $school->subscription;
 
         if (! $currentSubscription) {
             return back()->with('error', 'No active subscription found to upgrade.');
@@ -334,44 +331,21 @@ class SchoolSubscriptionController extends Controller
             ]);
 
             // 2. Create the new subscription: starts today, expires at the same ends_at
-            $newSubscription = Subscription::query()->create([
-                'school_id'     => (int) $school->id,
-                'plan_id'       => $newPlan->id,
-                'status'        => SubscriptionStatus::ACTIVE->value,
-                'billing_cycle' => $newCycle->value,
-                'amount'        => $newAmount,
-                'currency'      => $newPlan->currency,
-                'trial_ends_at' => null,
-                'starts_at'     => $now,
-                'ends_at'       => $endsAt,
-                'created_by'    => Auth::id(),
-                'updated_by'    => Auth::id(),
-            ]);
-
-            // 3. Prorated upgrade invoice — NOT via SubscriptionCreated (that bills full cycle)
-            SubscriptionInvoice::create([
-                'subscription_id'               => $newSubscription->id,
+            $newSubscription = new Subscription([
+                'school_id'             => (int) $school->id,
+                'plan_id'               => $newPlan->id,
                 'prior_subscription_id' => $currentSubscription->id,
-                'school_id'                     => (int) $school->id,
-                'charge_type'                   => ChargeType::UPGRADE->value,
-                'invoice_number'                => SubscriptionInvoice::generateNumber(),
-                'status'                        => InvoiceStatus::PENDING->value,
-                'subtotal'                      => $proratedTotal,
-                'discount'                      => 0,
-                'total'                         => $proratedTotal,
-                'currency'                      => $newPlan->currency,
-                'due_date'                      => $now->copy()->addDays(14),
-                'notes'                         => sprintf(
-                    'Prorated upgrade from "%s" (%s) to "%s" (%s). %d of %d cycle days remaining.',
-                    $currentSubscription->plan->name,
-                    $currentSubscription->billing_cycle->value,
-                    $newPlan->name,
-                    $newCycle->value,
-                    $remainingDays,
-                    $totalDays,
-                ),
-                'recorded_by'                   => Auth::id(),
+                'status'                => SubscriptionStatus::ACTIVE->value,
+                'billing_cycle'         => $newCycle->value,
+                'amount'                => $newAmount,
+                'currency'              => $newPlan->currency,
+                'trial_ends_at'         => null,
+                'starts_at'             => $now,
+                'ends_at'               => $endsAt,
+                'created_by'            => Auth::id(),
+                'updated_by'            => Auth::id(),
             ]);
+            $newSubscription->save();
         });
 
         return back()->with('success', 'Plan upgraded successfully. A prorated invoice has been generated.');
@@ -405,7 +379,7 @@ class SchoolSubscriptionController extends Controller
 
         DB::transaction(function () use ($schoolId, $subscription): void {
             $now     = now();
-            $renewal = Subscription::query()->create([
+            $renewal = new Subscription([
                 'school_id'             => $schoolId,
                 'plan_id'               => (int) $subscription->plan_id,
                 'prior_subscription_id' => $subscription->id,
@@ -419,29 +393,27 @@ class SchoolSubscriptionController extends Controller
                 'created_by'            => Auth::id(),
                 'updated_by'            => Auth::id(),
             ]);
-
-            SubscriptionInvoice::create([
-                'subscription_id'       => $renewal->id,
-                'prior_subscription_id' => $subscription->id,
-                'school_id'             => $schoolId,
-                'charge_type'           => ChargeType::RENEWAL->value,
-                'invoice_number'        => SubscriptionInvoice::generateNumber(),
-                'status'                => InvoiceStatus::PENDING->value,
-                'subtotal'              => $renewal->amount,
-                'discount'              => 0,
-                'total'                 => $renewal->amount,
-                'currency'              => $renewal->currency,
-                'due_date'              => now()->addDays(14),
-                'notes'                 => sprintf(
-                    'Renewal of "%s" (%s) — starts immediately.',
-                    $subscription->plan->name,
-                    $subscription->billing_cycle->value,
-                ),
-                'recorded_by'           => Auth::id(),
-            ]);
+            $renewal->save();
         });
 
         return back()->with('success', 'Subscription renewed successfully. A renewal invoice has been generated.');
+    }
+
+    public function toggleAutoRenew(Request $request, Subscription $subscription): RedirectResponse
+    {
+        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+
+        $schoolId = (int) tenant('id');
+
+        if ((int) $subscription->school_id !== $schoolId) {
+            abort(404);
+        }
+
+        $subscription->update(['auto_renew' => ! $subscription->auto_renew]);
+
+        $label = $subscription->auto_renew ? 'enabled' : 'disabled';
+
+        return back()->with('success', "Auto-renewal {$label} successfully.");
     }
 
     public function cancel(CancelSubscriptionRequest $request, Subscription $subscription): RedirectResponse
