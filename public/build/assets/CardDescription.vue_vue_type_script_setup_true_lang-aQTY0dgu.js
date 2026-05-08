@@ -1,1 +1,0 @@
-import{c as r}from"./createLucideIcon-BSP-YOcR.js";import{d as t,c as a,p as n,x as c,u as p,o as l}from"./app-BmimmACa.js";const f=t({__name:"CardDescription",props:{class:{}},setup(s){const e=s;return(o,m)=>(l(),a("p",{class:c(p(r)("text-sm text-muted-foreground",e.class))},[n(o.$slots,"default")],2))}});export{f as _};
