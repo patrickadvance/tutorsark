@@ -155,6 +155,12 @@ class SchoolSubscriptionController extends Controller
 
         $current = $school->subscription;
 
+        $currentHasUnpaidInvoice = $current
+            ? $current->invoices()
+                ->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value])
+                ->exists()
+            : false;
+
         return inertia('school/modules/subscription-management/Plans', [
             'school' => [
                 'id'   => (int) $school->id,
@@ -173,6 +179,7 @@ class SchoolSubscriptionController extends Controller
                 'ends_at'             => $current->ends_at?->toISOString(),
                 'cancelled_at'        => $current->cancelled_at?->toISOString(),
                 'cancellation_reason' => $current->cancellation_reason,
+                'has_unpaid_invoice'  => $currentHasUnpaidInvoice,
                 'plan'                => $current->plan ? [
                     'id'         => $current->plan->id,
                     'name'       => $current->plan->name,
@@ -316,24 +323,17 @@ class SchoolSubscriptionController extends Controller
             return back()->with('error', 'You have unpaid invoices on your current subscription. Please settle them before upgrading.');
         }
 
-        $now      = now();
-        $endsAt   = $currentSubscription->ends_at ?? $now->copy()->addMonth();
-        $startsAt = $currentSubscription->starts_at ?? $now;
+        $now       = now();
+        $oldEndsAt = $currentSubscription->ends_at ?? $now->copy()->addMonth();
+        $diffCycle = $currentSubscription->billing_cycle !== $newCycle;
 
-        // Actual calendar days for proration
-        $totalDays     = max(1, (int) $startsAt->diffInDays($endsAt));
-        $remainingDays = max(0, (int) $now->diffInDays($endsAt, false));
-
-        // Prorated charge = (new_daily_rate − old_daily_rate) × remaining_days
-        $proratedTotal = round((($newAmount - $oldAmount) / $totalDays) * $remainingDays, 2);
-
-        if ($proratedTotal <= 0) {
-            return back()->with('error', 'The selected plan and billing cycle do not represent an upgrade in value over your current subscription.');
-        }
+        // For cross-cycle upgrades start a full new billing period from today;
+        // for same-cycle upgrades keep the existing billing period end date.
+        $endsAt = $diffCycle ? $newPlan->endsAt($newCycle, $now) : $oldEndsAt;
 
         DB::transaction(function () use (
             $school, $currentSubscription, $newPlan, $newCycle,
-            $now, $endsAt, $proratedTotal, $newAmount, $remainingDays, $totalDays
+            $now, $endsAt, $newAmount
         ): void {
             // 1. Cancel the current subscription and record the upgrade reason
             $currentSubscription->update([
@@ -347,7 +347,7 @@ class SchoolSubscriptionController extends Controller
                 'Upgraded to ' . $newPlan->name,
             );
 
-            // 2. Create the new subscription: starts today, expires at the same ends_at
+            // 2. Create the new subscription: starts today, ends at the calculated endsAt
             $newSubscription = new Subscription([
                 'school_id'             => (int) $school->id,
                 'plan_id'               => $newPlan->id,
@@ -363,6 +363,7 @@ class SchoolSubscriptionController extends Controller
                 'updated_by'            => Auth::id(),
             ]);
             $newSubscription->save();
+            // GenerateSubscriptionInvoice is dispatched by SubscriptionObserver on save.
         });
 
         return back()->with('success', 'Plan upgraded successfully. A prorated invoice has been generated.');

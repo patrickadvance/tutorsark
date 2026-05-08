@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Models\Domain;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // Subdomain availability check
@@ -18,6 +19,19 @@ Route::post('check-subdomain', function () {
 
     return response()->json(['available' => true]);
 })->middleware('guest')->name('check-subdomain');
+
+// Admin email existence check for school registration
+Route::get('check-email', function () {
+    $email = request()->string('email')->trim()->lower()->toString();
+
+    if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return response()->json(['exists' => false]);
+    }
+
+    $exists = User::withoutGlobalScopes()->where('email', $email)->exists();
+
+    return response()->json(['exists' => $exists]);
+})->middleware('guest')->name('check-email');
 
 // Modules listing with optional relationship filtering
 Route::get('/modules', ModuleController::class)->middleware('api')->name('modules.index');

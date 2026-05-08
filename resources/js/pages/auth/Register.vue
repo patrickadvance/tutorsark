@@ -51,6 +51,36 @@ const subdomainChecking = ref(false);
 const subdomainAvailable = ref<boolean | null>(null);
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
+// Email existence check
+const emailChecking = ref(false);
+const emailExists = ref<boolean | null>(null);
+let emailDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+const checkAdminEmail = async (email: string) => {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailExists.value = null;
+        return;
+    }
+    emailChecking.value = true;
+    try {
+        const res = await axios.get('/api/check-email', { params: { email } });
+        emailExists.value = res.data.exists === true;
+    } catch {
+        emailExists.value = null;
+    } finally {
+        emailChecking.value = false;
+    }
+};
+
+const debouncedCheckEmail = () => {
+    if (emailDebounceTimer) clearTimeout(emailDebounceTimer);
+    emailExists.value = null;
+    formData.value.password = '';
+    formData.value.password_confirmation = '';
+    formData.value.name = '';
+    emailDebounceTimer = setTimeout(() => checkAdminEmail(formData.value.email), 600);
+};
+
 // Password visibility
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
@@ -72,9 +102,14 @@ const isStep1Valid = computed(() => {
 const isStep2Valid = computed(() => formData.value.school_divisions.length > 0);
 
 const isStep3Valid = computed(() => {
+    if (!formData.value.email.trim() || emailExists.value === null || emailChecking.value) return false;
+    if (emailExists.value) {
+        // Existing user — just need a non-empty password to verify
+        return formData.value.password.length >= 1;
+    }
+    // New user — full rules
     return (
         formData.value.name.trim() !== '' &&
-        formData.value.email.trim() !== '' &&
         formData.value.password.length >= 8 &&
         formData.value.password === formData.value.password_confirmation
     );
@@ -573,9 +608,11 @@ function priceForCycle(plan: Plan, cycle: string): string {
 
                     <!-- Type selection -->
                     <div class="grid gap-2">
-                        <Label class="flex items-center gap-1.5">
-                            <GraduationCap class="size-3.5 text-muted-foreground" />
-                            Which levels does your school offer?
+                        <Label class="flex flex-col items-center gap-1.5">
+                            <span class="flex items-center gap-2">
+                                <GraduationCap class="size-3.5 text-muted-foreground" />
+                                Which levels does your school offer?
+                            </span>
                             <span class="text-xs text-muted-foreground font-normal">(Select all that apply)</span>
                         </Label>
                         <div class="grid grid-cols-2 gap-2">
@@ -669,8 +706,51 @@ function priceForCycle(plan: Plan, cycle: string): string {
                         >Edit</button>
                     </div>
 
-                    <!-- Admin Name -->
+                    <!-- Admin Email -->
                     <div class="grid gap-1.5">
+                        <Label for="email" class="flex items-center gap-1.5">
+                            <Mail class="size-3.5 text-muted-foreground" />
+                            Administrator Email
+                        </Label>
+                        <div class="relative">
+                            <Input
+                                id="email"
+                                v-model="formData.email"
+                                type="email"
+                                required
+                                :tabindex="2"
+                                autocomplete="email"
+                                name="email"
+                                placeholder="admin@school.edu"
+                                class="pr-10"
+                                @input="debouncedCheckEmail"
+                            />
+                            <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                                <Spinner v-if="emailChecking" class="h-4 w-4" />
+                                <Check v-else-if="emailExists === false" class="h-4 w-4 text-green-600 dark:text-green-400" />
+                                <User v-else-if="emailExists === true" class="h-4 w-4 text-blue-500" />
+                            </div>
+                        </div>
+                        <!-- Existing-user notice -->
+                        <div
+                            v-if="emailExists === true"
+                            class="flex items-start gap-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 text-xs text-blue-700 dark:text-blue-300"
+                        >
+                            <User class="mt-0.5 size-3.5 shrink-0" />
+                            <span>An account with this email already exists. Enter your existing password below to authorize this school registration.</span>
+                        </div>
+                        <!-- New-user indicator -->
+                        <p v-else-if="emailExists === false" class="text-xs text-muted-foreground">New account will be created for this email.</p>
+                        <InputError :message="errors.email" />
+                        <!-- Pass email_exists flag to backend -->
+                        <input type="hidden" name="email_exists" :value="emailExists === true ? 'true' : 'false'" />
+                    </div>
+
+                    <!-- Fields revealed only after email check resolves -->
+                    <template v-if="emailExists !== null">
+
+                    <!-- Admin Name — only for new accounts -->
+                    <div v-if="emailExists === false" class="grid gap-1.5">
                         <Label for="name" class="flex items-center gap-1.5">
                             <User class="size-3.5 text-muted-foreground" />
                             Administrator Name
@@ -681,7 +761,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                             type="text"
                             required
                             autofocus
-                            :tabindex="1"
+                            :tabindex="3"
                             autocomplete="name"
                             name="name"
                             placeholder="Full name"
@@ -689,39 +769,23 @@ function priceForCycle(plan: Plan, cycle: string): string {
                         <InputError :message="errors.name" />
                     </div>
 
-                    <!-- Admin Email -->
-                    <div class="grid gap-1.5">
-                        <Label for="email" class="flex items-center gap-1.5">
-                            <Mail class="size-3.5 text-muted-foreground" />
-                            Administrator Email
-                        </Label>
-                        <Input
-                            id="email"
-                            v-model="formData.email"
-                            type="email"
-                            required
-                            :tabindex="2"
-                            autocomplete="email"
-                            name="email"
-                            placeholder="admin@school.edu"
-                        />
-                        <InputError :message="errors.email" />
-                    </div>
-
                     <!-- Password -->
                     <div class="grid gap-1.5">
-                        <Label for="password">Password</Label>
+                        <Label for="password">
+                            {{ emailExists === true ? 'Your Password' : 'Password' }}
+                        </Label>
                         <div class="relative">
                             <Input
                                 id="password"
                                 v-model="formData.password"
                                 :type="showPassword ? 'text' : 'password'"
                                 required
-                                :tabindex="3"
-                                autocomplete="new-password"
+                                :tabindex="4"
+                                :autocomplete="emailExists === true ? 'current-password' : 'new-password'"
                                 name="password"
-                                placeholder="Create a strong password"
+                                :placeholder="emailExists === true ? 'Enter your existing password to authorize' : 'Create a strong password'"
                                 class="pr-10"
+                                autofocus
                             />
                             <button
                                 type="button"
@@ -733,12 +797,12 @@ function priceForCycle(plan: Plan, cycle: string): string {
                                 <Eye v-else class="h-4 w-4" />
                             </button>
                         </div>
-                        <PasswordStrengthBar :password="formData.password" />
+                        <PasswordStrengthBar v-if="emailExists === false" :password="formData.password" />
                         <InputError :message="errors.password" />
                     </div>
 
-                    <!-- Confirm Password -->
-                    <div class="grid gap-1.5">
+                    <!-- Confirm Password — only for new accounts -->
+                    <div v-if="emailExists === false" class="grid gap-1.5">
                         <Label for="password_confirmation">Confirm Password</Label>
                         <div class="relative">
                             <Input
@@ -746,7 +810,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                                 v-model="formData.password_confirmation"
                                 :type="showConfirmPassword ? 'text' : 'password'"
                                 required
-                                :tabindex="4"
+                                :tabindex="5"
                                 autocomplete="new-password"
                                 name="password_confirmation"
                                 placeholder="Re-enter your password"
@@ -776,6 +840,8 @@ function priceForCycle(plan: Plan, cycle: string): string {
                         >Passwords do not match</p>
                         <InputError :message="errors.password_confirmation" />
                     </div>
+
+                    </template>
 
                     <!-- Action buttons -->
                     <div class="grid grid-cols-2 gap-3">

@@ -22,6 +22,7 @@ interface CurrentSubscription {
     starts_at: string | null;
     ends_at: string | null;
     plan: { id: number; name: string; slug: string; sort_order: number } | null;
+    has_unpaid_invoice: boolean;
 }
 
 interface BillingCycleOption {
@@ -70,15 +71,27 @@ const proratedPreview = computed(() => {
 
     if (!endsAt || !startsAt) return null;
 
-    const MS_PER_DAY   = 1000 * 60 * 60 * 24;
-    const totalDays    = Math.max(1, Math.round((endsAt.getTime() - startsAt.getTime()) / MS_PER_DAY));
+    const MS_PER_DAY    = 1000 * 60 * 60 * 24;
+    const totalDays     = Math.max(1, Math.round((endsAt.getTime() - startsAt.getTime()) / MS_PER_DAY));
     const remainingDays = Math.max(0, Math.round((endsAt.getTime() - now.getTime()) / MS_PER_DAY));
 
-    const oldAmount    = props.currentSubscription.amount;
-    const newAmount    = Number(selectedDialogPrice.value.amount);
-    const proratedTotal = Math.round(((newAmount - oldAmount) / totalDays) * remainingDays * 100) / 100;
+    const oldAmount   = props.currentSubscription.amount;
+    const newAmount   = Number(selectedDialogPrice.value.amount);
+    const isDiffCycle = props.currentSubscription.billing_cycle !== dialogCycle.value;
 
-    return { totalDays, remainingDays, oldAmount, newAmount, proratedTotal };
+    let proratedTotal: number;
+    let credit: number | null = null;
+
+    if (isDiffCycle) {
+        // Cross-cycle: charge full new-cycle price minus credit for unused old-cycle days
+        credit       = Math.round((remainingDays / totalDays) * oldAmount * 100) / 100;
+        proratedTotal = Math.round((newAmount - credit) * 100) / 100;
+    } else {
+        // Same-cycle tier upgrade: per-day rate difference × remaining days
+        proratedTotal = Math.round(((newAmount - oldAmount) / totalDays) * remainingDays * 100) / 100;
+    }
+
+    return { totalDays, remainingDays, oldAmount, newAmount, proratedTotal, credit, isDiffCycle };
 });
 
 const actionEndpoint = computed(() =>
@@ -273,6 +286,21 @@ function confirm() {
             </DialogHeader>
 
             <div class="space-y-4 py-1">
+                <!-- Unpaid invoice warning — blocks upgrade -->
+                <div
+                    v-if="isUpgrade && currentSubscription?.has_unpaid_invoice"
+                    class="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                >
+                    <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                        You have an unpaid invoice on your current subscription.
+                        <Link href="/subscription-management/invoices" class="font-semibold underline underline-offset-2">
+                            Pay it first
+                        </Link>
+                        before upgrading.
+                    </span>
+                </div>
+
                 <!-- Current → New (upgrade mode) -->
                 <div v-if="isUpgrade && currentSubscription" class="rounded-lg border bg-muted/40 p-3 text-sm">
                     <div class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -343,14 +371,18 @@ function confirm() {
                     </div>
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span class="text-muted-foreground">Days remaining in cycle</span>
+                            <span class="text-muted-foreground">Days remaining in current cycle</span>
                             <span class="font-medium">{{ proratedPreview.remainingDays }} / {{ proratedPreview.totalDays }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-muted-foreground">New plan rate</span>
+                            <span class="text-muted-foreground">{{ proratedPreview.isDiffCycle ? 'New plan price' : 'New plan rate' }}</span>
                             <span class="font-medium">{{ money(proratedPreview.newAmount, currentSubscription?.currency) }}</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div v-if="proratedPreview.isDiffCycle && proratedPreview.credit !== null" class="flex justify-between text-emerald-700 dark:text-emerald-400">
+                            <span>Credit (unused {{ currentSubscription?.billing_cycle }} days)</span>
+                            <span class="font-medium">− {{ money(proratedPreview.credit, currentSubscription?.currency) }}</span>
+                        </div>
+                        <div v-else class="flex justify-between">
                             <span class="text-muted-foreground">Current plan rate</span>
                             <span class="font-medium">{{ money(proratedPreview.oldAmount, currentSubscription?.currency) }}</span>
                         </div>
@@ -391,6 +423,7 @@ function confirm() {
                     :disabled="
                         form.processing
                         || !selectedDialogPlan
+                        || (isUpgrade && currentSubscription?.has_unpaid_invoice)
                         || (isUpgrade && proratedPreview !== null && proratedPreview.proratedTotal <= 0)
                     "
                     @click="confirm"

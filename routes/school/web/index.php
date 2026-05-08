@@ -28,7 +28,7 @@ Route::get('/', function () {
 
 Route::middleware(['guest'])->group(function () {});
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth','verified'])->group(function () {
     // Subscription required landing page (must stay outside subscribed middleware)
     Route::get('subscription-required', function () {
         return Inertia::render('school/SubscriptionRequired');

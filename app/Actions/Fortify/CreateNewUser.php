@@ -71,10 +71,24 @@ class CreateNewUser implements CreatesNewUsers
             'billing_cycle' => ['nullable', 'string', Rule::in(array_column(BillingCycle::cases(), 'value'))],
 
             // Owner details
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required_if:email_exists,false', 'nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => $this->passwordRules(),
+            'password' => filter_var($input['email_exists'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                ? ['required', 'string']
+                : $this->passwordRules(),
         ])->validate();
+
+        // When email already belongs to an existing account, verify the password
+        // is correct before allowing them to register a new school under that identity.
+        $emailExists = filter_var($input['email_exists'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if ($emailExists) {
+            $existingCheck = User::withoutGlobalScopes()->where('email', $input['email'])->first();
+            if (! $existingCheck || ! Hash::check($input['password'], $existingCheck->password)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'password' => ['The password you entered does not match our records.'],
+                ]);
+            }
+        }
 
         return DB::transaction(function () use ($input, $domain) {
             // Create the school (tenant)
@@ -108,10 +122,10 @@ class CreateNewUser implements CreatesNewUsers
                 } else {
                     // Create a new user and associate with the school
                     $schoolAdmin = User::create([
-                        'name' => $input['name'],
-                        'email' => $input['email'],
-                        'password' => Hash::make($input['password']),
-                        'email_verified_at' => now(),
+                        'name'              => $input['name'],
+                        'email'             => $input['email'],
+                        'password'          => Hash::make($input['password']),
+                        // email_verified_at intentionally omitted — user must verify via email
                         'current_school_id' => $school->id,
                     ]);
                 }

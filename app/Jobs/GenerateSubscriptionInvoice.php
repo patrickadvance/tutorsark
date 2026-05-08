@@ -36,11 +36,22 @@ class GenerateSubscriptionInvoice implements ShouldQueue
             if ($diffPlan || ($samePlan && $diffCycle)) {
                 // Different plan, OR same plan with a different billing cycle → upgrade
                 $chargeType    = ChargeType::UPGRADE;
-                $totalDays     = max(1, (int) abs($prior->starts_at->diffInDays($prior->ends_at)));
-                $remainingDays = max(0, (int) abs($subscription->starts_at->diffInDays($subscription->ends_at)));
-                $amount        = round((((float) $subscription->amount - (float) $prior->amount) / $totalDays) * $remainingDays, 2);
-                $notes         = sprintf(
-                    'Prorated upgrade from "%s" (%s) to "%s" (%s). %d of %d cycle days remaining.',
+                $totalDays     = max(1, (int) round($prior->starts_at->floatDiffInDays($prior->ends_at)));
+                // Days of the old cycle that remained at the moment of upgrade
+                $remainingDays = max(0, (int) round($subscription->starts_at->floatDiffInDays($prior->ends_at)));
+
+                if ($diffCycle) {
+                    // Cross-cycle upgrade: charge the full new-cycle price and give
+                    // back a credit for the unused portion of the old billing period.
+                    $credit = round(($remainingDays / $totalDays) * (float) $prior->amount, 2);
+                    $amount = max(0.0, round((float) $subscription->amount - $credit, 2));
+                } else {
+                    // Same-cycle tier upgrade: per-day rate difference × remaining days
+                    $amount = round((((float) $subscription->amount - (float) $prior->amount) / $totalDays) * $remainingDays, 2);
+                }
+
+                $notes = sprintf(
+                    'Prorated upgrade from "%s" (%s) to "%s" (%s). %d of %d prior-cycle days remaining.',
                     $prior->plan?->name ?? 'previous plan',
                     $prior->billing_cycle->value,
                     $subscription->plan->name,
