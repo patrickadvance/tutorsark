@@ -5,6 +5,7 @@ import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import * as paymentsRoute from '@/routes/staff/staff/payments';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -104,10 +105,17 @@ function submitDiscount() {
         },
     );
 }
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Invoices', href: '//staff.tutorsark.test/invoices' },
+    { title: props.invoice.invoice_number, href: '#' },
+]);
 </script>
 
 <template>
-    <StaffLayout :title="`Invoice ${invoice.invoice_number}`">
+    <StaffLayout :title="`Invoice ${invoice.invoice_number}`" :breadcrumbs="breadcrumbs">
         <Head :title="`Invoice ${invoice.invoice_number}`" />
 
         <div class="space-y-6">

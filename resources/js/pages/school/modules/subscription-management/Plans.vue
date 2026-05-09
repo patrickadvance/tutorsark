@@ -278,7 +278,7 @@ function confirm() {
                         </DialogTitle>
                         <DialogDescription class="mt-1">
                             {{ isUpgrade
-                                ? 'Your current subscription will be cancelled and a prorated invoice generated for the difference.'
+                                ? 'A prorated invoice will be generated for the cost difference. Pay within 6 hours to activate the upgrade — unpaid invoices are cancelled automatically.'
                                 : 'A new subscription will be created for your school.' }}
                         </DialogDescription>
                     </div>
@@ -388,7 +388,7 @@ function confirm() {
                         </div>
                         <Separator class="my-1.5" />
                         <div class="flex justify-between font-semibold">
-                            <span>Invoice due (14 days)</span>
+                            <span>Invoice due (within 6 hours)</span>
                             <span :class="proratedPreview.proratedTotal > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-destructive'">
                                 {{ money(Math.max(0, proratedPreview.proratedTotal), currentSubscription?.currency) }}
                             </span>

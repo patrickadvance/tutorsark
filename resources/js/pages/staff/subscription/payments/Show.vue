@@ -5,6 +5,7 @@ import * as paymentsRoute from '@/routes/staff/staff/payments';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -84,10 +85,17 @@ const paystackMeta = computed(() => {
         })
         .filter(Boolean) as { label: string; value: string }[];
 });
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Payments', href: '//staff.tutorsark.test/payments' },
+    { title: `Payment #${props.payment.id}`, href: '#' },
+]);
 </script>
 
 <template>
-    <StaffLayout :title="`Payment #${payment.id}`">
+    <StaffLayout :title="`Payment #${payment.id}`" :breadcrumbs="breadcrumbs">
         <Head :title="`Payment #${payment.id}`" />
 
         <div class="space-y-6">

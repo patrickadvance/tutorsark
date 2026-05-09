@@ -2,9 +2,9 @@
 import { ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import ActiveSubscriptionCard, {
+import SchoolSubscriptionCard, {
     type ActiveSubscription,
-} from '@/components/subscription/ActiveSubscriptionCard.vue';
+} from '@/components/subscription/SchoolSubscriptionCard.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,15 +23,14 @@ interface SubscriptionRow {
     trial_ends_at: string | null;
     starts_at: string | null;
     ends_at: string | null;
-    cancelled_at: string | null;
-    cancellation_reason: string | null;
     auto_renew: boolean;
     plan: { id: number; name: string; slug: string } | null;
 }
 
-const { school, currentSubscription, subscriptions, permissions } = defineProps<{
+const { school, currentSubscription, pendingSubscription, subscriptions, permissions } = defineProps<{
     school: { id: number; name: string };
     currentSubscription: ActiveSubscription | null;
+    pendingSubscription: ActiveSubscription | null;
     subscriptions: {
         data: SubscriptionRow[];
         current_page: number;
@@ -94,13 +93,22 @@ function fmtDate(iso: string | null) {
         <div class="space-y-4">
 
             <!-- ── Active subscription card ───────────────────────────── -->
-            <ActiveSubscriptionCard
+            <SchoolSubscriptionCard
                 v-if="currentSubscription"
                 :subscription="currentSubscription"
+                :pending-upgrade="pendingSubscription"
                 :school-name="school.name"
                 :can-manage="permissions.canManage"
                 @renew="openRenewDialog"
                 @toggle-auto-renew="toggleAutoRenew"
+            />
+
+            <!-- ── Pending subscription (no active/trial/past_due) ───── -->
+            <SchoolSubscriptionCard
+                v-else-if="pendingSubscription"
+                :subscription="pendingSubscription"
+                :school-name="school.name"
+                :can-manage="permissions.canManage"
             />
 
             <!-- ── No subscription ─────────────────────────────────────── -->

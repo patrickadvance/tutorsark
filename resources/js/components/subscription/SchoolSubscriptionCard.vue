@@ -6,8 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import {
+    ArrowRight,
     CalendarDays,
     CheckCircle2,
+    Clock,
     CreditCard,
     FileText,
     Loader2,
@@ -30,18 +32,18 @@ export interface ActiveSubscription {
     starts_at: string | null;
     ends_at: string | null;
     grace_period_ends_at: string | null;
-    cancelled_at: string | null;
-    cancellation_reason: string | null;
     auto_renew: boolean;
     unpaid_invoices_count: number;
     unpaid_invoice_id: number | null;
     unpaid_invoice_amount: number | null;
     unpaid_invoice_currency: string | null;
+    unpaid_invoice_due_date: string | null;
     plan: { id: number; name: string; slug: string; sort_order?: number } | null;
 }
 
 const props = defineProps<{
     subscription: ActiveSubscription;
+    pendingUpgrade?: ActiveSubscription | null;
     schoolName: string;
     canManage: boolean;
 }>();
@@ -54,6 +56,7 @@ const emit = defineEmits<{
 // ── Paystack inline payment ───────────────────────────────────────────────────
 
 const paying = ref(false);
+const payingPending = ref(false);
 
 onMounted(() => {
     if (!document.querySelector('script[src*="js.paystack.co"]')) {
@@ -64,11 +67,10 @@ onMounted(() => {
     }
 });
 
-async function payNow() {
-    const invoiceId = props.subscription.unpaid_invoice_id;
-    if (!invoiceId || paying.value) return;
+async function pay(invoiceId: number, loadingRef: ReturnType<typeof ref<boolean>>) {
+    if (!invoiceId || loadingRef.value) return;
 
-    paying.value = true;
+    loadingRef.value = true;
 
     try {
         const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
@@ -86,7 +88,7 @@ async function payNow() {
 
         if (!res.ok) {
             alert(json.message ?? 'Could not initiate payment. Please try again.');
-            paying.value = false;
+            loadingRef.value = false;
             return;
         }
 
@@ -100,12 +102,24 @@ async function payNow() {
                 router.get(`/subscription-management/invoices/${invoiceId}/pay/callback?reference=${reference}`);
             },
             onCancel: () => {
-                paying.value = false;
+                loadingRef.value = false;
             },
         });
     } catch {
         alert('An unexpected error occurred. Please try again.');
-        paying.value = false;
+        loadingRef.value = false;
+    }
+}
+
+function payNow() {
+    if (props.subscription.unpaid_invoice_id) {
+        pay(props.subscription.unpaid_invoice_id, paying);
+    }
+}
+
+function payPendingNow() {
+    if (props.pendingUpgrade?.unpaid_invoice_id) {
+        pay(props.pendingUpgrade.unpaid_invoice_id, payingPending);
     }
 }
 
@@ -149,14 +163,24 @@ const progressPct = computed(() => {
 
 const status = computed(() => props.subscription.status);
 
-const isGrace   = computed(() => status.value === 'past_due');
-const isExpired = computed(() => status.value === 'expired');
+const isGrace     = computed(() => status.value === 'past_due');
+const isExpired   = computed(() => status.value === 'expired');
 const isCancelled = computed(() => status.value === 'cancelled');
+const isPending   = computed(() => status.value === 'pending');
 
 const canRenew = computed(() =>
     props.canManage
     && ['past_due', 'expired'].includes(status.value),
 );
+
+const hasPendingUpgrade = computed(() => !!props.pendingUpgrade && props.pendingUpgrade.status === 'pending');
+
+/** Hours until the pending invoice is due (0 = overdue) */
+const pendingDueInHours = computed(() => {
+    if (!props.pendingUpgrade?.unpaid_invoice_due_date) return null;
+    const diff = new Date(props.pendingUpgrade.unpaid_invoice_due_date).getTime() - now.getTime();
+    return Math.max(0, Math.round(diff / 3_600_000));
+});
 
 // ── Theming by status ─────────────────────────────────────────────────────────
 
@@ -166,6 +190,7 @@ const theme = computed(() => {
         case 'trial':    return { from: 'from-blue-50 dark:from-blue-950/20',     bar: 'bg-blue-500',    icon: Timer,         iconClass: 'text-blue-500'    };
         case 'past_due': return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: ShieldAlert,   iconClass: 'text-amber-500'   };
         case 'expired':  return { from: 'from-red-50 dark:from-red-950/20',       bar: 'bg-red-400',     icon: XCircle,       iconClass: 'text-red-500'     };
+        case 'pending':  return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: Clock,         iconClass: 'text-amber-500'   };
         default:         return { from: 'from-muted/30',                           bar: 'bg-muted',       icon: CreditCard,    iconClass: 'text-muted-foreground' };
     }
 });
@@ -221,7 +246,7 @@ function fmtDate(iso: string | null) {
                 <div class="w-full sm:w-auto min-w-xs rounded-xl border bg-background/80 px-4 py-2.5 shadow-sm backdrop-blur-sm flex items-center justify-between gap-6">
                     <!-- Auto-renew toggle group -->
                     <div
-                        v-if="canManage && !['cancelled', 'expired'].includes(status)"
+                        v-if="canManage && !['cancelled', 'expired', 'pending'].includes(status)"
                         class="flex flex-col items-center gap-1.5"
                     >
                         <Switch
@@ -253,7 +278,7 @@ function fmtDate(iso: string | null) {
             <p class="text-sm text-muted-foreground">{{ schoolName }}</p>
 
             <!-- Progress bar -->
-            <div v-if="!isExpired && !isCancelled && totalDays > 0">
+            <div v-if="!isExpired && !isCancelled && !isPending && totalDays > 0">
                 <div class="flex mb-1.5 items-center justify-center sm:justify-between gap-4 text-xs text-muted-foreground">
                     <span class="hidden sm:flex items-center gap-1">
                         <CalendarDays class="h-3.5 w-3.5" />
@@ -297,10 +322,6 @@ function fmtDate(iso: string | null) {
                     <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Trial Ends</div>
                     <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.trial_ends_at) }}</div>
                 </div>
-                <div v-else-if="isCancelled && subscription.cancelled_at" class="rounded-lg border bg-background/60 px-3 py-2.5">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Cancelled On</div>
-                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.cancelled_at) }}</div>
-                </div>
             </div>
 
             <!-- Grace period warning -->
@@ -334,9 +355,41 @@ function fmtDate(iso: string | null) {
                 </div>
             </div>
 
-            <!-- Unpaid invoices notice -->
+            <!-- Pending payment notice -->
             <div
-                v-if="subscription.unpaid_invoices_count > 0"
+                v-if="isPending"
+                class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
+            >
+                <Clock class="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div class="flex flex-1 flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                        <span class="font-semibold text-amber-800 dark:text-amber-300">Awaiting payment</span>
+                        <span class="ml-1 text-amber-700 dark:text-amber-400">
+                            <template v-if="subscription.unpaid_invoice_amount">
+                                — pay
+                                <span class="font-bold">{{ money(subscription.unpaid_invoice_amount, subscription.unpaid_invoice_currency ?? 'NGN') }}</span>
+                                to activate access.
+                            </template>
+                            <template v-else>— complete payment to activate your subscription.</template>
+                        </span>
+                    </div>
+                    <Button
+                        v-if="canManage && subscription.unpaid_invoice_id"
+                        size="sm"
+                        :disabled="paying"
+                        class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white"
+                        @click="payNow"
+                    >
+                        <Loader2 v-if="paying" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
+                        Pay Now
+                    </Button>
+                </div>
+            </div>
+
+            <!-- Unpaid invoices notice (active/trial/past_due only) -->
+            <div
+                v-else-if="subscription.unpaid_invoices_count > 0"
                 class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
             >
                 <CreditCard class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -369,6 +422,67 @@ function fmtDate(iso: string | null) {
                 </div>
             </div>
 
+            <!-- ── Pending upgrade panel (embedded inside active card) ── -->
+            <div
+                v-if="hasPendingUpgrade && pendingUpgrade"
+                class="overflow-hidden rounded-xl border-2 border-violet-300 bg-linear-to-br from-violet-50 to-purple-50 dark:border-violet-700/60 dark:from-violet-950/20 dark:to-purple-950/20"
+            >
+                <!-- Header bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-violet-200 bg-violet-100/60 px-4 py-3 dark:border-violet-700/40 dark:bg-violet-900/20">
+                    <div class="flex items-center gap-2">
+                        <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-200 dark:bg-violet-800/60">
+                            <TrendingUp class="h-3.5 w-3.5 text-violet-700 dark:text-violet-300" />
+                        </div>
+                        <span class="text-sm font-semibold text-violet-800 dark:text-violet-300">Plan upgrade pending payment</span>
+                    </div>
+                    <div
+                        v-if="pendingDueInHours !== null"
+                        class="flex items-center gap-1.5 rounded-full bg-violet-200 px-2.5 py-1 text-xs font-semibold text-violet-800 dark:bg-violet-800/60 dark:text-violet-300"
+                    >
+                        <Clock class="h-3 w-3" />
+                        <template v-if="pendingDueInHours === 0">Overdue — pay now to avoid cancellation</template>
+                        <template v-else>Expires in {{ pendingDueInHours }}h</template>
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+                    <!-- Plan details -->
+                    <div class="flex items-center gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs uppercase tracking-wide text-muted-foreground">Upgrading to</span>
+                                <ArrowRight class="h-3 w-3 text-muted-foreground" />
+                            </div>
+                            <div class="mt-0.5 text-lg font-bold text-violet-900 dark:text-violet-100">
+                                {{ pendingUpgrade.plan?.name ?? 'New Plan' }}
+                            </div>
+                            <div class="text-xs capitalize text-muted-foreground">{{ pendingUpgrade.billing_cycle }} billing</div>
+                        </div>
+                    </div>
+
+                    <!-- Amount + Pay button -->
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="text-xs uppercase tracking-wide text-muted-foreground">Due</div>
+                            <div class="text-xl font-bold text-violet-900 dark:text-violet-100">
+                                {{ money(pendingUpgrade.unpaid_invoice_amount ?? pendingUpgrade.amount, pendingUpgrade.unpaid_invoice_currency ?? pendingUpgrade.currency) }}
+                            </div>
+                        </div>
+
+                        <Button
+                            v-if="canManage && pendingUpgrade.unpaid_invoice_id"
+                            :disabled="payingPending"
+                            class="gap-1.5 bg-violet-600 hover:bg-violet-700 text-white shadow-sm"
+                            @click="payPendingNow"
+                        >
+                            <Loader2 v-if="payingPending" class="h-4 w-4 animate-spin" />
+                            <CreditCard v-else class="h-4 w-4" />
+                            Pay &amp; Upgrade
+                        </Button>
+                    </div>
+                </div>
+            </div>
 
         </CardContent>
 
@@ -384,7 +498,7 @@ function fmtDate(iso: string | null) {
                     Renew Now
                 </Button>
                 <Button
-                    v-if="canManage"
+                    v-if="canManage && !isPending && !hasPendingUpgrade"
                     variant="outline"
                     class="flex-1 gap-1.5"
                     as-child

@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import * as paymentsRoute from '@/routes/staff/staff/payments';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -116,10 +117,16 @@ function applyFilters() {
         channel: filterValues.channel !== ALL ? filterValues.channel : undefined,
     }, { preserveState: true, replace: true });
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Payments', href: '#' },
+];
 </script>
 
 <template>
-    <StaffLayout title="Payments">
+    <StaffLayout title="Payments" :breadcrumbs="breadcrumbs">
         <Head title="Payments" />
 
         <div class="space-y-6">

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Transitions subscription statuses based on lifecycle rules:
  *
- *  1. ACTIVE / TRIAL → ends_at has passed  →  PAST_DUE (if plan has grace days) or EXPIRED
+ *  1. TRIAL → trial_ends_at has passed  →  EXPIRED (no grace — school hasn't paid)
  *  2. PAST_DUE → grace_period_ends_at has passed  →  EXPIRED
  *
  * Run manually if needed: php artisan subscriptions:process-statuses
@@ -28,23 +28,57 @@ class ProcessSubscriptionStatuses extends Command
     {
         $now = now();
 
-        $toGrace      = 0;
-        $toExpired    = 0;
-        $directExpire = 0;
+        $toGrace           = 0;
+        $toExpired         = 0;
+        $directExpire      = 0;
+        $pendingCancelled  = 0;
 
-        DB::transaction(function () use ($now, &$toGrace, &$toExpired, &$directExpire): void {
+        DB::transaction(function () use ($now, &$toGrace, &$toExpired, &$directExpire, &$pendingCancelled): void {
 
-            // ── Step 1: ACTIVE / TRIAL → ends_at passed ──────────────────────
-            $ended = Subscription::query()
-                ->where(function ($q) {
-                    $q->where('status', SubscriptionStatus::ACTIVE->value)
-                      ->orWhere('status', SubscriptionStatus::TRIAL->value);
-                })
+            // ── Step 0: PENDING subscriptions with overdue invoice → CANCELLED ─────
+            // Applies to all PENDING types (new, renewal, upgrade).
+            $pendingSubscriptions = Subscription::query()
+                ->where('status', SubscriptionStatus::PENDING->value)
+                ->whereHas('invoices', fn ($q) => $q
+                    ->where('due_date', '<', $now)
+                    ->where('status', InvoiceStatus::PENDING->value)
+                )
+                ->get();
+
+            foreach ($pendingSubscriptions as $pending) {
+                /** @var Subscription $pending */
+                // Mark the overdue invoice FIRST so the SubscriptionObserver (which
+                // cancels PENDING invoices on cancellation) cannot inadvertently cancel it.
+                $pending->invoices()
+                    ->where('status', InvoiceStatus::PENDING->value)
+                    ->where('due_date', '<', $now)
+                    ->update(['status' => InvoiceStatus::OVERDUE->value]);
+
+                $pending->changeStatus(SubscriptionStatus::CANCELLED, automated: true);
+                $pendingCancelled++;
+            }
+
+            // ── Step 1a: TRIAL → EXPIRED (no grace — school hasn't paid yet) ─────
+            $trialEnded = Subscription::query()
+                ->where('status', SubscriptionStatus::TRIAL->value)
+                ->where('trial_ends_at', '<=', $now)
+                ->get();
+
+            foreach ($trialEnded as $subscription) {
+                /** @var Subscription $subscription */
+                $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
+                $this->expireInvoices($subscription, $now);
+                $directExpire++;
+            }
+
+            // ── Step 1b: ACTIVE → ends_at passed ─────────────────────────────────
+            $activeEnded = Subscription::query()
+                ->where('status', SubscriptionStatus::ACTIVE->value)
                 ->where('ends_at', '<=', $now)
                 ->with('plan')
                 ->get();
 
-            foreach ($ended as $subscription) {
+            foreach ($activeEnded as $subscription) {
                 /** @var Subscription $subscription */
                 $graceDays = (int) ($subscription->plan?->grace_period_days ?? 0);
 
@@ -75,14 +109,16 @@ class ProcessSubscriptionStatuses extends Command
             }
         });
 
+        $this->info("Pending subscriptions cancelled:   {$pendingCancelled}");
         $this->info("Transitioned to past_due (grace):  {$toGrace}");
         $this->info("Expired directly (no grace):       {$directExpire}");
         $this->info("Expired after grace period:        {$toExpired}");
 
         Log::channel('daily')->info('ProcessSubscriptionStatuses completed', [
-            'past_due'      => $toGrace,
-            'direct_expire' => $directExpire,
-            'expired'       => $toExpired,
+            'pending_cancelled' => $pendingCancelled,
+            'past_due'          => $toGrace,
+            'direct_expire'     => $directExpire,
+            'expired'           => $toExpired,
         ]);
 
         return self::SUCCESS;

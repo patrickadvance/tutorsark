@@ -70,8 +70,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'patrickadvance@gmail.com'],
             [
                 'name'              => 'Patrick Duruamadi',
-                'password'          => Hash::make('P@ssword1234'),
-                'email_verified_at' => now(),
+                'password'          => Hash::make('Adv@nce0608'),
             ]
         );
 
@@ -79,7 +78,7 @@ class DatabaseSeeder extends Seeder
 
         $this->command->info('
             Platform super admin seeded: Patrick Duruamadi <patrickadvance@gmail.com> 
-            with password "P@ssword1234". Please change this password immediately after 
+            with password "Adv@nce0608". Please change this password immediately after 
             logging in.
         ');
     }

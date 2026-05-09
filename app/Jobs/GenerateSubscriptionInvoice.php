@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Enums\ChargeType;
 use App\Enums\InvoiceStatus;
+use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -92,7 +93,9 @@ class GenerateSubscriptionInvoice implements ShouldQueue
             'discount'              => 0,
             'total'                 => $amount,
             'currency'              => $subscription->currency,
-            'due_date'              => now()->addDays(14),
+            'due_date'              => $subscription->status === SubscriptionStatus::TRIAL
+                ? now()->addDays((int) $subscription->plan->trial_days)
+                : now()->addHours(6),
             'notes'                 => $notes,
             'recorded_by'           => $subscription->created_by,
         ]);

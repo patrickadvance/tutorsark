@@ -27,8 +27,6 @@ interface SubscriptionRow {
     trial_ends_at: string | null;
     starts_at: string | null;
     ends_at: string | null;
-    cancelled_at: string | null;
-    cancellation_reason: string | null;
     plan: { id: number; name: string; slug: string } | null;
 }
 
@@ -167,10 +165,6 @@ function cancel(subscription: SubscriptionRow) {
                         <div class="space-y-2" v-if="currentSubscription.trial_ends_at">
                             <div class="text-xs uppercase tracking-wide text-muted-foreground">Trial Ends</div>
                             <div>{{ date(currentSubscription.trial_ends_at) }}</div>
-                        </div>
-                        <div class="space-y-2" v-if="currentSubscription.cancellation_reason">
-                            <div class="text-xs uppercase tracking-wide text-muted-foreground">Cancellation Reason</div>
-                            <div>{{ currentSubscription.cancellation_reason }}</div>
                         </div>
                     </div>
                     <div v-else class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">

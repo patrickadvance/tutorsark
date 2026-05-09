@@ -19,14 +19,12 @@ return new class extends Migration
             $table->timestamp('status_at')->nullable();
             $table->string('billing_cycle')->default('monthly'); // BillingCycle enum
             $table->boolean('auto_renew')->default(false);
-            $table->decimal('amount', 10, 2)->default(0)->comment('Amount charged at renewal');
+            $table->decimal('amount', 10, 2)->default(0);
             $table->string('currency', 3)->default('NGN');
             $table->timestamp('trial_ends_at')->nullable();
             $table->timestamp('starts_at')->nullable();
             $table->timestamp('ends_at')->nullable();
             $table->timestamp('grace_period_ends_at')->nullable();
-            $table->timestamp('cancelled_at')->nullable();
-            $table->text('cancellation_reason')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->softDeletes();

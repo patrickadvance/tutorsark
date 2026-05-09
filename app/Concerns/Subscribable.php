@@ -4,6 +4,7 @@ namespace App\Concerns;
 
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
+use App\Enums\SubscriptionStatus;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -33,6 +34,17 @@ trait Subscribable
     }
 
     /**
+     * The school's most recent pending (unpaid) subscription, if any.
+     */
+    public function pendingSubscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class)->ofMany(
+            ['id' => 'max'],
+            fn ($query) => $query->where('status', SubscriptionStatus::PENDING->value)
+        );
+    }
+
+    /**
      * All subscription invoices belonging to this model.
      */
     public function invoices(): HasMany
@@ -57,6 +69,17 @@ trait Subscribable
         return $this->subscriptions()
             ->whereIn('plan_id', $planIds)
             ->valid()
+            ->exists();
+    }
+
+    /**
+     * Whether the school's current valid subscription includes a module by slug.
+     */
+    public function subscribedToModule(string $slug): bool
+    {
+        return $this->subscriptions()
+            ->valid()
+            ->whereHas('plan.modules', fn ($q) => $q->where('slug', $slug))
             ->exists();
     }
 }

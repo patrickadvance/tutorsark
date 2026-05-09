@@ -2,14 +2,11 @@
 
 namespace App\Features;
 
-use App\Models\School;
+use App\Concerns\ChecksModuleSubscription;
 
 class DocumentManagement
 {
-    public string $name = 'document-management';
+    use ChecksModuleSubscription;
 
-    public function resolve(School|null $school): bool
-    {
-        return true;
-    }
+    public string $name = 'document-management';
 }

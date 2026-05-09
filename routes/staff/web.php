@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Central\SchoolManagement\Http\Controllers\SchoolController;
+use App\Modules\Central\SchoolManagement\Http\Controllers\PlatformUserController;
 use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
 use App\Modules\Central\Subscription\Http\Controllers\PaymentController;
 use App\Modules\Central\Subscription\Http\Controllers\PlanController;
@@ -29,6 +31,21 @@ Route::middleware(['auth', 'staff.only'])->name('staff.')->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('staff/Dashboard');
     })->name('dashboard');
+
+    // ── School Management ────────────────────────────────────────────────
+
+    Route::prefix('schools')->name('schools.')->group(function () {
+        Route::get('/',              [SchoolController::class, 'index']  )->name('index');
+        Route::get('/{school}',      [SchoolController::class, 'show']   )->name('show');
+        Route::post('/{school}/restore', [SchoolController::class, 'restore'])->withTrashed()->name('restore');
+    });
+
+    // ── Platform Users ───────────────────────────────────────────────────
+
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/',          [PlatformUserController::class, 'index'])->name('index');
+        Route::get('/{user}',    [PlatformUserController::class, 'show'] )->name('show');
+    });
 
     // ── Subscription Management ──────────────────────────────────────────
 

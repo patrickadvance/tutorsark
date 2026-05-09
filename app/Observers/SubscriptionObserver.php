@@ -31,7 +31,7 @@ class SubscriptionObserver
         }
 
         $subscription->invoices()
-            ->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value])
+            ->where('status', InvoiceStatus::PENDING->value)
             ->update(['status' => InvoiceStatus::CANCELLED->value]);
     }
 }

@@ -5,6 +5,8 @@ import * as plansRoute from '@/routes/staff/staff/plans';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import * as paymentsRoute from '@/routes/staff/staff/payments';
+import * as schoolsRoute from '@/routes/staff/staff/schools';
+import * as usersRoute from '@/routes/staff/staff/users';
 import { Button } from '@/components/ui/button';
 import {
     Building2,
@@ -12,8 +14,6 @@ import {
     LayoutDashboard,
     Menu,
     Receipt,
-    Settings,
-    Shield,
     Users,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
@@ -35,9 +35,8 @@ const navSections = [
     {
         label: 'Platform',
         items: [
-            { title: 'Schools',       href: '/schools',       icon: Building2 },
-            { title: 'Staff Members', href: '/staff-members', icon: Shield    },
-            { title: 'Users',         href: '/users',         icon: Users     },
+            { title: 'Schools',       href: schoolsRoute.index.url(), icon: Building2 },
+            { title: 'Users',         href: usersRoute.index.url(),   icon: Users     },
         ],
     },
     {
@@ -47,12 +46,6 @@ const navSections = [
             { title: 'Subscriptions', href: subscriptionsRoute.index.url(), icon: Receipt    },
             { title: 'Invoices',      href: invoicesRoute.index.url(),      icon: Receipt    },
             { title: 'Payments',      href: paymentsRoute.index.url(),      icon: CreditCard },
-        ],
-    },
-    {
-        label: 'Settings',
-        items: [
-            { title: 'Settings', href: '/settings', icon: Settings },
         ],
     },
 ];

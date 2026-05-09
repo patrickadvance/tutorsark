@@ -15,7 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Runs only on tenant-initialised (school domain) requests.
  * Transitions:
- *   ACTIVE / TRIAL  +  ends_at <= now  →  PAST_DUE (if plan has grace days) or EXPIRED
+ *   TRIAL           +  trial_ends_at <= now  →  EXPIRED
+ *   ACTIVE          +  ends_at <= now        →  PAST_DUE (if plan has grace days) or EXPIRED
  *   PAST_DUE        +  grace_period_ends_at <= now  →  EXPIRED
  *
  * Because this runs before EnsureSchoolIsSubscribed, that middleware always
@@ -36,6 +37,31 @@ class SyncSubscriptionStatus
     {
         $now = now();
 
+        // ── PENDING subscriptions: cancel when invoice due_date has passed ───
+        // Applies to all PENDING types (new, renewal, upgrade).
+        // For upgrades the prior subscription keeps running; for new/renewal
+        // there is nothing running, so cancellation simply cleans up the record.
+        $pendingSubscriptions = Subscription::query()
+            ->where('school_id', $schoolId)
+            ->where('status', SubscriptionStatus::PENDING->value)
+            ->whereHas('invoices', fn ($q) => $q
+                ->where('due_date', '<', $now)
+                ->where('status', InvoiceStatus::PENDING->value)
+            )
+            ->get();
+
+        foreach ($pendingSubscriptions as $pending) {
+            /** @var Subscription $pending */
+            // Mark the overdue invoice FIRST so the SubscriptionObserver (which
+            // cancels PENDING invoices on cancellation) cannot inadvertently cancel it.
+            $pending->invoices()
+                ->where('status', InvoiceStatus::PENDING->value)
+                ->where('due_date', '<', $now)
+                ->update(['status' => InvoiceStatus::OVERDUE->value]);
+
+            $pending->changeStatus(SubscriptionStatus::CANCELLED, automated: true);
+        }
+
         $subscription = Subscription::query()
             ->where('school_id', $schoolId)
             ->where(function ($q) {
@@ -53,9 +79,21 @@ class SyncSubscriptionStatus
 
         $status = $subscription->status;
 
-        // ── ACTIVE / TRIAL: check if ends_at has passed ───────────────────
+        // ── TRIAL: expires directly to EXPIRED — school has never paid ────
         if (
-            in_array($status, [SubscriptionStatus::ACTIVE, SubscriptionStatus::TRIAL], true)
+            $status === SubscriptionStatus::TRIAL
+            && $subscription->trial_ends_at
+            && $subscription->trial_ends_at->lte($now)
+        ) {
+            $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
+            $this->markInvoicesOverdue($subscription, $now);
+
+            return;
+        }
+
+        // ── ACTIVE: may get a grace period if the plan provides one ───────
+        if (
+            $status === SubscriptionStatus::ACTIVE
             && $subscription->ends_at
             && $subscription->ends_at->lte($now)
         ) {

@@ -2,24 +2,11 @@
 
 namespace App\Features;
 
-use App\Models\School;
+use App\Concerns\ChecksModuleSubscription;
 
 class ClassManagement
 {
-    /**
-     * The stored name of the feature.
-     */
-    public string $name = 'class-management';
+    use ChecksModuleSubscription;
 
-    /**
-     * Resolve the feature's initial value.
-     *
-     * Class management is enabled for all schools by default.
-     * Disable per-school programmatically:
-     *   Feature::for($school)->deactivate(ClassManagement::class);
-     */
-    public function resolve(School|null $school): bool
-    {
-        return true;
-    }
+    public string $name = 'class-management';
 }

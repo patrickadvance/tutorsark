@@ -2,6 +2,8 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import * as plansRoute from '@/routes/staff/staff/plans';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft } from 'lucide-vue-next';
-import { computed } from 'vue';
 
 interface Module {
     id: number;
@@ -81,10 +82,17 @@ function submit() {
         payload.post(plansRoute.store.url());
     }
 }
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Plans', href: '//staff.tutorsark.test/plans' },
+    { title: isEditing.value ? `Edit: ${props.plan!.name}` : 'Create Plan', href: '#' },
+]);
 </script>
 
 <template>
-    <StaffLayout :title="isEditing ? `Edit: ${plan!.name}` : 'Create Plan'">
+    <StaffLayout :title="isEditing ? `Edit: ${plan!.name}` : 'Create Plan'" :breadcrumbs="breadcrumbs">
         <Head :title="isEditing ? `Edit: ${plan!.name}` : 'Create Plan'" />
 
         <div class="mx-auto max-w-2xl space-y-6">

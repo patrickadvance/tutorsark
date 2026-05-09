@@ -2,24 +2,11 @@
 
 namespace App\Features;
 
-use App\Models\School;
+use App\Concerns\ChecksModuleSubscription;
 
 class AuthorizationManagement
 {
-    /**
-     * The stored name of the feature.
-     */
-    public string $name = 'authorization-management';
+    use ChecksModuleSubscription;
 
-    /**
-     * Resolve the feature's initial value.
-     *
-     * Authorization management is enabled for all schools by default.
-     * Disable per-school programmatically:
-     *   Feature::for($school)->deactivate(AuthorizationManagement::class);
-     */
-    public function resolve(School|null $school): bool
-    {
-        return true;
-    }
+    public string $name = 'authorization-management';
 }

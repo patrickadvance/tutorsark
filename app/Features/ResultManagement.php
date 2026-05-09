@@ -2,14 +2,11 @@
 
 namespace App\Features;
 
-use App\Models\School;
+use App\Concerns\ChecksModuleSubscription;
 
 class ResultManagement
 {
-    public string $name = 'result-management';
+    use ChecksModuleSubscription;
 
-    public function resolve(School|null $school): bool
-    {
-        return true;
-    }
+    public string $name = 'result-management';
 }

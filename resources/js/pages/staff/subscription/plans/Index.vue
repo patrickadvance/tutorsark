@@ -3,9 +3,10 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import * as plansRoute from '@/routes/staff/staff/plans';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -60,10 +61,16 @@ function restorePlan(plan: Plan) {
 function formatPrice(amount: number, currency: string) {
     return new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(amount);
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Plans', href: '#' },
+];
 </script>
 
 <template>
-    <StaffLayout title="Subscription Plans">
+    <StaffLayout title="Subscription Plans" :breadcrumbs="breadcrumbs">
         <Head title="Subscription Plans" />
 
         <div class="space-y-6">
@@ -79,34 +86,6 @@ function formatPrice(amount: number, currency: string) {
                         New Plan
                     </Link>
                 </Button>
-            </div>
-
-            <!-- Stats row -->
-            <div class="grid gap-4 sm:grid-cols-3">
-                <Card>
-                    <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium text-muted-foreground">Total Plans</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-2xl font-bold">{{ plans.length }}</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium text-muted-foreground">Active Plans</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-2xl font-bold">{{ plans.filter(p => p.is_active && !p.deleted_at).length }}</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium text-muted-foreground">Total Subscriptions</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="text-2xl font-bold">{{ plans.reduce((sum, p) => sum + p.subscriptions_count, 0) }}</p>
-                    </CardContent>
-                </Card>
             </div>
 
             <!-- Table -->

@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -128,10 +129,16 @@ function formatDate(iso: string | null) {
 function formatAmount(amount: number, currency: string) {
     return new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(amount);
 }
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: 'Invoices', href: '#' },
+];
 </script>
 
 <template>
-    <StaffLayout title="Invoices">
+    <StaffLayout title="Invoices" :breadcrumbs="breadcrumbs">
         <Head title="Invoices" />
 
         <div class="space-y-6">

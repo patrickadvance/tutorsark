@@ -58,8 +58,6 @@ class SchoolSubscriptionController extends Controller
                 'trial_ends_at'       => $subscription->trial_ends_at?->toISOString(),
                 'starts_at'           => $subscription->starts_at?->toISOString(),
                 'ends_at'             => $subscription->ends_at?->toISOString(),
-                'cancelled_at'        => $subscription->cancelled_at?->toISOString(),
-                'cancellation_reason' => $subscription->cancellation_reason,
                 'plan'                => $subscription->plan ? [
                     'id'   => $subscription->plan->id,
                     'name' => $subscription->plan->name,
@@ -74,7 +72,18 @@ class SchoolSubscriptionController extends Controller
         $unpaidInvoice = $current?->invoices()
             ->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value])
             ->latest()
-            ->first(['id', 'total', 'currency']);
+            ->first(['id', 'total', 'currency', 'due_date']);
+
+        /** @var Subscription|null $pending */
+        $pending = $school->subscriptions()
+            ->where('status', SubscriptionStatus::PENDING->value)
+            ->with(['plan:id,name,slug,sort_order'])
+            ->latest()
+            ->first();
+        $pendingInvoice = $pending?->invoices()
+            ->where('status', InvoiceStatus::PENDING->value)
+            ->latest()
+            ->first(['id', 'total', 'currency', 'due_date']);
 
         return inertia('school/modules/subscription-management/Subscriptions', [
             'school' => [
@@ -93,13 +102,12 @@ class SchoolSubscriptionController extends Controller
                 'starts_at'            => $current->starts_at?->toISOString(),
                 'ends_at'              => $current->ends_at?->toISOString(),
                 'grace_period_ends_at' => $current->grace_period_ends_at?->toISOString(),
-                'cancelled_at'         => $current->cancelled_at?->toISOString(),
-                'cancellation_reason'  => $current->cancellation_reason,
                 'auto_renew'           => (bool) $current->auto_renew,
                 'unpaid_invoices_count'    => (int) $current->unpaid_invoices_count,
                 'unpaid_invoice_id'         => $unpaidInvoice?->id,
                 'unpaid_invoice_amount'     => $unpaidInvoice ? (float) $unpaidInvoice->total : null,
                 'unpaid_invoice_currency'   => $unpaidInvoice?->currency,
+                'unpaid_invoice_due_date'   => $unpaidInvoice?->due_date?->toISOString(),
                 'plan'                 => $current->plan ? [
                     'id'         => $current->plan->id,
                     'name'       => $current->plan->name,
@@ -108,6 +116,31 @@ class SchoolSubscriptionController extends Controller
                 ] : null,
             ] : null,
             'subscriptions' => $subscriptions,
+            'pendingSubscription' => $pending ? [
+                'id'                      => $pending->id,
+                'status'                  => $pending->status->value,
+                'status_label'            => $pending->status->label(),
+                'status_variant'          => $pending->status->badgeVariant(),
+                'billing_cycle'           => $pending->billing_cycle->value,
+                'amount'                  => (float) $pending->amount,
+                'currency'                => $pending->currency,
+                'trial_ends_at'           => null,
+                'starts_at'               => $pending->starts_at?->toISOString(),
+                'ends_at'                 => $pending->ends_at?->toISOString(),
+                'grace_period_ends_at'    => null,
+                'auto_renew'              => false,
+                'unpaid_invoices_count'   => $pendingInvoice ? 1 : 0,
+                'unpaid_invoice_id'       => $pendingInvoice?->id,
+                'unpaid_invoice_amount'   => $pendingInvoice ? (float) $pendingInvoice->total : null,
+                'unpaid_invoice_currency' => $pendingInvoice?->currency,
+                'unpaid_invoice_due_date' => $pendingInvoice?->due_date?->toISOString(),
+                'plan'                    => $pending->plan ? [
+                    'id'         => $pending->plan->id,
+                    'name'       => $pending->plan->name,
+                    'slug'       => $pending->plan->slug,
+                    'sort_order' => $pending->plan->sort_order,
+                ] : null,
+            ] : null,
             'statusOptions' => collect(SubscriptionStatus::cases())->map(fn (SubscriptionStatus $status) => [
                 'value' => $status->value,
                 'label' => $status->label(),
@@ -177,8 +210,6 @@ class SchoolSubscriptionController extends Controller
                 'trial_ends_at'       => $current->trial_ends_at?->toISOString(),
                 'starts_at'           => $current->starts_at?->toISOString(),
                 'ends_at'             => $current->ends_at?->toISOString(),
-                'cancelled_at'        => $current->cancelled_at?->toISOString(),
-                'cancellation_reason' => $current->cancellation_reason,
                 'has_unpaid_invoice'  => $currentHasUnpaidInvoice,
                 'plan'                => $current->plan ? [
                     'id'         => $current->plan->id,
@@ -254,17 +285,22 @@ class SchoolSubscriptionController extends Controller
             return back()->with('error', 'Your school already has an active subscription.');
         }
 
+        if ($school->subscriptions()->where('status', SubscriptionStatus::PENDING->value)->exists()) {
+            return redirect()->route('school.subscription-management.subscriptions.index')
+                ->with('error', 'You have a pending subscription. Please pay the invoice to activate your access.');
+        }
+
         $plan = Plan::query()->active()->findOrFail($validated['plan_id']);
         $cycle = BillingCycle::from($validated['billing_cycle']);
 
         $startsAt = now();
-        $status = $plan->trial_days > 0 ? SubscriptionStatus::TRIAL : SubscriptionStatus::ACTIVE;
+        $isFirstSubscription = ! $school->subscriptions()->exists();
+        $status = ($isFirstSubscription && $plan->trial_days > 0) ? SubscriptionStatus::TRIAL : SubscriptionStatus::PENDING;
 
         DB::transaction(function () use ($school, $plan, $cycle, $status, $startsAt): void {
-            Subscription::query()->create([
+            $subscription = Subscription::query()->create([
                 'school_id'      => (int) $school->id,
                 'plan_id'        => (int) $plan->id,
-                'status'         => $status->value,
                 'billing_cycle'  => $cycle->value,
                 'amount'         => $plan->priceFor($cycle),
                 'currency'       => $plan->currency,
@@ -274,9 +310,16 @@ class SchoolSubscriptionController extends Controller
                 'created_by'     => Auth::id(),
                 'updated_by'     => Auth::id(),
             ]);
+            $subscription->changeStatus($status);
         });
 
-        return back()->with('success', 'Subscription started successfully.');
+        if ($status === SubscriptionStatus::PENDING) {
+            return redirect()->route('school.subscription-management.subscriptions.index')
+                ->with('success', 'Subscription created. Please pay the invoice to activate your access.');
+        }
+
+        return redirect()->route('school.subscription-management.subscriptions.index')
+            ->with('success', 'Subscription started successfully. Your trial period has begun.');
     }
 
     public function switchPlan(SwitchPlanRequest $request): RedirectResponse
@@ -314,6 +357,16 @@ class SchoolSubscriptionController extends Controller
             return back()->with('error', 'You can only switch to a higher-tier plan or a higher-value billing cycle. To downgrade, please contact support.');
         }
 
+        // Block if there is already a pending upgrade in flight for this school
+        $hasUpgradeInProgress = $school->subscriptions()
+            ->where('status', SubscriptionStatus::PENDING->value)
+            ->whereNotNull('prior_subscription_id')
+            ->exists();
+
+        if ($hasUpgradeInProgress) {
+            return back()->with('error', 'You already have an upgrade pending payment. Complete it or wait for it to expire before switching again.');
+        }
+
         // Block upgrade if the current subscription has any unpaid invoices
         $hasUnpaidInvoices = $currentSubscription->invoices()
             ->whereIn('status', [InvoiceStatus::PENDING->value, InvoiceStatus::OVERDUE->value])
@@ -335,24 +388,12 @@ class SchoolSubscriptionController extends Controller
             $school, $currentSubscription, $newPlan, $newCycle,
             $now, $endsAt, $newAmount
         ): void {
-            // 1. Cancel the current subscription and record the upgrade reason
-            $currentSubscription->update([
-                'cancelled_at'        => $now,
-                'cancellation_reason' => 'Upgraded to ' . $newPlan->name,
-                'updated_by'          => Auth::id(),
-            ]);
-            $currentSubscription->changeStatus(
-                SubscriptionStatus::CANCELLED,
-                Auth::user(),
-                'Upgraded to ' . $newPlan->name,
-            );
-
-            // 2. Create the new subscription: starts today, ends at the calculated endsAt
+            // Create the pending upgrade subscription — the current subscription keeps running.
+            // The prior subscription will be cancelled atomically when this invoice is paid.
             $newSubscription = new Subscription([
                 'school_id'             => (int) $school->id,
                 'plan_id'               => $newPlan->id,
                 'prior_subscription_id' => $currentSubscription->id,
-                'status'                => SubscriptionStatus::ACTIVE->value,
                 'billing_cycle'         => $newCycle->value,
                 'amount'                => $newAmount,
                 'currency'              => $newPlan->currency,
@@ -363,10 +404,12 @@ class SchoolSubscriptionController extends Controller
                 'updated_by'            => Auth::id(),
             ]);
             $newSubscription->save();
+            $newSubscription->changeStatus(SubscriptionStatus::PENDING);
             // GenerateSubscriptionInvoice is dispatched by SubscriptionObserver on save.
         });
 
-        return back()->with('success', 'Plan upgraded successfully. A prorated invoice has been generated.');
+        return redirect()->route('school.subscription-management.subscriptions.index')
+            ->with('success', 'Plan upgraded successfully. Please pay the invoice to activate your new subscription.');
     }
 
     public function renew(Request $request, Subscription $subscription): RedirectResponse
@@ -395,13 +438,24 @@ class SchoolSubscriptionController extends Controller
             return back()->with('error', 'Renewals are only available when the subscription is past due or expired.');
         }
 
+        // Guard against duplicate pending renewals
+        $hasPendingRenewal = Subscription::query()
+            ->where('school_id', $schoolId)
+            ->where('status', SubscriptionStatus::PENDING->value)
+            ->where('prior_subscription_id', $subscription->id)
+            ->exists();
+
+        if ($hasPendingRenewal) {
+            return redirect()->route('school.subscription-management.subscriptions.index')
+                ->with('error', 'A renewal is already pending payment for this subscription. Please pay or wait for it to expire.');
+        }
+
         DB::transaction(function () use ($schoolId, $subscription): void {
             $now     = now();
             $renewal = new Subscription([
                 'school_id'             => $schoolId,
                 'plan_id'               => (int) $subscription->plan_id,
                 'prior_subscription_id' => $subscription->id,
-                'status'                => SubscriptionStatus::ACTIVE->value,
                 'billing_cycle'         => $subscription->billing_cycle->value,
                 'amount'                => $subscription->plan->priceFor($subscription->billing_cycle),
                 'currency'              => $subscription->currency,
@@ -412,9 +466,11 @@ class SchoolSubscriptionController extends Controller
                 'updated_by'            => Auth::id(),
             ]);
             $renewal->save();
+            $renewal->changeStatus(SubscriptionStatus::PENDING);
         });
 
-        return back()->with('success', 'Subscription renewed successfully. A renewal invoice has been generated.');
+        return redirect()->route('school.subscription-management.subscriptions.index')
+            ->with('success', 'Renewal subscription created. Please pay the invoice to reactivate your access.');
     }
 
     public function toggleAutoRenew(Request $request, Subscription $subscription): RedirectResponse
@@ -464,7 +520,7 @@ class SchoolSubscriptionController extends Controller
 
     public function verifyPayment(Request $request, SubscriptionInvoice $invoice): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         if ((int) $invoice->school_id !== (int) tenant('id')) {
             abort(404);
@@ -473,7 +529,7 @@ class SchoolSubscriptionController extends Controller
         $reference = (string) ($request->query('reference') ?? '');
 
         if (! $reference) {
-            return redirect()->route('school.subscription-management.subscription-invoices.index')
+            return redirect()->route('school.subscription-management.subscriptions.index')
                 ->with('error', 'No payment reference found.');
         }
 
@@ -481,7 +537,7 @@ class SchoolSubscriptionController extends Controller
             $paystack = new PaystackService();
             $payment  = $paystack->verifyAndRecord($reference);
         } catch (\RuntimeException $e) {
-            return redirect()->route('school.subscription-management.subscription-invoices.index')
+            return redirect()->route('school.subscription-management.subscriptions.index')
                 ->with('error', $e->getMessage());
         }
 
@@ -494,11 +550,11 @@ class SchoolSubscriptionController extends Controller
                 ]);
             }
 
-            return redirect()->route('school.subscription-management.subscription-invoices.index')
+            return redirect()->route('school.subscription-management.subscriptions.index')
                 ->with('success', 'Payment confirmed. Invoice marked as paid.');
         }
 
-        return redirect()->route('school.subscription-management.subscription-invoices.index')
+        return redirect()->route('school.subscription-management.subscriptions.index')
             ->with('error', 'Payment could not be verified. Please try again or contact support.');
     }
 }

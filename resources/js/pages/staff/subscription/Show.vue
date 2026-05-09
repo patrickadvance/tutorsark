@@ -4,6 +4,7 @@ import { ref, computed } from 'vue';
 import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
 import * as invoicesRoute from '@/routes/staff/staff/invoices';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -62,8 +63,6 @@ interface Subscription {
     starts_at: string | null;
     ends_at: string | null;
     grace_period_ends_at: string | null;
-    cancelled_at: string | null;
-    cancellation_reason: string | null;
     created_at: string;
     created_by: string | null;
     invoices_count: number;
@@ -129,10 +128,16 @@ function formatDateTime(iso: string | null) {
 function formatAmount(amount: number, currency: string) {
     return new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(amount);
 }
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: 'Dashboard', href: '//staff.tutorsark.test/dashboard' },
+    { title: 'Subscriptions', href: '//staff.tutorsark.test/subscriptions' },
+    { title: props.subscription.school.name, href: '#' },
+]);
 </script>
 
 <template>
-    <StaffLayout :title="`Subscription — ${subscription.school.name}`">
+    <StaffLayout :title="`Subscription — ${subscription.school.name}`" :breadcrumbs="breadcrumbs">
         <Head :title="`Subscription — ${subscription.school.name}`" />
 
         <div class="space-y-6">
@@ -282,19 +287,19 @@ function formatAmount(amount: number, currency: string) {
                                     <span>{{ formatDate(subscription.grace_period_ends_at) }}</span>
                                 </div>
                             </template>
-                            <template v-if="subscription.cancelled_at">
+                            <template v-if="subscription.status === 'cancelled'">
                                 <Separator />
                                 <div class="flex justify-between">
                                     <span class="text-muted-foreground">Cancelled</span>
-                                    <span>{{ formatDate(subscription.cancelled_at) }}</span>
+                                    <span>{{ formatDate(subscription.status_changes.findLast(sc => sc.to_status === 'cancelled')?.changed_at ?? null) }}</span>
                                 </div>
-                            </template>
-                            <template v-if="subscription.cancellation_reason">
-                                <Separator />
-                                <div>
-                                    <p class="text-muted-foreground mb-1">Cancellation Reason</p>
-                                    <p class="italic">{{ subscription.cancellation_reason }}</p>
-                                </div>
+                                <template v-if="subscription.status_changes.findLast(sc => sc.to_status === 'cancelled')?.reason">
+                                    <Separator />
+                                    <div>
+                                        <p class="text-muted-foreground mb-1">Cancellation Reason</p>
+                                        <p class="italic">{{ subscription.status_changes.findLast(sc => sc.to_status === 'cancelled')?.reason }}</p>
+                                    </div>
+                                </template>
                             </template>
                             <Separator />
                             <div class="flex justify-between">

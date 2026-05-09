@@ -21,7 +21,6 @@ class UpdateSubscriptionRequest extends FormRequest
             'status'              => ['sometimes', Rule::enum(SubscriptionStatus::class)],
             'billing_cycle'       => ['sometimes', Rule::enum(BillingCycle::class)],
             'starts_at'           => ['nullable', 'date'],
-            'cancellation_reason' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

@@ -42,11 +42,10 @@ class RenewSubscription implements ShouldQueue
         $now = now();
 
         DB::transaction(function () use ($subscription, $now): void {
-            Subscription::query()->create([
+            $newSub = Subscription::query()->create([
                 'school_id'             => $subscription->school_id,
                 'plan_id'               => $subscription->plan_id,
                 'prior_subscription_id' => $subscription->id,
-                'status'                => SubscriptionStatus::ACTIVE->value,
                 'billing_cycle'         => $subscription->billing_cycle->value,
                 'auto_renew'            => true,
                 'amount'                => $subscription->plan->priceFor($subscription->billing_cycle),
@@ -57,6 +56,7 @@ class RenewSubscription implements ShouldQueue
                 'created_by'            => $subscription->created_by,
                 'updated_by'            => $subscription->created_by,
             ]);
+            $newSub->changeStatus(SubscriptionStatus::PENDING, automated: true);
         });
     }
 }

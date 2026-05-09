@@ -54,7 +54,6 @@ class SubscriptionController extends Controller
                 'trial_ends_at'=> $s->trial_ends_at?->toISOString(),
                 'starts_at'    => $s->starts_at?->toISOString(),
                 'ends_at'      => $s->ends_at?->toISOString(),
-                'cancelled_at' => $s->cancelled_at?->toISOString(),
                 'created_at'   => $s->created_at->toISOString(),
             ]);
 
@@ -107,8 +106,6 @@ class SubscriptionController extends Controller
                 'starts_at'            => $subscription->starts_at?->toISOString(),
                 'ends_at'              => $subscription->ends_at?->toISOString(),
                 'grace_period_ends_at' => $subscription->grace_period_ends_at?->toISOString(),
-                'cancelled_at'         => $subscription->cancelled_at?->toISOString(),
-                'cancellation_reason'  => $subscription->cancellation_reason,
                 'created_at'           => $subscription->created_at->toISOString(),
                 'created_by'           => $subscription->createdBy?->name,
                 'invoices_count'       => $subscription->invoices()->count(),
@@ -153,15 +150,15 @@ class SubscriptionController extends Controller
         $data['starts_at']  = filled($data['starts_at'] ?? null) ? $data['starts_at'] : now();
         $data['ends_at']    = $plan->endsAt($cycle, \Carbon\Carbon::parse($data['starts_at']));
 
-        // Infer status: trial if the plan has trial days, otherwise active
+        // Infer status: trial if the plan has trial days, otherwise pending until payment is made
+        $initialStatus = SubscriptionStatus::PENDING;
         if ($plan->trial_days > 0) {
-            $data['status']       = SubscriptionStatus::TRIAL->value;
+            $initialStatus        = SubscriptionStatus::TRIAL;
             $data['trial_ends_at'] = now()->addDays($plan->trial_days);
-        } else {
-            $data['status'] = SubscriptionStatus::ACTIVE->value;
         }
 
-        Subscription::create($data);
+        $subscription = Subscription::create($data);
+        $subscription->changeStatus($initialStatus, Auth::user());
 
         return redirect()
             ->route('staff.staff.subscriptions.index')
@@ -194,11 +191,6 @@ class SubscriptionController extends Controller
         $newStatusValue = $data['status'] ?? null;
         unset($data['status']);
 
-        // Set cancellation metadata alongside the status change
-        if ($newStatusValue === SubscriptionStatus::CANCELLED->value && ! $subscription->cancelled_at) {
-            $data['cancelled_at'] = now();
-        }
-
         // Update all non-status fields first
         $subscription->update($data);
 
@@ -223,9 +215,7 @@ class SubscriptionController extends Controller
         ]);
 
         $subscription->update([
-            'cancelled_at'        => now(),
-            'cancellation_reason' => $request->input('reason'),
-            'updated_by'          => Auth::id(),
+            'updated_by' => Auth::id(),
         ]);
 
         $subscription->changeStatus(

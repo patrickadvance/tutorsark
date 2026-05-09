@@ -41,8 +41,6 @@ class Subscription extends Model
         'starts_at',
         'ends_at',
         'grace_period_ends_at',
-        'cancelled_at',
-        'cancellation_reason',
         'created_by',
         'updated_by',
     ];
@@ -57,7 +55,6 @@ class Subscription extends Model
         'starts_at'           => 'datetime',
         'ends_at'             => 'datetime',
         'grace_period_ends_at' => 'datetime',
-        'cancelled_at'        => 'datetime',
     ];
 
     // ─── Relations ──────────────────────────────────────────────────────────
