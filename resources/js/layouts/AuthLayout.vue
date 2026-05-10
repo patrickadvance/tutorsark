@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { home } from '@/routes';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
@@ -216,7 +217,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Right Side - Auth Form -->
-        <div class="flex flex-1 items-center justify-center p-6 md:p-10 lg:p-12 relative">
+        <div class="max-w-full flex flex-1 items-center justify-center p-6 md:p-10 lg:p-12 relative">
             <!-- Subtle Background Pattern for right side -->
             <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px]"></div>
             
@@ -238,24 +239,19 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Auth Card -->
-                <div class="rounded-2xl border bg-card p-8 shadow-2xl shadow-primary/5 backdrop-blur-sm md:p-10">
-                    <div class="space-y-6">
-                        <!-- Header -->
-                        <div class="space-y-2 text-center">
-                            <h1 class="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                {{ title }}
-                            </h1>
-                            <p class="text-sm text-muted-foreground md:text-base">
-                                {{ description }}
-                            </p>
-                        </div>
-
-                        <!-- Form Slot -->
-                        <div class="pt-2">
-                            <slot />
-                        </div>
-                    </div>
-                </div>
+                <Card class="shadow-2xl shadow-primary/5 backdrop-blur-sm">
+                    <CardHeader class="space-y-1 px-8 pb-0 pt-8 text-center md:px-10 md:pt-10">
+                        <h1 class="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                            {{ title }}
+                        </h1>
+                        <p class="text-sm text-muted-foreground md:text-base">
+                            {{ description }}
+                        </p>
+                    </CardHeader>
+                    <CardContent class="py-6">
+                        <slot />
+                    </CardContent>
+                </Card>
 
                 <!-- Additional Links/Info -->
                 <div class="mt-6 text-center">

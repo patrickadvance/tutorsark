@@ -6,7 +6,6 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class RenewSubscription implements ShouldQueue
@@ -21,15 +20,13 @@ class RenewSubscription implements ShouldQueue
     {
         $subscription = $this->subscription->fresh(['plan.prices']);
 
-        // Guard: only renew if still auto_renew and in a renewable state
+        // Only renew GRACE subscriptions with auto_renew enabled.
+        // ACTIVE subs are not yet expired; EXPIRED subs have passed their grace
+        // window and require manual action from the school.
         if (
             ! $subscription ||
             ! $subscription->auto_renew ||
-            ! in_array($subscription->status, [
-                SubscriptionStatus::ACTIVE,
-                SubscriptionStatus::PAST_DUE,
-                SubscriptionStatus::EXPIRED,
-            ], true)
+            $subscription->status !== SubscriptionStatus::GRACE
         ) {
             return;
         }
@@ -39,24 +36,22 @@ class RenewSubscription implements ShouldQueue
             return;
         }
 
-        $now = now();
+        $school = $subscription->school;
 
-        DB::transaction(function () use ($subscription, $now): void {
-            $newSub = Subscription::query()->create([
-                'school_id'             => $subscription->school_id,
-                'plan_id'               => $subscription->plan_id,
-                'prior_subscription_id' => $subscription->id,
-                'billing_cycle'         => $subscription->billing_cycle->value,
-                'auto_renew'            => true,
-                'amount'                => $subscription->plan->priceFor($subscription->billing_cycle),
-                'currency'              => $subscription->currency,
-                'trial_ends_at'         => null,
-                'starts_at'             => $now,
-                'ends_at'               => $subscription->plan->endsAt($subscription->billing_cycle, $now),
-                'created_by'            => $subscription->created_by,
-                'updated_by'            => $subscription->created_by,
-            ]);
-            $newSub->changeStatus(SubscriptionStatus::PENDING, automated: true);
-        });
+        if (! $school) {
+            Log::warning("RenewSubscription: no school found for subscription {$subscription->id}");
+            return;
+        }
+
+        // subscribe() auto-detects the GRACE sub as the prior subscription and
+        // dispatches GenerateSubscriptionInvoice via SubscriptionObserver.
+        // autoRenew: true carries the flag through to the new subscription so
+        // the next renewal cycle is also automatic.
+        $school->subscribe(
+            plan: $subscription->plan,
+            cycle: $subscription->billing_cycle,
+            createdBy: $subscription->created_by,
+            autoRenew: true,
+        );
     }
 }

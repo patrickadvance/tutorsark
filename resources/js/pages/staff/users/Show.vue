@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import * as usersRoute from '@/routes/staff/staff/users';
-import * as schoolsRoute from '@/routes/staff/staff/schools';
+import * as usersRoute from '@/routes/staff/users';
+import * as schoolsRoute from '@/routes/staff/schools';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';

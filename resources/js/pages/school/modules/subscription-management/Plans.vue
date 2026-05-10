@@ -53,8 +53,10 @@ const upgradeDialogOpen = ref(false);
 const selectedDialogPlan = ref<Plan | null>(null);
 const dialogCycle = ref<'monthly' | 'termly' | 'annual'>('monthly');
 
+// Only ACTIVE subscriptions can upgrade — TRIAL schools should pay their existing invoice,
+// GRACE schools should renew first. Mirrors the backend guard in SchoolSubscriptionController.
 const isUpgrade = computed(
-    () => !!props.currentSubscription && ['trial', 'active', 'past_due'].includes(props.currentSubscription.status),
+    () => !!props.currentSubscription && props.currentSubscription.status === 'active',
 );
 
 const selectedDialogPrice = computed(() =>
@@ -79,17 +81,12 @@ const proratedPreview = computed(() => {
     const newAmount   = Number(selectedDialogPrice.value.amount);
     const isDiffCycle = props.currentSubscription.billing_cycle !== dialogCycle.value;
 
-    let proratedTotal: number;
-    let credit: number | null = null;
-
-    if (isDiffCycle) {
-        // Cross-cycle: charge full new-cycle price minus credit for unused old-cycle days
-        credit       = Math.round((remainingDays / totalDays) * oldAmount * 100) / 100;
-        proratedTotal = Math.round((newAmount - credit) * 100) / 100;
-    } else {
-        // Same-cycle tier upgrade: per-day rate difference × remaining days
-        proratedTotal = Math.round(((newAmount - oldAmount) / totalDays) * remainingDays * 100) / 100;
-    }
+    // Unified formula for all upgrade types: charge full new-cycle price minus a credit
+    // for unused days on the old subscription. The school always gets a complete new billing
+    // window on payment, so the credit approach is correct regardless of cycle change.
+    // Mirrors GenerateSubscriptionInvoice backend logic exactly.
+    const credit       = Math.round((remainingDays / totalDays) * oldAmount * 100) / 100;
+    const proratedTotal = Math.max(0, Math.round((newAmount - credit) * 100) / 100);
 
     return { totalDays, remainingDays, oldAmount, newAmount, proratedTotal, credit, isDiffCycle };
 });
@@ -232,7 +229,7 @@ function confirm() {
                                 <div v-if="currentSubscription.ends_at" class="flex items-center gap-1.5 text-muted-foreground">
                                     <CalendarDays class="h-3.5 w-3.5 shrink-0" />
                                     <span>Ends {{ date(currentSubscription.ends_at) }}</span>
-                                    <span v-if="daysRemaining > 0" class="ml-auto font-medium text-foreground">{{ daysRemaining }}d left</span>
+                                    <span v-if="daysRemaining > 0" class="ml-auto font-medium text-foreground">{{ daysRemaining }} day{{ daysRemaining > 1 ? 's' : '' }} left</span>
                                 </div>
                             </div>
                         </div>
@@ -265,9 +262,9 @@ function confirm() {
 
     <!-- ── Subscribe / Upgrade Dialog ──────────────────────────────────────── -->
     <Dialog v-model:open="upgradeDialogOpen">
-        <DialogContent class="sm:max-w-lg">
+        <DialogContent class="max-h-[90vh] overflow-auto rounded-lg">
             <DialogHeader>
-                <div class="flex items-start gap-3">
+                <div class="flex text-start items-start gap-3">
                     <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900/30">
                         <TrendingUp v-if="isUpgrade" class="h-5 w-5 text-sky-600 dark:text-sky-400" />
                         <CreditCard v-else class="h-5 w-5 text-sky-600 dark:text-sky-400" />
@@ -416,21 +413,23 @@ function confirm() {
             </div>
 
             <DialogFooter>
-                <Button variant="outline" :disabled="form.processing" @click="upgradeDialogOpen = false">
-                    Cancel
-                </Button>
-                <Button
-                    :disabled="
-                        form.processing
-                        || !selectedDialogPlan
-                        || (isUpgrade && currentSubscription?.has_unpaid_invoice)
-                        || (isUpgrade && proratedPreview !== null && proratedPreview.proratedTotal <= 0)
-                    "
-                    @click="confirm"
-                >
-                    <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
-                    {{ form.processing ? 'Processing…' : (isUpgrade ? 'Confirm Upgrade' : 'Confirm Subscription') }}
-                </Button>
+                <div class="flex justify-end items-center gap-4">
+                    <Button variant="outline" :disabled="form.processing" @click="upgradeDialogOpen = false">
+                        Cancel
+                    </Button>
+                    <Button
+                        :disabled="
+                            form.processing
+                            || !selectedDialogPlan
+                            || (isUpgrade && currentSubscription?.has_unpaid_invoice)
+                            || (isUpgrade && proratedPreview !== null && proratedPreview.proratedTotal <= 0)
+                        "
+                        @click="confirm"
+                    >
+                        <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                        {{ form.processing ? 'Processing…' : (isUpgrade ? 'Confirm Upgrade' : 'Confirm Subscription') }}
+                    </Button>
+                </div>
             </DialogFooter>
         </DialogContent>
     </Dialog>

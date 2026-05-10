@@ -33,7 +33,7 @@ class DeveloperAccessApplicationController extends Controller
             )
             ->latest('applied_at');
 
-        return Inertia::render('admin/developer-access-applications/Index', [
+        return Inertia::render('staff/developer-access-applications/Index', [
             'applications' => $query->paginate(20)->withQueryString(),
             'filters'      => $request->only(['status', 'search']),
             'statusCounts' => [
@@ -55,7 +55,7 @@ class DeveloperAccessApplicationController extends Controller
             'statusChanges' => fn ($q) => $q->with('changedBy')->orderByDesc('changed_at'),
         ]);
 
-        return Inertia::render('admin/developer-access-applications/Show', [
+        return Inertia::render('staff/developer-access-applications/Show', [
             'application' => $application,
         ]);
     }

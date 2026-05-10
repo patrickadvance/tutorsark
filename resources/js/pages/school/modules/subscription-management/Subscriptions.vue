@@ -103,7 +103,7 @@ function fmtDate(iso: string | null) {
                 @toggle-auto-renew="toggleAutoRenew"
             />
 
-            <!-- ── Pending subscription (no active/trial/past_due) ───── -->
+            <!-- ── Pending subscription (no active/trial/grace) ───── -->
             <SchoolSubscriptionCard
                 v-else-if="pendingSubscription"
                 :subscription="pendingSubscription"

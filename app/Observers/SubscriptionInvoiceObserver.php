@@ -11,9 +11,14 @@ use App\Models\SubscriptionInvoice;
 class SubscriptionInvoiceObserver
 {
     /**
-     * When an invoice transitions to PAID, activate the subscription
-     * if it is currently on trial or in grace period (past due), and
-     * start a fresh billing period from the payment date.
+     * When an invoice transitions to PAID:
+     *  1. Set all billing dates (starts_at, ends_at, grace_period_ends_at) anchored to now().
+     *  2. Handle prior subscription (cancel on upgrade, expire on renewal).
+     *  3. Transition the subscription to ACTIVE.
+     *
+     * Billing dates are the single responsibility of this observer — subscribe() leaves
+     * ends_at/grace_period_ends_at null, and SyncSubscriptionStatus/ProcessSubscriptionStatuses
+     * are pure state machines that read dates without writing them.
      */
     public function updated(SubscriptionInvoice $invoice): void
     {
@@ -33,7 +38,7 @@ class SubscriptionInvoiceObserver
 
         $activatableStatuses = [
             SubscriptionStatus::TRIAL,
-            SubscriptionStatus::PAST_DUE,
+            SubscriptionStatus::GRACE,
             SubscriptionStatus::PENDING,
         ];
 
@@ -43,24 +48,26 @@ class SubscriptionInvoiceObserver
 
         $now = now();
 
-        // For upgrade invoices, anchor the billing period to the subscription's
-        // start date (when the upgrade was initiated), not the payment date.
-        // For all other charge types (trial, renewal, new subscription), use now().
-        $isUpgrade = $invoice->charge_type === ChargeType::UPGRADE;
-        $anchor    = $isUpgrade ? $subscription->starts_at : $now;
-
-        // Calculate a fresh billing period from the anchor date
+        // Billing period always anchored to payment date.
+        // For upgrades this means a fresh window on the new plan — the prorated
+        // credit on the invoice already compensates for unused prior-cycle days.
         $subscription->loadMissing('plan.prices');
         $endsAt = $subscription->plan
-            ? $subscription->plan->endsAt($subscription->billing_cycle, $anchor)
+            ? $subscription->plan->endsAt($subscription->billing_cycle, $now)
             : null;
 
-        // Update dates first, then use changeStatus() so the status transition
-        // is properly audited with a StatusChange record and status_at/status_by columns.
+        // Pre-compute grace_period_ends_at so SyncSubscriptionStatus and
+        // ProcessSubscriptionStatuses never need to write dates — they are pure
+        // state machines.
+        $graceDays         = (int) ($subscription->plan?->grace_period_days ?? 0);
+        $gracePeriodEndsAt = ($endsAt && $graceDays > 0)
+            ? $endsAt->copy()->addDays($graceDays)
+            : null;
+
         $dateUpdates = [
+            'starts_at'            => $now,
             'trial_ends_at'        => null,
-            'grace_period_ends_at' => null,
-            'starts_at'            => $anchor,
+            'grace_period_ends_at' => $gracePeriodEndsAt,
         ];
 
         if ($endsAt) {
@@ -69,18 +76,36 @@ class SubscriptionInvoiceObserver
 
         $subscription->update($dateUpdates);
 
-        // For upgrade invoices: atomically cancel the prior subscription now that
-        // payment is confirmed and the new subscription is being activated.
+        $isUpgrade = $invoice->charge_type === ChargeType::UPGRADE;
+        $isRenewal = $invoice->charge_type === ChargeType::RENEWAL;
+
+        // Upgrade: cancel the prior subscription now that the new one is being activated.
+        // The prior sub is terminated early — CANCELLED (not EXPIRED) is correct.
         if ($isUpgrade && $subscription->prior_subscription_id) {
             /** @var Subscription|null $prior */
-            $prior = Subscription::find($subscription->prior_subscription_id);
+            $prior = Subscription::query()->find($subscription->prior_subscription_id);
 
-            if ($prior && in_array($prior->status, [SubscriptionStatus::ACTIVE, SubscriptionStatus::TRIAL, SubscriptionStatus::PAST_DUE], true)) {
+            if ($prior && in_array($prior->status, [SubscriptionStatus::ACTIVE, SubscriptionStatus::TRIAL, SubscriptionStatus::GRACE], true)) {
                 $prior->changeStatus(
                     SubscriptionStatus::CANCELLED,
-                    null,
-                    'Upgraded to ' . ($subscription->plan?->name ?? 'new plan'),
-                    true,
+                    reason: 'Upgraded to ' . ($subscription->plan?->name ?? 'new plan'),
+                    automated: true,
+                );
+            }
+        }
+
+        // Renewal: expire the prior subscription. It ran its full natural course
+        // (that is what put it into GRACE or EXPIRED) — EXPIRED is the correct
+        // terminal state, not CANCELLED.
+        if ($isRenewal && $subscription->prior_subscription_id) {
+            /** @var Subscription|null $prior */
+            $prior = Subscription::query()->find($subscription->prior_subscription_id);
+
+            if ($prior && in_array($prior->status, [SubscriptionStatus::GRACE, SubscriptionStatus::EXPIRED], true)) {
+                $prior->changeStatus(
+                    SubscriptionStatus::EXPIRED,
+                    reason: 'Renewed — replaced by subscription ' . $subscription->id,
+                    automated: true,
                 );
             }
         }

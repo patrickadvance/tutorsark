@@ -28,7 +28,7 @@ trait HasSubscriptionScopes
         return $query->where('status', SubscriptionStatus::TRIAL->value);
     }
 
-    /** Not on trial (ACTIVE, PAST_DUE, CANCELLED, EXPIRED) */
+    /** Not on trial (ACTIVE, GRACE, CANCELLED, EXPIRED) */
     public function scopeNotOnTrial(Builder $query): Builder
     {
         return $query->where('status', '!=', SubscriptionStatus::TRIAL->value);
@@ -47,17 +47,16 @@ trait HasSubscriptionScopes
         return $query->where('status', SubscriptionStatus::PENDING->value);
     }
 
-    /** PAST_DUE only */
-    public function scopePastDue(Builder $query): Builder
+    /** GRACE only — billing period ended, still within the grace window */
+    public function scopeOnGrace(Builder $query): Builder
     {
-        return $query->where('status', SubscriptionStatus::PAST_DUE->value);
+        return $query->where('status', SubscriptionStatus::GRACE->value);
     }
 
-    /** PAST_DUE and still within the grace window */
+    /** Alias of scopeOnGrace() */
     public function scopeOnGracePeriod(Builder $query): Builder
     {
-        return $query->where('status', SubscriptionStatus::PAST_DUE->value)
-                     ->where('grace_period_ends_at', '>', now());
+        return $query->where('status', SubscriptionStatus::GRACE->value);
     }
 
     /** CANCELLED only */
@@ -87,16 +86,14 @@ trait HasSubscriptionScopes
         ]);
     }
 
-    /** Subscriptions that can still access the service: ACTIVE, TRIAL, or PAST_DUE within grace */
+    /** Subscriptions that can still access the service: ACTIVE, TRIAL, or GRACE */
     public function scopeValid(Builder $query): Builder
     {
-        return $query->where(function (Builder $q): void {
-            $q->whereIn('status', [SubscriptionStatus::TRIAL->value, SubscriptionStatus::ACTIVE->value])
-              ->orWhere(function (Builder $inner): void {
-                  $inner->where('status', SubscriptionStatus::PAST_DUE->value)
-                        ->where('grace_period_ends_at', '>', now());
-              });
-        });
+        return $query->whereIn('status', [
+            SubscriptionStatus::TRIAL->value,
+            SubscriptionStatus::ACTIVE->value,
+            SubscriptionStatus::GRACE->value,
+        ]);
     }
 
     /** Monthly billing cycle */
@@ -121,11 +118,5 @@ trait HasSubscriptionScopes
     public function scopeForPlan(Builder $query, Plan|int $plan): Builder
     {
         return $query->where('plan_id', $plan instanceof Plan ? $plan->id : $plan);
-    }
-
-    /** Subscriptions expiring within the given number of days */
-    public function scopeExpiringWithin(Builder $query, int $days): Builder
-    {
-        return $query->whereBetween('ends_at', [now(), now()->addDays($days)]);
     }
 }

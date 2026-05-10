@@ -53,9 +53,8 @@ Route::middleware(['guest'])->group(function () {});
 
 Route::middleware(['auth'])->group(function () {
     // Dashboard Route
-    Route::get('dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->middleware(['verified'])->name('dashboard');
+    Route::get('dashboard', \App\Http\Controllers\DashboardController::class)
+        ->middleware(['verified'])->name('dashboard');
 
     // User Impersonation Routes (Central App)
     Route::post('/schools/{school}/users/{user}/impersonate', UserImpersonationController::class)
@@ -64,4 +63,3 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/notification/web.php';
 require __DIR__.'/auth.php';
-require __DIR__.'/modules/central/developer-access/web.php';

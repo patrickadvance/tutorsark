@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import Autoplay from 'embla-carousel-autoplay';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from '@/components/ui/carousel';
 import type { Plan } from '@/types';
 import { CheckCircle2, ChevronDown, ChevronUp, Lock, Sparkles, Star, Zap } from 'lucide-vue-next';
 
@@ -103,9 +110,11 @@ function setCycle(value: BillingCycle) {
 }
 
 function toggleModules(planId: string) {
-    expandedPlans.value.has(planId)
-        ? expandedPlans.value.delete(planId)
-        : expandedPlans.value.add(planId);
+    if (expandedPlans.value.has(planId)) {
+        expandedPlans.value.delete(planId);
+    } else {
+        expandedPlans.value.add(planId);
+    }
 }
 
 const displayPlans = computed(() =>
@@ -197,184 +206,172 @@ function planButtonInfo(plan: Plan): { label: string; state: ButtonState } {
     </div>
 
     <!-- ── Plan cards ───────────────────────────────────────────────────── -->
-    <div class="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-3">
-        <div
-            v-for="(plan, i) in displayPlans"
-            :key="plan.id"
-            :class="[
-                'relative flex flex-col overflow-hidden rounded-2xl bg-background transition-all duration-200',
-                themes[i]?.border ?? themes[0].border,
-                i === 1 ? 'md:-mt-4' : '',
-            ]"
-        >
-            <!-- Diagonal ribbon for featured card -->
-            <div
-                v-if="themes[i]?.badge"
-                class="absolute -right-8 top-6 z-10 rotate-45 bg-emerald-600 px-10 py-1 text-[10px] font-bold uppercase tracking-widest text-white shadow"
+    <!-- slidesPerView: 1 mobile → 2 tablet → 3 desktop (Embla basis pattern) -->
+    <Carousel
+        :opts="{ align: 'start', loop: true }"
+        :plugins="[Autoplay({ delay: 5000, stopOnMouseEnter: true, stopOnInteraction: false })]"
+        class="mx-auto max-w-7xl px-12"
+    >
+        <CarouselContent class="-ml-4 items-stretch">
+            <CarouselItem
+                v-for="(plan, i) in displayPlans"
+                :key="plan.id"
+                class="pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
             >
-                {{ themes[i].badge }}
-            </div>
-
-            <!-- ── Card Header ─────────────────────────────────────────── -->
-            <div :class="['px-6 pt-7 pb-6', themes[i]?.headerBg ?? '']">
-                <!-- Plan icon + tier label -->
-                <div class="mb-3 flex items-center gap-2">
                     <div
-                        v-if="planIcons[i]"
                         :class="[
-                            'flex h-7 w-7 items-center justify-center rounded-lg',
-                            i === 1 ? 'bg-emerald-100 dark:bg-emerald-900/40' : 'bg-violet-100 dark:bg-violet-900/40',
+                            'relative flex flex-col overflow-hidden rounded-2xl bg-background transition-all duration-200 h-full',
+                            themes[i]?.border ?? themes[0].border,
                         ]"
                     >
-                        <component :is="planIcons[i]" :class="['h-4 w-4', themes[i]?.accentText ?? '']" />
-                    </div>
-                    <span :class="['text-xs font-bold uppercase tracking-widest', themes[i]?.accentText ?? '']">
-                        {{ plan.name }}
-                    </span>
-                </div>
-
-                <!-- Headline (first sentence of description) -->
-                <h3 class="text-xl font-bold leading-snug tracking-tight">
-                    {{ (plan.description || '').split('.')[0] || plan.name }}
-                </h3>
-                <p class="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{{ plan.description }}</p>
-
-                <!-- Price -->
-                <div class="mt-5">
-                    <div class="flex items-end gap-2">
-                        <span :class="['text-4xl font-extrabold leading-none tracking-tight', themes[i]?.priceFg ?? 'text-foreground']">
-                            {{ priceFor(plan).formatted }}
-                        </span>
-                        <span class="mb-1 text-sm text-muted-foreground">/ {{ cycleLabel[cycle] }}</span>
-                    </div>
-                    <div class="mt-2 flex h-5 items-center">
-                        <span
-                            v-if="cycle !== 'monthly' && priceFor(plan).savings"
-                            :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold', themes[i]?.savingBg ?? '']"
+                        <!-- Diagonal ribbon for featured card -->
+                        <div
+                            v-if="themes[i]?.badge"
+                            class="absolute -right-8 top-6 z-10 rotate-45 bg-emerald-600 px-10 py-1 text-[10px] font-bold uppercase tracking-widest text-white shadow"
                         >
-                            Save {{ priceFor(plan).savings }}%
-                        </span>
-                        <span v-else class="text-xs text-muted-foreground">Billed {{ cycle }}</span>
+                            {{ themes[i].badge }}
+                        </div>
+
+                        <!-- ── Card Header ─────────────────────────────────────────── -->
+                        <div :class="['px-6 pt-7 pb-6', themes[i]?.headerBg ?? '']">
+                            <!-- Plan icon + tier label -->
+                            <div class="mb-3 flex items-center gap-2">
+                                <div
+                                    v-if="planIcons[i]"
+                                    :class="[
+                                        'flex h-7 w-7 items-center justify-center rounded-lg',
+                                        i === 1 ? 'bg-emerald-100 dark:bg-emerald-900/40' : 'bg-violet-100 dark:bg-violet-900/40',
+                                    ]"
+                                >
+                                    <component :is="planIcons[i]" :class="['h-4 w-4', themes[i]?.accentText ?? '']" />
+                                </div>
+                                <span :class="['text-xs font-bold uppercase tracking-widest', themes[i]?.accentText ?? '']">
+                                    {{ plan.name }}
+                                </span>
+                            </div>
+
+                            <h3 class="text-xl font-bold leading-snug tracking-tight">
+                                {{ (plan.description || '').split('.')[0] || plan.name }}
+                            </h3>
+                            <p class="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{{ plan.description }}</p>
+
+                            <div class="mt-5">
+                                <div class="flex items-end gap-2">
+                                    <span :class="['text-4xl font-extrabold leading-none tracking-tight', themes[i]?.priceFg ?? 'text-foreground']">
+                                        {{ priceFor(plan).formatted }}
+                                    </span>
+                                    <span class="mb-1 text-sm text-muted-foreground">/ {{ cycleLabel[cycle] }}</span>
+                                </div>
+                                <div class="mt-2 flex h-5 items-center">
+                                    <span
+                                        v-if="cycle !== 'monthly' && priceFor(plan).savings"
+                                        :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold', themes[i]?.savingBg ?? '']"
+                                    >
+                                        Save {{ priceFor(plan).savings }}%
+                                    </span>
+                                    <span v-else class="text-xs text-muted-foreground">Billed {{ cycle }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mx-6 border-t" />
+
+                        <!-- ── Card Body ───────────────────────────────────────────── -->
+                        <div class="flex flex-1 flex-col gap-5 px-6 pt-5 pb-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium">
+                                    <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
+                                    {{ plan.limits?.class_arms ? `${plan.limits.class_arms} class arms` : 'Unlimited arms' }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium">
+                                    <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
+                                    {{ plan.limits?.students ? `Up to ${plan.limits.students} students` : 'All students' }}
+                                </span>
+                            </div>
+
+                            <div>
+                                <p v-if="i > 0" class="mb-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                                    Everything in
+                                    <span class="font-semibold text-foreground">{{ displayPlans[i - 1].name }}</span>,
+                                    plus:
+                                </p>
+                                <p v-else class="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Modules included
+                                </p>
+                                <ul class="space-y-1.5">
+                                    <li
+                                        v-for="mod in (expandedPlans.has(plan.id) ? planModuleDiffs[i] : planModuleDiffs[i].slice(0, MODULES_VISIBLE))"
+                                        :key="mod.id"
+                                        class="flex items-center gap-2 text-sm"
+                                    >
+                                        <CheckCircle2 :class="['h-4 w-4 shrink-0', themes[i]?.check ?? 'text-primary']" />
+                                        {{ mod.name }}
+                                    </li>
+                                </ul>
+                                <button
+                                    v-if="planModuleDiffs[i].length > MODULES_VISIBLE"
+                                    class="mt-2 flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                    @click="toggleModules(plan.id)"
+                                >
+                                    <ChevronDown v-if="!expandedPlans.has(plan.id)" class="h-3.5 w-3.5" />
+                                    <ChevronUp   v-else                              class="h-3.5 w-3.5" />
+                                    {{ expandedPlans.has(plan.id) ? 'Show less' : `+${planModuleDiffs[i].length - MODULES_VISIBLE} more modules` }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ── Card Footer ─────────────────────────────────────────── -->
+                        <div class="flex flex-col gap-2.5 px-6 pb-6 pt-5">
+                            <template v-if="showPublicCta">
+                                <a :href="'/register?plan=' + plan.slug + '&cycle=' + cycle" class="block w-full">
+                                    <Button :class="themes[i]?.ctaClass ?? 'w-full'" size="lg">
+                                        Get Started — {{ plan.name }}
+                                    </Button>
+                                </a>
+                                <a v-if="showViewDetails" href="/pricing" class="block w-full">
+                                    <Button variant="ghost" class="w-full text-muted-foreground" size="sm">View Full Details</Button>
+                                </a>
+                            </template>
+                            <template v-else-if="showViewDetails && !showSubscribeButton">
+                                <a href="/pricing" class="block w-full">
+                                    <Button variant="outline" class="w-full" size="lg">View Full Details</Button>
+                                </a>
+                            </template>
+                            <template v-if="showSubscribeButton">
+                                <div
+                                    v-if="planButtonInfo(plan).state === 'current'"
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/30 py-3 text-sm font-medium text-muted-foreground"
+                                >
+                                    <Star class="h-4 w-4 fill-current opacity-70" />
+                                    Your Current Plan
+                                </div>
+                                <Button
+                                    v-else-if="planButtonInfo(plan).state === 'locked'"
+                                    disabled variant="outline" class="w-full cursor-not-allowed opacity-40" size="lg"
+                                >
+                                    <Lock class="mr-2 h-4 w-4" />Not Available
+                                </Button>
+                                <Button
+                                    v-else
+                                    :class="themes[i]?.ctaClass ?? 'w-full'"
+                                    size="lg"
+                                    @click="emit('subscribe', { plan, cycle })"
+                                >
+                                    {{ planButtonInfo(plan).label }}
+                                </Button>
+                            </template>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Divider -->
-            <div class="mx-6 border-t" />
-
-            <!-- ── Card Body ───────────────────────────────────────────── -->
-            <div class="flex flex-1 flex-col gap-5 px-6 pt-5 pb-2">
-                <!-- Plan limits pills -->
-                <div class="flex flex-wrap gap-1.5">
-                    <span class="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium">
-                        <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
-                        {{ plan.limits?.class_arms ? `${plan.limits.class_arms} class arms` : 'Unlimited arms' }}
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium">
-                        <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
-                        {{ plan.limits?.students ? `Up to ${plan.limits.students} students` : 'All students' }}
-                    </span>
-                </div>
-
-                <!-- Modules list -->
-                <div>
-                    <!-- Tier-diff hint for plans 2+ -->
-                    <p v-if="i > 0" class="mb-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                        Everything in
-                        <span class="font-semibold text-foreground">{{ displayPlans[i - 1].name }}</span>,
-                        plus:
-                    </p>
-                    <p v-else class="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Modules included
-                    </p>
-
-                    <ul class="space-y-1.5">
-                        <li
-                            v-for="mod in (expandedPlans.has(plan.id) ? planModuleDiffs[i] : planModuleDiffs[i].slice(0, MODULES_VISIBLE))"
-                            :key="mod.id"
-                            class="flex items-center gap-2 text-sm"
-                        >
-                            <CheckCircle2 :class="['h-4 w-4 shrink-0', themes[i]?.check ?? 'text-primary']" />
-                            {{ mod.name }}
-                        </li>
-                    </ul>
-
-                    <button
-                        v-if="planModuleDiffs[i].length > MODULES_VISIBLE"
-                        class="mt-2 flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        @click="toggleModules(plan.id)"
-                    >
-                        <ChevronDown v-if="!expandedPlans.has(plan.id)" class="h-3.5 w-3.5" />
-                        <ChevronUp   v-else                              class="h-3.5 w-3.5" />
-                        {{ expandedPlans.has(plan.id)
-                            ? 'Show less'
-                            : `+${planModuleDiffs[i].length - MODULES_VISIBLE} more modules` }}
-                    </button>
-                </div>
-            </div>
-
-            <!-- ── Card Footer ─────────────────────────────────────────── -->
-            <div class="flex flex-col gap-2.5 px-6 pb-6 pt-5">
-                <!-- Public marketing CTAs -->
-                <template v-if="showPublicCta">
-                    <a :href="'/register?plan=' + plan.slug + '&cycle=' + cycle" class="block w-full">
-                        <Button :class="themes[i]?.ctaClass ?? 'w-full'" size="lg">
-                            Get Started — {{ plan.name }}
-                        </Button>
-                    </a>
-                    <a v-if="showViewDetails" href="/pricing" class="block w-full">
-                        <Button variant="ghost" class="w-full text-muted-foreground" size="sm">
-                            View Full Details
-                        </Button>
-                    </a>
-                </template>
-
-                <!-- View details only (no public CTA, no subscribe button) -->
-                <template v-else-if="showViewDetails && !showSubscribeButton">
-                    <a href="/pricing" class="block w-full">
-                        <Button variant="outline" class="w-full" size="lg">View Full Details</Button>
-                    </a>
-                </template>
-
-                <!-- Authenticated subscribe / upgrade -->
-                <template v-if="showSubscribeButton">
-                    <!-- Current plan indicator -->
-                    <div
-                        v-if="planButtonInfo(plan).state === 'current'"
-                        class="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/30 py-3 text-sm font-medium text-muted-foreground"
-                    >
-                        <Star class="h-4 w-4 fill-current opacity-70" />
-                        Your Current Plan
-                    </div>
-
-                    <!-- Locked / lower tier -->
-                    <Button
-                        v-else-if="planButtonInfo(plan).state === 'locked'"
-                        disabled
-                        variant="outline"
-                        class="w-full cursor-not-allowed opacity-40"
-                        size="lg"
-                    >
-                        <Lock class="mr-2 h-4 w-4" />
-                        Not Available
-                    </Button>
-
-                    <!-- Upgradeable -->
-                    <Button
-                        v-else
-                        :class="themes[i]?.ctaClass ?? 'w-full'"
-                        size="lg"
-                        @click="emit('subscribe', { plan, cycle })"
-                    >
-                        {{ planButtonInfo(plan).label }}
-                    </Button>
-                </template>
-            </div>
+            </CarouselItem>
+        </CarouselContent>
+        <div class="mt-4 flex items-center justify-center gap-4">
+            <CarouselPrevious class="static translate-y-0"/>
+            <CarouselNext class="static translate-y-0"/>
         </div>
-    </div>
+    </Carousel>
 
-    <p class="mt-10 text-center text-sm text-muted-foreground">
+    <p class="mt-6 text-center text-sm text-muted-foreground">
         Save up to 25% with annual billing. All plans include a 14-day free trial.
         <a href="/pricing" class="ml-1 font-medium text-emerald-600 underline-offset-4 hover:underline dark:text-emerald-400">
             Full pricing breakdown →

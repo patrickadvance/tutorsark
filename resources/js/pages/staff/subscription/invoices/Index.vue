@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import * as invoicesRoute from '@/routes/staff/staff/invoices';
+import * as invoicesRoute from '@/routes/staff/invoices';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';

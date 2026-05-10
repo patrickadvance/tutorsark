@@ -144,21 +144,14 @@ class SubscriptionController extends Controller
 
         $cycle = BillingCycle::from($data['billing_cycle']);
 
-        $data['amount']     = $plan->priceFor($cycle);
-        $data['currency']   = $plan->currency;
-        $data['created_by'] = Auth::id();
-        $data['starts_at']  = filled($data['starts_at'] ?? null) ? $data['starts_at'] : now();
-        $data['ends_at']    = $plan->endsAt($cycle, \Carbon\Carbon::parse($data['starts_at']));
+        $school   = School::findOrFail($data['school_id']);
 
-        // Infer status: trial if the plan has trial days, otherwise pending until payment is made
-        $initialStatus = SubscriptionStatus::PENDING;
-        if ($plan->trial_days > 0) {
-            $initialStatus        = SubscriptionStatus::TRIAL;
-            $data['trial_ends_at'] = now()->addDays($plan->trial_days);
-        }
-
-        $subscription = Subscription::create($data);
-        $subscription->changeStatus($initialStatus, Auth::user());
+        $school->subscribe(
+            $plan,
+            $cycle,
+            status: $plan->trial_days > 0 ? SubscriptionStatus::TRIAL : SubscriptionStatus::PENDING,
+            startsAt: filled($data['starts_at'] ?? null) ? \Carbon\Carbon::parse($data['starts_at']) : null,
+        );
 
         return redirect()
             ->route('staff.staff.subscriptions.index')

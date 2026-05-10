@@ -19,7 +19,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 
 class SchoolSubscriptionController extends Controller
@@ -293,27 +292,9 @@ class SchoolSubscriptionController extends Controller
         $plan = Plan::query()->active()->findOrFail($validated['plan_id']);
         $cycle = BillingCycle::from($validated['billing_cycle']);
 
-        $startsAt = now();
-        $isFirstSubscription = ! $school->subscriptions()->exists();
-        $status = ($isFirstSubscription && $plan->trial_days > 0) ? SubscriptionStatus::TRIAL : SubscriptionStatus::PENDING;
+        $subscription = $school->subscribe($plan, $cycle);
 
-        DB::transaction(function () use ($school, $plan, $cycle, $status, $startsAt): void {
-            $subscription = Subscription::query()->create([
-                'school_id'      => (int) $school->id,
-                'plan_id'        => (int) $plan->id,
-                'billing_cycle'  => $cycle->value,
-                'amount'         => $plan->priceFor($cycle),
-                'currency'       => $plan->currency,
-                'trial_ends_at'  => $status === SubscriptionStatus::TRIAL ? now()->addDays($plan->trial_days) : null,
-                'starts_at'      => $startsAt,
-                'ends_at'        => $plan->endsAt($cycle, $startsAt),
-                'created_by'     => Auth::id(),
-                'updated_by'     => Auth::id(),
-            ]);
-            $subscription->changeStatus($status);
-        });
-
-        if ($status === SubscriptionStatus::PENDING) {
+        if ($subscription->status === SubscriptionStatus::PENDING) {
             return redirect()->route('school.subscription-management.subscriptions.index')
                 ->with('success', 'Subscription created. Please pay the invoice to activate your access.');
         }
@@ -335,6 +316,13 @@ class SchoolSubscriptionController extends Controller
 
         if (! $currentSubscription) {
             return back()->with('error', 'No active subscription found to upgrade.');
+        }
+
+        // Only ACTIVE subscriptions can be upgraded. TRIAL schools haven't paid yet —
+        // they should complete their trial or pay the existing invoice. GRACE schools
+        // should renew first.
+        if ($currentSubscription->status !== SubscriptionStatus::ACTIVE) {
+            return back()->with('error', 'Only an active subscription can be upgraded. Please complete your current billing period first.');
         }
 
         $currentSubscription->loadMissing('plan.prices');
@@ -376,37 +364,10 @@ class SchoolSubscriptionController extends Controller
             return back()->with('error', 'You have unpaid invoices on your current subscription. Please settle them before upgrading.');
         }
 
-        $now       = now();
-        $oldEndsAt = $currentSubscription->ends_at ?? $now->copy()->addMonth();
-        $diffCycle = $currentSubscription->billing_cycle !== $newCycle;
-
-        // For cross-cycle upgrades start a full new billing period from today;
-        // for same-cycle upgrades keep the existing billing period end date.
-        $endsAt = $diffCycle ? $newPlan->endsAt($newCycle, $now) : $oldEndsAt;
-
-        DB::transaction(function () use (
-            $school, $currentSubscription, $newPlan, $newCycle,
-            $now, $endsAt, $newAmount
-        ): void {
-            // Create the pending upgrade subscription — the current subscription keeps running.
-            // The prior subscription will be cancelled atomically when this invoice is paid.
-            $newSubscription = new Subscription([
-                'school_id'             => (int) $school->id,
-                'plan_id'               => $newPlan->id,
-                'prior_subscription_id' => $currentSubscription->id,
-                'billing_cycle'         => $newCycle->value,
-                'amount'                => $newAmount,
-                'currency'              => $newPlan->currency,
-                'trial_ends_at'         => null,
-                'starts_at'             => $now,
-                'ends_at'               => $endsAt,
-                'created_by'            => Auth::id(),
-                'updated_by'            => Auth::id(),
-            ]);
-            $newSubscription->save();
-            $newSubscription->changeStatus(SubscriptionStatus::PENDING);
-            // GenerateSubscriptionInvoice is dispatched by SubscriptionObserver on save.
-        });
+        // Create the pending upgrade — the current subscription keeps running until the invoice is paid.
+        // On payment, the invoice observer anchors a fresh billing window to the payment date.
+        // GenerateSubscriptionInvoice is dispatched by SubscriptionObserver on create.
+        $school->subscribe($newPlan, $newCycle);
 
         return redirect()->route('school.subscription-management.subscriptions.index')
             ->with('success', 'Plan upgraded successfully. Please pay the invoice to activate your new subscription.');
@@ -430,12 +391,11 @@ class SchoolSubscriptionController extends Controller
 
         // Only allow renewal from grace/expired states
         $renewableStatuses = [
-            SubscriptionStatus::PAST_DUE,
-            SubscriptionStatus::EXPIRED,
+            SubscriptionStatus::GRACE,
         ];
 
         if (! in_array($subscription->status, $renewableStatuses, true)) {
-            return back()->with('error', 'Renewals are only available when the subscription is past due or expired.');
+            return back()->with('error', 'Renewals are only available when the subscription is in grace period or expired.');
         }
 
         // Guard against duplicate pending renewals
@@ -450,24 +410,16 @@ class SchoolSubscriptionController extends Controller
                 ->with('error', 'A renewal is already pending payment for this subscription. Please pay or wait for it to expire.');
         }
 
-        DB::transaction(function () use ($schoolId, $subscription): void {
-            $now     = now();
-            $renewal = new Subscription([
-                'school_id'             => $schoolId,
-                'plan_id'               => (int) $subscription->plan_id,
-                'prior_subscription_id' => $subscription->id,
-                'billing_cycle'         => $subscription->billing_cycle->value,
-                'amount'                => $subscription->plan->priceFor($subscription->billing_cycle),
-                'currency'              => $subscription->currency,
-                'trial_ends_at'         => null,
-                'starts_at'             => $now,
-                'ends_at'               => $subscription->plan->endsAt($subscription->billing_cycle, $now),
-                'created_by'            => Auth::id(),
-                'updated_by'            => Auth::id(),
-            ]);
-            $renewal->save();
-            $renewal->changeStatus(SubscriptionStatus::PENDING);
-        });
+        // Use subscribe() so the new renewal sub is created consistently with all other
+        // subscription creation paths. ends_at is left null and set by the invoice observer
+        // on payment. auto_renew carries through from the expiring subscription.
+        $school = School::query()->findOrFail($schoolId);
+        $school->subscribe(
+            plan: $subscription->plan,
+            cycle: $subscription->billing_cycle,
+            createdBy: Auth::id(),
+            autoRenew: $subscription->auto_renew,
+        );
 
         return redirect()->route('school.subscription-management.subscriptions.index')
             ->with('success', 'Renewal subscription created. Please pay the invoice to reactivate your access.');

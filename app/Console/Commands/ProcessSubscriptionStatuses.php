@@ -6,7 +6,6 @@ use App\Enums\InvoiceStatus;
 use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  * Transitions subscription statuses based on lifecycle rules:
  *
  *  1. TRIAL → trial_ends_at has passed  →  EXPIRED (no grace — school hasn't paid)
- *  2. PAST_DUE → grace_period_ends_at has passed  →  EXPIRED
+ *  2. GRACE → grace_period_ends_at has passed  →  EXPIRED
  *
  * Run manually if needed: php artisan subscriptions:process-statuses
  * Status transitions are handled in real-time by SyncSubscriptionStatus middleware.
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Log;
 class ProcessSubscriptionStatuses extends Command
 {
     protected $signature   = 'subscriptions:process-statuses';
-    protected $description = 'Transition subscription statuses: active→past_due→expired based on end dates';
+    protected $description = 'Transition subscription statuses: active→grace→expired based on end dates';
 
     public function handle(): int
     {
@@ -72,21 +71,17 @@ class ProcessSubscriptionStatuses extends Command
             }
 
             // ── Step 1b: ACTIVE → ends_at passed ─────────────────────────────────
+            // grace_period_ends_at is pre-computed by SubscriptionInvoiceObserver
+            // at payment time — no date writes here, pure state transitions.
             $activeEnded = Subscription::query()
                 ->where('status', SubscriptionStatus::ACTIVE->value)
                 ->where('ends_at', '<=', $now)
-                ->with('plan')
                 ->get();
 
             foreach ($activeEnded as $subscription) {
                 /** @var Subscription $subscription */
-                $graceDays = (int) ($subscription->plan?->grace_period_days ?? 0);
-
-                if ($graceDays > 0) {
-                    $subscription->update([
-                        'grace_period_ends_at' => Carbon::parse($subscription->ends_at)->addDays($graceDays),
-                    ]);
-                    $subscription->changeStatus(SubscriptionStatus::PAST_DUE, automated: true);
+                if ($subscription->grace_period_ends_at !== null) {
+                    $subscription->changeStatus(SubscriptionStatus::GRACE, automated: true);
                     $toGrace++;
                 } else {
                     $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
@@ -95,13 +90,13 @@ class ProcessSubscriptionStatuses extends Command
                 }
             }
 
-            // ── Step 2: PAST_DUE → EXPIRED (grace period elapsed) ────────────
-            $pastDue = Subscription::query()
-                ->where('status', SubscriptionStatus::PAST_DUE->value)
+            // ── Step 2: GRACE → EXPIRED (grace period elapsed) ────────────────
+            $graceExpired = Subscription::query()
+                ->where('status', SubscriptionStatus::GRACE->value)
                 ->where('grace_period_ends_at', '<=', $now)
                 ->get();
 
-            foreach ($pastDue as $subscription) {
+            foreach ($graceExpired as $subscription) {
                 /** @var Subscription $subscription */
                 $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
                 $this->expireInvoices($subscription, $now);
@@ -110,13 +105,13 @@ class ProcessSubscriptionStatuses extends Command
         });
 
         $this->info("Pending subscriptions cancelled:   {$pendingCancelled}");
-        $this->info("Transitioned to past_due (grace):  {$toGrace}");
+        $this->info("Transitioned to grace:             {$toGrace}");
         $this->info("Expired directly (no grace):       {$directExpire}");
         $this->info("Expired after grace period:        {$toExpired}");
 
         Log::channel('daily')->info('ProcessSubscriptionStatuses completed', [
             'pending_cancelled' => $pendingCancelled,
-            'past_due'          => $toGrace,
+            'grace'             => $toGrace,
             'direct_expire'     => $directExpire,
             'expired'           => $toExpired,
         ]);

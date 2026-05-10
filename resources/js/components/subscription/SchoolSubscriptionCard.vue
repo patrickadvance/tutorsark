@@ -163,14 +163,14 @@ const progressPct = computed(() => {
 
 const status = computed(() => props.subscription.status);
 
-const isGrace     = computed(() => status.value === 'past_due');
+const isGrace     = computed(() => status.value === 'grace');
 const isExpired   = computed(() => status.value === 'expired');
 const isCancelled = computed(() => status.value === 'cancelled');
 const isPending   = computed(() => status.value === 'pending');
 
 const canRenew = computed(() =>
     props.canManage
-    && ['past_due', 'expired'].includes(status.value),
+    && ['grace', 'expired'].includes(status.value),
 );
 
 const hasPendingUpgrade = computed(() => !!props.pendingUpgrade && props.pendingUpgrade.status === 'pending');
@@ -188,7 +188,7 @@ const theme = computed(() => {
     switch (status.value) {
         case 'active':   return { from: 'from-emerald-50 dark:from-emerald-950/20', bar: 'bg-emerald-500', icon: CheckCircle2, iconClass: 'text-emerald-500' };
         case 'trial':    return { from: 'from-blue-50 dark:from-blue-950/20',     bar: 'bg-blue-500',    icon: Timer,         iconClass: 'text-blue-500'    };
-        case 'past_due': return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: ShieldAlert,   iconClass: 'text-amber-500'   };
+        case 'grace':    return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: ShieldAlert,   iconClass: 'text-amber-500'   };
         case 'expired':  return { from: 'from-red-50 dark:from-red-950/20',       bar: 'bg-red-400',     icon: XCircle,       iconClass: 'text-red-500'     };
         case 'pending':  return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: Clock,         iconClass: 'text-amber-500'   };
         default:         return { from: 'from-muted/30',                           bar: 'bg-muted',       icon: CreditCard,    iconClass: 'text-muted-foreground' };
@@ -199,7 +199,7 @@ const statusBadgeClass = computed(() => {
     switch (status.value) {
         case 'active':   return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
         case 'trial':    return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800';
-        case 'past_due': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        case 'grace':    return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
         case 'expired':  return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800';
         case 'pending':  return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
         default:         return 'bg-muted text-muted-foreground border-border';
@@ -387,7 +387,7 @@ function fmtDate(iso: string | null) {
                 </div>
             </div>
 
-            <!-- Unpaid invoices notice (active/trial/past_due only) -->
+            <!-- Unpaid invoices notice (active/trial/grace only) -->
             <div
                 v-else-if="subscription.unpaid_invoices_count > 0"
                 class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"

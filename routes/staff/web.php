@@ -2,6 +2,7 @@
 
 use App\Modules\Central\SchoolManagement\Http\Controllers\SchoolController;
 use App\Modules\Central\SchoolManagement\Http\Controllers\PlatformUserController;
+use App\Modules\Central\SchoolManagement\Http\Controllers\StaffDashboardController;
 use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
 use App\Modules\Central\Subscription\Http\Controllers\PaymentController;
 use App\Modules\Central\Subscription\Http\Controllers\PlanController;
@@ -23,14 +24,12 @@ use Inertia\Inertia;
 */
 
 Route::get('/', function () {
-    return redirect()->route('staff.staff.dashboard');
+    return redirect()->route('staff.dashboard');
 })->name('home');
 
-Route::middleware(['auth', 'staff.only'])->name('staff.')->group(function () {
+Route::middleware(['auth', 'staff.only'])->group(function () {
 
-    Route::get('dashboard', function () {
-        return Inertia::render('staff/Dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', StaffDashboardController::class)->name('dashboard');
 
     // ── School Management ────────────────────────────────────────────────
 
@@ -79,3 +78,5 @@ Route::middleware(['auth', 'staff.only'])->name('staff.')->group(function () {
     });
 
 });
+
+require __DIR__.'/../modules/central/developer-access/web.php';

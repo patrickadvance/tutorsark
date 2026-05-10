@@ -148,17 +148,12 @@ class CreateNewUser implements CreatesNewUsers
                 $plan = $planQuery->where('slug', '=', $input['plan_slug'])->first();
                 if ($plan) {
                     $billingCycle = BillingCycle::tryFrom($input['billing_cycle'] ?? 'monthly') ?? BillingCycle::MONTHLY;
-                    $trialEndsAt  = now()->addDays($plan->trial_days);
-                    $school->subscriptions()->create([
-                        'plan_id'       => $plan->id,
-                        'status'        => SubscriptionStatus::TRIAL,
-                        'billing_cycle' => $billingCycle,
-                        'amount'        => $plan->priceFor($billingCycle),
-                        'currency'      => $plan->currency,
-                        'trial_ends_at' => $trialEndsAt,
-                        'starts_at'     => now(),
-                        'ends_at'       => $trialEndsAt,
-                    ]);
+                    
+                    $school->subscribe(
+                        $plan, 
+                        $billingCycle, 
+                        status: SubscriptionStatus::TRIAL
+                    );
                 }
             }
 

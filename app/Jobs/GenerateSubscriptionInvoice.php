@@ -35,28 +35,23 @@ class GenerateSubscriptionInvoice implements ShouldQueue
             $diffCycle = $prior && $prior->billing_cycle->value !== $subscription->billing_cycle->value;
 
             if ($diffPlan || ($samePlan && $diffCycle)) {
-                // Different plan, OR same plan with a different billing cycle → upgrade
+                // Upgrade (any type): charge full new-cycle price minus a credit for
+                // unused days on the old subscription. This is correct for all cases
+                // because the invoice observer always anchors a fresh billing window
+                // to the payment date — the school always gets a complete new cycle.
                 $chargeType    = ChargeType::UPGRADE;
                 $totalDays     = max(1, (int) round($prior->starts_at->floatDiffInDays($prior->ends_at)));
-                // Days of the old cycle that remained at the moment of upgrade
                 $remainingDays = max(0, (int) round($subscription->starts_at->floatDiffInDays($prior->ends_at)));
-
-                if ($diffCycle) {
-                    // Cross-cycle upgrade: charge the full new-cycle price and give
-                    // back a credit for the unused portion of the old billing period.
-                    $credit = round(($remainingDays / $totalDays) * (float) $prior->amount, 2);
-                    $amount = max(0.0, round((float) $subscription->amount - $credit, 2));
-                } else {
-                    // Same-cycle tier upgrade: per-day rate difference × remaining days
-                    $amount = round((((float) $subscription->amount - (float) $prior->amount) / $totalDays) * $remainingDays, 2);
-                }
+                $credit        = round(($remainingDays / $totalDays) * (float) $prior->amount, 2);
+                $amount        = max(0.0, round((float) $subscription->amount - $credit, 2));
 
                 $notes = sprintf(
-                    'Prorated upgrade from "%s" (%s) to "%s" (%s). %d of %d prior-cycle days remaining.',
+                    'Prorated upgrade from "%s" (%s) to "%s" (%s). Credit: %s for %d of %d prior-cycle days remaining.',
                     $prior->plan?->name ?? 'previous plan',
                     $prior->billing_cycle->value,
                     $subscription->plan->name,
                     $subscription->billing_cycle->value,
+                    number_format($credit, 2),
                     $remainingDays,
                     $totalDays,
                 );

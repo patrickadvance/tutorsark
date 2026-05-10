@@ -25,7 +25,6 @@ class PlanSeeder extends Seeder
         ModuleEnum::ATTENDANCE_MANAGEMENT,
         ModuleEnum::RESULT_MANAGEMENT,
         ModuleEnum::SUBJECT_MANAGEMENT,
-        
     ];
 
     private const SCHOLAR_MODULES = [
@@ -43,11 +42,6 @@ class PlanSeeder extends Seeder
 
     public function run(): void
     {
-        // DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        // PlanPrice::truncate();
-        // Plan::truncate();
-        // DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
         // ─── Plans ──────────────────────────────────────────────────────────
 
         $plans = [
@@ -83,7 +77,7 @@ class PlanSeeder extends Seeder
                 'description' => 'Core operations for growing schools. Covers all essential day-to-day management needs.',
                 'currency'    => 'NGN',
                 'limits'      => [
-                    'class_arms' => 25, 
+                    'class_arms' => 30, 
                     'students' => null, 
                     'staff' => null, 
                     'storage_gb' => null

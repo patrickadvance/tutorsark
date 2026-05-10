@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
+import * as subscriptionsRoute from '@/routes/staff/subscriptions';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';

@@ -3,14 +3,10 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import {
-    BookOpen,
     LayoutGrid,
     ChevronRight,
-    UserCheck,
     Menu,
     Home,
-    Github,
-    ExternalLink,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
@@ -47,33 +43,9 @@ const navGroups: NavGroup[] = [
                 icon: LayoutGrid,
             },
         ]
-    },
-    {
-        title: 'Developer Access',
-        icon: Github,
-        defaultOpen: true,
-        items: [
-            {
-                title: 'Applications',
-                href: '/admin/developer-access-applications',
-                icon: UserCheck,
-            },
-        ]
-    },
+    }
 ];
 
-const footerNavItems = [
-    {
-        title: 'Github Repo',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Github,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
 
 const isActive = (href: string) => {
     return page.url === href || page.url.startsWith(href + '/');
@@ -144,27 +116,12 @@ const isActive = (href: string) => {
                 </div>
             </div>
         </nav>
-
         <!-- Footer -->
-        <div class="border-t border-border/50 p-4 bg-background/30">
-            <div class="space-y-1">
-                <a
-                    v-for="item in footerNavItems"
-                    :key="item.title"
-                    :href="item.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="flex items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30"
-                >
-                    <component 
-                        :is="item.icon" 
-                        class="h-4 w-4 shrink-0 text-muted-foreground/70 group-hover:text-foreground group-hover:scale-110 transition-all duration-200" 
-                    />
-                    <span class="truncate">{{ item.title }}</span>
-                    <ExternalLink class="h-3 w-3 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors ml-auto" />
-                </a>
-            </div>
-        </div>
+       <div class="border-t border-border/50 bg-background/30 p-4">
+            <p class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground"> 
+                TutorsArk &copy; {{ new Date().getFullYear() }}
+            </p>
+        </div>    
     </div>
 </template>
 

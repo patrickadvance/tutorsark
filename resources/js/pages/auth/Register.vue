@@ -203,10 +203,10 @@ function priceForCycle(plan: Plan, cycle: string): string {
 
         <!-- ── Stepper ─────────────────────────────────────────── -->
         <div class="w-full mb-8">
-            <div class="flex items-start">
+            <div class="w-full flex items-start">
 
                 <!-- Step 0: Plan -->
-                <div class="flex flex-col items-center gap-2 shrink-0">
+                <div class="flex flex-col items-center gap-2">
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
@@ -233,7 +233,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                 </div>
 
                 <!-- Step 1: School Details -->
-                <div class="flex flex-col items-center gap-2 shrink-0">
+                <div class="flex flex-col items-center gap-2">
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
@@ -262,7 +262,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                 </div>
 
                 <!-- Step 2: School Division -->
-                <div class="flex flex-col items-center gap-2 shrink-0">
+                <div class="flex flex-col items-center gap-2">
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
@@ -291,7 +291,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                 </div>
 
                 <!-- Step 3: Admin Account -->
-                <div class="flex flex-col items-center gap-2 shrink-0">
+                <div class="flex flex-col items-center gap-2">
                     <div
                         :class="[
                             'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 text-sm font-semibold',
@@ -323,7 +323,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                 <div v-if="currentStep === 0" key="step0" class="grid gap-4">
 
                     <!-- Billing cycle — segmented pill control -->
-                    <div class="flex rounded-lg bg-muted p-1 gap-1">
+                    <div class="flex w-full rounded-lg bg-muted p-1 gap-1">
                         <button
                             v-for="cycle in [
                                 { value: 'monthly', label: 'Monthly' },
@@ -358,7 +358,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                             type="button"
                             @click="formData.plan_slug = plan.slug"
                             :class="[
-                                'relative flex items-start gap-4 rounded-xl border px-4 py-4 text-left transition-all duration-200',
+                                'relative flex w-full items-start gap-3 rounded-xl border px-4 py-4 text-left transition-all duration-200',
                                 formData.plan_slug === plan.slug
                                     ? 'border-primary bg-primary/5 ring-1 ring-primary'
                                     : 'border-border bg-background hover:border-muted-foreground/30 hover:bg-muted/30',
@@ -382,7 +382,7 @@ function priceForCycle(plan: Plan, cycle: string): string {
                                     <span class="font-semibold text-sm text-foreground">{{ plan.name }}</span>
                                 </div>
                                 <p class="mt-0.5 text-xs text-muted-foreground leading-snug line-clamp-1">{{ plan.description }}</p>
-                                <div class="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+                                <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
                                     <span>{{ plan.limits?.class_arms ?? '∞' }} class arms</span>
                                     <span class="text-border">·</span>
                                     <span>{{ plan.limits?.students ?? '∞' }} students</span>

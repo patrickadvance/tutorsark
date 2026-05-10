@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import * as plansRoute from '@/routes/staff/staff/plans';
+import * as plansRoute from '@/routes/staff/plans';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { computed } from 'vue';

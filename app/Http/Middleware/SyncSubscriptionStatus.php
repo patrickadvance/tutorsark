@@ -7,7 +7,6 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,8 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Runs only on tenant-initialised (school domain) requests.
  * Transitions:
  *   TRIAL           +  trial_ends_at <= now  →  EXPIRED
- *   ACTIVE          +  ends_at <= now        →  PAST_DUE (if plan has grace days) or EXPIRED
- *   PAST_DUE        +  grace_period_ends_at <= now  →  EXPIRED
+ *   ACTIVE          +  ends_at <= now        →  GRACE (if plan has grace days) or EXPIRED
+ *   GRACE           +  grace_period_ends_at <= now  →  EXPIRED
  *
  * Because this runs before EnsureSchoolIsSubscribed, that middleware always
  * sees an up-to-date status without needing a scheduled job.
@@ -67,9 +66,8 @@ class SyncSubscriptionStatus
             ->where(function ($q) {
                 $q->where('status', SubscriptionStatus::ACTIVE->value)
                   ->orWhere('status', SubscriptionStatus::TRIAL->value)
-                  ->orWhere('status', SubscriptionStatus::PAST_DUE->value);
+                  ->orWhere('status', SubscriptionStatus::GRACE->value);
             })
-            ->with('plan')
             ->latest()
             ->first();
 
@@ -91,19 +89,14 @@ class SyncSubscriptionStatus
             return;
         }
 
-        // ── ACTIVE: may get a grace period if the plan provides one ───────
+        // ── ACTIVE: grace_period_ends_at was pre-computed by the invoice observer ─
         if (
             $status === SubscriptionStatus::ACTIVE
             && $subscription->ends_at
             && $subscription->ends_at->lte($now)
         ) {
-            $graceDays = (int) ($subscription->plan?->grace_period_days ?? 0);
-
-            if ($graceDays > 0) {
-                $subscription->update([
-                    'grace_period_ends_at' => Carbon::parse($subscription->ends_at)->addDays($graceDays),
-                ]);
-                $subscription->changeStatus(SubscriptionStatus::PAST_DUE, automated: true);
+            if ($subscription->grace_period_ends_at !== null) {
+                $subscription->changeStatus(SubscriptionStatus::GRACE, automated: true);
             } else {
                 $subscription->changeStatus(SubscriptionStatus::EXPIRED, automated: true);
                 $this->markInvoicesOverdue($subscription, $now);
@@ -112,9 +105,9 @@ class SyncSubscriptionStatus
             return;
         }
 
-        // ── PAST_DUE: check if grace period has elapsed ───────────────────
+        // ── GRACE: check if grace period has elapsed ───────────────────────
         if (
-            $status === SubscriptionStatus::PAST_DUE
+            $status === SubscriptionStatus::GRACE
             && $subscription->grace_period_ends_at
             && $subscription->grace_period_ends_at->lte($now)
         ) {

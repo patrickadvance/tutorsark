@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { index as indexRoute, approve as approveRoute, reject as rejectRoute } from '@/routes/admin/developer-access-applications';
+import { dashboard } from '@/routes/staff';
+import { index as indexRoute, approve as approveRoute, reject as rejectRoute } from '@/routes/staff/developer-access-applications';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
     AlertDialog,
@@ -19,18 +20,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/AppLayout.vue';
+import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import {
     ArrowLeft,
+    CalendarDays,
     CheckCircle2,
     Clock,
-    User,
+    History,
     Mail,
-    CalendarDays,
     ShieldCheck,
     ShieldX,
-    History,
+    User,
     XCircle,
 } from 'lucide-vue-next';
 
@@ -62,12 +63,13 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Dashboard', href: dashboard.url() },
     { title: 'Developer Access Applications', href: indexRoute.url() },
     { title: props.application.user.name, href: '#' },
 ];
 
-// Approve dialog
+// ── Approve dialog ─────────────────────────────────────────────────────────
+
 const approveDialogOpen = ref(false);
 const approving = ref(false);
 
@@ -82,7 +84,8 @@ const confirmApprove = () => {
     });
 };
 
-// Reject / revoke dialog
+// ── Reject / revoke dialog ─────────────────────────────────────────────────
+
 const rejectDialogOpen = ref(false);
 const rejectReason = ref('');
 const rejecting = ref(false);
@@ -104,11 +107,7 @@ const confirmReject = () => {
     });
 };
 
-const statusLabel: Record<string, string> = {
-    pending: 'Pending',
-    approved: 'Approved',
-    rejected: 'Rejected',
-};
+// ── Helpers ────────────────────────────────────────────────────────────────
 
 const badgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     if (status === 'approved') return 'default';
@@ -116,29 +115,31 @@ const badgeVariant = (status: string): 'default' | 'secondary' | 'destructive' |
     return 'secondary';
 };
 
-const formatDate = (iso: string | null) => {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleDateString(undefined, {
-        year: 'numeric', month: 'short', day: 'numeric',
-        hour: '2-digit', minute: '2-digit',
-    });
-};
+const formatDate = (iso: string | null) =>
+    iso
+        ? new Date(iso).toLocaleDateString(undefined, {
+              year: 'numeric', month: 'short', day: 'numeric',
+              hour: '2-digit', minute: '2-digit',
+          })
+        : '—';
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+const getInitials = (name: string) =>
+    name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 </script>
 
 <template>
-    <Head :title="`Application — ${application.user.name}`" />
+    <Head :title="`${application.user.name} — Developer Access`" />
 
-    <AppLayout :breadcrumbs="breadcrumbItems">
-        <div class="flex flex-col gap-6 p-6 max-w-5xl mx-auto">
+    <StaffLayout :breadcrumbs="breadcrumbItems">
+        <div class="mx-auto flex max-w-5xl flex-col gap-6 p-6">
 
             <!-- Back + header -->
-            <div class="flex items-center justify-between">
+            <div class="flex items-start justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <Button variant="ghost" size="icon" as-child>
+                    <Button variant="outline" size="icon" as-child class="shrink-0">
                         <Link :href="indexRoute.url()">
                             <ArrowLeft class="h-4 w-4" />
+                            <span class="sr-only">Back</span>
                         </Link>
                     </Button>
                     <div>
@@ -146,35 +147,35 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                         <p class="text-sm text-muted-foreground">Review this application and take action.</p>
                     </div>
                 </div>
-                <Badge :variant="badgeVariant(application.status)" class="text-sm px-3 py-1 capitalize">
+                <Badge :variant="badgeVariant(application.status)" class="shrink-0 px-3 py-1 text-sm capitalize">
                     <CheckCircle2 v-if="application.status === 'approved'" class="mr-1.5 h-3.5 w-3.5" />
                     <Clock v-else-if="application.status === 'pending'" class="mr-1.5 h-3.5 w-3.5" />
                     <XCircle v-else class="mr-1.5 h-3.5 w-3.5" />
-                    {{ statusLabel[application.status] }}
+                    {{ application.status }}
                 </Badge>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-3">
 
-                <!-- Left column: User + Application details -->
-                <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- ── Left column ──────────────────────────────────── -->
+                <div class="flex flex-col gap-6 lg:col-span-2">
 
-                    <!-- User Card -->
+                    <!-- Applicant -->
                     <Card>
                         <CardHeader class="pb-3">
-                            <CardTitle class="text-base flex items-center gap-2">
+                            <CardTitle class="flex items-center gap-2 text-base">
                                 <User class="h-4 w-4 text-muted-foreground" />
                                 Applicant
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div class="flex items-center gap-4">
-                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-lg">
+                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
                                     {{ getInitials(application.user.name) }}
                                 </div>
                                 <div>
-                                    <p class="font-semibold text-base">{{ application.user.name }}</p>
-                                    <p class="text-sm text-muted-foreground flex items-center gap-1.5">
+                                    <p class="text-base font-semibold">{{ application.user.name }}</p>
+                                    <p class="flex items-center gap-1.5 text-sm text-muted-foreground">
                                         <Mail class="h-3.5 w-3.5" />
                                         {{ application.user.email }}
                                     </p>
@@ -186,7 +187,7 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                     <!-- Application Details -->
                     <Card>
                         <CardHeader class="pb-3">
-                            <CardTitle class="text-base flex items-center gap-2">
+                            <CardTitle class="flex items-center gap-2 text-base">
                                 <CalendarDays class="h-4 w-4 text-muted-foreground" />
                                 Application Details
                             </CardTitle>
@@ -194,21 +195,22 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                         <CardContent class="space-y-4">
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Applied</p>
+                                    <p class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Applied</p>
                                     <p class="text-sm font-medium">{{ formatDate(application.applied_at) }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Last Reviewed</p>
+                                    <p class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Last Reviewed</p>
                                     <p class="text-sm font-medium">{{ formatDate(application.status_at) }}</p>
                                 </div>
                                 <div v-if="application.status_changed_by">
-                                    <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Reviewed By</p>
+                                    <p class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Reviewed By</p>
                                     <p class="text-sm font-medium">{{ application.status_changed_by.name }}</p>
+                                    <p class="text-xs text-muted-foreground">{{ application.status_changed_by.email }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Current Status</p>
+                                    <p class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Current Status</p>
                                     <Badge :variant="badgeVariant(application.status)" class="capitalize text-xs">
-                                        {{ statusLabel[application.status] }}
+                                        {{ application.status }}
                                     </Badge>
                                 </div>
                             </div>
@@ -216,8 +218,8 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                             <template v-if="application.reason">
                                 <Separator />
                                 <div>
-                                    <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Rejection Reason</p>
-                                    <p class="text-sm text-muted-foreground bg-muted/50 rounded-md px-3 py-2 border">
+                                    <p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Rejection / Revocation Reason</p>
+                                    <p class="rounded-md border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
                                         {{ application.reason }}
                                     </p>
                                 </div>
@@ -228,16 +230,16 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                     <!-- Status History -->
                     <Card>
                         <CardHeader class="pb-3">
-                            <CardTitle class="text-base flex items-center gap-2">
+                            <CardTitle class="flex items-center gap-2 text-base">
                                 <History class="h-4 w-4 text-muted-foreground" />
                                 Status History
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div v-if="application.status_changes.length === 0" class="text-sm text-muted-foreground py-2">
+                            <p v-if="application.status_changes.length === 0" class="py-2 text-sm text-muted-foreground">
                                 No status changes recorded yet.
-                            </div>
-                            <ol v-else class="relative border-l border-border ml-3 space-y-6">
+                            </p>
+                            <ol v-else class="relative ml-3 space-y-6 border-l border-border">
                                 <li
                                     v-for="change in application.status_changes"
                                     :key="change.id"
@@ -251,17 +253,16 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                                     <div class="flex items-start justify-between gap-2">
                                         <div>
                                             <p class="text-sm font-medium capitalize">
-                                                <span v-if="change.from_status" class="text-muted-foreground capitalize">{{ change.from_status }} →</span>
-                                                {{ change.to_status }}
+                                                <span v-if="change.from_status" class="capitalize text-muted-foreground">{{ change.from_status }} → </span>{{ change.to_status }}
                                             </p>
                                             <p v-if="change.changed_by" class="text-xs text-muted-foreground">
                                                 by {{ change.changed_by.name }}
                                             </p>
-                                            <p v-if="change.reason" class="text-xs text-muted-foreground mt-1 italic">
+                                            <p v-if="change.reason" class="mt-1 text-xs italic text-muted-foreground">
                                                 "{{ change.reason }}"
                                             </p>
                                         </div>
-                                        <time class="text-xs text-muted-foreground whitespace-nowrap">{{ formatDate(change.changed_at) }}</time>
+                                        <time class="shrink-0 text-xs text-muted-foreground">{{ formatDate(change.changed_at) }}</time>
                                     </div>
                                 </li>
                             </ol>
@@ -269,14 +270,15 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                     </Card>
                 </div>
 
-                <!-- Right column: Actions -->
+                <!-- ── Right column: Actions ────────────────────────── -->
                 <div class="flex flex-col gap-4">
-                    <Card>
+                    <Card class="sticky top-6">
                         <CardHeader class="pb-3">
                             <CardTitle class="text-base">Actions</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-3">
-                            <!-- Pending: Approve + Reject -->
+
+                            <!-- Pending -->
                             <template v-if="application.status === 'pending'">
                                 <Button class="w-full" @click="approveDialogOpen = true">
                                     <ShieldCheck class="mr-2 h-4 w-4" />
@@ -288,11 +290,11 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                                 </Button>
                             </template>
 
-                            <!-- Approved: Revoke only -->
+                            <!-- Approved -->
                             <template v-else-if="application.status === 'approved'">
                                 <Alert class="border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30">
                                     <CheckCircle2 class="h-4 w-4 text-green-600" />
-                                    <AlertDescription class="text-green-700 dark:text-green-400 text-xs">
+                                    <AlertDescription class="text-xs text-green-700 dark:text-green-400">
                                         Developer access is currently active for this user.
                                     </AlertDescription>
                                 </Alert>
@@ -302,11 +304,11 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                                 </Button>
                             </template>
 
-                            <!-- Rejected: Re-approve -->
+                            <!-- Rejected -->
                             <template v-else>
                                 <Alert class="border-destructive/30 bg-destructive/5">
                                     <XCircle class="h-4 w-4 text-destructive" />
-                                    <AlertDescription class="text-destructive text-xs">
+                                    <AlertDescription class="text-xs text-destructive">
                                         This application was rejected.
                                     </AlertDescription>
                                 </Alert>
@@ -383,5 +385,5 @@ const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').to
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    </AppLayout>
+    </StaffLayout>
 </template>

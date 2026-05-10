@@ -48,20 +48,19 @@ trait HasSubscriptionHelpers
     }
 
     /**
-     * Status is PAST_DUE.
+     * Status is GRACE — billing period ended, still within the grace window.
      */
-    public function pastDue(): bool
+    public function onGrace(): bool
     {
-        return $this->status === SubscriptionStatus::PAST_DUE;
+        return $this->status === SubscriptionStatus::GRACE;
     }
 
     /**
-     * Status is PAST_DUE and still within the grace window.
+     * Alias of onGrace() — status is GRACE.
      */
     public function onGracePeriod(): bool
     {
-        return $this->status === SubscriptionStatus::PAST_DUE
-            && $this->grace_period_ends_at?->isFuture();
+        return $this->status === SubscriptionStatus::GRACE;
     }
 
     /**
@@ -92,6 +91,6 @@ trait HasSubscriptionHelpers
 
     public function isActive(): bool        { return $this->active(); }
     public function isOnTrial(): bool       { return $this->onTrial(); }
-    public function isInGracePeriod(): bool { return $this->onGracePeriod(); }
+    public function isInGracePeriod(): bool { return $this->onGrace(); }
     public function isUsable(): bool        { return $this->valid(); }
 }

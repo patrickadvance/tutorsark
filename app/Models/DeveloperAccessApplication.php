@@ -4,9 +4,15 @@ namespace App\Models;
 
 use App\Concerns\HasStatusTracking;
 use App\Enums\DeveloperAccessApplicationStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @method static Builder pending()
+ * @method static Builder approved()
+ * @method static Builder rejected()
+ */
 class DeveloperAccessApplication extends Model
 {
     use HasStatusTracking;

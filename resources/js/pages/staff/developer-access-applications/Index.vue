@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { index, show as showRoute, approve as approveRoute, reject as rejectRoute } from '@/routes/admin/developer-access-applications';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { dashboard } from '@/routes/staff';
+import { index, show as showRoute, approve as approveRoute, reject as rejectRoute } from '@/routes/staff/developer-access-applications';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -27,9 +27,18 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import AppLayout from '@/layouts/AppLayout.vue';
+import StaffLayout from '@/layouts/StaffLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { CheckCircle2, Clock, Eye, Search, ShieldCheck, ShieldX, XCircle } from 'lucide-vue-next';
+import {
+    CheckCircle2,
+    Clock,
+    Eye,
+    Search,
+    ShieldCheck,
+    ShieldX,
+    X,
+    XCircle,
+} from 'lucide-vue-next';
 
 interface Application {
     id: number;
@@ -39,12 +48,15 @@ interface Application {
     reason: string | null;
     applied_at: string;
     status_at: string | null;
+    status_changed_by: { id: number; name: string } | null;
 }
 
 interface PaginatedApplications {
     data: Application[];
     current_page: number;
     last_page: number;
+    from: number | null;
+    to: number | null;
     total: number;
     links: { url: string | null; label: string; active: boolean }[];
 }
@@ -58,16 +70,26 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Dashboard', href: dashboard.url() },
     { title: 'Developer Access Applications', href: index.url() },
 ];
 
-// Filters
+// ── Filters ────────────────────────────────────────────────────────────────
+
 const search = ref(props.filters.search ?? '');
 const activeStatus = ref(props.filters.status ?? 'all');
 
 const applyFilters = () => {
-    router.get(index.url(), { status: activeStatus.value, search: search.value }, { preserveState: true, replace: true });
+    router.get(
+        index.url(),
+        { status: activeStatus.value !== 'all' ? activeStatus.value : undefined, search: search.value || undefined },
+        { preserveState: true, replace: true },
+    );
+};
+
+const clearSearch = () => {
+    search.value = '';
+    applyFilters();
 };
 
 const setStatus = (status: string) => {
@@ -75,9 +97,17 @@ const setStatus = (status: string) => {
     applyFilters();
 };
 
-// Approve dialog
+let searchTimer: ReturnType<typeof setTimeout>;
+watch(search, () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 400);
+});
+
+// ── Approve dialog ─────────────────────────────────────────────────────────
+
 const approveTarget = ref<Application | null>(null);
 const approveDialogOpen = ref(false);
+const approving = ref(false);
 
 const openApprove = (app: Application) => {
     approveTarget.value = app;
@@ -86,19 +116,23 @@ const openApprove = (app: Application) => {
 
 const confirmApprove = () => {
     if (!approveTarget.value) return;
+    approving.value = true;
     router.post(approveRoute.url({ application: approveTarget.value.id }), {}, {
         preserveScroll: true,
         onFinish: () => {
             approveDialogOpen.value = false;
             approveTarget.value = null;
+            approving.value = false;
         },
     });
 };
 
-// Reject dialog
+// ── Reject / revoke dialog ─────────────────────────────────────────────────
+
 const rejectTarget = ref<Application | null>(null);
 const rejectReason = ref('');
 const rejectDialogOpen = ref(false);
+const rejecting = ref(false);
 
 const openReject = (app: Application) => {
     rejectTarget.value = app;
@@ -108,22 +142,32 @@ const openReject = (app: Application) => {
 
 const confirmReject = () => {
     if (!rejectTarget.value) return;
+    rejecting.value = true;
     router.post(rejectRoute.url({ application: rejectTarget.value.id }), { reason: rejectReason.value }, {
         preserveScroll: true,
         onFinish: () => {
             rejectDialogOpen.value = false;
             rejectTarget.value = null;
             rejectReason.value = '';
+            rejecting.value = false;
         },
     });
 };
 
+// ── Tabs ───────────────────────────────────────────────────────────────────
+
+const totalCount = computed(() =>
+    props.statusCounts.pending + props.statusCounts.approved + props.statusCounts.rejected,
+);
+
 const statusTabs = computed(() => [
-    { key: 'all', label: 'All', count: props.statusCounts.pending + props.statusCounts.approved + props.statusCounts.rejected },
-    { key: 'pending', label: 'Pending', count: props.statusCounts.pending },
+    { key: 'all',      label: 'All',      count: totalCount.value },
+    { key: 'pending',  label: 'Pending',  count: props.statusCounts.pending },
     { key: 'approved', label: 'Approved', count: props.statusCounts.approved },
     { key: 'rejected', label: 'Rejected', count: props.statusCounts.rejected },
 ]);
+
+// ── Helpers ────────────────────────────────────────────────────────────────
 
 const badgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     if (status === 'approved') return 'default';
@@ -131,29 +175,39 @@ const badgeVariant = (status: string): 'default' | 'secondary' | 'destructive' |
     return 'secondary';
 };
 
-const formatDate = (iso: string | null) => {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-};
+const formatDate = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+const getInitials = (name: string) =>
+    name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 </script>
 
 <template>
     <Head title="Developer Access Applications" />
 
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <StaffLayout :breadcrumbs="breadcrumbItems">
         <div class="flex flex-col gap-6 p-6">
 
             <!-- Page heading -->
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Developer Access Applications</h1>
-                <p class="text-muted-foreground text-sm">Review and manage user requests for developer tools access.</p>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Developer Access Applications</h1>
+                    <p class="text-sm text-muted-foreground">Review and manage user requests for developer tools access.</p>
+                </div>
+                <Badge variant="outline" class="px-3 py-1 text-sm">
+                    {{ applications.total }} total
+                </Badge>
             </div>
 
             <!-- Stats cards -->
             <div class="grid gap-4 sm:grid-cols-3">
-                <Card class="cursor-pointer transition-colors hover:bg-muted/30" @click="setStatus('pending')">
+                <Card
+                    class="cursor-pointer transition-colors hover:bg-muted/30"
+                    :class="{ 'ring-2 ring-amber-400/60': activeStatus === 'pending' }"
+                    @click="setStatus('pending')"
+                >
                     <CardContent class="flex items-center gap-4 p-5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30">
                             <Clock class="h-5 w-5 text-amber-600 dark:text-amber-400" />
                         </div>
                         <div>
@@ -162,9 +216,13 @@ const formatDate = (iso: string | null) => {
                         </div>
                     </CardContent>
                 </Card>
-                <Card class="cursor-pointer transition-colors hover:bg-muted/30" @click="setStatus('approved')">
+                <Card
+                    class="cursor-pointer transition-colors hover:bg-muted/30"
+                    :class="{ 'ring-2 ring-green-400/60': activeStatus === 'approved' }"
+                    @click="setStatus('approved')"
+                >
                     <CardContent class="flex items-center gap-4 p-5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
                             <CheckCircle2 class="h-5 w-5 text-green-600 dark:text-green-400" />
                         </div>
                         <div>
@@ -173,9 +231,13 @@ const formatDate = (iso: string | null) => {
                         </div>
                     </CardContent>
                 </Card>
-                <Card class="cursor-pointer transition-colors hover:bg-muted/30" @click="setStatus('rejected')">
+                <Card
+                    class="cursor-pointer transition-colors hover:bg-muted/30"
+                    :class="{ 'ring-2 ring-red-400/60': activeStatus === 'rejected' }"
+                    @click="setStatus('rejected')"
+                >
                     <CardContent class="flex items-center gap-4 p-5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
                             <XCircle class="h-5 w-5 text-red-600 dark:text-red-400" />
                         </div>
                         <div>
@@ -186,8 +248,8 @@ const formatDate = (iso: string | null) => {
                 </Card>
             </div>
 
-            <!-- Status tabs + search row -->
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <!-- Status tabs + search -->
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex gap-1 border-b sm:border-0">
                     <button
                         v-for="tab in statusTabs"
@@ -199,7 +261,7 @@ const formatDate = (iso: string | null) => {
                         @click="setStatus(tab.key)"
                     >
                         {{ tab.label }}
-                        <Badge variant="secondary" class="text-xs tabular-nums min-w-[1.5rem] justify-center">{{ tab.count }}</Badge>
+                        <Badge variant="secondary" class="min-w-6 justify-center text-xs tabular-nums">{{ tab.count }}</Badge>
                     </button>
                 </div>
 
@@ -208,9 +270,16 @@ const formatDate = (iso: string | null) => {
                     <Input
                         v-model="search"
                         placeholder="Search by name or email…"
-                        class="pl-9"
-                        @keyup.enter="applyFilters"
+                        class="pl-9 pr-9"
                     />
+                    <button
+                        v-if="search"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                        @click="clearSearch"
+                    >
+                        <X class="h-4 w-4" />
+                        <span class="sr-only">Clear search</span>
+                    </button>
                 </div>
             </div>
 
@@ -221,8 +290,8 @@ const formatDate = (iso: string | null) => {
                         <TableRow>
                             <TableHead>User</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Applied</TableHead>
-                            <TableHead>Reviewed</TableHead>
+                            <TableHead class="hidden sm:table-cell">Applied</TableHead>
+                            <TableHead class="hidden md:table-cell">Reviewed</TableHead>
                             <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -230,24 +299,34 @@ const formatDate = (iso: string | null) => {
                         <TableRow v-if="applications.data.length === 0">
                             <TableCell colspan="5" class="py-16 text-center">
                                 <div class="flex flex-col items-center gap-2 text-muted-foreground">
-                                    <ShieldCheck class="h-8 w-8 opacity-40" />
+                                    <ShieldCheck class="h-10 w-10 opacity-30" />
                                     <p class="text-sm font-medium">No applications found</p>
                                     <p class="text-xs">Try adjusting your filters or search query.</p>
+                                    <Button
+                                        v-if="activeStatus !== 'all' || search"
+                                        variant="outline"
+                                        size="sm"
+                                        class="mt-2"
+                                        @click="() => { activeStatus = 'all'; clearSearch(); }"
+                                    >
+                                        Clear filters
+                                    </Button>
                                 </div>
                             </TableCell>
                         </TableRow>
                         <TableRow
                             v-for="app in applications.data"
                             :key="app.id"
-                            class="group"
+                            class="cursor-pointer hover:bg-muted/40"
+                            @click="router.visit(showRoute.url({ application: app.id }))"
                         >
                             <TableCell>
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                                        {{ app.user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) }}
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                                        {{ getInitials(app.user.name) }}
                                     </div>
                                     <div>
-                                        <div class="font-medium text-sm">{{ app.user.name }}</div>
+                                        <div class="text-sm font-medium">{{ app.user.name }}</div>
                                         <div class="text-xs text-muted-foreground">{{ app.user.email }}</div>
                                     </div>
                                 </div>
@@ -260,35 +339,51 @@ const formatDate = (iso: string | null) => {
                                     {{ app.status }}
                                 </Badge>
                             </TableCell>
-                            <TableCell class="text-sm text-muted-foreground">
+                            <TableCell class="hidden text-sm text-muted-foreground sm:table-cell">
                                 {{ formatDate(app.applied_at) }}
                             </TableCell>
-                            <TableCell class="text-sm text-muted-foreground">
-                                {{ formatDate(app.status_at) }}
+                            <TableCell class="hidden md:table-cell">
+                                <template v-if="app.status_at">
+                                    <p class="text-sm text-muted-foreground">{{ formatDate(app.status_at) }}</p>
+                                    <p v-if="app.status_changed_by" class="text-xs text-muted-foreground">by {{ app.status_changed_by.name }}</p>
+                                </template>
+                                <span v-else class="text-sm text-muted-foreground">—</span>
                             </TableCell>
-                            <TableCell class="text-right">
-                                <div class="flex justify-end items-center gap-2">
-                                    <!-- View button always visible -->
+                            <TableCell class="text-right" @click.stop>
+                                <div class="flex items-center justify-end gap-2">
                                     <Button size="sm" variant="ghost" as-child>
                                         <Link :href="showRoute.url({ application: app.id })">
                                             <Eye class="mr-1 h-3.5 w-3.5" />
                                             View
                                         </Link>
                                     </Button>
-
-                                    <!-- Quick actions -->
                                     <template v-if="app.status === 'pending'">
-                                        <Button size="sm" variant="outline" class="text-green-700 border-green-300 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950/30" @click="openApprove(app)">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            class="border-green-300 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-950/30"
+                                            @click="openApprove(app)"
+                                        >
                                             <ShieldCheck class="mr-1 h-3.5 w-3.5" />
                                             Approve
                                         </Button>
-                                        <Button size="sm" variant="outline" class="text-destructive border-destructive/30 hover:bg-destructive/10" @click="openReject(app)">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            class="border-destructive/30 text-destructive hover:bg-destructive/10"
+                                            @click="openReject(app)"
+                                        >
                                             <ShieldX class="mr-1 h-3.5 w-3.5" />
                                             Reject
                                         </Button>
                                     </template>
                                     <template v-else-if="app.status === 'approved'">
-                                        <Button size="sm" variant="outline" class="text-destructive border-destructive/30 hover:bg-destructive/10" @click="openReject(app)">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            class="border-destructive/30 text-destructive hover:bg-destructive/10"
+                                            @click="openReject(app)"
+                                        >
                                             <ShieldX class="mr-1 h-3.5 w-3.5" />
                                             Revoke
                                         </Button>
@@ -301,17 +396,21 @@ const formatDate = (iso: string | null) => {
             </div>
 
             <!-- Pagination -->
-            <div v-if="applications.last_page > 1" class="flex justify-center gap-1">
-                <template v-for="link in applications.links" :key="link.label">
-                    <Button
-                        v-if="link.url"
-                        size="sm"
-                        :variant="link.active ? 'default' : 'outline'"
-                        @click="router.get(link.url)"
-                        v-html="link.label"
-                    />
-                    <Button v-else size="sm" variant="ghost" disabled v-html="link.label" />
-                </template>
+            <div v-if="applications.last_page > 1" class="flex items-center justify-between gap-4">
+                <p class="text-sm text-muted-foreground">
+                    Showing {{ applications.from }}–{{ applications.to }} of {{ applications.total }}
+                </p>
+                <div class="flex gap-1">
+                    <template v-for="link in applications.links" :key="link.label">
+                        <Button
+                            v-if="link.url"
+                            size="sm"
+                            :variant="link.active ? 'default' : 'outline'"
+                            @click="router.visit(link.url)"
+                        ><span v-html="link.label" /></Button>
+                        <Button v-else size="sm" variant="ghost" disabled><span v-html="link.label" /></Button>
+                    </template>
+                </div>
             </div>
         </div>
 
@@ -326,8 +425,10 @@ const formatDate = (iso: string | null) => {
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction @click="confirmApprove">Approve</AlertDialogAction>
+                    <AlertDialogCancel :disabled="approving">Cancel</AlertDialogCancel>
+                    <AlertDialogAction :disabled="approving" @click="confirmApprove">
+                        {{ approving ? 'Approving…' : 'Approve' }}
+                    </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
@@ -356,15 +457,16 @@ const formatDate = (iso: string | null) => {
                     />
                 </div>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel :disabled="rejecting">Cancel</AlertDialogCancel>
                     <AlertDialogAction
                         class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        :disabled="rejecting"
                         @click="confirmReject"
                     >
-                        {{ rejectTarget?.status === 'approved' ? 'Revoke' : 'Reject' }}
+                        {{ rejecting ? 'Processing…' : (rejectTarget?.status === 'approved' ? 'Revoke' : 'Reject') }}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    </AppLayout>
+    </StaffLayout>
 </template>

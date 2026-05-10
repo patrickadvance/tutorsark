@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { dashboard } from '@/routes/staff/staff';
-import * as plansRoute from '@/routes/staff/staff/plans';
-import * as subscriptionsRoute from '@/routes/staff/staff/subscriptions';
-import * as invoicesRoute from '@/routes/staff/staff/invoices';
-import * as paymentsRoute from '@/routes/staff/staff/payments';
-import * as schoolsRoute from '@/routes/staff/staff/schools';
-import * as usersRoute from '@/routes/staff/staff/users';
+import { dashboard } from '@/routes/staff';
+import * as plansRoute from '@/routes/staff/plans';
+import * as subscriptionsRoute from '@/routes/staff/subscriptions';
+import * as invoicesRoute from '@/routes/staff/invoices';
+import * as paymentsRoute from '@/routes/staff/payments';
+import * as schoolsRoute from '@/routes/staff/schools';
+import * as usersRoute from '@/routes/staff/users';
+import * as developerAccessRoute from '@/routes/staff/developer-access-applications';
 import { Button } from '@/components/ui/button';
 import {
     Building2,
@@ -14,6 +15,7 @@ import {
     LayoutDashboard,
     Menu,
     Receipt,
+    ShieldCheck,
     Users,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
@@ -46,6 +48,12 @@ const navSections = [
             { title: 'Subscriptions', href: subscriptionsRoute.index.url(), icon: Receipt    },
             { title: 'Invoices',      href: invoicesRoute.index.url(),      icon: Receipt    },
             { title: 'Payments',      href: paymentsRoute.index.url(),      icon: CreditCard },
+        ],
+    },
+    {
+        label: 'Developer',
+        items: [
+            { title: 'Access Applications', href: developerAccessRoute.index.url(), icon: ShieldCheck },
         ],
     },
 ];
