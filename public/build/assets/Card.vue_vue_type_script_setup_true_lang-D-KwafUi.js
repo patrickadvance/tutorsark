@@ -1,1 +1,0 @@
-import{c as o}from"./createLucideIcon-8r3Q19Se.js";import{d as a,c as n,p as c,x as t,u as d,o as l}from"./app-BiEm_-CK.js";const f=a({__name:"Card",props:{class:{}},setup(s){const r=s;return(e,p)=>(l(),n("div",{class:t(d(o)("rounded-lg border bg-card text-card-foreground shadow-sm",r.class))},[c(e.$slots,"default")],2))}});export{f as _};
