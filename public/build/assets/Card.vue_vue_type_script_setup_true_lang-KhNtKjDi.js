@@ -1,1 +1,0 @@
-import{c as o}from"./createLucideIcon-BN9Sod71.js";import{d as a,c as n,C as c,B as t,u as d,o as l}from"./app-C7RSQKpz.js";const f=a({__name:"Card",props:{class:{}},setup(s){const r=s;return(e,m)=>(l(),n("div",{class:t(d(o)("rounded-lg border bg-card text-card-foreground shadow-sm",r.class))},[c(e.$slots,"default")],2))}});export{f as _};
