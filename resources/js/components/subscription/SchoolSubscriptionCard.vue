@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import {
     ArrowRight,
@@ -173,13 +174,93 @@ const canRenew = computed(() =>
     && ['grace', 'expired'].includes(status.value),
 );
 
-const hasPendingUpgrade = computed(() => !!props.pendingUpgrade && props.pendingUpgrade.status === 'pending');
+const hasPendingUpgrade = computed(() =>
+    !!props.pendingUpgrade
+    && props.pendingUpgrade.status === 'pending'
+    && props.pendingUpgrade.plan?.id !== props.subscription.plan?.id,
+);
+
+/** Same plan pending payment after grace/expired — this is a renewal, not an upgrade */
+const hasPendingRenewal = computed(() =>
+    !!props.pendingUpgrade
+    && props.pendingUpgrade.status === 'pending'
+    && props.pendingUpgrade.plan?.id === props.subscription.plan?.id,
+);
 
 /** Hours until the pending invoice is due (0 = overdue) */
 const pendingDueInHours = computed(() => {
     if (!props.pendingUpgrade?.unpaid_invoice_due_date) return null;
     const diff = new Date(props.pendingUpgrade.unpaid_invoice_due_date).getTime() - now.getTime();
     return Math.max(0, Math.round(diff / 3_600_000));
+});
+
+// ── Consolidated invoice payment alert ────────────────────────────────────────
+
+const paymentAlert = computed(() => {
+    const amber = {
+        alertClass: 'border-amber-300 bg-amber-50 dark:border-amber-700/60 dark:bg-amber-900/20 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400',
+        titleClass: 'text-amber-800 dark:text-amber-300',
+        descClass:  'text-amber-700 dark:text-amber-400',
+        btnClass:   'shrink-0 bg-amber-600 hover:bg-amber-700 text-white',
+    } as const;
+
+    if (hasPendingRenewal.value && props.pendingUpgrade) {
+        const pu = props.pendingUpgrade;
+        return {
+            alertClass: 'border-emerald-300 bg-emerald-50 dark:border-emerald-700/60 dark:bg-emerald-900/20 [&>svg]:text-emerald-600 dark:[&>svg]:text-emerald-400',
+            titleClass: 'text-emerald-800 dark:text-emerald-300',
+            descClass:  'text-emerald-700 dark:text-emerald-400',
+            btnClass:   'shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white',
+            icon:       RefreshCw,
+            btnIcon:    RefreshCw,
+            title:      'Renewal payment pending',
+            amount:     pu.unpaid_invoice_amount ?? pu.amount,
+            currency:   pu.unpaid_invoice_currency ?? pu.currency,
+            suffix:     `to renew your ${pu.plan?.name ?? 'current'} plan (${pu.billing_cycle} billing)`,
+            invoiceId:  pu.unpaid_invoice_id,
+            loading:    payingPending.value,
+            onPay:      payPendingNow,
+            btnLabel:   'Pay Now',
+            dueHours:   pendingDueInHours.value,
+        };
+    }
+
+    if (isPending.value) {
+        return {
+            ...amber,
+            icon:      Clock,
+            btnIcon:   CreditCard,
+            title:     'Awaiting payment',
+            amount:    props.subscription.unpaid_invoice_amount,
+            currency:  props.subscription.unpaid_invoice_currency ?? 'NGN',
+            suffix:    'to activate access',
+            invoiceId: props.subscription.unpaid_invoice_id,
+            loading:   paying.value,
+            onPay:     payNow,
+            btnLabel:  'Pay Now',
+            dueHours:  null as number | null,
+        };
+    }
+
+    if (props.subscription.unpaid_invoices_count > 0) {
+        const n = props.subscription.unpaid_invoices_count;
+        return {
+            ...amber,
+            icon:      CreditCard,
+            btnIcon:   CreditCard,
+            title:     `${n} unpaid invoice${n > 1 ? 's' : ''}`,
+            amount:    props.subscription.unpaid_invoice_amount,
+            currency:  props.subscription.unpaid_invoice_currency ?? 'NGN',
+            suffix:    'to avoid service interruption',
+            invoiceId: props.subscription.unpaid_invoice_id,
+            loading:   paying.value,
+            onPay:     payNow,
+            btnLabel:  'Pay Now',
+            dueHours:  null as number | null,
+        };
+    }
+
+    return null;
 });
 
 // ── Theming by status ─────────────────────────────────────────────────────────
@@ -192,17 +273,6 @@ const theme = computed(() => {
         case 'expired':  return { from: 'from-red-50 dark:from-red-950/20',       bar: 'bg-red-400',     icon: XCircle,       iconClass: 'text-red-500'     };
         case 'pending':  return { from: 'from-amber-50 dark:from-amber-950/20',   bar: 'bg-amber-400',   icon: Clock,         iconClass: 'text-amber-500'   };
         default:         return { from: 'from-muted/30',                           bar: 'bg-muted',       icon: CreditCard,    iconClass: 'text-muted-foreground' };
-    }
-});
-
-const statusBadgeClass = computed(() => {
-    switch (status.value) {
-        case 'active':   return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-        case 'trial':    return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800';
-        case 'grace':    return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-        case 'expired':  return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800';
-        case 'pending':  return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
-        default:         return 'bg-muted text-muted-foreground border-border';
     }
 });
 
@@ -236,14 +306,15 @@ function fmtDate(iso: string | null) {
                         <CardTitle class="text-2xl font-bold tracking-tight sm:text-3xl">
                             {{ subscription.plan?.name ?? 'No Plan' }}
                         </CardTitle>
-                        <Badge :variant="badgeVariant" :class="statusBadgeClass">
+                        <Badge :variant="badgeVariant">
                             {{ subscription.status_label }}
                         </Badge>
                     </div>
                 </div>
 
                 <!-- Amount pill (with optional auto-renew toggle inside) -->
-                <div class="w-full sm:w-auto min-w-xs rounded-xl border bg-background/80 px-4 py-2.5 shadow-sm backdrop-blur-sm flex items-center justify-between gap-6">
+                <Card class="w-full sm:w-auto min-w-60 bg-background/80 shadow-sm backdrop-blur-sm">
+                <CardContent class="flex items-center justify-between gap-6 px-4 py-2.5">
                     <!-- Auto-renew toggle group -->
                     <div
                         v-if="canManage && !['cancelled', 'expired', 'pending'].includes(status)"
@@ -268,14 +339,15 @@ function fmtDate(iso: string | null) {
                         <div class="text-xl font-bold">{{ money(subscription.amount, subscription.currency) }}</div>
                         <div class="mt-0.5 text-xs capitalize text-muted-foreground">{{ subscription.billing_cycle }} billing</div>
                     </div>
-                </div>
+                </CardContent>
+                </Card>
             </div>
         </CardHeader>
 
         <!-- ── Card Content: school name · progress bar · data grid · notices ── -->
         <CardContent class="space-y-5 pt-5">
             <!-- School name -->
-            <p class="text-sm text-muted-foreground">{{ schoolName }}</p>
+            <p class="text-muted-foreground text-center font-semibold">{{ schoolName }}</p>
 
             <!-- Progress bar -->
             <div v-if="!isExpired && !isCancelled && !isPending && totalDays > 0">
@@ -304,156 +376,129 @@ function fmtDate(iso: string | null) {
 
             <!-- Data grid -->
             <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Start Date</div>
-                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.starts_at) }}</div>
-                </div>
-                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">
-                        {{ isGrace ? 'Expired On' : 'End Date' }}
-                    </div>
-                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.ends_at) }}</div>
-                </div>
-                <div class="rounded-lg border bg-background/60 px-3 py-2.5">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Billing Cycle</div>
-                    <div class="mt-0.5 text-sm font-semibold capitalize">{{ subscription.billing_cycle }}</div>
-                </div>
-                <div v-if="subscription.trial_ends_at" class="rounded-lg border bg-background/60 px-3 py-2.5">
-                    <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Trial Ends</div>
-                    <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.trial_ends_at) }}</div>
-                </div>
+                <Card class="bg-background/60">
+                    <CardContent class="px-3 py-2.5">
+                        <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Start Date</div>
+                        <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.starts_at) }}</div>
+                    </CardContent>
+                </Card>
+                <Card class="bg-background/60">
+                    <CardContent class="px-3 py-2.5">
+                        <div class="text-[11px] uppercase tracking-wide text-muted-foreground">
+                            {{ isGrace ? 'Expired On' : 'End Date' }}
+                        </div>
+                        <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.ends_at) }}</div>
+                    </CardContent>
+                </Card>
+                <Card class="bg-background/60">
+                    <CardContent class="px-3 py-2.5">
+                        <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Billing Cycle</div>
+                        <div class="mt-0.5 text-sm font-semibold capitalize">{{ subscription.billing_cycle }}</div>
+                    </CardContent>
+                </Card>
+                <Card v-if="subscription.trial_ends_at" class="bg-background/60">
+                    <CardContent class="px-3 py-2.5">
+                        <div class="text-[11px] uppercase tracking-wide text-muted-foreground">Trial Ends</div>
+                        <div class="mt-0.5 text-sm font-semibold">{{ fmtDate(subscription.trial_ends_at) }}</div>
+                    </CardContent>
+                </Card>
             </div>
 
             <!-- Grace period warning -->
-            <div
+            <Alert
                 v-if="isGrace"
-                class="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
+                class="border-amber-300 bg-amber-50 dark:border-amber-700/60 dark:bg-amber-900/20 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400"
             >
-                <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <div class="text-sm">
-                    <span class="font-semibold text-amber-800 dark:text-amber-300">Grace period active</span>
-                    <span class="ml-1 text-amber-700 dark:text-amber-400">
-                        — your subscription has expired but access continues.
-                        <template v-if="graceEndsAt">
-                            Access ends {{ fmtDate(subscription.grace_period_ends_at) }}
-                            ({{ graceDaysRemaining }} day{{ graceDaysRemaining !== 1 ? 's' : '' }} left).
-                        </template>
-                        Renew or pay outstanding invoices to restore your subscription.
-                    </span>
-                </div>
-            </div>
+                <ShieldAlert class="h-4 w-4" />
+                <AlertTitle class="text-amber-800 dark:text-amber-300">Grace period active</AlertTitle>
+                <AlertDescription class="text-amber-700 dark:text-amber-400">
+                    Your subscription has expired but access continues.
+                    <template v-if="graceEndsAt">
+                        Access ends {{ fmtDate(subscription.grace_period_ends_at) }}
+                        ({{ graceDaysRemaining }} day{{ graceDaysRemaining !== 1 ? 's' : '' }} left).
+                    </template>
+                    Renew or pay outstanding invoices to restore your subscription.
+                </AlertDescription>
+            </Alert>
 
             <!-- Expired notice -->
-            <div
+            <Alert
                 v-else-if="isExpired"
-                class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800/60 dark:bg-red-900/20"
+                variant="destructive"
             >
-                <XCircle class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-                <div class="text-sm text-red-700 dark:text-red-400">
-                    <span class="font-semibold">Subscription expired.</span>
-                    Renew your plan to restore access for your school.
-                </div>
-            </div>
+                <XCircle class="h-4 w-4" />
+                <AlertTitle>Subscription expired</AlertTitle>
+                <AlertDescription>Renew your plan to restore access for your school.</AlertDescription>
+            </Alert>
 
-            <!-- Pending payment notice -->
-            <div
-                v-if="isPending"
-                class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
+            <!-- Invoice payment alert: awaiting activation / unpaid invoices / renewal -->
+            <!-- Upgrade is handled separately below as its own prominent card -->
+            <Alert
+                v-if="paymentAlert"
+                :class="paymentAlert.alertClass"
             >
-                <Clock class="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <div class="flex flex-1 flex-wrap items-center justify-between gap-2 text-sm">
+                <component :is="paymentAlert.icon" class="h-4 w-4" />
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <span class="font-semibold text-amber-800 dark:text-amber-300">Awaiting payment</span>
-                        <span class="ml-1 text-amber-700 dark:text-amber-400">
-                            <template v-if="subscription.unpaid_invoice_amount">
-                                — pay
-                                <span class="font-bold">{{ money(subscription.unpaid_invoice_amount, subscription.unpaid_invoice_currency ?? 'NGN') }}</span>
-                                to activate access.
+                        <AlertTitle :class="paymentAlert.titleClass">{{ paymentAlert.title }}</AlertTitle>
+                        <AlertDescription :class="paymentAlert.descClass">
+                            <template v-if="paymentAlert.amount">
+                                Pay <span class="font-bold">{{ money(paymentAlert.amount, paymentAlert.currency) }}</span>
+                                {{ paymentAlert.suffix }}.
                             </template>
-                            <template v-else>— complete payment to activate your subscription.</template>
-                        </span>
+                            <template v-else>Complete payment {{ paymentAlert.suffix }}.</template>
+                            <template v-if="paymentAlert.dueHours === 0"> Invoice is overdue.</template>
+                            <template v-else-if="paymentAlert.dueHours !== null"> Expires in {{ paymentAlert.dueHours }}h.</template>
+                        </AlertDescription>
                     </div>
                     <Button
-                        v-if="canManage && subscription.unpaid_invoice_id"
+                        v-if="canManage && paymentAlert.invoiceId"
                         size="sm"
-                        :disabled="paying"
-                        class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white"
-                        @click="payNow"
+                        :disabled="paymentAlert.loading"
+                        :class="paymentAlert.btnClass"
+                        @click="paymentAlert.onPay()"
                     >
-                        <Loader2 v-if="paying" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                        <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
-                        Pay Now
+                        <Loader2 v-if="paymentAlert.loading" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <component v-else :is="paymentAlert.btnIcon" class="mr-1.5 h-3.5 w-3.5" />
+                        {{ paymentAlert.btnLabel }}
                     </Button>
                 </div>
-            </div>
-
-            <!-- Unpaid invoices notice (active/trial/grace only) -->
-            <div
-                v-else-if="subscription.unpaid_invoices_count > 0"
-                class="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-900/20"
-            >
-                <CreditCard class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <div class="flex flex-1 flex-wrap items-center justify-between gap-2 text-sm">
-                    <div>
-                        <span class="font-semibold text-amber-800 dark:text-amber-300">
-                            {{ subscription.unpaid_invoices_count }} unpaid invoice{{ subscription.unpaid_invoices_count > 1 ? 's' : '' }}
-                        </span>
-                        <span class="ml-1 text-amber-700 dark:text-amber-400">
-                            <template v-if="subscription.unpaid_invoice_amount">
-                                — 
-                                <span class="font-medium">Please settle your outstanding balance </span>
-                                <span class="font-bold">{{ money(subscription.unpaid_invoice_amount, subscription.unpaid_invoice_currency ?? 'NGN') }}</span>
-                                <span class="font-meduim"> to avoid service interruption.</span>
-                            </template>
-                            <template v-else>— please settle your outstanding balance to avoid service interruption.</template>
-                        </span>
-                    </div>
-                    <Button
-                        v-if="canManage && subscription.unpaid_invoice_id"
-                        size="sm"
-                        :disabled="paying"
-                        class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white"
-                        @click="payNow"
-                    >
-                        <Loader2 v-if="paying" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                        <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
-                        Pay Now
-                    </Button>
-                </div>
-            </div>
+            </Alert>
 
             <!-- ── Pending upgrade panel (embedded inside active card) ── -->
-            <div
+            <Card
                 v-if="hasPendingUpgrade && pendingUpgrade"
-                class="overflow-hidden rounded-xl border-2 border-violet-300 bg-linear-to-br from-violet-50 to-purple-50 dark:border-violet-700/60 dark:from-violet-950/20 dark:to-purple-950/20"
+                class="overflow-hidden border-2 border-violet-300 bg-linear-to-br from-violet-50 to-purple-50 dark:border-violet-700/60 dark:from-violet-950/20 dark:to-purple-950/20"
             >
                 <!-- Header bar -->
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-violet-200 bg-violet-100/60 px-4 py-3 dark:border-violet-700/40 dark:bg-violet-900/20">
+                <CardHeader class="flex flex-wrap flex-row items-center justify-between gap-3 space-y-0 border-b border-violet-200 bg-violet-100/60 px-4 py-3 dark:border-violet-700/40 dark:bg-violet-900/20">
                     <div class="flex items-center gap-2">
                         <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-200 dark:bg-violet-800/60">
                             <TrendingUp class="h-3.5 w-3.5 text-violet-700 dark:text-violet-300" />
                         </div>
                         <span class="text-sm font-semibold text-violet-800 dark:text-violet-300">Plan upgrade pending payment</span>
                     </div>
-                    <div
+                    <Badge
                         v-if="pendingDueInHours !== null"
-                        class="flex items-center gap-1.5 rounded-full bg-violet-200 px-2.5 py-1 text-xs font-semibold text-violet-800 dark:bg-violet-800/60 dark:text-violet-300"
+                        class="gap-1.5 bg-violet-200 text-violet-800 border-transparent dark:bg-violet-800/60 dark:text-violet-300"
                     >
                         <Clock class="h-3 w-3" />
                         <template v-if="pendingDueInHours === 0">Overdue — pay now to avoid cancellation</template>
                         <template v-else>Expires in {{ pendingDueInHours }}h</template>
-                    </div>
-                </div>
+                    </Badge>
+                </CardHeader>
 
                 <!-- Body -->
-                <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+                <CardContent class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                     <!-- Plan details -->
-                    <div class="flex items-center gap-3">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs uppercase tracking-wide text-muted-foreground">Upgrading to</span>
-                                <ArrowRight class="h-3 w-3 text-muted-foreground" />
-                            </div>
+                    <div class="w-full sm:w-auto flex justify-between items-center gap-3">
+                        <div class="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
+                            Upgrading to
+                        </div>
+
+                        <ArrowRight class="h-3 w-3 text-muted-foreground" />
+                            
+                        <div class="text-right">
                             <div class="mt-0.5 text-lg font-bold text-violet-900 dark:text-violet-100">
                                 {{ pendingUpgrade.plan?.name ?? 'New Plan' }}
                             </div>
@@ -462,9 +507,9 @@ function fmtDate(iso: string | null) {
                     </div>
 
                     <!-- Amount + Pay button -->
-                    <div class="flex items-center gap-4">
-                        <div class="text-right">
-                            <div class="text-xs uppercase tracking-wide text-muted-foreground">Due</div>
+                    <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-4">
+                        <div class="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-x-1.5">
+                            <div class="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Due</div>
                             <div class="text-xl font-bold text-violet-900 dark:text-violet-100">
                                 {{ money(pendingUpgrade.unpaid_invoice_amount ?? pendingUpgrade.amount, pendingUpgrade.unpaid_invoice_currency ?? pendingUpgrade.currency) }}
                             </div>
@@ -473,7 +518,7 @@ function fmtDate(iso: string | null) {
                         <Button
                             v-if="canManage && pendingUpgrade.unpaid_invoice_id"
                             :disabled="payingPending"
-                            class="gap-1.5 bg-violet-600 hover:bg-violet-700 text-white shadow-sm"
+                            class="w-full sm:w-auto gap-1.5 bg-violet-600 hover:bg-violet-700 text-white shadow-sm"
                             @click="payPendingNow"
                         >
                             <Loader2 v-if="payingPending" class="h-4 w-4 animate-spin" />
@@ -481,8 +526,8 @@ function fmtDate(iso: string | null) {
                             Pay &amp; Upgrade
                         </Button>
                     </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
 
         </CardContent>
 
@@ -490,7 +535,7 @@ function fmtDate(iso: string | null) {
         <CardFooter class="flex flex-wrap items-center gap-2.5 border-t bg-muted/20 py-4">
             <div class="w-full sm:w-auto mr-auto flex items-center gap-2">
                 <Button
-                    v-if="canRenew"
+                    v-if="canRenew && !paymentAlert"
                     class="flex-1 gap-1.5"
                     @click="emit('renew', subscription)"
                 >
@@ -498,7 +543,7 @@ function fmtDate(iso: string | null) {
                     Renew Now
                 </Button>
                 <Button
-                    v-if="canManage && !isPending && !hasPendingUpgrade"
+                    v-if="canManage && !isPending && !hasPendingUpgrade && !paymentAlert"
                     variant="outline"
                     class="flex-1 gap-1.5"
                     as-child
@@ -521,12 +566,13 @@ function fmtDate(iso: string | null) {
                     <Link href="/subscription-management/invoices">
                         <FileText class="h-3.5 w-3.5" />
                         Invoices
-                        <span
+                        <Badge
                             v-if="subscription.unpaid_invoices_count > 0"
-                            class="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground"
+                            variant="destructive"
+                            class="ml-1 h-4 w-4 rounded-full p-0 justify-center text-[10px]"
                         >
                             {{ subscription.unpaid_invoices_count }}
-                        </span>
+                        </Badge>
                     </Link>
                 </Button>
             </div>

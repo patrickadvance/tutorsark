@@ -210,7 +210,7 @@ function planButtonInfo(plan: Plan): { label: string; state: ButtonState } {
     <Carousel
         :opts="{ align: 'start', loop: true }"
         :plugins="[Autoplay({ delay: 5000, stopOnMouseEnter: true, stopOnInteraction: false })]"
-        class="mx-auto max-w-7xl px-12"
+        class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
     >
         <CarouselContent class="-ml-4 items-stretch">
             <CarouselItem
