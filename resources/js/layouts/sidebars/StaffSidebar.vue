@@ -19,6 +19,7 @@ import {
     Users,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
+import DevModeBadge from '@/components/DevModeBadge.vue';
 
 const emit = defineEmits<{
     navigate: [];
@@ -111,7 +112,8 @@ const isActive = (href: string) =>
         </nav>
 
         <!-- Footer -->
-        <div class="border-t border-border/50 bg-background/30 p-4">
+        <div class="flex flex-col gap-2 border-t border-border/50 bg-background/30 p-4">
+            <DevModeBadge class="w-full justify-center" />
             <p class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 TutorsArk &copy; {{ new Date().getFullYear() }}
             </p>

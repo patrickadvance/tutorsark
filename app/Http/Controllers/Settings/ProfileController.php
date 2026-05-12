@@ -100,7 +100,7 @@ class ProfileController extends Controller
             'city'          => ['required', 'string', 'max:100'],
             'state'         => ['required', 'string', 'max:100'],
             'country'       => ['required', 'string', 'max:100'],
-            'postal_code'   => ['required', 'string', 'max:20'],
+            'postal_code'   => ['nullable', 'string', 'max:20'],
         ]);
 
         // Handle avatar file upload

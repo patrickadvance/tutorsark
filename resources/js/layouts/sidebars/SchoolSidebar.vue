@@ -13,6 +13,7 @@ import {
     Youtube,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
+import DevModeBadge from '@/components/DevModeBadge.vue';
 import { usePortalNav } from '@/composables/usePortalNav';
 import type { NavGroup } from '@/composables/usePortalNav';
 
@@ -156,7 +157,10 @@ watch(() => page.url, (url) => {
         </nav>
 
         <!-- Footer: School Social Media Links -->
-        <div class="border-t border-border/50 p-4 bg-background/30">
+        <div class="flex flex-col gap-2 border-t border-border/50 p-4 bg-background/30">
+            <div class="mb-3 flex justify-center">
+                <DevModeBadge />
+            </div>
             <div class="mb-2">
                 <p class="text-xs text-center font-bold uppercase tracking-wide text-muted-foreground">Connect with us</p>
             </div>
@@ -180,6 +184,9 @@ watch(() => page.url, (url) => {
                         <component :is="link.icon" class="h-4 w-4 shrink-0" />
                     </span>
                 </template>
+            </div>
+            <div class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                TutorsArk &copy; {{ new Date().getFullYear() }}
             </div>
         </div>
     </div>

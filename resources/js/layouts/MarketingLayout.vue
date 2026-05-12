@@ -56,20 +56,20 @@ const footerGroups = [
                     <AppLogo class="h-8 w-auto" />
                 </a>
 
-                <!-- Desktop nav links -->
-                <nav class="hidden items-center gap-1 sm:flex">
-                    <a
-                        v-for="link in navLinks"
-                        :key="link.href"
-                        :href="link.href"
-                        class="rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
-                    >
-                        {{ link.label }}
-                    </a>
-                </nav>
-
                 <!-- Desktop right side -->
                 <div class="flex items-center gap-2">
+                    <!-- Desktop nav links -->
+                    <nav class="hidden items-center gap-2 sm:flex">
+                        <a
+                            v-for="link in navLinks"
+                            :key="link.href"
+                            :href="link.href"
+                            class="rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+                        >
+                            {{ link.label }}
+                        </a>
+                    </nav>
+
                     <Link v-if="user" :href="dashboard()" class="hidden sm:inline-flex">
                         <Button variant="default" size="default">Dashboard</Button>
                     </Link>

@@ -54,8 +54,8 @@ class PlanSeeder extends Seeder
                 'currency'    => 'NGN',
                 'limits'      => [
                     'class_arms' => 10, 
-                    'students' => null, 
-                    'staff' => null, 
+                    'students' => 120, 
+                    'staff' => 30, 
                     'storage_gb' => null
                 ],
                 'trial_days'  => 14,

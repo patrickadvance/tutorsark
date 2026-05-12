@@ -65,7 +65,7 @@ const toc = [
                         <div class="flex items-start gap-4">
                             <AlertCircle class="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
                             <div>
-                                <p class="mb-1 text-base font-bold text-gray-900 dark:text-white">Last Updated: May 2, 2026</p>
+                                <p class="mb-1 text-base font-bold text-gray-900 dark:text-white">Last Updated: May 12, 2026</p>
                                 <p class="text-sm text-gray-700 dark:text-gray-300">This policy complies with NDPR 2019 and Nigeria Data Protection Act (NDPA) 2023</p>
                             </div>
                         </div>

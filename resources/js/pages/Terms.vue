@@ -66,7 +66,7 @@ const toc = [
                         <div class="flex items-start gap-4">
                             <AlertTriangle class="h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400" />
                             <div>
-                                <p class="mb-1 text-base font-bold text-gray-900 dark:text-white">Effective Date: May 2, 2026</p>
+                                <p class="mb-1 text-base font-bold text-gray-900 dark:text-white">Effective Date: May 12, 2026</p>
                                 <p class="text-sm text-gray-700 dark:text-gray-300">By accessing or using TutorsArk, you agree to be bound by these Terms of Service</p>
                             </div>
                         </div>
@@ -95,15 +95,15 @@ const toc = [
                             <span class="mr-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-emerald-100 to-emerald-50 text-base font-bold text-emerald-700 shadow-sm ring-2 ring-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/20 dark:text-emerald-300 dark:ring-emerald-900/20">2</span>
                             Service Description
                         </h2>
-                        <p class="mb-5 text-gray-700 dark:text-gray-300">TutorsArk is a comprehensive, multi-tenant school management platform currently providing the following modules:</p>
+                        <p class="mb-5 text-gray-700 dark:text-gray-300">TutorsArk is a comprehensive, multi-tenant school management platform currently providing the following 16 modules across three plan tiers:</p>
                         <div class="grid gap-3 md:grid-cols-2">
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Admission Management</span>
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Student Management</span>
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Student Management</span>
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Staff Management</span>
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -123,15 +123,7 @@ const toc = [
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Timetable Management</span>
-                            </div>
-                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
-                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                 <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Subject Management</span>
-                            </div>
-                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
-                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Staff Management</span>
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -139,11 +131,27 @@ const toc = [
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">User Management</span>
+                            </div>
+                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
+                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                 <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Authorization Management</span>
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">School Configuration</span>
+                            </div>
+                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
+                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Admission Management</span>
+                            </div>
+                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
+                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                 <span class="text-sm font-medium text-gray-800 dark:text-gray-200">ID Card Management</span>
+                            </div>
+                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
+                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Timetable Management</span>
                             </div>
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -152,10 +160,6 @@ const toc = [
                             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                                 <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                 <span class="text-sm font-medium text-gray-800 dark:text-gray-200">Document Management</span>
-                            </div>
-                            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
-                                <CheckCircle2 class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="text-sm font-medium text-gray-800 dark:text-gray-200">User Management</span>
                             </div>
                         </div>
                     </section>
@@ -210,7 +214,8 @@ const toc = [
                                     <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Three plan tiers are available: Basic, Scholar, and Prestige</li>
                                     <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Every new subscription includes a 14-day free trial; no payment is collected during the trial</li>
                                     <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />All fees are quoted and payable in Nigerian Naira (₦)</li>
-                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />There are no per-class-arm charges and no one-time setup fees</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />Each plan tier enforces limits on class arms, students, and staff — see the Pricing page for full details</li>
+                                    <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-500" />There are no one-time setup or onboarding fees</li>
                                 </ul>
                             </div>
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-5 dark:border-neutral-700 dark:bg-neutral-900/50">

@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { dashboard } from '@/routes/staff';
 import * as schoolsRoute from '@/routes/staff/schools';
 import * as usersRoute from '@/routes/staff/users';
 import * as subscriptionsRoute from '@/routes/staff/subscriptions';
 import * as invoicesRoute from '@/routes/staff/invoices';
 import * as devAppsRoute from '@/routes/staff/developer-access-applications';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { type BreadcrumbItem, type User } from '@/types';
 import { useInitials } from '@/composables/useInitials';
 import {
@@ -120,35 +119,40 @@ const hasAlerts = computed(() =>
                 </div>
             </div>
 
-            <!-- ── Alert banner ──────────────────────────────────────────── -->
-            <div v-if="hasAlerts" class="flex flex-wrap gap-3">
-                <Link
-                    v-if="stats.invoices.overdue > 0"
-                    :href="invoicesRoute.index.url()"
-                    class="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
-                >
-                    <AlertTriangle class="h-4 w-4 shrink-0" />
-                    {{ stats.invoices.overdue }} overdue invoice{{ stats.invoices.overdue !== 1 ? 's' : '' }}
-                    <ArrowRight class="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                    v-if="stats.developerApps.pending > 0"
-                    :href="devAppsRoute.index.url()"
-                    class="flex items-center gap-2 rounded-lg border border-amber-300/40 bg-amber-50/60 px-4 py-2 text-sm font-medium text-amber-700 hover:bg-amber-100/60 dark:bg-amber-950/30 dark:text-amber-400 transition-colors"
-                >
-                    <ShieldCheck class="h-4 w-4 shrink-0" />
-                    {{ stats.developerApps.pending }} developer access request{{ stats.developerApps.pending !== 1 ? 's' : '' }} pending
-                    <ArrowRight class="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                    v-if="stats.subscriptions.expiring > 0"
-                    :href="subscriptionsRoute.index.url()"
-                    class="flex items-center gap-2 rounded-lg border border-orange-300/40 bg-orange-50/60 px-4 py-2 text-sm font-medium text-orange-700 hover:bg-orange-100/60 dark:bg-orange-950/30 dark:text-orange-400 transition-colors"
-                >
-                    <AlertTriangle class="h-4 w-4 shrink-0" />
-                    {{ stats.subscriptions.expiring }} subscription{{ stats.subscriptions.expiring !== 1 ? 's' : '' }} expiring in 30 days
-                    <ArrowRight class="h-3.5 w-3.5" />
-                </Link>
+            <!-- ── Alert banners ─────────────────────────────────────────── -->
+            <div v-if="hasAlerts" class="flex flex-col gap-3">
+                <Alert v-if="stats.invoices.overdue > 0" variant="destructive">
+                    <AlertTriangle class="h-4 w-4" />
+                    <AlertTitle>Overdue Invoices</AlertTitle>
+                    <AlertDescription class="flex items-center justify-between">
+                        {{ stats.invoices.overdue }} overdue invoice{{ stats.invoices.overdue !== 1 ? 's' : '' }} require attention.
+                        <Link :href="invoicesRoute.index.url()" class="flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+                            View invoices <ArrowRight class="h-3.5 w-3.5" />
+                        </Link>
+                    </AlertDescription>
+                </Alert>
+
+                <Alert v-if="stats.developerApps.pending > 0">
+                    <ShieldCheck class="h-4 w-4" />
+                    <AlertTitle>Developer Access Requests</AlertTitle>
+                    <AlertDescription class="flex items-center justify-between">
+                        {{ stats.developerApps.pending }} developer access request{{ stats.developerApps.pending !== 1 ? 's' : '' }} pending review.
+                        <Link :href="devAppsRoute.index.url()" class="flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+                            Review requests <ArrowRight class="h-3.5 w-3.5" />
+                        </Link>
+                    </AlertDescription>
+                </Alert>
+
+                <Alert v-if="stats.subscriptions.expiring > 0">
+                    <AlertTriangle class="h-4 w-4" />
+                    <AlertTitle>Expiring Subscriptions</AlertTitle>
+                    <AlertDescription class="flex items-center justify-between">
+                        {{ stats.subscriptions.expiring }} subscription{{ stats.subscriptions.expiring !== 1 ? 's' : '' }} expiring within 30 days.
+                        <Link :href="subscriptionsRoute.index.url()" class="flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+                            View subscriptions <ArrowRight class="h-3.5 w-3.5" />
+                        </Link>
+                    </AlertDescription>
+                </Alert>
             </div>
 
             <!-- ── Stat cards ─────────────────────────────────────────────── -->
@@ -257,7 +261,7 @@ const hasAlerts = computed(() =>
                         </div>
                         <ul v-else class="divide-y">
                             <li v-for="school in recentSchools" :key="school.id">
-                                <Link :href="schoolsRoute.show.url(school.uuid)" class="flex items-center gap-3 px-6 py-3 hover:bg-muted/40 transition-colors">
+                                <Link :href="schoolsRoute.show.url(school.id)" class="flex items-center gap-3 px-6 py-3 hover:bg-muted/40 transition-colors">
                                     <div class="shrink-0">
                                         <img v-if="school.logo" :src="school.logo" :alt="school.name" class="h-9 w-9 rounded-lg object-cover border" />
                                         <div v-else class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
@@ -297,7 +301,7 @@ const hasAlerts = computed(() =>
                         </div>
                         <ul v-else class="divide-y">
                             <li v-for="sub in recentSubscriptions" :key="sub.id">
-                                <Link :href="subscriptionsRoute.show.url(sub.uuid)" class="flex items-center gap-3 px-6 py-3 hover:bg-muted/40 transition-colors">
+                                <Link :href="subscriptionsRoute.show.url(sub.id)" class="flex items-center gap-3 px-6 py-3 hover:bg-muted/40 transition-colors">
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-sm font-medium">{{ sub.school }}</p>
                                         <p class="truncate text-xs text-muted-foreground">{{ sub.plan }}</p>

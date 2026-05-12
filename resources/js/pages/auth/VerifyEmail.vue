@@ -5,12 +5,25 @@ import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, router } from '@inertiajs/vue3';
 import { LogOut, MailCheck, RefreshCw } from 'lucide-vue-next';
+import { onMounted, onUnmounted } from 'vue';
 
 defineProps<{
     status?: string;
 }>();
+
+let pollTimer: ReturnType<typeof setInterval>;
+
+onMounted(() => {
+    pollTimer = setInterval(() => {
+        router.reload();
+    }, 5000);
+});
+
+onUnmounted(() => {
+    clearInterval(pollTimer);
+});
 </script>
 
 <template>

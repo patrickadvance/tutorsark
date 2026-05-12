@@ -95,7 +95,7 @@ const steps = [
 
 const currentStep = ref(1);
 
-const step1Valid = computed(() => !!avatarPreview.value);
+const step1Valid = computed(() => true); // photo is optional — user can skip
 const step2Valid = computed(() =>
     !!form.first_name.trim() &&
     !!form.last_name.trim() &&
@@ -120,7 +120,18 @@ function prev() {
 }
 
 const submit = () => {
-    form.post('/profile/complete');
+    form.post('/profile/complete', {
+        forceFormData: true,
+        preserveScroll: true,
+        onError: () => {
+            // Jump to the first step that has errors
+            if (form.errors.avatar) { currentStep.value = 1; return; }
+            const step2Fields = ['first_name','last_name','phone','gender','date_of_birth','religion'] as const;
+            if (step2Fields.some((f) => form.errors[f])) { currentStep.value = 2; return; }
+            currentStep.value = 3;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+    });
 };
 </script>
 
@@ -188,13 +199,12 @@ const submit = () => {
                                 </p>
                             </div>
 
-                            <!-- Drop zone -->
+                            <!-- Drop / tap zone -->
                             <div
-                                class="relative flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-10 transition-colors"
+                                class="relative flex w-full flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-8 transition-colors"
                                 :class="isDragging
                                     ? 'border-primary bg-primary/5'
                                     : 'border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/30'"
-                                @click="fileInput?.click()"
                                 @dragover.prevent="isDragging = true"
                                 @dragleave.prevent="isDragging = false"
                                 @drop.prevent="onDrop"
@@ -206,12 +216,19 @@ const submit = () => {
                                         alt="Preview"
                                         class="h-36 w-36 rounded-full object-cover ring-4 ring-primary/20"
                                     />
-                                    <span class="text-xs text-muted-foreground">
-                                        Click or drag to replace
-                                    </span>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        class="mt-1"
+                                        @click="fileInput?.click()"
+                                    >
+                                        <Upload class="mr-2 h-4 w-4" />
+                                        Change photo
+                                    </Button>
                                 </template>
 
-                                <!-- Without preview — show initials placeholder -->
+                                <!-- Without preview -->
                                 <template v-else>
                                     <Avatar class="h-24 w-24 text-2xl">
                                         <AvatarFallback class="bg-muted text-2xl font-semibold">
@@ -219,12 +236,19 @@ const submit = () => {
                                         </AvatarFallback>
                                     </Avatar>
                                     <div class="text-center text-muted-foreground">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <Upload class="h-4 w-4" />
-                                            <span class="text-sm font-medium">Click to upload or drag &amp; drop</span>
-                                        </div>
-                                        <p class="mt-1 text-xs">JPG, PNG or WEBP · max 2 MB</p>
+                                        <p class="hidden text-xs sm:block">JPG, PNG or WEBP · max 2 MB · drag &amp; drop or tap below</p>
+                                        <p class="text-xs sm:hidden">JPG, PNG or WEBP · max 2 MB</p>
                                     </div>
+                                    <!-- Explicit upload button — best for mobile touch -->
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        @click="fileInput?.click()"
+                                    >
+                                        <Upload class="mr-2 h-4 w-4" />
+                                        Select photo
+                                    </Button>
                                 </template>
 
                                 <input
@@ -235,6 +259,10 @@ const submit = () => {
                                     @change="onFileChange"
                                 />
                             </div>
+
+                            <p class="text-center text-xs text-muted-foreground">
+                                Photo is optional — you can add it later from your profile settings.
+                            </p>
 
                             <InputError :message="form.errors.avatar" />
                         </div>
@@ -429,14 +457,11 @@ const submit = () => {
                                     <InputError :message="form.errors.country" />
                                 </div>
                                 <div class="grid gap-2">
-                                    <Label for="postal_code">
-                                        Postal code <span class="text-destructive">*</span>
-                                    </Label>
+                                    <Label for="postal_code">Postal code</Label>
                                     <Input
                                         id="postal_code"
                                         v-model="form.postal_code"
-                                        required
-                                        placeholder="Postal / ZIP code"
+                                        placeholder="Postal / ZIP code (optional)"
                                         autocomplete="postal-code"
                                     />
                                     <InputError :message="form.errors.postal_code" />

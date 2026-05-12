@@ -287,6 +287,10 @@ function planButtonInfo(plan: Plan): { label: string; state: ButtonState } {
                                     <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
                                     {{ plan.limits?.students ? `Up to ${plan.limits.students} students` : 'All students' }}
                                 </span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-medium">
+                                    <span :class="['h-1.5 w-1.5 rounded-full', themes[i]?.dot ?? 'bg-primary']" />
+                                    {{ plan.limits.staff ? `${plan.limits.staff} staff accounts` : 'All staff' }}
+                                </span>
                             </div>
 
                             <div>
