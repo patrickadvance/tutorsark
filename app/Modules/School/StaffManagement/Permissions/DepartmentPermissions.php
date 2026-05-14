@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\StaffManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum DepartmentPermissions: string implements ModulePermission
+enum DepartmentPermissions: string implements ModelPermission
 {
     case VIEW_DEPARTMENTS = 'departments.view';
     case CREATE_DEPARTMENTS = 'departments.create';
@@ -22,9 +22,14 @@ enum DepartmentPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::STAFF_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_DEPARTMENTS,
+            self::CREATE_DEPARTMENTS,
+            self::EDIT_DEPARTMENTS,
+            self::DELETE_DEPARTMENTS => ModuleEnum::STAFF_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

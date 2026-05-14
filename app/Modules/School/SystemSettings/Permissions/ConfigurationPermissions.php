@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SystemSettings\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum ConfigurationPermissions: string implements ModulePermission
+enum ConfigurationPermissions: string implements ModelPermission
 {
     case VIEW_CONFIGURATIONS   = 'configurations.view';
     case CREATE_CONFIGURATIONS = 'configurations.create';
@@ -22,9 +22,14 @@ enum ConfigurationPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SCHOOL_SYSTEM_SETTINGS;
+        return match ($this) {
+            self::VIEW_CONFIGURATIONS,
+            self::CREATE_CONFIGURATIONS,
+            self::EDIT_CONFIGURATIONS,
+            self::DELETE_CONFIGURATIONS => null,
+        };
     }
 
     public function isDefault(): bool

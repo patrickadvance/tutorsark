@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\DivisionHead;
 
@@ -10,7 +10,7 @@ class DivisionHeadObserver
 {
     public function created(DivisionHead $divisionHead): void
     {
-        $divisionHead->user?->assignRole(SchoolRoleEnum::DIVISION_HEAD->value);
+        $divisionHead->user?->assignRole(SchoolRole::DIVISION_HEAD->value);
     }
 
     public function updated(DivisionHead $divisionHead): void
@@ -26,7 +26,7 @@ class DivisionHeadObserver
         if ($newUserId) {
             /** @var User|null $newHead */
             $newHead = User::find($newUserId);
-            $newHead?->assignRole(SchoolRoleEnum::DIVISION_HEAD->value);
+            $newHead?->assignRole(SchoolRole::DIVISION_HEAD->value);
         }
 
         // Remove role from the old head only if they are no longer a head on any division
@@ -38,7 +38,7 @@ class DivisionHeadObserver
             if (! $stillAssigned) {
                 /** @var User|null $oldHead */
                 $oldHead = User::find($oldUserId);
-                $oldHead?->removeRole(SchoolRoleEnum::DIVISION_HEAD->value);
+                $oldHead?->removeRole(SchoolRole::DIVISION_HEAD->value);
             }
         }
     }
@@ -54,7 +54,7 @@ class DivisionHeadObserver
             ->exists();
 
         if (! $stillAssigned) {
-            $divisionHead->user?->removeRole(SchoolRoleEnum::DIVISION_HEAD->value);
+            $divisionHead->user?->removeRole(SchoolRole::DIVISION_HEAD->value);
         }
     }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\IdCardManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum IdCardPermissions: string implements ModulePermission
+enum IdCardPermissions: string implements ModelPermission
 {
     case VIEW_ID_CARDS = 'id-cards.view';
     case ISSUE_ID_CARDS = 'id-cards.issue';
@@ -20,9 +20,13 @@ enum IdCardPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::ID_CARD_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_ID_CARDS,
+            self::ISSUE_ID_CARDS,
+            self::REVOKE_ID_CARDS => ModuleEnum::ID_CARD_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

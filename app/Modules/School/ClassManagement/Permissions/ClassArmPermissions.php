@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\ClassManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum ClassArmPermissions: string implements ModulePermission
+enum ClassArmPermissions: string implements ModelPermission
 {
     case VIEW_CLASS_ARMS = 'class-arms.view';
     case CREATE_CLASS_ARMS = 'class-arms.create';
@@ -22,9 +22,14 @@ enum ClassArmPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::CLASS_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_CLASS_ARMS,
+            self::CREATE_CLASS_ARMS,
+            self::EDIT_CLASS_ARMS,
+            self::DELETE_CLASS_ARMS => ModuleEnum::CLASS_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Universal\SupportManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum TicketReplyPermissions: string implements ModulePermission
+enum TicketReplyPermissions: string implements ModelPermission
 {
     case REPLY_TICKETS  = 'ticket-replies.reply';
     case DELETE_REPLIES = 'ticket-replies.delete';
@@ -18,9 +18,12 @@ enum TicketReplyPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SUPPORT_MANAGEMENT;
+        return match ($this) {
+            self::REPLY_TICKETS => ModuleEnum::SUPPORT_MANAGEMENT,
+            self::DELETE_REPLIES => null,
+        };
     }
 
     public function isDefault(): bool

@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\TimetableManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum PeriodPermissions: string implements ModulePermission
+enum PeriodPermissions: string implements ModelPermission
 {
     case VIEW_PERIODS = 'periods.view';
     case CREATE_PERIODS = 'periods.create';
@@ -22,9 +22,14 @@ enum PeriodPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::TIMETABLE_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_PERIODS,
+            self::CREATE_PERIODS,
+            self::EDIT_PERIODS,
+            self::DELETE_PERIODS => ModuleEnum::TIMETABLE_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

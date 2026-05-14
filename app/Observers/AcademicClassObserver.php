@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 
@@ -25,12 +25,12 @@ class AcademicClassObserver
 
         // Assign class-teacher role to the assigned teacher
         if ($academicClass->teacher_id) {
-            $academicClass->teacher?->assignRole(SchoolRoleEnum::CLASS_TEACHER->value);
+            $academicClass->teacher?->assignRole(SchoolRole::CLASS_TEACHER->value);
         }
 
         // Assign assistant-class-teacher role to the assistant teacher
         if ($academicClass->assistant_teacher_id) {
-            $academicClass->assistantTeacher?->assignRole(SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value);
+            $academicClass->assistantTeacher?->assignRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
         }
     }
 
@@ -44,7 +44,7 @@ class AcademicClassObserver
             if ($newTeacherId) {
                 /** @var User|null $newTeacher */
                 $newTeacher = User::find($newTeacherId);
-                $newTeacher?->assignRole(SchoolRoleEnum::CLASS_TEACHER->value);
+                $newTeacher?->assignRole(SchoolRole::CLASS_TEACHER->value);
             }
 
             if ($oldTeacherId && $oldTeacherId !== $newTeacherId) {
@@ -55,7 +55,7 @@ class AcademicClassObserver
                 if (! $stillAssigned) {
                     /** @var User|null $oldTeacher */
                     $oldTeacher = User::find($oldTeacherId);
-                    $oldTeacher?->removeRole(SchoolRoleEnum::CLASS_TEACHER->value);
+                    $oldTeacher?->removeRole(SchoolRole::CLASS_TEACHER->value);
                 }
             }
         }
@@ -68,7 +68,7 @@ class AcademicClassObserver
             if ($newAssistantId) {
                 /** @var User|null $newAssistant */
                 $newAssistant = User::find($newAssistantId);
-                $newAssistant?->assignRole(SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value);
+                $newAssistant?->assignRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
             }
 
             if ($oldAssistantId && $oldAssistantId !== $newAssistantId) {
@@ -79,7 +79,7 @@ class AcademicClassObserver
                 if (! $stillAssigned) {
                     /** @var User|null $oldAssistant */
                     $oldAssistant = User::find($oldAssistantId);
-                    $oldAssistant?->removeRole(SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value);
+                    $oldAssistant?->removeRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
                 }
             }
         }
@@ -94,7 +94,7 @@ class AcademicClassObserver
                 ->exists();
 
             if (! $stillAssigned) {
-                $academicClass->teacher?->removeRole(SchoolRoleEnum::CLASS_TEACHER->value);
+                $academicClass->teacher?->removeRole(SchoolRole::CLASS_TEACHER->value);
             }
         }
 
@@ -105,7 +105,7 @@ class AcademicClassObserver
                 ->exists();
 
             if (! $stillAssigned) {
-                $academicClass->assistantTeacher?->removeRole(SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value);
+                $academicClass->assistantTeacher?->removeRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
             }
         }
     }

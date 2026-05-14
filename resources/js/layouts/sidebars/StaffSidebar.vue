@@ -7,6 +7,7 @@ import * as invoicesRoute from '@/routes/staff/invoices';
 import * as paymentsRoute from '@/routes/staff/payments';
 import * as schoolsRoute from '@/routes/staff/schools';
 import * as usersRoute from '@/routes/staff/users';
+import * as staffMembersRoute from '@/routes/staff/staff-members';
 import * as developerAccessRoute from '@/routes/staff/developer-access-applications';
 import * as supportTicketsRoute from '@/routes/staff/support/tickets';
 import * as supportTicketCategoriesRoute from '@/routes/staff/support/ticket-categories';
@@ -20,6 +21,7 @@ import {
     LifeBuoy,
     Menu,
     Receipt,
+    Shield,
     ShieldCheck,
     Tag,
     Users,
@@ -44,8 +46,9 @@ const navSections = [
     {
         label: 'Platform',
         items: [
-            { title: 'Schools',       href: schoolsRoute.index.url(), icon: Building2 },
-            { title: 'Users',         href: usersRoute.index.url(),   icon: Users     },
+            { title: 'Schools',        href: schoolsRoute.index.url(),       icon: Building2 },
+            { title: 'Users',          href: usersRoute.index.url(),         icon: Users     },
+            { title: 'Staff Members',  href: staffMembersRoute.index.url(),  icon: Shield    },
         ],
     },
     {

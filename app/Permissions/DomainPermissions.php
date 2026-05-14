@@ -2,10 +2,10 @@
 
 namespace App\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum DomainPermissions: string implements ModulePermission
+enum DomainPermissions: string implements ModelPermission
 {
     case VIEW_DOMAINS   = 'domains.view';
     case CREATE_DOMAINS = 'domains.create';
@@ -22,9 +22,14 @@ enum DomainPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SCHOOL_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_DOMAINS,
+            self::CREATE_DOMAINS,
+            self::EDIT_DOMAINS,
+            self::DELETE_DOMAINS => null,
+        };
     }
 
     public function isDefault(): bool

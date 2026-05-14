@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\AttendanceManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum CalendarEventPermissions: string implements ModulePermission
+enum CalendarEventPermissions: string implements ModelPermission
 {
     case VIEW_CALENDAR_EVENTS = 'calendar-events.view';
     case CREATE_CALENDAR_EVENTS = 'calendar-events.create';
@@ -22,9 +22,14 @@ enum CalendarEventPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::ATTENDANCE_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_CALENDAR_EVENTS,
+            self::CREATE_CALENDAR_EVENTS,
+            self::EDIT_CALENDAR_EVENTS,
+            self::DELETE_CALENDAR_EVENTS => ModuleEnum::ATTENDANCE_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

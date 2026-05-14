@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Enums\PortalEnum;
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 
 /**
  * Maps Spatie role names to their portal.
@@ -22,27 +22,27 @@ class PortalRoleMap
     {
         return [
             // ── Admin portal ──────────────────────────────────────
-            SchoolRoleEnum::SCHOOL_ADMIN->value => PortalEnum::ADMIN,
-            SchoolRoleEnum::ADMIN->value        => PortalEnum::ADMIN,
-            SchoolRoleEnum::BURSAR->value       => PortalEnum::ADMIN,
-            SchoolRoleEnum::SECRETARY->value    => PortalEnum::ADMIN,
+            SchoolRole::SCHOOL_ADMIN->value => PortalEnum::ADMIN,
+            SchoolRole::ADMIN->value        => PortalEnum::ADMIN,
+            SchoolRole::BURSAR->value       => PortalEnum::ADMIN,
+            SchoolRole::SECRETARY->value    => PortalEnum::ADMIN,
 
             // ── Teacher portal ────────────────────────────────────
-            SchoolRoleEnum::HOD->value                     => PortalEnum::TEACHER,
-            SchoolRoleEnum::DIVISION_HEAD->value           => PortalEnum::TEACHER,
-            SchoolRoleEnum::CLASS_TEACHER->value           => PortalEnum::TEACHER,
-            SchoolRoleEnum::SUBJECT_HEAD->value            => PortalEnum::TEACHER,
-            SchoolRoleEnum::SUBJECT_TEACHER->value         => PortalEnum::TEACHER,
-            SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value => PortalEnum::TEACHER,
-            SchoolRoleEnum::COUNSELOR->value               => PortalEnum::TEACHER,
-            SchoolRoleEnum::LIBRARIAN->value               => PortalEnum::TEACHER,
-            SchoolRoleEnum::STAFF->value                   => PortalEnum::TEACHER,
+            SchoolRole::HOD->value                     => PortalEnum::TEACHER,
+            SchoolRole::DIVISION_HEAD->value           => PortalEnum::TEACHER,
+            SchoolRole::CLASS_TEACHER->value           => PortalEnum::TEACHER,
+            SchoolRole::SUBJECT_HEAD->value            => PortalEnum::TEACHER,
+            SchoolRole::SUBJECT_TEACHER->value         => PortalEnum::TEACHER,
+            SchoolRole::ASSISTANT_CLASS_TEACHER->value => PortalEnum::TEACHER,
+            SchoolRole::COUNSELOR->value               => PortalEnum::TEACHER,
+            SchoolRole::LIBRARIAN->value               => PortalEnum::TEACHER,
+            SchoolRole::STAFF->value                   => PortalEnum::TEACHER,
 
             // ── Student portal ────────────────────────────────────
-            SchoolRoleEnum::STUDENT->value => PortalEnum::STUDENT,
+            SchoolRole::STUDENT->value => PortalEnum::STUDENT,
 
             // ── Guardian portal ───────────────────────────────────
-            SchoolRoleEnum::GUARDIAN->value => PortalEnum::GUARDIAN,
+            SchoolRole::GUARDIAN->value => PortalEnum::GUARDIAN,
         ];
     }
 

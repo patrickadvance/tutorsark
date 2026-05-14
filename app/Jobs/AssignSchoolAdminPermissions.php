@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Models\Role;
 use App\Models\School;
 use App\Support\PermissionRegistry;
@@ -32,7 +32,7 @@ class AssignSchoolAdminPermissions implements ShouldQueue
             setPermissionsTeamId($this->school->id);
 
             try {
-                $role = Role::where('name', SchoolRoleEnum::SCHOOL_ADMIN->value)
+                $role = Role::where('name', SchoolRole::SCHOOL_ADMIN->value)
                     ->where('guard_name', 'web')
                     ->first();
 

@@ -1,12 +1,13 @@
 <?php
 
-use App\Modules\Central\SchoolManagement\Http\Controllers\SchoolController;
-use App\Modules\Central\SchoolManagement\Http\Controllers\PlatformUserController;
-use App\Modules\Central\SchoolManagement\Http\Controllers\StaffDashboardController;
-use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
-use App\Modules\Central\Subscription\Http\Controllers\PaymentController;
-use App\Modules\Central\Subscription\Http\Controllers\PlanController;
-use App\Modules\Central\Subscription\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\Staff\SchoolController;
+use App\Http\Controllers\Staff\PlatformUserController;
+use App\Http\Controllers\Staff\StaffDashboardController;
+use App\Http\Controllers\Staff\StaffMemberController;
+use App\Http\Controllers\Staff\Subscription\InvoiceController;
+use App\Http\Controllers\Staff\Subscription\PaymentController;
+use App\Http\Controllers\Staff\Subscription\PlanController;
+use App\Http\Controllers\Staff\Subscription\SubscriptionController;
 use App\Http\Controllers\Staff\SupportTicketController;
 use App\Http\Controllers\Staff\TicketReplyController;
 use App\Modules\Universal\SupportManagement\Http\Controllers\SupportDocumentController;
@@ -48,6 +49,17 @@ Route::middleware(['auth', 'staff.only'])->group(function () {
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/',          [PlatformUserController::class, 'index'])->name('index');
         Route::get('/{user}',    [PlatformUserController::class, 'show'] )->name('show');
+    });
+
+    // ── Platform Staff Members ───────────────────────────────────────────
+
+    Route::prefix('staff-members')->name('staff-members.')->group(function () {
+        Route::get('/',                       [StaffMemberController::class, 'index']  )->name('index');
+        Route::get('/create',                 [StaffMemberController::class, 'create'] )->name('create');
+        Route::post('/',                      [StaffMemberController::class, 'store']  )->name('store');
+        Route::get('/{staffMember}',          [StaffMemberController::class, 'show']   )->name('show');
+        Route::patch('/{staffMember}',        [StaffMemberController::class, 'update'] )->name('update');
+        Route::delete('/{staffMember}',       [StaffMemberController::class, 'destroy'])->name('destroy');
     });
 
     // ── Subscription Management ──────────────────────────────────────────

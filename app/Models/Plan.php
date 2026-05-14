@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Concerns\HasModules;
 use App\Concerns\HasUuids;
 use App\Enums\BillingCycle;
-use App\Modules\Central\Subscription\Policies\PlanPolicy;
+use App\Policies\PlanPolicy;
 use App\Models\PlanPrice;
 use App\Models\Subscription;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;

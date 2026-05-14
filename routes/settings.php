@@ -4,10 +4,10 @@ use App\Http\Controllers\Settings\BankAccountController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
-use App\Modules\Central\DeveloperAccess\Http\Controllers\AuthorizedClientController;
-use App\Modules\Central\DeveloperAccess\Http\Controllers\DeveloperAccessController;
-use App\Modules\Central\DeveloperAccess\Http\Controllers\OauthClientController;
-use App\Modules\Central\DeveloperAccess\Http\Controllers\PersonalAccessTokenController;
+use App\Http\Controllers\Settings\AuthorizedClientController;
+use App\Http\Controllers\Settings\DeveloperAccessController;
+use App\Http\Controllers\Settings\OauthClientController;
+use App\Http\Controllers\Settings\PersonalAccessTokenController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 

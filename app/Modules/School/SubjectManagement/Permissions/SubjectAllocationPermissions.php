@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SubjectManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum SubjectAllocationPermissions: string implements ModulePermission
+enum SubjectAllocationPermissions: string implements ModelPermission
 {
     case VIEW_SUBJECT_ALLOCATIONS = 'subject-allocations.view';
     case CREATE_SUBJECT_ALLOCATIONS = 'subject-allocations.create';
@@ -22,9 +22,14 @@ enum SubjectAllocationPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SUBJECT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_SUBJECT_ALLOCATIONS,
+            self::CREATE_SUBJECT_ALLOCATIONS,
+            self::EDIT_SUBJECT_ALLOCATIONS,
+            self::DELETE_SUBJECT_ALLOCATIONS => ModuleEnum::SUBJECT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

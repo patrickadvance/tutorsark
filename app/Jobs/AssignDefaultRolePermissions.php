@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Models\Role;
 use App\Models\School;
 use App\Support\SchoolRolePermissionMap;
@@ -28,8 +28,8 @@ class AssignDefaultRolePermissions implements ShouldQueue
             setPermissionsTeamId($this->school->id);
 
             try {
-                foreach (SchoolRoleEnum::cases() as $roleEnum) {
-                    if ($roleEnum === SchoolRoleEnum::SCHOOL_ADMIN) {
+                foreach (SchoolRole::cases() as $roleEnum) {
+                    if ($roleEnum === SchoolRole::SCHOOL_ADMIN) {
                         continue;
                     }
 
@@ -39,7 +39,7 @@ class AssignDefaultRolePermissions implements ShouldQueue
                         continue;
                     }
 
-                    $role = Role::where('name', $roleEnum->value)
+                    $role = Role::query()->where('name', $roleEnum->value)
                         ->where('guard_name', 'web')
                         ->first();
 

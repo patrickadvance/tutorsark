@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SessionManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum AcademicSessionPermissions: string implements ModulePermission
+enum AcademicSessionPermissions: string implements ModelPermission
 {
     case VIEW_ACADEMIC_SESSIONS = 'academic-sessions.view';
     case CREATE_ACADEMIC_SESSIONS = 'academic-sessions.create';
@@ -24,9 +24,15 @@ enum AcademicSessionPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SESSION_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_ACADEMIC_SESSIONS,
+            self::CREATE_ACADEMIC_SESSIONS,
+            self::EDIT_ACADEMIC_SESSIONS,
+            self::DELETE_ACADEMIC_SESSIONS,
+            self::ACTIVATE_ACADEMIC_SESSIONS => ModuleEnum::SESSION_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

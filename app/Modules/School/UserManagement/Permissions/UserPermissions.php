@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\UserManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum UserPermissions: string implements ModulePermission
+enum UserPermissions: string implements ModelPermission
 {
     case VIEW_USERS = 'users.view';
     case CREATE_USERS = 'users.create';
@@ -24,9 +24,15 @@ enum UserPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::USER_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_USERS,
+            self::CREATE_USERS,
+            self::EDIT_USERS,
+            self::DELETE_USERS => ModuleEnum::USER_MANAGEMENT,
+            self::IMPERSONATE_USERS => null,
+        };
     }
 
     public function isDefault(): bool

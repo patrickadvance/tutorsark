@@ -13,7 +13,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use App\Modules\School\SubscriptionManagement\Http\Requests\SubscribeRequest;
 use App\Modules\School\SubscriptionManagement\Http\Requests\SwitchPlanRequest;
-use App\Modules\School\SubscriptionManagement\Permissions\SchoolSubscriptionPermissions;
+use App\Permissions\SubscriptionPermissions;
 use App\Services\PaystackService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -31,14 +31,14 @@ class SchoolSubscriptionController extends Controller
         $user = $request->user();
 
         return [
-            'canView' => $user?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value) ?? false,
-            'canManage' => $user?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value) ?? false,
+            'canView' => $user?->hasPermissionTo(SubscriptionPermissions::VIEW_SUBSCRIPTION->value) ?? false,
+            'canManage' => $user?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value) ?? false,
         ];
     }
 
     public function index(Request $request): Response
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
 
         $school = School::query()->findOrFail((int) tenant('id'));
 
@@ -150,7 +150,7 @@ class SchoolSubscriptionController extends Controller
 
     public function plans(Request $request): Response
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
 
         $school = School::query()->findOrFail((int) tenant('id'));
 
@@ -228,7 +228,7 @@ class SchoolSubscriptionController extends Controller
 
     public function invoices(Request $request): Response
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::VIEW_SUBSCRIPTION->value), 403);
 
         $school = School::query()->findOrFail((int) tenant('id'));
 
@@ -274,7 +274,7 @@ class SchoolSubscriptionController extends Controller
 
     public function subscribe(SubscribeRequest $request): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         $validated = $request->validated();
 
@@ -305,7 +305,7 @@ class SchoolSubscriptionController extends Controller
 
     public function switchPlan(SwitchPlanRequest $request): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         $validated = $request->validated();
 
@@ -375,7 +375,7 @@ class SchoolSubscriptionController extends Controller
 
     public function renew(Request $request, Subscription $subscription): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         $schoolId = (int) tenant('id');
 
@@ -427,7 +427,7 @@ class SchoolSubscriptionController extends Controller
 
     public function toggleAutoRenew(Request $request, Subscription $subscription): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         $schoolId = (int) tenant('id');
 
@@ -446,7 +446,7 @@ class SchoolSubscriptionController extends Controller
 
     public function initiatePayment(Request $request, SubscriptionInvoice $invoice): JsonResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         if ((int) $invoice->school_id !== (int) tenant('id')) {
             abort(404);
@@ -472,7 +472,7 @@ class SchoolSubscriptionController extends Controller
 
     public function verifyPayment(Request $request, SubscriptionInvoice $invoice): RedirectResponse
     {
-        abort_unless($request->user()?->hasPermissionTo(SchoolSubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
+        abort_unless($request->user()?->hasPermissionTo(SubscriptionPermissions::MANAGE_SUBSCRIPTION->value), 403);
 
         if ((int) $invoice->school_id !== (int) tenant('id')) {
             abort(404);

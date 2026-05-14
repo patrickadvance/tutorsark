@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\AdmissionManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum AdmissionApplicationPermissions: string implements ModulePermission
+enum AdmissionApplicationPermissions: string implements ModelPermission
 {
     case VIEW_ADMISSION_APPLICATIONS = 'admission-applications.view';
     case CREATE_ADMISSION_APPLICATIONS = 'admission-applications.create';
@@ -24,9 +24,15 @@ enum AdmissionApplicationPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::ADMISSION_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_ADMISSION_APPLICATIONS,
+            self::CREATE_ADMISSION_APPLICATIONS,
+            self::EDIT_ADMISSION_APPLICATIONS,
+            self::DELETE_ADMISSION_APPLICATIONS,
+            self::REVIEW_ADMISSION_APPLICATIONS => ModuleEnum::ADMISSION_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

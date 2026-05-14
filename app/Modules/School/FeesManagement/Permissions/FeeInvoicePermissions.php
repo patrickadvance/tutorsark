@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\FeesManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum FeeInvoicePermissions: string implements ModulePermission
+enum FeeInvoicePermissions: string implements ModelPermission
 {
     case VIEW_FEE_INVOICES = 'fee-invoices.view';
     case CREATE_FEE_INVOICES = 'fee-invoices.create';
@@ -20,9 +20,13 @@ enum FeeInvoicePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::FEES_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_FEE_INVOICES,
+            self::CREATE_FEE_INVOICES,
+            self::EDIT_FEE_INVOICES => ModuleEnum::FEES_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

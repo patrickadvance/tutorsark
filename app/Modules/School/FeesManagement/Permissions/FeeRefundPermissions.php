@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\FeesManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum FeeRefundPermissions: string implements ModulePermission
+enum FeeRefundPermissions: string implements ModelPermission
 {
     case VIEW_FEE_REFUNDS = 'fee-refunds.view';
     case CREATE_FEE_REFUNDS = 'fee-refunds.create';
@@ -26,9 +26,16 @@ enum FeeRefundPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::FEES_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_FEE_REFUNDS,
+            self::CREATE_FEE_REFUNDS,
+            self::APPROVE_FEE_REFUNDS,
+            self::REJECT_FEE_REFUNDS,
+            self::PROCESS_FEE_REFUNDS,
+            self::DELETE_FEE_REFUNDS => ModuleEnum::FEES_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

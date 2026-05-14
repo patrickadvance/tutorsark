@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Central\DeveloperAccess\Http\Controllers\DeveloperAccessApplicationController;
+use App\Http\Controllers\Staff\DeveloperAccessApplicationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'staff.only'])

@@ -2,21 +2,21 @@
 
 namespace App\Support;
 
-use App\Enums\SchoolRoleEnum;
-use App\Support\RolePermissions\AdminPermissions;
-use App\Support\RolePermissions\AssistantClassTeacherPermissions;
-use App\Support\RolePermissions\BursarPermissions;
-use App\Support\RolePermissions\ClassTeacherPermissions;
-use App\Support\RolePermissions\CounselorPermissions;
-use App\Support\RolePermissions\DivisionHeadPermissions;
-use App\Support\RolePermissions\GuardianPermissions;
-use App\Support\RolePermissions\HodPermissions;
-use App\Support\RolePermissions\LibrarianPermissions;
-use App\Support\RolePermissions\SecretaryPermissions;
-use App\Support\RolePermissions\StaffPermissions;
-use App\Support\RolePermissions\StudentPermissions;
-use App\Support\RolePermissions\SubjectHeadPermissions;
-use App\Support\RolePermissions\SubjectTeacherPermissions;
+use App\Enums\SchoolRole;
+use App\Support\RolePermissions\School\AdminPermissions;
+use App\Support\RolePermissions\School\AssistantClassTeacherPermissions;
+use App\Support\RolePermissions\School\BursarPermissions;
+use App\Support\RolePermissions\School\ClassTeacherPermissions;
+use App\Support\RolePermissions\School\CounselorPermissions;
+use App\Support\RolePermissions\School\DivisionHeadPermissions;
+use App\Support\RolePermissions\School\GuardianPermissions;
+use App\Support\RolePermissions\School\HodPermissions;
+use App\Support\RolePermissions\School\LibrarianPermissions;
+use App\Support\RolePermissions\School\SecretaryPermissions;
+use App\Support\RolePermissions\School\StaffPermissions;
+use App\Support\RolePermissions\School\StudentPermissions;
+use App\Support\RolePermissions\School\SubjectHeadPermissions;
+use App\Support\RolePermissions\School\SubjectTeacherPermissions;
 
 
 /**
@@ -35,7 +35,7 @@ class SchoolRolePermissionMap
      *
      * @return list<string>
      */
-    public static function for(SchoolRoleEnum $role): array
+    public static function for(SchoolRole $role): array
     {
         $set = static::map()[$role->value] ?? null;
 
@@ -54,20 +54,20 @@ class SchoolRolePermissionMap
     public static function map(): array
     {
         return [
-            SchoolRoleEnum::ADMIN->value                   => new AdminPermissions(),
-            SchoolRoleEnum::BURSAR->value                  => new BursarPermissions(),
-            SchoolRoleEnum::HOD->value                     => new HodPermissions(),
-            SchoolRoleEnum::DIVISION_HEAD->value           => new DivisionHeadPermissions(),
-            SchoolRoleEnum::CLASS_TEACHER->value           => new ClassTeacherPermissions(),
-            SchoolRoleEnum::SUBJECT_HEAD->value            => new SubjectHeadPermissions(),
-            SchoolRoleEnum::SUBJECT_TEACHER->value         => new SubjectTeacherPermissions(),
-            SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value => new AssistantClassTeacherPermissions(),
-            SchoolRoleEnum::LIBRARIAN->value               => new LibrarianPermissions(),
-            SchoolRoleEnum::COUNSELOR->value               => new CounselorPermissions(),
-            SchoolRoleEnum::SECRETARY->value               => new SecretaryPermissions(),
-            SchoolRoleEnum::STUDENT->value                 => new StudentPermissions(),
-            SchoolRoleEnum::GUARDIAN->value                => new GuardianPermissions(),
-            SchoolRoleEnum::STAFF->value                   => new StaffPermissions(),
+            SchoolRole::ADMIN->value                   => new AdminPermissions(),
+            SchoolRole::BURSAR->value                  => new BursarPermissions(),
+            SchoolRole::HOD->value                     => new HodPermissions(),
+            SchoolRole::DIVISION_HEAD->value           => new DivisionHeadPermissions(),
+            SchoolRole::CLASS_TEACHER->value           => new ClassTeacherPermissions(),
+            SchoolRole::SUBJECT_HEAD->value            => new SubjectHeadPermissions(),
+            SchoolRole::SUBJECT_TEACHER->value         => new SubjectTeacherPermissions(),
+            SchoolRole::ASSISTANT_CLASS_TEACHER->value => new AssistantClassTeacherPermissions(),
+            SchoolRole::LIBRARIAN->value               => new LibrarianPermissions(),
+            SchoolRole::COUNSELOR->value               => new CounselorPermissions(),
+            SchoolRole::SECRETARY->value               => new SecretaryPermissions(),
+            SchoolRole::STUDENT->value                 => new StudentPermissions(),
+            SchoolRole::GUARDIAN->value                => new GuardianPermissions(),
+            SchoolRole::STAFF->value                   => new StaffPermissions(),
         ];
     }
 }

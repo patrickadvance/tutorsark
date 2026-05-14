@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Actions;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 
 class CreateStaffProfile
@@ -16,7 +16,7 @@ class CreateStaffProfile
         $staffProfile = StaffProfile::create($data);
 
         // Assign the "staff" role to the user
-        $staffProfile->user->assignRole(SchoolRoleEnum::STAFF->value);
+        $staffProfile->user->assignRole(SchoolRole::STAFF->value);
 
         if ($departmentId) {
             $staffProfile->user->departments()->syncWithoutDetaching([$departmentId]);

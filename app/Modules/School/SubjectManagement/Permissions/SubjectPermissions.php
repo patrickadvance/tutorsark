@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SubjectManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum SubjectPermissions: string implements ModulePermission
+enum SubjectPermissions: string implements ModelPermission
 {
     case VIEW_SUBJECTS = 'subjects.view';
     case CREATE_SUBJECTS = 'subjects.create';
@@ -22,9 +22,14 @@ enum SubjectPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SUBJECT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_SUBJECTS,
+            self::CREATE_SUBJECTS,
+            self::EDIT_SUBJECTS,
+            self::DELETE_SUBJECTS => ModuleEnum::SUBJECT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

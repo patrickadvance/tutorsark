@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Actions;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 
 class CreateStudentProfile
@@ -11,7 +11,7 @@ class CreateStudentProfile
     {
         $studentProfile = StudentProfile::create($data);
 
-        $studentProfile->user->assignRole(SchoolRoleEnum::STUDENT->value);
+        $studentProfile->user->assignRole(SchoolRole::STUDENT->value);
 
         return $studentProfile;
     }

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PlatformRole;
 use App\Models\Role;
+use App\Support\PlatformRolePermissionMap;
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
@@ -23,18 +24,24 @@ class RoleSeeder extends Seeder
         $roles = PlatformRole::cases();
 
         foreach ($roles as $roleEnum) {
-            Role::firstOrCreate(
+            $role = Role::firstOrCreate(
                 [
-                    'name' => $roleEnum->value, 
+                    'name' => $roleEnum->value,
                     'guard_name' => 'web',
                 ],
                 [
-                    'description' => $roleEnum->description(), 
+                    'description' => $roleEnum->description(),
                     'is_system' => true,
                 ],
             );
+
+            $permissions = PlatformRolePermissionMap::for($roleEnum);
+
+            if (! empty($permissions)) {
+                $role->syncPermissions($permissions);
+            }
         }
 
-        $this->command->info('Created '.count($roles).' central roles.');
+        $this->command->info('Created '.count($roles).' platform roles.');
     }
 }

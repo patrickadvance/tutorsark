@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\DocumentManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum DocumentRequirementPermissions: string implements ModulePermission
+enum DocumentRequirementPermissions: string implements ModelPermission
 {
     case MANAGE_DOCUMENT_REQUIREMENTS = 'documents.manage-requirements';
 
@@ -16,9 +16,11 @@ enum DocumentRequirementPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::DOCUMENT_MANAGEMENT;
+        return match ($this) {
+            self::MANAGE_DOCUMENT_REQUIREMENTS => ModuleEnum::DOCUMENT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

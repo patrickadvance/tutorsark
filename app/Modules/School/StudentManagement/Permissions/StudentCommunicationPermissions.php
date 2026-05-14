@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\StudentManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum StudentCommunicationPermissions: string implements ModulePermission
+enum StudentCommunicationPermissions: string implements ModelPermission
 {
     case VIEW_STUDENT_COMMUNICATIONS = 'student-communications.view';
     case EDIT_STUDENT_COMMUNICATIONS = 'student-communications.edit';
@@ -18,9 +18,12 @@ enum StudentCommunicationPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::STUDENT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_STUDENT_COMMUNICATIONS,
+            self::EDIT_STUDENT_COMMUNICATIONS => ModuleEnum::STUDENT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

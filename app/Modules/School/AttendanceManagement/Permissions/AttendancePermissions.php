@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\AttendanceManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum AttendancePermissions: string implements ModulePermission
+enum AttendancePermissions: string implements ModelPermission
 {
     case VIEW_ATTENDANCE = 'attendance.view';
     case CREATE_ATTENDANCE = 'attendance.create';
@@ -22,9 +22,14 @@ enum AttendancePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::ATTENDANCE_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_ATTENDANCE,
+            self::CREATE_ATTENDANCE,
+            self::EDIT_ATTENDANCE,
+            self::DELETE_ATTENDANCE => ModuleEnum::ATTENDANCE_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

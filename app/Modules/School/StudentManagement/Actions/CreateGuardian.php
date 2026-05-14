@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Actions;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Modules\School\StudentManagement\Models\Guardian;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 
@@ -15,7 +15,7 @@ class CreateGuardian
             ...$data,
         ]);
 
-        $guardian->guardian->assignRole(SchoolRoleEnum::GUARDIAN->value);
+        $guardian->guardian->assignRole(SchoolRole::GUARDIAN->value);
 
         return $guardian;
     }

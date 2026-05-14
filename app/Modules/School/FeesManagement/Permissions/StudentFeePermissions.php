@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\FeesManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum StudentFeePermissions: string implements ModulePermission
+enum StudentFeePermissions: string implements ModelPermission
 {
     case VIEW_STUDENT_FEES = 'student-fees.view';
     case CREATE_STUDENT_FEES = 'student-fees.create';
@@ -20,9 +20,13 @@ enum StudentFeePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::FEES_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_STUDENT_FEES,
+            self::CREATE_STUDENT_FEES,
+            self::EDIT_STUDENT_FEES => ModuleEnum::FEES_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

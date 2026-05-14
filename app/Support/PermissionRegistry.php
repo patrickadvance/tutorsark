@@ -2,16 +2,16 @@
 
 namespace App\Support;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 use App\Permissions\DomainPermissions;
 use App\Permissions\ModulePermissions;
 use App\Permissions\ReviewPermissions;
 use App\Permissions\SchoolPermissions;
-use App\Modules\Central\DeveloperAccess\Enums\DeveloperAccessPermissions;
-use App\Modules\Central\Subscription\Permissions\PlanPermissions;
-use App\Modules\Central\Subscription\Permissions\SubscriptionInvoicePermissions;
-use App\Modules\Central\Subscription\Permissions\SubscriptionPermissions;
+use App\Permissions\DeveloperAccessApplicationPermissions;
+use App\Permissions\PlanPermissions;
+use App\Permissions\SubscriptionInvoicePermissions;
+use App\Permissions\SubscriptionPermissions;
 use App\Modules\Universal\SupportManagement\Permissions\TicketCategoryPermissions;
 use App\Modules\Universal\SupportManagement\Permissions\SupportTicketPermissions;
 use App\Modules\Universal\SupportManagement\Permissions\TicketReplyPermissions;
@@ -52,7 +52,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
-use App\Modules\School\SubscriptionManagement\Permissions\SchoolSubscriptionPermissions;
+
 use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
 use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
 use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
@@ -72,7 +72,7 @@ class PermissionRegistry
     /**
      * All registered module permission enum classes.
      *
-     * @var array<class-string<ModulePermission>>
+     * @var array<class-string<ModelPermission>>
      */
     private static array $enumClasses = [
         // Authorization management (per-model)
@@ -86,7 +86,7 @@ class PermissionRegistry
         ModulePermissions::class,
         DomainPermissions::class,
         ReviewPermissions::class,
-        DeveloperAccessPermissions::class,
+        DeveloperAccessApplicationPermissions::class,
         // Central subscription management
         PlanPermissions::class,
         SubscriptionPermissions::class,
@@ -95,8 +95,6 @@ class PermissionRegistry
         SupportTicketPermissions::class,
         TicketCategoryPermissions::class,
         TicketReplyPermissions::class,
-        // School subscription management
-        SchoolSubscriptionPermissions::class,
         // User & invitation management
         UserPermissions::class,
         UserInvitationPermissions::class,
@@ -161,7 +159,7 @@ class PermissionRegistry
     /**
      * Return every permission case across all modules.
      *
-     * @return ModulePermission[]
+     * @return ModelPermission[]
      */
     public static function cases(): array
     {
@@ -190,13 +188,14 @@ class PermissionRegistry
     {
         return array_reduce(
             self::cases(),
-            fn (array $carry, ModulePermission $case) => $carry + [$case->value => $case->description()],
+            fn (array $carry, ModelPermission $case) => $carry + [$case->value => $case->description()],
             []
         );
     }
 
     /**
      * Return all permissions grouped by module label.
+     * Permissions with no module (module() === null) are excluded.
      *
      * @return array<string, array<int, array{name: string, description: string}>>
      */
@@ -205,8 +204,11 @@ class PermissionRegistry
         $grouped = [];
 
         foreach (self::cases() as $permission) {
-            $moduleKey = $permission->module()->label();
-            $grouped[$moduleKey][] = [
+            if ($permission->module() === null) {
+                continue;
+            }
+
+            $grouped[$permission->module()->label()][] = [
                 'name' => $permission->value,
                 'description' => $permission->description(),
             ];
@@ -216,15 +218,28 @@ class PermissionRegistry
     }
 
     /**
+     * Return all permissions that do not belong to any module.
+     *
+     * @return ModelPermission[]
+     */
+    public static function modulelessCases(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (ModelPermission $p) => $p->module() === null
+        ));
+    }
+
+    /**
      * Return all cases belonging to a specific module.
      *
-     * @return ModulePermission[]
+     * @return ModelPermission[]
      */
     public static function casesForModule(ModuleEnum $module): array
     {
         return array_values(array_filter(
             self::cases(),
-            fn (ModulePermission $p) => $p->module() === $module
+            fn (ModelPermission $p) => $p->module() === $module
         ));
     }
 
@@ -232,13 +247,13 @@ class PermissionRegistry
      * Return only the permissions that schools are allowed to assign to roles.
      * Platform-only permissions (is_platform = true) are excluded.
      *
-     * @return ModulePermission[]
+     * @return ModelPermission[]
      */
     public static function schoolAssignableCases(): array
     {
         return array_values(array_filter(
             self::cases(),
-            fn (ModulePermission $p) => ! $p->isPlatform()
+            fn (ModelPermission $p) => ! $p->isPlatform()
         ));
     }
 
@@ -254,6 +269,7 @@ class PermissionRegistry
 
     /**
      * Return school-assignable permissions grouped by module label.
+     * Permissions with no module (module() === null) are excluded.
      *
      * @return array<string, array<int, array{name: string, description: string}>>
      */
@@ -262,8 +278,11 @@ class PermissionRegistry
         $grouped = [];
 
         foreach (self::schoolAssignableCases() as $permission) {
-            $moduleKey = $permission->module()->label();
-            $grouped[$moduleKey][] = [
+            if ($permission->module() === null) {
+                continue;
+            }
+
+            $grouped[$permission->module()->label()][] = [
                 'name' => $permission->value,
                 'description' => $permission->description(),
             ];

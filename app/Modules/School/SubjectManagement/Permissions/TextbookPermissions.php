@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SubjectManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum TextbookPermissions: string implements ModulePermission
+enum TextbookPermissions: string implements ModelPermission
 {
     case VIEW_TEXTBOOKS = 'textbooks.view';
     case CREATE_TEXTBOOKS = 'textbooks.create';
@@ -22,9 +22,14 @@ enum TextbookPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SUBJECT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_TEXTBOOKS,
+            self::CREATE_TEXTBOOKS,
+            self::EDIT_TEXTBOOKS,
+            self::DELETE_TEXTBOOKS => ModuleEnum::SUBJECT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

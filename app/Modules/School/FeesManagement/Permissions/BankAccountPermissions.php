@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\FeesManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum BankAccountPermissions: string implements ModulePermission
+enum BankAccountPermissions: string implements ModelPermission
 {
     case VIEW_BANK_ACCOUNTS       = 'bank-accounts.view';
     case CREATE_BANK_ACCOUNTS     = 'bank-accounts.create';
@@ -22,9 +22,14 @@ enum BankAccountPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::FEES_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_BANK_ACCOUNTS,
+            self::CREATE_BANK_ACCOUNTS,
+            self::EDIT_BANK_ACCOUNTS,
+            self::DEACTIVATE_BANK_ACCOUNTS => ModuleEnum::FEES_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

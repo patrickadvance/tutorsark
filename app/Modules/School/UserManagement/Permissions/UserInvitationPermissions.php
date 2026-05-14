@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\UserManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum UserInvitationPermissions: string implements ModulePermission
+enum UserInvitationPermissions: string implements ModelPermission
 {
     case VIEW_INVITATIONS = 'invitations.view';
     case SEND_INVITATIONS = 'invitations.send';
@@ -22,9 +22,14 @@ enum UserInvitationPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::USER_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_INVITATIONS,
+            self::SEND_INVITATIONS,
+            self::CANCEL_INVITATIONS,
+            self::RESEND_INVITATIONS => ModuleEnum::USER_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

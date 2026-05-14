@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\ClassManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum DivisionPermissions: string implements ModulePermission
+enum DivisionPermissions: string implements ModelPermission
 {
     case VIEW_DIVISIONS = 'divisions.view';
     case CREATE_DIVISIONS = 'divisions.create';
@@ -22,9 +22,14 @@ enum DivisionPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::CLASS_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_DIVISIONS,
+            self::CREATE_DIVISIONS,
+            self::EDIT_DIVISIONS,
+            self::DELETE_DIVISIONS => ModuleEnum::CLASS_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

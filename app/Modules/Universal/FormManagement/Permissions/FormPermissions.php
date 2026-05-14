@@ -2,10 +2,10 @@
 
 namespace App\Modules\Universal\FormManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum FormPermissions: string implements ModulePermission
+enum FormPermissions: string implements ModelPermission
 {
     case VIEW_FORMS = 'forms.view';
     case CREATE_FORMS = 'forms.create';
@@ -22,9 +22,14 @@ enum FormPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::FORM_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_FORMS,
+            self::CREATE_FORMS,
+            self::EDIT_FORMS,
+            self::DELETE_FORMS => ModuleEnum::FORM_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

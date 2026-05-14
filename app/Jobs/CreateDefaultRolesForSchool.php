@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Models\Role;
 use App\Models\School;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,7 +35,7 @@ class CreateDefaultRolesForSchool implements ShouldQueue
 
             try {
                 // Get all roles from the enum
-                $roles = SchoolRoleEnum::cases();
+                $roles = SchoolRole::cases();
 
                 // Create each role for the school
                 foreach ($roles as $roleEnum) {

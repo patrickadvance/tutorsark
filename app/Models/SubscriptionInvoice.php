@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Concerns\HasUuids;
 use App\Enums\ChargeType;
 use App\Enums\InvoiceStatus;
-use App\Modules\Central\Subscription\Policies\SubscriptionInvoicePolicy;
+use App\Policies\SubscriptionInvoicePolicy;
 use App\Observers\SubscriptionInvoiceObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;

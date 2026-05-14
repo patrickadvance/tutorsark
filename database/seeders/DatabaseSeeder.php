@@ -75,6 +75,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name'              => 'Patrick Duruamadi',
                 'password'          => Hash::make('Adv@nce0608'),
+                'email_verified_at' => now(),
+                'is_platform_staff' => true,
             ]
         );
 

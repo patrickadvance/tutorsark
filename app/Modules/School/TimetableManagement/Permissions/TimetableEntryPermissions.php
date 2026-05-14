@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\TimetableManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum TimetableEntryPermissions: string implements ModulePermission
+enum TimetableEntryPermissions: string implements ModelPermission
 {
     case VIEW_TIMETABLE_ENTRIES = 'timetable-entries.view';
     case CREATE_TIMETABLE_ENTRIES = 'timetable-entries.create';
@@ -22,9 +22,14 @@ enum TimetableEntryPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::TIMETABLE_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_TIMETABLE_ENTRIES,
+            self::CREATE_TIMETABLE_ENTRIES,
+            self::EDIT_TIMETABLE_ENTRIES,
+            self::DELETE_TIMETABLE_ENTRIES => ModuleEnum::TIMETABLE_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

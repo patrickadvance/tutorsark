@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Requests\Staff\Subscription;
+
+use App\Enums\BillingCycle;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreSubscriptionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'school_id'    => ['required', 'integer', Rule::exists('schools', 'id')],
+            'plan_id'      => ['required', 'integer', Rule::exists('plans', 'id')],
+            'billing_cycle'=> ['required', Rule::enum(BillingCycle::class)],
+            'starts_at'    => ['nullable', 'date'],
+        ];
+    }
+}

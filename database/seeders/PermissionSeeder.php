@@ -20,10 +20,27 @@ class PermissionSeeder extends Seeder
 
         // Create each permission
         foreach ($permissions as $permissionEnum) {
-            // Ensure the module exists
+            // Get the permission in the database (find by unique key, set metadata only on create)
+            $permission = Permission::updateOrCreate(
+                [
+                    'name' => $permissionEnum->value,
+                    'guard_name' => 'web',
+                ],
+                [
+                    'description' => $permissionEnum->description(),
+                    'is_default' => $permissionEnum->isDefault(),
+                    'is_platform' => $permissionEnum->isPlatform(),
+                ]
+            );
+
+            // Permissions with no module are not scoped to any module — skip module attachment
+            if ($permissionEnum->module() === null) {
+                continue;
+            }
+
+            // Ensure the module record exists
             $module = Module::firstOrCreate(
                 [
-                    'name' => $permissionEnum->module()->label(),
                     'slug' => Str::slug($permissionEnum->module()->value),
                 ],
                 [
@@ -39,22 +56,9 @@ class PermissionSeeder extends Seeder
                 ]
             );
 
-            // Get the permission in the database (find by unique key, set metadata only on create)
-            $permission = Permission::updateOrCreate(
-                [
-                    'name' => $permissionEnum->value,
-                    'guard_name' => 'web',
-                ],
-                [
-                    'description' => $permissionEnum->description(),
-                    'is_default' => $permissionEnum->isDefault(),
-                    'is_platform' => $permissionEnum->isPlatform(),
-                ]
-            );
-
             // Attach the permission to the module if not already attached
-            if (!$module->permissions->contains($permission->id)) {
-                $module->permissions()->attach($permission->id);    
+            if (! $module->permissions->contains($permission->id)) {
+                $module->permissions()->attach($permission->id);
             }
         }
 

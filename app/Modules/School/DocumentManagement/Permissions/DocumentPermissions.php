@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\DocumentManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum DocumentPermissions: string implements ModulePermission
+enum DocumentPermissions: string implements ModelPermission
 {
     case VIEW_DOCUMENTS = 'documents.view';
     case UPLOAD_DOCUMENTS = 'documents.upload';
@@ -20,9 +20,13 @@ enum DocumentPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::DOCUMENT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_DOCUMENTS,
+            self::UPLOAD_DOCUMENTS,
+            self::DELETE_DOCUMENTS => ModuleEnum::DOCUMENT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

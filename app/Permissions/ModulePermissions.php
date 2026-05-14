@@ -2,10 +2,10 @@
 
 namespace App\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum ModulePermissions: string implements ModulePermission
+enum ModulePermissions: string implements ModelPermission
 {
     case VIEW_MODULES   = 'modules.view';
     case CREATE_MODULES = 'modules.create';
@@ -24,9 +24,15 @@ enum ModulePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SYSTEM_ADMINISTRATION;
+        return match ($this) {
+            self::VIEW_MODULES,
+            self::CREATE_MODULES,
+            self::EDIT_MODULES,
+            self::DELETE_MODULES,
+            self::TOGGLE_MODULES => null,
+        };
     }
 
     public function isDefault(): bool

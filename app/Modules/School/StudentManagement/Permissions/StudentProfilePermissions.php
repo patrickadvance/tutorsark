@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\StudentManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum StudentProfilePermissions: string implements ModulePermission
+enum StudentProfilePermissions: string implements ModelPermission
 {
     case VIEW_STUDENT_PROFILES = 'student-profiles.view';
     case CREATE_STUDENT_PROFILES = 'student-profiles.create';
@@ -22,9 +22,14 @@ enum StudentProfilePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::STUDENT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_STUDENT_PROFILES,
+            self::CREATE_STUDENT_PROFILES,
+            self::EDIT_STUDENT_PROFILES,
+            self::DELETE_STUDENT_PROFILES => ModuleEnum::STUDENT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

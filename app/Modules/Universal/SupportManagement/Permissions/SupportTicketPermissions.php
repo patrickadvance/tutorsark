@@ -2,10 +2,10 @@
 
 namespace App\Modules\Universal\SupportManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum SupportTicketPermissions: string implements ModulePermission
+enum SupportTicketPermissions: string implements ModelPermission
 {
     case VIEW_TICKETS   = 'support-tickets.view';
     case CREATE_TICKETS = 'support-tickets.create';
@@ -24,9 +24,15 @@ enum SupportTicketPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SUPPORT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_TICKETS,
+            self::CREATE_TICKETS => ModuleEnum::SUPPORT_MANAGEMENT,
+            self::EDIT_TICKETS,
+            self::DELETE_TICKETS,
+            self::ASSIGN_TICKETS => null,
+        };
     }
 
     public function isDefault(): bool

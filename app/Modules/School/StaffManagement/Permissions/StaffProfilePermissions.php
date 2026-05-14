@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\StaffManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum StaffProfilePermissions: string implements ModulePermission
+enum StaffProfilePermissions: string implements ModelPermission
 {
     case VIEW_STAFF_PROFILES = 'staff-profiles.view';
     case CREATE_STAFF_PROFILES = 'staff-profiles.create';
@@ -22,9 +22,14 @@ enum StaffProfilePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::STAFF_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_STAFF_PROFILES,
+            self::CREATE_STAFF_PROFILES,
+            self::EDIT_STAFF_PROFILES,
+            self::DELETE_STAFF_PROFILES => ModuleEnum::STAFF_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

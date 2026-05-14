@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\ResultManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum ScoreTypePermissions: string implements ModulePermission
+enum ScoreTypePermissions: string implements ModelPermission
 {
     case VIEW_SCORE_TYPES = 'score-types.view';
     case CREATE_SCORE_TYPES = 'score-types.create';
@@ -22,9 +22,14 @@ enum ScoreTypePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::RESULT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_SCORE_TYPES,
+            self::CREATE_SCORE_TYPES,
+            self::EDIT_SCORE_TYPES,
+            self::DELETE_SCORE_TYPES => ModuleEnum::RESULT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

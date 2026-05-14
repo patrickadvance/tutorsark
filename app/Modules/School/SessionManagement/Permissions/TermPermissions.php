@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\SessionManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum TermPermissions: string implements ModulePermission
+enum TermPermissions: string implements ModelPermission
 {
     case VIEW_TERMS = 'terms.view';
     case CREATE_TERMS = 'terms.create';
@@ -24,9 +24,15 @@ enum TermPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SESSION_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_TERMS,
+            self::CREATE_TERMS,
+            self::EDIT_TERMS,
+            self::DELETE_TERMS,
+            self::ACTIVATE_TERMS => ModuleEnum::SESSION_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

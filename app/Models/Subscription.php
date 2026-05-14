@@ -10,7 +10,7 @@ use App\Enums\BillingCycle;
 use App\Enums\SubscriptionStatus;
 use App\Models\Plan;
 use App\Models\SubscriptionInvoice;
-use App\Modules\Central\Subscription\Policies\SubscriptionPolicy;
+use App\Policies\SubscriptionPolicy;
 use App\Observers\SubscriptionObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;

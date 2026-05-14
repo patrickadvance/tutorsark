@@ -2,10 +2,10 @@
 
 namespace App\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum ReviewPermissions: string implements ModulePermission
+enum ReviewPermissions: string implements ModelPermission
 {
     case VIEW_REVIEWS   = 'reviews.view';
     case CREATE_REVIEWS = 'reviews.create';
@@ -22,9 +22,14 @@ enum ReviewPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::SCHOOL_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_REVIEWS,
+            self::CREATE_REVIEWS,
+            self::EDIT_REVIEWS,
+            self::DELETE_REVIEWS => null,
+        };
     }
 
     public function isDefault(): bool

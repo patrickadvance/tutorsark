@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\ResultManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum GradingScalePermissions: string implements ModulePermission
+enum GradingScalePermissions: string implements ModelPermission
 {
     case VIEW_GRADING_SCALES   = 'grading-scales.view';
     case CREATE_GRADING_SCALES = 'grading-scales.create';
@@ -22,9 +22,14 @@ enum GradingScalePermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::RESULT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_GRADING_SCALES,
+            self::CREATE_GRADING_SCALES,
+            self::EDIT_GRADING_SCALES,
+            self::DELETE_GRADING_SCALES => ModuleEnum::RESULT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

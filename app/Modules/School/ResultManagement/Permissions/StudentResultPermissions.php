@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\ResultManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum StudentResultPermissions: string implements ModulePermission
+enum StudentResultPermissions: string implements ModelPermission
 {
     case VIEW_STUDENT_RESULTS   = 'student-results.view';
     case CREATE_STUDENT_RESULTS = 'student-results.create';
@@ -22,9 +22,14 @@ enum StudentResultPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::RESULT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_STUDENT_RESULTS,
+            self::CREATE_STUDENT_RESULTS,
+            self::EDIT_STUDENT_RESULTS,
+            self::DELETE_STUDENT_RESULTS => ModuleEnum::RESULT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool

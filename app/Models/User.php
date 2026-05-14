@@ -13,7 +13,7 @@ use App\Concerns\HasPermissions;
 use App\Concerns\HasReviews;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
-use App\Enums\SchoolRoleEnum;
+use App\Enums\SchoolRole;
 use App\Concerns\SchoolAwareNotifiable;
 use App\Models\Scopes\SchoolScope;
 use App\Observers\UserObserver;
@@ -101,11 +101,11 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     public function isTeacher(): bool
     {
         return $this->hasAnyRole([
-            SchoolRoleEnum::DIVISION_HEAD->value,
-            SchoolRoleEnum::CLASS_TEACHER->value,
-            SchoolRoleEnum::SUBJECT_HEAD->value,
-            SchoolRoleEnum::SUBJECT_TEACHER->value,
-            SchoolRoleEnum::ASSISTANT_CLASS_TEACHER->value,
+            SchoolRole::DIVISION_HEAD->value,
+            SchoolRole::CLASS_TEACHER->value,
+            SchoolRole::SUBJECT_HEAD->value,
+            SchoolRole::SUBJECT_TEACHER->value,
+            SchoolRole::ASSISTANT_CLASS_TEACHER->value,
         ]);
     }
 
@@ -114,7 +114,7 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
      */
     public function isAdmin(): bool
     {
-        return $this->hasRole(SchoolRoleEnum::ADMIN->value);
+        return $this->hasRole(SchoolRole::ADMIN->value);
     }
 
     /**

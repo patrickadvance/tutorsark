@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\StudentManagement\Permissions;
 
-use App\Contracts\ModulePermission;
+use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
 
-enum GuardianPermissions: string implements ModulePermission
+enum GuardianPermissions: string implements ModelPermission
 {
     case VIEW_GUARDIANS = 'guardians.view';
     case EDIT_GUARDIANS = 'guardians.edit';
@@ -18,9 +18,12 @@ enum GuardianPermissions: string implements ModulePermission
         };
     }
 
-    public function module(): ModuleEnum
+    public function module(): ?ModuleEnum
     {
-        return ModuleEnum::STUDENT_MANAGEMENT;
+        return match ($this) {
+            self::VIEW_GUARDIANS,
+            self::EDIT_GUARDIANS => ModuleEnum::STUDENT_MANAGEMENT,
+        };
     }
 
     public function isDefault(): bool
