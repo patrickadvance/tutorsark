@@ -1,0 +1,1 @@
+import{c as o}from"./createLucideIcon-CxavpS1k.js";import{d as t,c as n,C as r,B as c,u as l,o as i}from"./app-DFXzBdn_.js";const f=t({__name:"CardTitle",props:{class:{}},setup(s){const e=s;return(a,m)=>(i(),n("h3",{class:c(l(o)("text-2xl font-semibold leading-none tracking-tight",e.class))},[r(a.$slots,"default")],2))}});export{f as _};
