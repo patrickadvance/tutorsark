@@ -79,9 +79,10 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'email_verified_at'    => 'datetime',
+            'password'             => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_platform_staff'    => 'boolean',
         ];
     }
 
@@ -113,10 +114,7 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
      */
     public function isAdmin(): bool
     {
-        return true; // Replace with actual admin check logic
-
-        // Assuming there's a role or permission system in place
-        // return $this->hasRole('admin') || $this->hasPermission('viewPulse');
+        return $this->hasRole(SchoolRoleEnum::ADMIN->value);
     }
 
     /**

@@ -15,6 +15,7 @@ use Database\Seeders\PlanSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\StudentTraitSeeder;
 use Database\Seeders\SubjectSeeder;
+use Database\Seeders\TicketCategorySeeder;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -62,6 +63,9 @@ class DatabaseSeeder extends Seeder
 
         // Seeding the default subscription plans
         $this->call(PlanSeeder::class);
+
+        // Seeding the default support ticket categories
+        $this->call(TicketCategorySeeder::class);
 
         // Seed the platform super admin user
         setPermissionsTeamId(null);

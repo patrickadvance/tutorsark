@@ -7,6 +7,10 @@ use App\Modules\Central\Subscription\Http\Controllers\InvoiceController;
 use App\Modules\Central\Subscription\Http\Controllers\PaymentController;
 use App\Modules\Central\Subscription\Http\Controllers\PlanController;
 use App\Modules\Central\Subscription\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\Staff\SupportTicketController;
+use App\Http\Controllers\Staff\TicketReplyController;
+use App\Modules\Universal\SupportManagement\Http\Controllers\SupportDocumentController;
+use App\Modules\Universal\SupportManagement\Http\Controllers\TicketCategoryController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -75,6 +79,27 @@ Route::middleware(['auth', 'staff.only'])->group(function () {
     Route::prefix('payments')->name('payments.')->group(function () {
         Route::get('/',             [PaymentController::class, 'index'])->name('index');
         Route::get('/{payment}',    [PaymentController::class, 'show'] )->name('show');
+    });
+
+    // ── Support Management ───────────────────────────────────────────────
+
+    Route::prefix('support/tickets')->name('support.tickets.')->group(function () {
+        Route::get('/',                              [SupportTicketController::class, 'index']         )->name('index');
+        Route::get('/{ticket}',                      [SupportTicketController::class, 'show']          )->name('show');
+        Route::patch('/{ticket}/status',             [SupportTicketController::class, 'changeStatus']  )->name('status');
+        Route::patch('/{ticket}/priority',           [SupportTicketController::class, 'changePriority'])->name('priority');
+        Route::patch('/{ticket}/assign',             [SupportTicketController::class, 'assign']        )->name('assign');
+        Route::post('/{ticket}/replies',             [TicketReplyController::class,   'store']         )->name('replies.store');
+        Route::delete('/{ticket}/replies/{reply}',   [TicketReplyController::class,   'destroy']       )->name('replies.destroy');
+        // Attachment download
+        Route::get('/attachments/{document}/download', [SupportDocumentController::class, 'download'])->name('attachments.download');
+    });
+
+    Route::prefix('support/ticket-categories')->name('support.ticket-categories.')->group(function () {
+        Route::get('/',                 [TicketCategoryController::class, 'index']  )->name('index');
+        Route::post('/',                [TicketCategoryController::class, 'store']  )->name('store');
+        Route::patch('/{ticketCategory}',[TicketCategoryController::class, 'update'])->name('update');
+        Route::delete('/{ticketCategory}',[TicketCategoryController::class, 'destroy'])->name('destroy');
     });
 
 });

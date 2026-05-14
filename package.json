@@ -35,7 +35,13 @@
     },
     "dependencies": {
         "@inertiajs/vue3": "^2.2.15",
+        "@tailwindcss/typography": "^0.5.19",
         "@tanstack/vue-table": "^8.21.3",
+        "@tiptap/extension-character-count": "^3.23.2",
+        "@tiptap/extension-link": "^3.23.2",
+        "@tiptap/extension-placeholder": "^3.23.2",
+        "@tiptap/starter-kit": "^3.23.2",
+        "@tiptap/vue-3": "^3.23.2",
         "@vee-validate/zod": "^4.15.1",
         "@vueuse/core": "^14.0.0",
         "axios": "^1.13.2",

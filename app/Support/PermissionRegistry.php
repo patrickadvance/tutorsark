@@ -12,6 +12,9 @@ use App\Modules\Central\DeveloperAccess\Enums\DeveloperAccessPermissions;
 use App\Modules\Central\Subscription\Permissions\PlanPermissions;
 use App\Modules\Central\Subscription\Permissions\SubscriptionInvoicePermissions;
 use App\Modules\Central\Subscription\Permissions\SubscriptionPermissions;
+use App\Modules\Universal\SupportManagement\Permissions\TicketCategoryPermissions;
+use App\Modules\Universal\SupportManagement\Permissions\SupportTicketPermissions;
+use App\Modules\Universal\SupportManagement\Permissions\TicketReplyPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
@@ -88,6 +91,10 @@ class PermissionRegistry
         PlanPermissions::class,
         SubscriptionPermissions::class,
         SubscriptionInvoicePermissions::class,
+        // Central support management
+        SupportTicketPermissions::class,
+        TicketCategoryPermissions::class,
+        TicketReplyPermissions::class,
         // School subscription management
         SchoolSubscriptionPermissions::class,
         // User & invitation management

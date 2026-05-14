@@ -8,14 +8,20 @@ import * as paymentsRoute from '@/routes/staff/payments';
 import * as schoolsRoute from '@/routes/staff/schools';
 import * as usersRoute from '@/routes/staff/users';
 import * as developerAccessRoute from '@/routes/staff/developer-access-applications';
+import * as supportTicketsRoute from '@/routes/staff/support/tickets';
+import * as supportTicketCategoriesRoute from '@/routes/staff/support/ticket-categories';
 import { Button } from '@/components/ui/button';
 import {
+    Activity,
+    Bug,
     Building2,
     CreditCard,
     LayoutDashboard,
+    LifeBuoy,
     Menu,
     Receipt,
     ShieldCheck,
+    Tag,
     Users,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
@@ -52,9 +58,23 @@ const navSections = [
         ],
     },
     {
+        label: 'Support',
+        items: [
+            { title: 'Tickets',           href: supportTicketsRoute.index.url(),           icon: LifeBuoy },
+            { title: 'Ticket Categories', href: supportTicketCategoriesRoute.index.url(), icon: Tag      },
+        ],
+    },
+    {
         label: 'Developer',
         items: [
             { title: 'Access Applications', href: developerAccessRoute.index.url(), icon: ShieldCheck },
+        ],
+    },
+    {
+        label: 'Debugging',
+        items: [
+            { title: 'Telescope', href: '/telescope', icon: Bug      },
+            { title: 'Pulse',     href: '/pulse',     icon: Activity },
         ],
     },
 ];
@@ -113,7 +133,9 @@ const isActive = (href: string) =>
 
         <!-- Footer -->
         <div class="flex flex-col gap-2 border-t border-border/50 bg-background/30 p-4">
-            <DevModeBadge class="w-full justify-center" />
+            <div class="mb-3 flex justify-center">
+                <DevModeBadge />
+            </div>
             <p class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 TutorsArk &copy; {{ new Date().getFullYear() }}
             </p>

@@ -70,6 +70,8 @@ class DocumentRequirement extends Model
             \App\Modules\School\AdmissionManagement\Models\AdmissionApplication::class,
             \App\Modules\School\StaffManagement\Models\StaffProfile::class,
             \App\Modules\School\StudentManagement\Models\StudentProfile::class,
+            \App\Modules\Universal\SupportManagement\Models\SupportTicket::class,
+            \App\Modules\Universal\SupportManagement\Models\TicketReply::class,
         ];
     }
 }

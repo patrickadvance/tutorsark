@@ -29,6 +29,7 @@ enum ModuleEnum: string
     case SUBJECT_MANAGEMENT = 'subject-management';
     case TIMETABLE_MANAGEMENT = 'timetable-management';
     case SUBSCRIPTION_MANAGEMENT = 'subscription-management';
+    case SUPPORT_MANAGEMENT = 'support-management';
 
     public function label(): string
     {
@@ -57,6 +58,7 @@ enum ModuleEnum: string
             self::SUBJECT_MANAGEMENT => 'Subject Management',
             self::TIMETABLE_MANAGEMENT => 'Timetable Management',
             self::SUBSCRIPTION_MANAGEMENT => 'Subscription Management',
+            self::SUPPORT_MANAGEMENT       => 'Support Management',
         };
     }
 
@@ -87,6 +89,7 @@ enum ModuleEnum: string
             self::SUBJECT_MANAGEMENT => 'Subjects, allocations, and textbooks',
             self::TIMETABLE_MANAGEMENT => 'Timetables, entries, and class periods',
             self::SUBSCRIPTION_MANAGEMENT => 'Subscription plans, billing, and invoice management',
+            self::SUPPORT_MANAGEMENT       => 'Helpdesk tickets, categories, and replies',
         };
     }
 

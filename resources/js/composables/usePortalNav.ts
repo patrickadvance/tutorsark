@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import {
     BookMarked,
     BookOpen,
+    LifeBuoy,
     BookOpenCheck,
     Building2,
     CalendarCheck,
@@ -204,6 +205,14 @@ const adminNavGroups: NavGroup[] = [
             { title: 'Subscriptions', href: '/subscription-management/subscriptions', icon: CreditCard },
             { title: 'Plans',         href: '/subscription-management/plans', icon: Layers },
             { title: 'Invoices',      href: '/subscription-management/invoices', icon: Receipt },
+        ],
+    },
+    {
+        title: 'Support Management',
+        icon: LifeBuoy,
+        defaultOpen: true,
+        items: [
+            { title: 'My Tickets', href: '/support/tickets', icon: LifeBuoy, permission: 'support-tickets.view' },
         ],
     },
     {
