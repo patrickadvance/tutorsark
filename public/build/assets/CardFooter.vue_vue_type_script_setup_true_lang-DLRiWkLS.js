@@ -1,0 +1,1 @@
+import{c as a}from"./createLucideIcon-DZh600Al.js";import{d as r,c as t,B as n,u as c,C as l,o as p}from"./app-EI5yjgmE.js";const d=r({__name:"CardFooter",props:{class:{}},setup(s){const e=s;return(o,m)=>(p(),t("div",{class:n(c(a)("flex items-center p-6 pt-0",e.class))},[l(o.$slots,"default")],2))}});export{d as _};
