@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Staff\PlatformRoleController;
 use App\Http\Controllers\Staff\SchoolController;
 use App\Http\Controllers\Staff\PlatformUserController;
 use App\Http\Controllers\Staff\StaffDashboardController;
@@ -49,6 +50,15 @@ Route::middleware(['auth', 'staff.only'])->group(function () {
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/',          [PlatformUserController::class, 'index'])->name('index');
         Route::get('/{user}',    [PlatformUserController::class, 'show'] )->name('show');
+    });
+
+    // ── Platform Roles ───────────────────────────────────────────────────
+
+    Route::prefix('platform-roles')->name('platform-roles.')->group(function () {
+        Route::get('/',                    [PlatformRoleController::class, 'index'] )->name('index');
+        Route::get('/{role}',              [PlatformRoleController::class, 'show']  )->name('show');
+        Route::patch('/{role}',            [PlatformRoleController::class, 'update'])->name('update');
+        Route::post('/{role}/reset',       [PlatformRoleController::class, 'reset'] )->name('reset');
     });
 
     // ── Platform Staff Members ───────────────────────────────────────────

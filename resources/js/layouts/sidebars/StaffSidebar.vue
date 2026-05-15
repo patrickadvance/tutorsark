@@ -8,6 +8,7 @@ import * as paymentsRoute from '@/routes/staff/payments';
 import * as schoolsRoute from '@/routes/staff/schools';
 import * as usersRoute from '@/routes/staff/users';
 import * as staffMembersRoute from '@/routes/staff/staff-members';
+import * as platformRolesRoute from '@/routes/staff/platform-roles';
 import * as developerAccessRoute from '@/routes/staff/developer-access-applications';
 import * as supportTicketsRoute from '@/routes/staff/support/tickets';
 import * as supportTicketCategoriesRoute from '@/routes/staff/support/ticket-categories';
@@ -17,6 +18,7 @@ import {
     Bug,
     Building2,
     CreditCard,
+    KeyRound,
     LayoutDashboard,
     LifeBuoy,
     Menu,
@@ -46,9 +48,10 @@ const navSections = [
     {
         label: 'Platform',
         items: [
-            { title: 'Schools',        href: schoolsRoute.index.url(),       icon: Building2 },
-            { title: 'Users',          href: usersRoute.index.url(),         icon: Users     },
-            { title: 'Staff Members',  href: staffMembersRoute.index.url(),  icon: Shield    },
+            { title: 'Schools',        href: schoolsRoute.index.url(),         icon: Building2  },
+            { title: 'Users',          href: usersRoute.index.url(),           icon: Users      },
+            { title: 'Staff Members',  href: staffMembersRoute.index.url(),    icon: Shield     },
+            { title: 'Platform Roles', href: platformRolesRoute.index.url(),   icon: KeyRound   },
         ],
     },
     {

@@ -231,6 +231,19 @@ class PermissionRegistry
     }
 
     /**
+     * Return all platform-only permissions (isPlatform() === true).
+     *
+     * @return ModelPermission[]
+     */
+    public static function platformCases(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (ModelPermission $p) => $p->isPlatform()
+        ));
+    }
+
+    /**
      * Return all cases belonging to a specific module.
      *
      * @return ModelPermission[]
