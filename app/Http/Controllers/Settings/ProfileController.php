@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\School;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ProfileController extends Controller
 {
@@ -86,7 +88,7 @@ class ProfileController extends Controller
     /**
      * Save the completed profile and continue into the app.
      */
-    public function completeStore(Request $request): RedirectResponse
+    public function completeStore(Request $request): SymfonyResponse
     {
         $validated = $request->validate([
             'avatar'        => ['nullable', 'file', 'image', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
@@ -122,6 +124,26 @@ class ProfileController extends Controller
             $user->update(['name' => trim($validated['first_name'] . ' ' . $validated['last_name'])]);
         }
 
-        return redirect()->route('school.dashboard');
+        // Redirect back to wherever the user came from (stored by the middleware),
+        // falling back to their school dashboard or the main dashboard.
+        $user = $request->user();
+
+        $fallback = route('dashboard');
+
+        if ($user->current_school_id) {
+            $school = School::find($user->current_school_id);
+            $domain = $school?->domains()->first();
+
+            if ($domain) {
+                $scheme   = config('app.secure') ? 'https' : 'http';
+                $fallback = "{$scheme}://{$domain->domain}/dashboard";
+            }
+        }
+
+        $target = session()->pull('url.intended', $fallback);
+
+        // Use Inertia::location() so the browser performs a full-page navigation
+        // cross-domain (plain XHR redirects are blocked by CORS).
+        return Inertia::location($target);
     }
 }
