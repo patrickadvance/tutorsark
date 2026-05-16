@@ -1,1 +1,0 @@
-import{c as n}from"./createLucideIcon-DsIcSnuC.js";import{d as o,c as t,z as r,u as c,s as l,o as m}from"./app-jNn55RRo.js";const u=o({__name:"AlertTitle",props:{class:{}},setup(s){const e=s;return(a,i)=>(m(),t("h5",{class:r(c(n)("mb-1 font-medium leading-none tracking-tight",e.class))},[l(a.$slots,"default")],2))}});export{u as _};
