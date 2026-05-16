@@ -2,8 +2,8 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { Head } from '@inertiajs/vue3';
 
-import { index as developerIndexRoute } from '@/routes/school/settings/developer';
-import { index as indexRoute } from '@/routes/school/settings/developer/personal-access-tokens';
+import { index as developerIndexRoute } from '@/routes/settings/developer';
+import { index as indexRoute } from '@/routes/settings/developer/personal-access-tokens';
 import { columns } from '@/components/personal-access-token/columns';
 import DataTable from '@/components/personal-access-token/DataTable.vue';
 import CreateTokenDialog from '@/components/personal-access-token/CreateTokenDialog.vue';
@@ -12,7 +12,7 @@ import DeleteTokenDialog from '@/components/personal-access-token/DeleteTokenDia
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { type PersonalAccessToken, type TokenScope } from '@/types/personal-access-token';
@@ -81,7 +81,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <SchoolLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Personal Access Tokens" />
 
         <SettingsLayout>
@@ -129,7 +129,7 @@ onUnmounted(() => {
                 />
             </div>
         </SettingsLayout>
-    </SchoolLayout>
+    </AppLayout>
 
     <CreateTokenDialog
         :open="createDialogOpen"

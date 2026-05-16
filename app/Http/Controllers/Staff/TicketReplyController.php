@@ -6,11 +6,11 @@ use App\Actions\Documents\UploadDocument;
 use App\Enums\DocumentCategory;
 use App\Enums\DocumentVisibility;
 use App\Http\Controllers\Controller;
-use App\Modules\Universal\SupportManagement\Enums\SupportTicketStatus;
-use App\Modules\Universal\SupportManagement\Http\Requests\StoreTicketReplyRequest;
-use App\Modules\Universal\SupportManagement\Models\SupportTicket;
-use App\Modules\Universal\SupportManagement\Models\TicketReply;
-use App\Modules\Universal\SupportManagement\Notifications\TicketReplyNotification;
+use App\Enums\SupportTicketStatus;
+use App\Http\Requests\Support\StoreTicketReplyRequest;
+use App\Models\SupportTicket;
+use App\Models\TicketReply;
+use App\Notifications\TicketReplyNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -57,7 +57,7 @@ class TicketReplyController extends Controller
     {
         $this->authorize('delete', $reply);
 
-        $reply->delete();
+        TicketReply::query()->whereKey($reply->getKey())->delete();
 
         return back()->with('success', 'Reply deleted.');
     }

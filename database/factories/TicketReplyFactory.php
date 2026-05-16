@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\User;
-use App\Modules\Universal\SupportManagement\Models\SupportTicket;
-use App\Modules\Universal\SupportManagement\Models\TicketReply;
+use App\Models\SupportTicket;
+use App\Models\TicketReply;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

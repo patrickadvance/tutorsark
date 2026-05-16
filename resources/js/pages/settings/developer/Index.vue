@@ -2,13 +2,13 @@
 import { ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
-import { index as developerIndexRoute, apply as applyRoute } from '@/routes/school/settings/developer';
-import { index as oauthClientsIndex } from '@/routes/school/settings/developer/oauth-clients';
-import { index as personalTokensIndex } from '@/routes/school/settings/developer/personal-access-tokens';
-import { index as authorizedClientsIndex } from '@/routes/school/settings/developer/authorized-clients';
+import { index as developerIndexRoute, apply as applyRoute } from '@/routes/settings/developer';
+import { index as oauthClientsIndex } from '@/routes/settings/developer/oauth-clients';
+import { index as personalTokensIndex } from '@/routes/settings/developer/personal-access-tokens';
+import { index as authorizedClientsIndex } from '@/routes/settings/developer/authorized-clients';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Button } from '@/components/ui/button';
-import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { CheckCircle2, Clock, Code2, Key, Link2, Loader2, XCircle } from 'lucide-vue-next';
@@ -64,7 +64,7 @@ const quickLinks = [
 </script>
 
 <template>
-    <SchoolLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Developer Access" />
 
         <SettingsLayout>
@@ -177,5 +177,5 @@ const quickLinks = [
                 </template>
             </div>
         </SettingsLayout>
-    </SchoolLayout>
+    </AppLayout>
 </template>

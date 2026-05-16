@@ -2,8 +2,8 @@
 import { onUnmounted, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 
-import { index as developerIndexRoute } from '@/routes/school/settings/developer';
-import { index as indexRoute, regenerateSecret as regenerateSecretRoute } from '@/routes/school/settings/developer/oauth-clients';
+import { index as developerIndexRoute } from '@/routes/settings/developer';
+import { index as indexRoute, regenerateSecret as regenerateSecretRoute } from '@/routes/settings/developer/oauth-clients';
 import ClientDialog from '@/components/oauth-client/ClientDialog.vue';
 import DeleteDialog from '@/components/oauth-client/DeleteDialog.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { type OAuthClient } from '@/types/oauth-client';
@@ -106,7 +106,7 @@ const formatDate = (dateString: string) =>
 </script>
 
 <template>
-    <SchoolLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout :breadcrumbs="breadcrumbItems">
         <Head :title="`${client.name} — OAuth Application`" />
 
         <SettingsLayout>
@@ -261,7 +261,7 @@ const formatDate = (dateString: string) =>
                 </div>
             </div>
         </SettingsLayout>
-    </SchoolLayout>
+    </AppLayout>
 
     <ClientDialog
         :open="editDialogOpen"

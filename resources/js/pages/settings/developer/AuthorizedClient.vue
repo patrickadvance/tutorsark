@@ -2,8 +2,8 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 
-import { index as developerIndexRoute } from '@/routes/school/settings/developer';
-import { destroy, index as indexRoute } from '@/routes/school/settings/developer/authorized-clients';
+import { index as developerIndexRoute } from '@/routes/settings/developer';
+import { destroy, index as indexRoute } from '@/routes/settings/developer/authorized-clients';
 import { columns } from '@/components/authorized-client/columns';
 import DataTable from '@/components/authorized-client/DataTable.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
@@ -18,7 +18,7 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { type AuthorizedClient } from '@/types/authorized-client';
@@ -86,7 +86,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <SchoolLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Authorized Applications" />
 
         <SettingsLayout>
@@ -125,7 +125,7 @@ onUnmounted(() => {
                 <DataTable :columns="columns" :data="authorizedClients" />
             </div>
         </SettingsLayout>
-    </SchoolLayout>
+    </AppLayout>
 
     <AlertDialog v-model:open="revokeDialogOpen">
         <AlertDialogContent>

@@ -7,10 +7,10 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { logout } from '@/routes';
-import { edit } from '@/routes/school/profile';
-import type { User } from '@/types';
-import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from 'lucide-vue-next';
+import type { AppPageProps, User } from '@/types';
+import { computed } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ExternalLink, LogOut, MonitorCog } from 'lucide-vue-next';
 
 interface Props {
     user: User;
@@ -21,6 +21,10 @@ const handleLogout = () => {
 };
 
 defineProps<Props>();
+
+const page = usePage<AppPageProps>();
+const schoolUrl = computed(() => page.props.school_url ?? null);
+const staffUrl  = computed(() => page.props.staff_url  ?? null);
 </script>
 
 <template>
@@ -31,24 +35,29 @@ defineProps<Props>();
     </DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
+        <DropdownMenuItem v-if="schoolUrl" :as-child="true">
+            <a :href="schoolUrl" class="flex w-full items-center">
+                <ExternalLink class="mr-2 h-4 w-4" />
+                Back to School
+            </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem v-if="staffUrl" :as-child="true">
+            <a :href="staffUrl" class="flex w-full items-center">
+                <MonitorCog class="mr-2 h-4 w-4" />
+                Staff Dashboard
+            </a>
+        </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
-            <Link class="block w-full" :href="edit()" prefetch as="button">
-                <Settings class="mr-2 h-4 w-4" />
-                Settings
+            <Link
+                class="block w-full"
+                :href="logout()"
+                @click="handleLogout"
+                as="button"
+                data-test="logout-button"
+            >
+                <LogOut class="mr-2 h-4 w-4" />
+                Log out
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
-    <DropdownMenuSeparator />
-    <DropdownMenuItem :as-child="true">
-        <Link
-            class="block w-full"
-            :href="logout()"
-            @click="handleLogout"
-            as="button"
-            data-test="logout-button"
-        >
-            <LogOut class="mr-2 h-4 w-4" />
-            Log out
-        </Link>
-    </DropdownMenuItem>
 </template>

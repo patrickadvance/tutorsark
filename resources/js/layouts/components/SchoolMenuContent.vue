@@ -7,10 +7,11 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { logout } from '@/routes';
-import { edit } from '@/routes/school/profile';
+import { edit as settingsEdit } from '@/routes/profile';
+import { index as supportTicketsIndex } from '@/routes/support/tickets';
 import type { User } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from 'lucide-vue-next';
+import { CircleHelp, LogOut, Settings } from 'lucide-vue-next';
 
 interface Props {
     user: User;
@@ -32,23 +33,32 @@ defineProps<Props>();
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <Link class="block w-full" :href="edit()" prefetch as="button">
+            <a class="flex w-full items-center px-2 py-1.5 text-sm" :href="settingsEdit.url()">
                 <Settings class="mr-2 h-4 w-4" />
                 Settings
-            </Link>
+            </a>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem :as-child="true">
+            <a class="flex w-full items-center px-2 py-1.5 text-sm" :href="supportTicketsIndex.url()">
+                <CircleHelp class="mr-2 h-4 w-4" />
+                Support
+            </a>
         </DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
-    <DropdownMenuItem :as-child="true">
-        <Link
-            class="block w-full"
-            :href="logout()"
-            @click="handleLogout"
-            as="button"
-            data-test="logout-button"
-        >
-            <LogOut class="mr-2 h-4 w-4" />
-            Log out
-        </Link>
-    </DropdownMenuItem>
+    <DropdownMenuGroup>
+        <DropdownMenuItem :as-child="true">
+            <Link
+                class="block w-full"
+                :href="logout()"
+                @click="handleLogout"
+                as="button"
+                data-test="logout-button"
+            >
+                <LogOut class="mr-2 h-4 w-4" />
+                Log out
+            </Link>
+        </DropdownMenuItem>
+    </DropdownMenuGroup>
 </template>

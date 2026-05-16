@@ -111,6 +111,8 @@ export type AppPageProps<
         youtube?: string | null;
     };
     widgetFilters?: WidgetFilters | null;
+    school_url?: string | null;
+    staff_url?: string | null;
 };
 
 export interface User {

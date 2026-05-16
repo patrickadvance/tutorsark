@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { index as bankAccountsIndex, store as storeBankAccount, deactivate as deactivateAccount } from '@/routes/school/settings/bank-accounts';
+import { index as bankAccountsIndex, store as storeBankAccount, deactivate as deactivateAccount } from '@/routes/settings/bank-accounts';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import AppLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';

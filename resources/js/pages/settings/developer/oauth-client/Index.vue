@@ -2,8 +2,8 @@
 import { onUnmounted, ref, watch } from 'vue';
 import { Head } from '@inertiajs/vue3';
 
-import { index as developerIndexRoute } from '@/routes/school/settings/developer';
-import { index as indexRoute } from '@/routes/school/settings/developer/oauth-clients';
+import { index as developerIndexRoute } from '@/routes/settings/developer';
+import { index as indexRoute } from '@/routes/settings/developer/oauth-clients';
 import { columns } from '@/components/oauth-client/columns';
 import DataTable from '@/components/oauth-client/DataTable.vue';
 import ClientDialog from '@/components/oauth-client/ClientDialog.vue';
@@ -11,7 +11,7 @@ import NewClientDialog from '@/components/oauth-client/NewClientDialog.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { type OAuthClient } from '@/types/oauth-client';
@@ -63,7 +63,7 @@ watch(() => props.newClient, (client) => {
 </script>
 
 <template>
-    <SchoolLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="OAuth Applications" />
 
         <SettingsLayout>
@@ -108,7 +108,7 @@ watch(() => props.newClient, (client) => {
                 <DataTable :columns="columns" :data="clients" />
             </div>
         </SettingsLayout>
-    </SchoolLayout>
+    </AppLayout>
 
     <ClientDialog
         :open="createDialogOpen"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { destroy } from '@/routes/school/profile';
-import { show } from '@/routes/school/account';
+import { destroy } from '@/routes/profile';
+import { show } from '@/routes/account';
 import { Head, Form } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 
@@ -20,7 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type BreadcrumbItem } from '@/types';
-import AppLayout from '@/layouts/SchoolLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 
 const breadcrumbItems: BreadcrumbItem[] = [

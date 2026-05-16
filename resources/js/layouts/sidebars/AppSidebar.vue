@@ -1,128 +1,114 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import {
+    CreditCard,
+    KeyRound,
     LayoutGrid,
-    ChevronRight,
+    Lock,
     Menu,
-    Home,
+    Palette,
+    ShieldCheck,
+    Ticket,
+    Trash2,
+    User,
 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 
-interface NavItem {
-    title: string;
-    href: string;
-    icon: any;
-}
-
-interface NavGroup {
-    title: string;
-    defaultOpen: boolean;
-    icon?: any;
-    items: NavItem[];
-}
-
 const emit = defineEmits<{
-    navigate: [],
-    'toggle-sidebar': []
+    navigate: [];
+    'toggle-sidebar': [];
 }>();
 
 const page = usePage();
 
-// Define navigation groups
-const navGroups: NavGroup[] = [
+const navSections = [
     {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
+        label: 'Overview',
         items: [
-            {
-                title: 'Dashboard',
-                href: '/dashboard',
-                icon: LayoutGrid,
-            },
-        ]
-    }
+            { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
+        ],
+    },
+    {
+        label: 'Support',
+        items: [
+            { title: 'My Tickets', href: '/support/tickets', icon: Ticket },
+        ],
+    },
+    {
+        label: 'Settings',
+        items: [
+            { title: 'Profile',          href: '/settings/profile',       icon: User        },
+            { title: 'Password',         href: '/settings/password',      icon: Lock        },
+            { title: 'Two-Factor Auth',  href: '/settings/two-factor',    icon: ShieldCheck },
+            { title: 'Appearance',       href: '/settings/appearance',    icon: Palette     },
+            { title: 'Bank Accounts',    href: '/settings/bank-accounts', icon: CreditCard  },
+            { title: 'Developer Access', href: '/settings/developer',     icon: KeyRound    },
+            { title: 'Account',          href: '/settings/account',       icon: Trash2      },
+        ],
+    },
 ];
 
-
-const isActive = (href: string) => {
-    return page.url === href || page.url.startsWith(href + '/');
-};
+const isActive = (href: string) =>
+    page.url === href || page.url.startsWith(href + '/');
 </script>
 
 <template>
-    <div class="flex flex-col h-full bg-linear-to-b from-card to-card/95 border-r border-border/50 backdrop-blur-sm">
+    <div class="flex h-full flex-col border-r border-border/50 bg-card">
         <!-- Logo -->
-        <div class="flex justify-between w-full h-16 shrink-0 items-center px-4 border-b border-border/50 bg-background/50">
-            <Link href="/dashboard" class="flex items-center space-x-2 hover:opacity-80 transition-opacity">
+        <div class="flex h-16 w-full shrink-0 items-center justify-between border-b border-border/50 bg-background/50 px-4">
+            <Link href="/dashboard" class="flex items-center space-x-2 transition-opacity hover:opacity-80">
                 <AppLogo />
             </Link>
 
-            <Button @click="emit('toggle-sidebar')" variant="ghost" size="icon" class="lg:hidden h-9 w-9 hover:bg-muted/50">
+            <Button variant="ghost" size="icon" class="h-9 w-9 hover:bg-muted/50 lg:hidden" @click="emit('toggle-sidebar')">
                 <Menu class="h-4 w-4" />
                 <span class="sr-only">Toggle sidebar</span>
             </Button>
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 overflow-y-auto py-4 px-2">
-            <div class="space-y-3">
-                <div v-for="group in navGroups" :key="group.title" class="space-y-2">
-                    <!-- Collapsible Group -->
-                    <Collapsible :default-open="group.defaultOpen" class="group/collapsible">
-                        <!-- Group Header -->
-                        <CollapsibleTrigger class="text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-all duration-200 group border border-transparent hover:border-border/30">
-                            <div class="flex items-center space-x-2.5">
-                                <component 
-                                    :is="group.icon" 
-                                    class="h-4 w-4 shrink-0 text-primary/70 group-hover:text-primary transition-all duration-200 group-hover:scale-110" 
-                                />
-                                <span class="font-medium">{{ group.title }}</span>
-                            </div>
-                            <ChevronRight class="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-90 text-muted-foreground/70" />
-                        </CollapsibleTrigger>
+        <nav class="flex-1 overflow-y-auto px-3 py-4">
+            <div class="space-y-6">
+                <div v-for="section in navSections" :key="section.label" class="space-y-1">
+                    <!-- Section label -->
+                    <p class="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+                        {{ section.label }}
+                    </p>
 
-                        <!-- Group Items -->
-                        <CollapsibleContent class="space-y-1 mt-2">
-                            <div class="ml-6 space-y-1">
-                                <Link
-                                    v-for="item in group.items"
-                                    :key="item.title"
-                                    :href="item.href"
-                                    @click="$emit('navigate')"
-                                    :class="[
-                                        'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
-                                        isActive(item.href)
-                                            ? 'text-primary border-l-4 border-primary'
-                                            : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border border-transparent hover:border-border/30'
-                                    ]"
-                                >
-                                    <component 
-                                        :is="item.icon" 
-                                        :class="[
-                                            'h-4 w-4 shrink-0 transition-all duration-200',
-                                            isActive(item.href) 
-                                                ? 'text-primary' 
-                                                : 'text-muted-foreground/80 group-hover:text-foreground group-hover:scale-110'
-                                        ]" 
-                                    />
-                                    <span class="truncate">{{ item.title }}</span>
-                                </Link>
-                            </div>
-                        </CollapsibleContent>
-                    </Collapsible>
+                    <!-- Nav items -->
+                    <Link
+                        v-for="item in section.items"
+                        :key="item.title"
+                        :href="item.href"
+                        @click="emit('navigate')"
+                        :class="[
+                            'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
+                            isActive(item.href)
+                                ? 'text-primary border-l-4 border-primary'
+                                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border border-transparent hover:border-border/30'
+                        ]"
+                    >
+                        <component
+                            :is="item.icon"
+                            :class="[
+                                'h-4 w-4 shrink-0 transition-all duration-200',
+                                isActive(item.href)
+                                    ? 'text-primary'
+                                    : 'text-muted-foreground/80 group-hover:text-foreground group-hover:scale-110'
+                            ]"
+                        />
+                        <span class="truncate">{{ item.title }}</span>
+                    </Link>
                 </div>
             </div>
         </nav>
+
         <!-- Footer -->
-       <div class="border-t border-border/50 bg-background/30 p-4">
-            <p class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground"> 
+        <div class="border-t border-border/50 bg-background/30 p-4">
+            <p class="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 TutorsArk &copy; {{ new Date().getFullYear() }}
             </p>
-        </div>    
+        </div>
     </div>
 </template>
-
-

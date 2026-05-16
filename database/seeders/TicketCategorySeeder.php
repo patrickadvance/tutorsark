@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Universal\SupportManagement\Models\TicketCategory;
+use App\Models\TicketCategory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 

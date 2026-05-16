@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Models\ScopedRole;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
-use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -74,6 +73,8 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'domain' => config('app.domain', 'localhost'),
             ],
+            'school_url' => $this->resolveSchoolUrl($request),
+            'staff_url'  => $this->resolveStaffUrl($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'csrfToken' => csrf_token(),
             'school' => tenant(),
@@ -113,6 +114,42 @@ class HandleInertiaRequests extends Middleware
      * Build the session/term data used by the widget filter bar.
      * Loaded once per page request; widgets read from Inertia shared props.
      */
+    private function resolveStaffUrl(Request $request): ?string
+    {
+        $user = $request->user();
+        if (! $user) {
+            return null;
+        }
+
+        $platformRoles = collect(\App\Enums\PlatformRole::cases())->map(fn ($r) => $r->value)->toArray();
+
+        if (! $user->hasAnyRole($platformRoles)) {
+            return null;
+        }
+
+        return (config('app.secure') ? 'https' : 'http') . '://' . config('app.staff_domain') . '/dashboard';
+    }
+
+    private function resolveSchoolUrl(Request $request): ?string
+    {
+        // On a tenant (school) domain, use the current tenant's domain.
+        if (tenancy()->initialized) {
+            $domain = tenant()->domains()->first();
+            return $domain ? (config('app.secure') ? 'https' : 'http') . '://' . $domain->domain . '/dashboard' : null;
+        }
+
+        // On the central domain, resolve from the authenticated user's current_school_id.
+        $user = $request->user();
+        if (! $user || ! $user->current_school_id) {
+            return null;
+        }
+
+        $school = \App\Models\School::find($user->current_school_id);
+        $domain = $school?->domains()->first();
+
+        return $domain ? (config('app.secure') ? 'https' : 'http') . '://' . $domain->domain . '/dashboard' : null;
+    }
+
     private function widgetFilters(): array
     {
         $sessions = AcademicSession::select('id', 'uuid', 'name', 'status')

@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Modules\Universal\SupportManagement\Models\TicketCategory;
+use App\Models\TicketCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

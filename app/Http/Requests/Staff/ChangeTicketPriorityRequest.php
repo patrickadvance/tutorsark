@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Staff;
 
-use App\Modules\Universal\SupportManagement\Enums\SupportTicketPriority;
+use App\Enums\SupportTicketPriority;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

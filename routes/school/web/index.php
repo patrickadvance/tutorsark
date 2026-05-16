@@ -71,7 +71,6 @@ require __DIR__.'/../../auth.php';
 
 Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../notification/web.php';
-    require __DIR__.'/../../settings.php';
     require __DIR__.'/../../modules/school/user-management/web.php';
     require __DIR__.'/../../modules/school/authorization-management/web.php';
     require __DIR__.'/../../modules/school/system-settings/web.php';
@@ -88,5 +87,4 @@ Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../modules/school/id-card-management/web.php';
     require __DIR__.'/../../modules/school/fees-management/web.php';
     require __DIR__.'/../../modules/school/timetable-management/web.php';
-    require __DIR__.'/../../modules/school/support-management/web.php';
 });

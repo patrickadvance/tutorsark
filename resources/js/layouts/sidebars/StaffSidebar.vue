@@ -1,17 +1,5 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { dashboard } from '@/routes/staff';
-import * as plansRoute from '@/routes/staff/plans';
-import * as subscriptionsRoute from '@/routes/staff/subscriptions';
-import * as invoicesRoute from '@/routes/staff/invoices';
-import * as paymentsRoute from '@/routes/staff/payments';
-import * as schoolsRoute from '@/routes/staff/schools';
-import * as usersRoute from '@/routes/staff/users';
-import * as staffMembersRoute from '@/routes/staff/staff-members';
-import * as platformRolesRoute from '@/routes/staff/platform-roles';
-import * as developerAccessRoute from '@/routes/staff/developer-access-applications';
-import * as supportTicketsRoute from '@/routes/staff/support/tickets';
-import * as supportTicketCategoriesRoute from '@/routes/staff/support/ticket-categories';
 import { Button } from '@/components/ui/button';
 import {
     Activity,
@@ -42,38 +30,38 @@ const navSections = [
     {
         label: 'Overview',
         items: [
-            { title: 'Dashboard', href: dashboard.url(), icon: LayoutDashboard },
+            { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
         ],
     },
     {
         label: 'Platform',
         items: [
-            { title: 'Schools',        href: schoolsRoute.index.url(),         icon: Building2  },
-            { title: 'Users',          href: usersRoute.index.url(),           icon: Users      },
-            { title: 'Staff Members',  href: staffMembersRoute.index.url(),    icon: Shield     },
-            { title: 'Platform Roles', href: platformRolesRoute.index.url(),   icon: KeyRound   },
+            { title: 'Schools',        href: '/schools',         icon: Building2  },
+            { title: 'Users',          href: '/users',           icon: Users      },
+            { title: 'Staff Members',  href: '/staff-members',    icon: Shield     },
+            { title: 'Platform Roles', href: '/platform-roles',   icon: KeyRound   },
         ],
     },
     {
         label: 'Subscriptions',
         items: [
-            { title: 'Plans',         href: plansRoute.index.url(),         icon: CreditCard },
-            { title: 'Subscriptions', href: subscriptionsRoute.index.url(), icon: Receipt    },
-            { title: 'Invoices',      href: invoicesRoute.index.url(),      icon: Receipt    },
-            { title: 'Payments',      href: paymentsRoute.index.url(),      icon: CreditCard },
+            { title: 'Plans',         href: '/plans',         icon: CreditCard },
+            { title: 'Subscriptions', href: '/subscriptions', icon: Receipt    },
+            { title: 'Invoices',      href: '/invoices',      icon: Receipt    },
+            { title: 'Payments',      href: '/payments',      icon: CreditCard },
         ],
     },
     {
         label: 'Support',
         items: [
-            { title: 'Tickets',           href: supportTicketsRoute.index.url(),           icon: LifeBuoy },
-            { title: 'Ticket Categories', href: supportTicketCategoriesRoute.index.url(), icon: Tag      },
+            { title: 'Tickets',           href: '/support/tickets',           icon: LifeBuoy },
+            { title: 'Ticket Categories', href: '/support/ticket-categories', icon: Tag      },
         ],
     },
     {
         label: 'Developer',
         items: [
-            { title: 'Access Applications', href: developerAccessRoute.index.url(), icon: ShieldCheck },
+            { title: 'Access Applications', href: '/developer/access-applications', icon: ShieldCheck },
         ],
     },
     {
@@ -118,18 +106,22 @@ const isActive = (href: string) =>
                         v-for="item in section.items"
                         :key="item.title"
                         :href="item.href"
-                        class="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors"
-                        :class="isActive(item.href)
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
                         @click="emit('navigate')"
+                        :class="[
+                            'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
+                            isActive(item.href)
+                                ? 'text-primary border-l-4 border-primary'
+                                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border border-transparent hover:border-border/30'
+                        ]"
                     >
-                        <component
-                            :is="item.icon"
-                            class="h-4 w-4 shrink-0"
-                            :class="isActive(item.href)
-                                ? 'text-primary-foreground'
-                                : 'text-muted-foreground group-hover:text-foreground'"
+                        <component 
+                            :is="item.icon" 
+                            :class="[
+                                'h-4 w-4 shrink-0 transition-all duration-200',
+                                isActive(item.href) 
+                                    ? 'text-primary' 
+                                    : 'text-muted-foreground/80 group-hover:text-foreground group-hover:scale-110'
+                            ]" 
                         />
                         <span class="truncate">{{ item.title }}</span>
                     </Link>

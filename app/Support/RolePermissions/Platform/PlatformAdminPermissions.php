@@ -6,7 +6,7 @@ use App\Contracts\RolePermissionSet;
 use App\Permissions\PlanPermissions;
 use App\Permissions\SubscriptionInvoicePermissions;
 use App\Permissions\SubscriptionPermissions;
-use App\Modules\Universal\SupportManagement\Permissions\TicketCategoryPermissions;
+use App\Permissions\TicketCategoryPermissions;
 use App\Permissions\DomainPermissions;
 use App\Permissions\ModulePermissions;
 use App\Permissions\SchoolPermissions;

@@ -59,8 +59,8 @@ import { index as invitationsIndex }       from '@/routes/school/user-management
 import { index as rolesIndex }             from '@/routes/school/authorization-management/roles';
 import { index as schoolInfoIndex }        from '@/routes/school/system-settings/school-info';
 import { index as configurationsIndex }    from '@/routes/school/system-settings/configurations';
-import { edit   as profileEdit }           from '@/routes/school/profile';
-import { show   as accountShow }           from '@/routes/school/account';
+import { edit   as profileEdit }           from '@/routes/profile';
+import { show   as accountShow }           from '@/routes/account';
 
 type LucideComponent = typeof UserCircle;
 

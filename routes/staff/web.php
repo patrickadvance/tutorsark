@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Staff\DeveloperAccessApplicationController;
 use App\Http\Controllers\Staff\PlatformRoleController;
-use App\Http\Controllers\Staff\SchoolController;
 use App\Http\Controllers\Staff\PlatformUserController;
+use App\Http\Controllers\Staff\SchoolController;
 use App\Http\Controllers\Staff\StaffDashboardController;
 use App\Http\Controllers\Staff\StaffMemberController;
 use App\Http\Controllers\Staff\Subscription\InvoiceController;
@@ -11,8 +12,8 @@ use App\Http\Controllers\Staff\Subscription\PlanController;
 use App\Http\Controllers\Staff\Subscription\SubscriptionController;
 use App\Http\Controllers\Staff\SupportTicketController;
 use App\Http\Controllers\Staff\TicketReplyController;
-use App\Modules\Universal\SupportManagement\Http\Controllers\SupportDocumentController;
-use App\Modules\Universal\SupportManagement\Http\Controllers\TicketCategoryController;
+use App\Http\Controllers\Support\SupportDocumentController;
+use App\Http\Controllers\Support\TicketCategoryController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -124,6 +125,20 @@ Route::middleware(['auth', 'staff.only'])->group(function () {
         Route::delete('/{ticketCategory}',[TicketCategoryController::class, 'destroy'])->name('destroy');
     });
 
-});
+    Route::prefix('developer-access-applications')
+    ->name('developer-access-applications.')
+    ->group(function () {
+        Route::get('/', [DeveloperAccessApplicationController::class, 'index'])
+            ->name('index');
 
-require __DIR__.'/../modules/central/developer-access/web.php';
+        Route::get('/{application}', [DeveloperAccessApplicationController::class, 'show'])
+            ->name('show');
+
+        Route::post('/{application}/approve', [DeveloperAccessApplicationController::class, 'approve'])
+            ->name('approve');
+
+        Route::post('/{application}/reject', [DeveloperAccessApplicationController::class, 'reject'])
+            ->name('reject');
+    });
+
+});

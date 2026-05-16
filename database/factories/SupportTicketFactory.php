@@ -3,9 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\User;
-use App\Modules\Universal\SupportManagement\Enums\SupportTicketPriority;
-use App\Modules\Universal\SupportManagement\Enums\SupportTicketStatus;
-use App\Modules\Universal\SupportManagement\Models\SupportTicket;
+use App\Enums\SupportTicketPriority;
+use App\Enums\SupportTicketStatus;
+use App\Models\SupportTicket;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
