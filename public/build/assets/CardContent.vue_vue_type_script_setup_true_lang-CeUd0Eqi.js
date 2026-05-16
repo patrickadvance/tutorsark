@@ -1,0 +1,1 @@
+import{c as o}from"./createLucideIcon-DsIcSnuC.js";import{d as n,c as r,z as t,u as c,s as p,o as l}from"./app-jNn55RRo.js";const i=n({__name:"CardContent",props:{class:{}},setup(s){const e=s;return(a,m)=>(l(),r("div",{class:t(c(o)("p-6 pt-0",e.class))},[p(a.$slots,"default")],2))}});export{i as _};

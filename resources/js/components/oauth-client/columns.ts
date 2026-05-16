@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link, router } from '@inertiajs/vue3';
 import { type OAuthClient } from '@/types/oauth-client';
-import { show } from '@/routes/school/settings/developer/oauth-clients';
+import { show } from '@/routes/settings/developer/oauth-clients';
 
 const copyToClipboard = async (text: string) => {
     if (navigator?.clipboard) {

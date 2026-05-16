@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { store } from '@/routes/school/settings/developer/personal-access-tokens';
+import { store } from '@/routes/settings/developer/personal-access-tokens';
 import { type TokenScope } from '@/types/personal-access-token';
 
 interface Props {

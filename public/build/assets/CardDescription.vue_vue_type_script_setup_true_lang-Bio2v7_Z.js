@@ -1,1 +1,0 @@
-import{c as r}from"./createLucideIcon-Ba4xC68G.js";import{d as t,c as a,C as n,B as c,u as p,o as l}from"./app-C3NN7zV9.js";const f=t({__name:"CardDescription",props:{class:{}},setup(s){const e=s;return(o,m)=>(l(),a("p",{class:c(p(r)("text-sm text-muted-foreground",e.class))},[n(o.$slots,"default")],2))}});export{f as _};

@@ -11,7 +11,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { destroy } from '@/routes/school/settings/developer/personal-access-tokens';
+import { destroy } from '@/routes/settings/developer/personal-access-tokens';
 import { type PersonalAccessToken } from '@/types/personal-access-token';
 
 interface Props {

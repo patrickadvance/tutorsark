@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Plus as PlusIcon, Loader2, X as XIcon } from 'lucide-vue-next';
-import { store, update as updateRoute } from '@/routes/school/settings/developer/oauth-clients';
+import { store, update as updateRoute } from '@/routes/settings/developer/oauth-clients';
 import { type OAuthClient } from '@/types/oauth-client';
 
 interface Props {
