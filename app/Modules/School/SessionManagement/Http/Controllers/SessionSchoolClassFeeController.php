@@ -77,7 +77,9 @@ class SessionSchoolClassFeeController extends Controller
         $validated = $request->validate([
             'fee_type_id' => [
                 'required', 'integer',
-                Rule::exists('fee_types', 'id')->where('school_id', $schoolId),
+                Rule::exists('fee_types', 'id')->where(function ($query) use ($schoolId) {
+                    $query->where('school_id', $schoolId)->orWhere('is_system', true);
+                }),
                 Rule::unique('fee_structures')
                     ->where('school_id', $schoolId)
                     ->where('academic_session_id', $session->id)

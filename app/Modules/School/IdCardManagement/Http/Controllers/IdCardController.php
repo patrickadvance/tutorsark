@@ -11,9 +11,7 @@ use App\Modules\School\IdCardManagement\Http\Requests\UpdateIdCardRequest;
 use App\Modules\School\IdCardManagement\Models\IdCard;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -227,6 +225,7 @@ class IdCardController extends Controller
                 'name'    => tenant('name') ?? config('app.name'),
                 'address' => tenant('address') ?? '',
                 'phone'   => tenant('phone') ?? '',
+                'logo'    => $this->avatarToBase64(tenant()?->logo),
             ],
             'qrCode' => $this->generateQrCode($idCard->card_number),
         ])->render();
@@ -259,17 +258,33 @@ class IdCardController extends Controller
         }
 
         try {
-            // Convert a public storage URL to an absolute filesystem path
-            $storagePath = str_replace(asset('storage/'), storage_path('app/public/'), $url);
-            if (file_exists($storagePath)) {
-                $data = file_get_contents($storagePath);
-            } else {
+            // Extract only the path from the URL
+            $path = parse_url($url, PHP_URL_PATH);
+
+            if (! $path) {
+                return null;
+            }
+
+            // Convert /storage/... to relative storage path
+            $relativePath = str_replace('/storage/', '', $path);
+
+            // Absolute filesystem path
+            $storagePath = storage_path('app/public/' . $relativePath);
+
+            if (! file_exists($storagePath) || ! is_file($storagePath)) {
+                return null;
+            }
+
+            $data = file_get_contents($storagePath);
+
+            if ($data === false) {
                 return null;
             }
 
             $mime = mime_content_type($storagePath) ?: 'image/jpeg';
+
             return 'data:' . $mime . ';base64,' . base64_encode($data);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             return null;
         }
     }
@@ -279,9 +294,11 @@ class IdCardController extends Controller
      */
     private function generateQrCode(string $data): string
     {
-        $renderer = new ImageRenderer(new RendererStyle(160), new SvgImageBackEnd());
-        $writer   = new Writer($renderer);
-        $svg      = $writer->writeString($data);
+        $renderer = new GDLibRenderer(160, 0);
+
+        $writer = new Writer($renderer);
+
+        $svg = $writer->writeString($data);
 
         return 'data:image/svg+xml;base64,' . base64_encode($svg);
     }

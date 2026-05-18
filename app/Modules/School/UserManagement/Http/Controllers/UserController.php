@@ -9,6 +9,7 @@ use Inertia\Response;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -73,7 +74,7 @@ class UserController extends Controller
         });
 
         // Get all roles for filter dropdown
-        $roles = Role::orderBy('name')->get();
+        $roles = Role::orderBy('name', 'asc')->get();
 
         return Inertia::render('school/modules/user-management/users/Index', [
             'users' => $users,
@@ -87,14 +88,42 @@ class UserController extends Controller
      */
     public function show(User $user): Response
     {
-        $user->load(['roles', 'schools', 'permissions', 'profile']);
+        $user->load(['roles', 'schools', 'permissions', 'profile', 'departments']);
 
         $currentSchoolId = tenant('id');
         $user->is_active = (bool) ($user->schools->firstWhere('id', $currentSchoolId)?->pivot?->is_active ?? true);
 
         return Inertia::render('school/modules/user-management/users/Show', [
-            'user' => $user,
+            'user' => array_merge($user->toArray(), [
+                'two_factor_enabled' => ! is_null($user->two_factor_confirmed_at),
+            ]),
         ]);
+    }
+
+    /**
+     * Send a password reset link to the user.
+     */
+    public function sendPasswordReset(User $user): RedirectResponse
+    {
+        $this->authorize('edit', $user);
+
+        Password::sendResetLink(['email' => $user->email]);
+
+        return back()->with('success', 'Password reset link sent to ' . $user->email . '.');
+    }
+
+    /**
+     * Resend the email verification notification.
+     */
+    public function resendVerification(User $user): RedirectResponse
+    {
+        $this->authorize('edit', $user);
+
+        abort_if(! is_null($user->email_verified_at), 422, 'Email is already verified.');
+
+        $user->sendEmailVerificationNotification();
+
+        return back()->with('success', 'Verification email sent to ' . $user->email . '.');
     }
 
     /**
@@ -143,7 +172,7 @@ class UserController extends Controller
                 ->with('error', 'No impersonation session found.');
         }
 
-        $originalUser = User::find($originalUserId);
+        $originalUser = User::find($originalUserId, ['*']);
         
         if (!$originalUser) {
             return redirect()->route('school.dashboard')

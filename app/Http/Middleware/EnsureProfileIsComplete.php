@@ -14,8 +14,8 @@ class EnsureProfileIsComplete
      * Listed as route name patterns (prefix-matched with routeIs).
      */
     private const EXEMPT_ROUTES = [
-        'profile.complete',
-        'profile.complete.store',
+        'school.profile.complete',
+        'school.profile.complete.store',
         'school.logout',
         'school.passwordless.*',
         'school.social.*',
@@ -28,14 +28,10 @@ class EnsureProfileIsComplete
         $user = $request->user();
 
         if ($user && $this->isIncomplete($user) && ! $request->routeIs(...self::EXEMPT_ROUTES)) {
-            // Redirect to profile completion page. We use the 'intended' URL in the session to ensure that after completing their profile, the user is redirected to where they originally intended to go.
-            $url = route('profile.complete');
+            $url = route('school.profile.complete');
 
-            // For Inertia requests, we must use the session to persist the intended URL across the redirect.
             session()->put('url.intended', $request->fullUrl());
 
-            // Use Inertia::location() for XHR requests so the browser performs a
-            // full-page navigation cross-domain (bypasses CORS on XHR redirects).
             if ($request->header('X-Inertia')) {
                 return Inertia::location($url);
             }
@@ -48,7 +44,7 @@ class EnsureProfileIsComplete
 
     private function isIncomplete($user): bool
     {
-        $profile = $user->loadMissing('profile')->profile;
+        $profile = $user->profile()->first();
 
         if (! $profile) {
             return true;
@@ -65,8 +61,6 @@ class EnsureProfileIsComplete
             'city',
             'state',
             'country',
-            'postal_code',
-            'avatar',
         ] as $field) {
             if (empty($profile->$field)) {
                 return true;

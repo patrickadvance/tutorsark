@@ -22,6 +22,8 @@ class EnsurePortalIsActive
         'school.invitations.*',
         'profile.complete',
         'profile.complete.store',
+        'school.profile.complete',
+        'school.profile.complete.store',
     ];
 
     public function handle(Request $request, Closure $next): Response

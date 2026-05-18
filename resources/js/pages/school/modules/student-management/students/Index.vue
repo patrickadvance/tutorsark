@@ -6,7 +6,12 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Student Profiles</h2>
                 <p class="text-muted-foreground">Manage school students and their records</p>
             </div>
+            <Button @click="addOpen = true">
+                <Plus class="mr-2 h-4 w-4" /> Add Student
+            </Button>
         </div>
+
+        <StudentFormDialog v-model:open="addOpen" />
 
         <!-- Filters -->
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
@@ -99,9 +104,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import StudentFormDialog from './partials/StudentFormDialog.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Eye } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { ArrowUpDown, Eye, Plus } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface User {
@@ -143,6 +149,8 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const addOpen = ref(false);
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },

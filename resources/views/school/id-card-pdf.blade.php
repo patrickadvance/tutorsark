@@ -36,7 +36,7 @@
         .card-header {
             background: #1e3a5f;
             color: #ffffff;
-            padding: 2mm 3mm 2mm;
+            padding: 2mm;
             text-align: center;
         }
 
@@ -51,8 +51,20 @@
             font-size: 5pt;
             letter-spacing: 1pt;
             text-transform: uppercase;
-            margin-top: 0.8mm;
-            opacity: 0.85;
+            background: #2d5a8e;
+            color: #ffffff;
+            text-align: center;
+            padding: 1mm;
+        }
+
+        .card-verification {
+            font-size: 5pt;
+            letter-spacing: 1pt;
+            text-transform: uppercase;
+            background: #2d5a8e;
+            color: #ffffff;
+            text-align: center;
+            padding: 1mm;
         }
 
         /* ── Photo (portrait — centered via table) ────────────── */
@@ -289,6 +301,32 @@
             border-radius: 1.5mm;
             border: 0.5mm solid #1e3a5f;
         }
+
+        /* ── Logo beside school name ───────────────────────────── */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-logo-cell {
+            width: 7mm;
+            vertical-align: middle;
+            padding-right: 1.5mm;
+        }
+
+        .card-logo-top {
+            width: 5mm;
+            height: 5mm;
+            display: block;
+            background: #ffffff;
+            border-radius: 0.8mm;
+            padding: 0.3mm;
+        }
+
+        .header-text-cell {
+            vertical-align: middle;
+            text-align: left;
+        }
     </style>
 </head>
 <body>
@@ -296,9 +334,17 @@
 <!-- ── Front Page ─────────────────────────────────────────────── -->
 <div class="card">
     <div class="card-header">
-        <div class="school-name">{{ $school['name'] }}</div>
-        <div class="card-type">{{ $holder['type'] }} Identification Card</div>
+        <table class="header-table"><tr>
+            @if (!empty($school['logo']))
+            <td class="header-logo-cell"><img src="{{ $school['logo'] }}" class="card-logo-top" alt="" /></td>
+            @endif
+            <td class="header-text-cell">
+                <div class="school-name">{{ $school['name'] }}</div>
+            </td>
+        </tr></table>
     </div>
+
+    <div class="card-type">{{ $holder['type'] }} Identification Card</div>
 
     <div class="card-photo-wrap">
         @if (!empty($holder['photo']))
@@ -355,9 +401,17 @@
 <!-- ── Back Page ─────────────────────────────────────────────── -->
 <div class="card page-break">
     <div class="card-header">
-        <div class="school-name">{{ $school['name'] }}</div>
-        <div class="card-type">Card Verification &amp; Return Policy</div>
+        <table class="header-table"><tr>
+            @if (!empty($school['logo']))
+            <td class="header-logo-cell"><img src="{{ $school['logo'] }}" class="card-logo-top" alt="" /></td>
+            @endif
+            <td class="header-text-cell">
+                <div class="school-name">{{ $school['name'] }}</div>
+            </td>
+        </tr></table>
     </div>
+
+    <div class="card-verification">Card Verification &amp; Return Policy</div>
 
     <div class="card-back-body">
         <div class="qr-label">Scan to Verify Identity</div>

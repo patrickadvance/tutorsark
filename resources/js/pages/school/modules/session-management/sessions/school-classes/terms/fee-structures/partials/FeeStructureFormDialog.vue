@@ -38,7 +38,7 @@
                     <p v-if="addForm.errors.description" class="text-xs text-destructive">{{ addForm.errors.description }}</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <Switch id="add-optional" :checked="addForm.is_optional" @update:checked="addForm.is_optional = $event" />
+                    <Switch id="add-optional" v-model:model-value="addForm.is_optional" />
                     <Label for="add-optional">Optional fee</Label>
                 </div>
                 <DialogFooter>

@@ -16,6 +16,10 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(UserManage
   Route::resource('users', UserController::class)->only(['index', 'show']);
   Route::patch('users/{user}/toggle-active', [UserController::class, 'toggleActive'])
       ->name('users.toggle-active');
+  Route::post('users/{user}/send-password-reset', [UserController::class, 'sendPasswordReset'])
+      ->name('users.send-password-reset');
+  Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])
+      ->name('users.resend-verification');
   Route::post('users/{user}/impersonate', [UserController::class, 'impersonate'])
       ->name('users.impersonate');
   Route::post('stop-impersonating', [UserController::class, 'stopImpersonating'])

@@ -121,17 +121,27 @@ class ProfileController extends Controller
         // Sync the display name if it still looks like a raw email/placeholder
         $user = $request->user();
         if (! $user->name || $user->name === $user->email) {
-            $user->update(['name' => trim($validated['first_name'] . ' ' . $validated['last_name'])]);
+            $user->update([
+                'name' => trim($validated['first_name'] . ' ' . $validated['last_name'])
+            ]);
         }
 
         // Redirect back to wherever the user came from (stored by the middleware),
-        // falling back to their school dashboard or the main dashboard.
-        $user = $request->user();
+        // falling back to the school dashboard (school domain) or the main dashboard.
+        if (tenancy()->initialized) {
+            // School domain: stay on same domain — plain redirect, no CORS concern.
+            $fallback = route('school.dashboard');
+            $target   = session()->pull('url.intended', $fallback);
 
+            return redirect()->to($target);
+        }
+
+        // Central domain: cross-domain redirect to school requires Inertia::location()
+        // so the browser performs a full-page navigation (XHR redirects are CORS-blocked).
         $fallback = route('dashboard');
 
         if ($user->current_school_id) {
-            $school = School::find($user->current_school_id);
+            $school = School::query()->find($user->current_school_id);
             $domain = $school?->domains()->first();
 
             if ($domain) {
@@ -142,8 +152,6 @@ class ProfileController extends Controller
 
         $target = session()->pull('url.intended', $fallback);
 
-        // Use Inertia::location() so the browser performs a full-page navigation
-        // cross-domain (plain XHR redirects are blocked by CORS).
         return Inertia::location($target);
     }
 }
