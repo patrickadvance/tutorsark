@@ -2,8 +2,8 @@
 
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
-use App\Enums\PermissionEnum;
 use App\Http\Controllers\Controller;
+use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
 use App\Modules\School\StudentManagement\Http\Requests\StoreStudentCommunicationRequest;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\StudentManagement\Models\Guardian;
@@ -27,7 +27,7 @@ class StudentCommunicationController extends Controller
 
     private function isStaff(): bool
     {
-        return Auth::user()->hasPermissionTo(PermissionEnum::EDIT_STUDENTS->value);
+        return Auth::user()->hasPermissionTo(StudentCommunicationPermissions::EDIT_STUDENT_COMMUNICATIONS->value);
     }
 
     // ── Actions ───────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ class StudentCommunicationController extends Controller
         $isStaff    = $this->isStaff();
 
         abort_unless(
-            $isStaff || $isGuardian || Auth::user()->hasPermissionTo(PermissionEnum::VIEW_STUDENTS->value),
+            $isStaff || $isGuardian || Auth::user()->hasPermissionTo(StudentCommunicationPermissions::VIEW_STUDENT_COMMUNICATIONS->value),
             403
         );
 

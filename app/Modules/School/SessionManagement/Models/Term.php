@@ -31,12 +31,13 @@ class Term extends Model
      * @var array
      */
     protected $casts = [
-        'position'   => 'integer',
-        'start_date' => 'date:Y-m-d',
-        'end_date'   => 'date:Y-m-d',
-        'status'     => TermStatus::class,
-        'created_at' => 'datetime:Y-m-d H:i:s',
-        'updated_at' => 'datetime:Y-m-d H:i:s',
+        'position'             => 'integer',
+        'academic_session_id'  => 'integer',
+        'start_date'           => 'date:Y-m-d',
+        'end_date'             => 'date:Y-m-d',
+        'status'               => TermStatus::class,
+        'created_at'           => 'datetime:Y-m-d H:i:s',
+        'updated_at'           => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
