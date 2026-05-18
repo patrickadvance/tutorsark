@@ -22,8 +22,9 @@ class ScopedRole extends Model
     protected function casts(): array
     {
         return [
+            'user_id'   => 'integer',
             'is_active' => 'boolean',
-            'status' => ScopedRoleStatus::class,
+            'status'    => ScopedRoleStatus::class,
             'status_at' => 'datetime',
         ];
     }

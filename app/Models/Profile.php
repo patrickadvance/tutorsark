@@ -38,20 +38,9 @@ class Profile extends Model
 
 
     protected $casts = [
+        'user_id'       => 'integer',
         'date_of_birth' => 'date:Y-m-d',
     ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'date_of_birth' => 'date:Y-m-d',
-        ];
-    }
 
     /**
      * Get the user that owns the profile.

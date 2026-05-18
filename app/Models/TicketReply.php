@@ -28,6 +28,7 @@ class TicketReply extends Model
     ];
 
     protected $casts = [
+        'user_id'     => 'integer',
         'is_internal' => 'boolean',
         'created_at'  => 'datetime:d M Y, g:ia',
     ];

@@ -28,7 +28,7 @@ class DepartmentStaffRoleStatusController extends Controller
         abort_unless(
             $scopedRole->user_id === $user->id
             && $scopedRole->roleable_type === $department->getMorphClass()
-            && $scopedRole->roleable_id === $department->getKey(),
+            && $scopedRole->roleable_id == $department->getKey(),
             404,
             'Role assignment not found for this department and user.'
         );

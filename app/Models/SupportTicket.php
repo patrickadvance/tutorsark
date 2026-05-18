@@ -41,6 +41,7 @@ class SupportTicket extends Model
     ];
 
     protected $casts = [
+        'submitter_id'      => 'integer',
         'priority'          => SupportTicketPriority::class,
         'status'            => SupportTicketStatus::class,
         'metadata'          => 'array',
