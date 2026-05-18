@@ -36,6 +36,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
     markAsRead: [id: string];
     delete: [id: string];
+    open: [notification: typeof props.notification];
 }>();
 
 const isUnread = computed(() => !props.notification.read_at);
@@ -79,14 +80,7 @@ const getTagVariant = (tag: string) => {
 };
 
 const handleClick = () => {
-    if (props.notification.data.action_url) {
-        // Mark as read first
-        if (isUnread.value) {
-            emit('markAsRead', props.notification.id);
-        }
-        // Navigate to action URL
-        router.visit(props.notification.data.action_url);
-    }
+    emit('open', props.notification);
 };
 
 const handleActionClick = (action: any, event: Event) => {
@@ -110,9 +104,7 @@ const handleActionClick = (action: any, event: Event) => {
     <div
         :class="
             cn(
-                'group relative flex gap-3 p-4 transition-colors',
-                notification.data.action_url && 'cursor-pointer hover:bg-muted/50',
-                !notification.data.action_url && 'hover:bg-muted/30',
+                'group relative flex cursor-pointer gap-3 p-4 transition-colors hover:bg-muted/50',
                 isUnread && 'bg-primary/5',
             )
         "
@@ -143,7 +135,7 @@ const handleActionClick = (action: any, event: Event) => {
                     >
                         {{ notification.data.title }}
                     </p>
-                    <p class="mt-1 text-sm text-muted-foreground">
+                    <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
                         {{ notification.data.message }}
                     </p>
                     

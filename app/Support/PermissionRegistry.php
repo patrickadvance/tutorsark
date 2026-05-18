@@ -66,6 +66,7 @@ use App\Modules\Universal\FormManagement\Permissions\FormFieldPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 
 class PermissionRegistry
 {
@@ -154,6 +155,8 @@ class PermissionRegistry
         FormFieldPermissions::class,
         FormSubmissionPermissions::class,
         FormResponsePermissions::class,
+        // Announcement management
+        AnnouncementPermissions::class,
     ];
 
     /**

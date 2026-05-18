@@ -87,4 +87,5 @@ Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../modules/school/id-card-management/web.php';
     require __DIR__.'/../../modules/school/fees-management/web.php';
     require __DIR__.'/../../modules/school/timetable-management/web.php';
+    require __DIR__.'/../../modules/school/announcement-management/web.php';
 });

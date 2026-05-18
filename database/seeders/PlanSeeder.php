@@ -25,6 +25,7 @@ class PlanSeeder extends Seeder
         ModuleEnum::ATTENDANCE_MANAGEMENT,
         ModuleEnum::RESULT_MANAGEMENT,
         ModuleEnum::SUBJECT_MANAGEMENT,
+        ModuleEnum::ANNOUNCEMENT_MANAGEMENT,
     ];
 
     private const SCHOLAR_MODULES = [

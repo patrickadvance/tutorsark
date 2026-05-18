@@ -37,6 +37,7 @@ use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Contracts\RolePermissionSet;
 
 class AdminPermissions implements RolePermissionSet
@@ -182,6 +183,11 @@ class AdminPermissions implements RolePermissionSet
             UserPermissions::CREATE_USERS,
             UserPermissions::EDIT_USERS,
             UserPermissions::DELETE_USERS,
+            // Announcements
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
+            AnnouncementPermissions::CREATE_ANNOUNCEMENTS,
+            AnnouncementPermissions::EDIT_ANNOUNCEMENTS,
+            AnnouncementPermissions::DELETE_ANNOUNCEMENTS,
         ];
     }
 }

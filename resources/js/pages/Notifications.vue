@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import NotificationList from '@/components/notifications/NotificationList.vue';
+import NotificationDetailDialog from '@/components/notifications/NotificationDetailDialog.vue';
 import { router } from '@inertiajs/vue3';
 import { reactive, ref, computed, watch } from 'vue';
 import { toast } from 'vue-sonner';
@@ -13,7 +14,6 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
 import {
     Select,
     SelectContent,
@@ -32,23 +32,11 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import {
-    AlertCircle,
     Bell,
     CheckCheck,
-    CheckCircle2,
-    ExternalLink,
-    Info,
     Search,
     SlidersHorizontal,
-    Tag,
     Trash2,
-    AlertTriangle,
     X,
 } from 'lucide-vue-next';
 
@@ -255,56 +243,6 @@ const openDetail = (notification: DatabaseNotification) => {
     if (!notification.read_at) markAsRead(notification);
 };
 
-const handleActionClick = (action: any) => {
-    showDetailDialog.value = false;
-    if (action.method && action.method !== 'GET') {
-        router.visit(action.url, { method: action.method.toLowerCase() as any });
-    } else {
-        router.visit(action.url);
-    }
-};
-
-// Detail dialog icon helpers
-const detailIcon = computed(() => {
-    if (!selectedNotification.value) return Info;
-    switch (selectedNotification.value.data.type as NotificationType) {
-        case NotificationType.SUCCESS: return CheckCircle2;
-        case NotificationType.WARNING: return AlertTriangle;
-        case NotificationType.ERROR: return AlertCircle;
-        default: return Info;
-    }
-});
-
-const detailIconColor = computed(() => {
-    if (!selectedNotification.value) return 'text-blue-500';
-    const map: Record<string, string> = {
-        success: 'text-green-500',
-        warning: 'text-yellow-500',
-        error: 'text-red-500',
-    };
-    return map[selectedNotification.value.data.type ?? ''] ?? 'text-blue-500';
-});
-
-const detailIconBg = computed(() => {
-    if (!selectedNotification.value) return 'bg-blue-100 dark:bg-blue-950';
-    const map: Record<string, string> = {
-        success: 'bg-green-100 dark:bg-green-950',
-        warning: 'bg-yellow-100 dark:bg-yellow-950',
-        error: 'bg-red-100 dark:bg-red-950',
-    };
-    return map[selectedNotification.value.data.type ?? ''] ?? 'bg-blue-100 dark:bg-blue-950';
-});
-
-const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleString(undefined, {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-
 // Available filter options
 const availableTags = Object.values(NotificationTag);
 const availableTypes = Object.values(NotificationType);
@@ -510,79 +448,10 @@ const filterLabels: Record<string, string> = { all: 'All', unread: 'Unread', rea
         </div>
 
         <!-- ── Detail Dialog ───────────────────────────────────────────────── -->
-        <Dialog v-model:open="showDetailDialog">
-            <DialogContent class="gap-0 overflow-hidden p-0 sm:max-w-lg">
-                <template v-if="selectedNotification">
-                    <!-- Coloured header strip -->
-                    <div :class="cn('flex items-start gap-4 px-6 py-5', detailIconBg)">
-                        <div :class="cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/30 dark:bg-black/20')">
-                            <component :is="detailIcon" :class="cn('h-5 w-5', detailIconColor)" />
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <DialogTitle class="text-base leading-snug">
-                                {{ selectedNotification.data.title }}
-                            </DialogTitle>
-                            <p class="mt-0.5 text-xs text-muted-foreground">
-                                {{ formatDate(selectedNotification.created_at) }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Body -->
-                    <div class="space-y-4 px-6 py-5">
-                        <DialogDescription class="text-sm leading-relaxed text-foreground/80">
-                            {{ selectedNotification.data.message }}
-                        </DialogDescription>
-
-                        <!-- Tags -->
-                        <div
-                            v-if="selectedNotification.data.tags?.length"
-                            class="flex flex-wrap gap-1.5"
-                        >
-                            <Badge
-                                v-for="tag in selectedNotification.data.tags"
-                                :key="tag"
-                                variant="secondary"
-                                class="gap-1 text-xs"
-                            >
-                                <Tag class="h-3 w-3" />
-                                {{ tag }}
-                            </Badge>
-                        </div>
-                    </div>
-
-                    <Separator />
-
-                    <!-- Footer actions -->
-                    <div class="flex items-center justify-between px-6 py-4">
-                        <div class="flex flex-wrap gap-2">
-                            <template v-if="selectedNotification.data.actions?.length">
-                                <Button
-                                    v-for="(action, idx) in selectedNotification.data.actions"
-                                    :key="idx"
-                                    :variant="(action.style as any) || 'default'"
-                                    size="sm"
-                                    @click="handleActionClick(action)"
-                                >
-                                    {{ action.label }}
-                                </Button>
-                            </template>
-                            <Button
-                                v-else-if="selectedNotification.data.action_url"
-                                size="sm"
-                                @click="handleActionClick({ url: selectedNotification.data.action_url, method: 'GET' })"
-                            >
-                                <ExternalLink class="mr-1.5 h-4 w-4" />
-                                View Details
-                            </Button>
-                        </div>
-                        <Button variant="outline" size="sm" @click="showDetailDialog = false">
-                            Close
-                        </Button>
-                    </div>
-                </template>
-            </DialogContent>
-        </Dialog>
+        <NotificationDetailDialog
+            v-model:open="showDetailDialog"
+            :notification="selectedNotification"
+        />
 
         <!-- ── Delete All Dialog ───────────────────────────────────────────── -->
         <AlertDialog v-model:open="showDeleteAllDialog">

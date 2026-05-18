@@ -25,6 +25,7 @@ import {
     Library,
     ListChecks,
     Mail,
+    Megaphone,
     Paperclip,
     Receipt,
     School,
@@ -143,6 +144,14 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
+        ],
+    },
+    {
+        title: 'Announcement Management',
+        icon: Megaphone,
+        defaultOpen: true,
+        items: [
+            { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
         ],
     },
     {

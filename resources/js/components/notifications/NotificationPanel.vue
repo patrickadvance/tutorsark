@@ -12,6 +12,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNotifications } from '@/composables/useNotifications';
 import NotificationItem from '@/components/notifications/NotificationItem.vue';
+import NotificationDetailDialog from '@/components/notifications/NotificationDetailDialog.vue';
 import {
     Bell,
     CheckCheck,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-vue-next';
 import { Link } from '@inertiajs/vue3';
 import { computed, ref, watch, onUnmounted } from 'vue';
+import type { DatabaseNotification } from '@/types/notification';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -51,6 +53,16 @@ const activeTab = ref('all');
 const showDeleteAllDialog = ref(false);
 const isLoadingMore = ref(false);
 const scrollContainerRef = ref<HTMLDivElement | null>(null);
+
+// ── Detail dialog ────────────────────────────────────────────────────────────────
+const showDetailDialog = ref(false);
+const selectedNotification = ref<DatabaseNotification | null>(null);
+
+const openDetail = (notification: DatabaseNotification) => {
+    selectedNotification.value = notification;
+    showDetailDialog.value = true;
+    if (!notification.read_at) markAsRead(notification.id);
+};
 
 const unreadNotifications = computed(() =>
     notifications.value.filter((n) => !n.read_at),
@@ -252,6 +264,7 @@ onUnmounted(() => {
                                 v-for="notification in displayNotifications"
                                 :key="notification.id"
                                 :notification="notification"
+                                @open="openDetail"
                                 @mark-as-read="handleMarkAsRead"
                                 @delete="handleDelete"
                             />
@@ -305,6 +318,7 @@ onUnmounted(() => {
                                 v-for="notification in unreadNotifications"
                                 :key="notification.id"
                                 :notification="notification"
+                                @open="openDetail"
                                 @mark-as-read="handleMarkAsRead"
                                 @delete="handleDelete"
                             />
@@ -350,6 +364,7 @@ onUnmounted(() => {
                                 v-for="notification in readNotifications"
                                 :key="notification.id"
                                 :notification="notification"
+                                @open="openDetail"
                                 @mark-as-read="handleMarkAsRead"
                                 @delete="handleDelete"
                             />
@@ -378,6 +393,13 @@ onUnmounted(() => {
             </SheetFooter>
         </SheetContent>
     </Sheet>
+
+    <!-- Notification Detail Dialog -->
+    <NotificationDetailDialog
+        v-model:open="showDetailDialog"
+        :notification="selectedNotification"
+        @navigate="open = false"
+    />
 
     <!-- Delete All Confirmation Dialog -->
     <AlertDialog v-model:open="showDeleteAllDialog">
