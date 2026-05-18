@@ -33,7 +33,7 @@ class DeliverAnnouncementJob implements ShouldQueue
 
         User::query()
             ->whereKey($userIds)
-            ->select('id')
+            ->select(['id', 'email'])
             ->chunkById(100, function (Collection $users) use ($notification) {
                 $users->each(fn (User $user) => $user->notify(clone $notification));
             });

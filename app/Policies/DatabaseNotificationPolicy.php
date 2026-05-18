@@ -28,8 +28,11 @@ class DatabaseNotificationPolicy
             return true;
         }
 
-        // Tenant context: notification must belong to the user's current school.
-        return $notification->school_id === $user->current_school_id;
+        // Tenant context: verify the notification belongs to the currently initialized tenant.
+        // We use tenant('id') rather than $user->current_school_id because the tenant is always
+        // reliably set by InitializeTenancyByDomain middleware, whereas current_school_id is
+        // updated by a queued listener and may be stale or null in production.
+        return (int) $notification->school_id === (int) tenant('id');
     }
 
     public function viewAny(User $user): bool
