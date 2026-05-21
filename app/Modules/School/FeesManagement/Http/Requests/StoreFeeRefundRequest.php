@@ -2,7 +2,8 @@
 
 namespace App\Modules\School\FeesManagement\Http\Requests;
 
-use App\Models\BankAccount;
+use App\Models\User;
+use App\Modules\School\FeesManagement\Models\FeeInvoice;
 use App\Modules\School\FeesManagement\Models\FeeRefund;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,16 +17,16 @@ class StoreFeeRefundRequest extends FormRequest
 
     public function rules(): array
     {
-        /** @var \App\Models\User $user */
-        $user = $this->user();
+        /** @var FeeInvoice $feeInvoice */
+        $feeInvoice = $this->route('feeInvoice');
 
         return [
             'bank_account_id' => [
                 'required',
                 'integer',
-                Rule::exists('bank_accounts', 'id')->where(function ($query) use ($user) {
-                    $query->where('owner_type', get_class($user))
-                          ->where('owner_id', $user->id)
+                Rule::exists('bank_accounts', 'id')->where(function ($query) use ($feeInvoice) {
+                    $query->where('owner_type', User::class)
+                          ->where('owner_id', $feeInvoice->user_id)
                           ->where('is_active', true);
                 }),
             ],

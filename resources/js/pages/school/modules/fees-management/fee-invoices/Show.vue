@@ -329,7 +329,7 @@
                     Outstanding balance: <strong>{{ formatAmount(invoice.balance) }}</strong>
                 </DialogDescription>
             </DialogHeader>
-            <form @submit.prevent="submitPayment" class="space-y-4">
+            <form @submit.prevent="submitPayment" class="space-y-4 w-full min-w-0">
                 <!-- Amount -->
                 <div class="space-y-1.5">
                     <Label for="pay-amount">Amount <span class="text-destructive">*</span></Label>
@@ -474,7 +474,7 @@
                     Maximum refundable: <strong>{{ formatAmount(invoice.overpaid_amount) }}</strong>
                 </DialogDescription>
             </DialogHeader>
-            <form @submit.prevent="submitRefund" class="space-y-4">
+            <form @submit.prevent="submitRefund" class="space-y-4 w-full min-w-0">
                 <!-- Amount -->
                 <div class="space-y-1.5">
                     <Label for="ref-amount">Amount <span class="text-destructive">*</span></Label>
@@ -581,7 +581,7 @@
                     Enter the transfer details confirming the money has been sent to the student.
                 </DialogDescription>
             </DialogHeader>
-            <form @submit.prevent="submitProcess" class="space-y-4">
+            <form @submit.prevent="submitProcess" class="space-y-4 w-full min-w-0">
                 <div class="space-y-1.5">
                     <Label for="proc-ref">Transfer Reference <span class="text-destructive">*</span></Label>
                     <Input
