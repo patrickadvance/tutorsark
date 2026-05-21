@@ -18,6 +18,7 @@ class PlanSeeder extends Seeder
         ModuleEnum::AUTHORIZATION_MANAGEMENT,
         ModuleEnum::STUDENT_MANAGEMENT,
         ModuleEnum::FEES_MANAGEMENT,
+        ModuleEnum::PAYMENT_MANAGEMENT,
         ModuleEnum::SESSION_MANAGEMENT,
         ModuleEnum::CLASS_MANAGEMENT,
         ModuleEnum::SCHOOL_SYSTEM_SETTINGS,

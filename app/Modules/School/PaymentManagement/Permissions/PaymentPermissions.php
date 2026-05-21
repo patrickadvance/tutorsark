@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\FeesManagement\Permissions;
+namespace App\Modules\School\PaymentManagement\Permissions;
 
 use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
@@ -28,7 +28,7 @@ enum PaymentPermissions: string implements ModelPermission
             self::VIEW_PAYMENTS,
             self::CREATE_PAYMENTS,
             self::EDIT_PAYMENTS,
-            self::DELETE_PAYMENTS => ModuleEnum::FEES_MANAGEMENT,
+            self::DELETE_PAYMENTS => ModuleEnum::PAYMENT_MANAGEMENT,
         };
     }
 

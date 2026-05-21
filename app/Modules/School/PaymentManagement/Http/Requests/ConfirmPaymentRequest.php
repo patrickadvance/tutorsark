@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\FeesManagement\Http\Requests;
+namespace App\Modules\School\PaymentManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 

@@ -114,8 +114,40 @@
 
         <!-- ── Application Form ───────────────────────────────────────────────── -->
         <template v-else>
-            <div class="mx-auto max-w-3xl px-4 pb-6 pt-6 sm:px-6">
-                <form @submit.prevent="submitForm" class="space-y-5">
+            <div class="mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-6">
+
+                <!-- Schedule banner (top, no bank account strip) -->
+                <div v-if="props.schedule" class="mb-5 overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex items-start gap-3 p-4 sm:p-5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <CalendarDays class="h-5 w-5" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Admission Schedule</p>
+                            <p class="mt-0.5 font-bold">{{ props.schedule.name }}</p>
+                            <p v-if="props.schedule.session" class="text-xs text-muted-foreground">{{ props.schedule.session }}</p>
+                        </div>
+                        <div v-if="props.schedule.application_fee" class="shrink-0 text-right">
+                            <p class="text-xs text-muted-foreground">Application Fee</p>
+                            <p class="font-bold text-primary">{{ formatFee(props.schedule.application_fee) }}</p>
+                        </div>
+                    </div>
+                    <div v-if="props.schedule.application_fee" class="flex items-start gap-2 border-t bg-amber-50/60 px-4 py-2.5 dark:bg-amber-950/20">
+                        <Info class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <p class="text-xs text-amber-700 dark:text-amber-300">
+                            A non-refundable application fee of <strong>{{ formatFee(props.schedule.application_fee) }}</strong> is required.
+                            After submitting this form, you will be asked to provide your payment reference.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Two-column layout: form + bank account sidebar -->
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+
+                    <!-- Main form -->
+                    <div class="min-w-0 flex-1">
+
+                        <form @submit.prevent="submitForm" class="space-y-5">
 
                     <!-- ── Step 1: Personal Information ── -->
                     <div v-show="currentStep === 1" class="space-y-5">
@@ -459,6 +491,36 @@
                         </button>
                     </div>
                 </div>
+                    </div><!-- end main form col -->
+
+                    <!-- Bank account sidebar -->
+                    <div v-if="props.schedule?.bank_account" class="shrink-0 lg:sticky lg:top-6 lg:w-64">
+                        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                            <div class="border-b bg-blue-50/60 px-4 py-3 dark:bg-blue-950/20">
+                                <p class="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-300">Pay Application Fee Into</p>
+                            </div>
+                            <div class="space-y-3 p-4">
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Bank</p>
+                                    <p class="text-sm font-semibold">{{ props.schedule.bank_account.bank_name }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Account Name</p>
+                                    <p class="text-sm font-semibold">{{ props.schedule.bank_account.account_name }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Account Number</p>
+                                    <p class="font-mono text-lg font-bold tracking-wider">{{ props.schedule.bank_account.account_number }}</p>
+                                </div>
+                                <div v-if="props.schedule.application_fee" class="rounded-lg bg-primary/5 px-3 py-2 text-center">
+                                    <p class="text-xs text-muted-foreground">Amount</p>
+                                    <p class="text-base font-bold text-primary">{{ formatFee(props.schedule.application_fee) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- end sidebar -->
+
+                </div><!-- end flex row -->
             </div>
         </template>
     </PublicLayout>
@@ -477,6 +539,7 @@ import { useForm, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
     BookOpen,
+    CalendarDays,
     Check,
     CheckCircle2,
     ChevronLeft,
@@ -528,12 +591,33 @@ interface Props {
     academicSessions: AcademicSessionOption[];
     schoolClasses: SchoolClassOption[];
     requirements: DocumentRequirement[];
+    schedule?: {
+        uuid: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        session: string | null;
+        academic_session_id: number | null;
+        opens_at: string;
+        closes_at: string | null;
+        application_fee: number | null;
+        fee_payment_instructions: string | null;
+        bank_account: {
+            bank_name: string;
+            account_name: string;
+            account_number: string;
+        } | null;
+    };
 }
 
 const props = defineProps<Props>();
 
 const page = usePage();
 const flash = computed(() => (page.props.flash as Record<string, string>) ?? {});
+
+function formatFee(amount: number): string {
+    return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
+}
 
 const copied = ref(false);
 const copyCode = (code: string) => {

@@ -94,6 +94,7 @@ const adminNavGroups: NavGroup[] = [
         icon: ClipboardList,
         defaultOpen: true,
         items: [
+            { title: 'Schedules',    href: '/admission-management/schedules',    icon: CalendarDays,  permission: 'admission-schedules.view'   },
             { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'admission-applications.view' },
             { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
         ],

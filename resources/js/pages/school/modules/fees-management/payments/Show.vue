@@ -54,6 +54,16 @@
                         <CardContent class="p-0">
                             <dl class="divide-y text-sm">
                                 <div class="flex items-center gap-4 px-6 py-3">
+                                    <dt class="w-36 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Payment For</dt>
+                                    <dd class="flex flex-col gap-0.5">
+                                        <Badge v-if="payment.payable_type_label" :variant="(payment.payable_type_badge as any)" class="w-fit text-xs">
+                                            {{ payment.payable_type_desc }}
+                                        </Badge>
+                                        <span v-if="payment.payable_reference" class="font-mono text-xs text-muted-foreground">{{ payment.payable_reference }}</span>
+                                        <span v-if="!payment.payable_type_label" class="text-sm">—</span>
+                                    </dd>
+                                </div>
+                                <div class="flex items-center gap-4 px-6 py-3">
                                     <dt class="w-36 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount</dt>
                                     <dd class="font-mono font-bold">{{ formatAmount(payment.amount) }}</dd>
                                 </div>
@@ -240,6 +250,11 @@ interface Payment {
     badge_variant: 'default' | 'secondary' | 'destructive' | 'outline';
     status_at: string | null;
     status_changed_by: string | null;
+    payable_type: string | null;
+    payable_type_label: string | null;
+    payable_type_desc: string | null;
+    payable_type_badge: string | null;
+    payable_reference: string | null;
     student: { id: number; name: string } | null;
     bank_account: { bank_name: string; account_number: string; account_name: string } | null;
     recorded_by: string | null;

@@ -45,19 +45,19 @@ class DocumentRequirement extends Model
 
     // ── Scopes ───────────────────────────────────────────────────
 
-    public function scopeActive(Builder $query): void
+    public function scopeActive(Builder $query): Builder
     {
-        $query->where('is_active', true);
+        return $query->where('is_active', true);
     }
 
-    public function scopeRequired(Builder $query): void
+    public function scopeRequired(Builder $query): Builder
     {
-        $query->where('is_required', true);
+        return $query->where('is_required', true);
     }
 
-    public function scopeForModel(Builder $query, string $modelClass): void
+    public function scopeForModel(Builder $query, string $modelClass): Builder
     {
-        $query->where('documentable_type', $modelClass);
+        return $query->where('documentable_type', $modelClass);
     }
 
     /**

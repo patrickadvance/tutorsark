@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Models\Payment;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Models\School;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

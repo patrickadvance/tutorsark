@@ -219,12 +219,8 @@
                                         </TableCell>
                                         <TableCell>
                                             <Link :href="showPaymentRoute.url({ payment: p.uuid })">
-                                                <Button
-                                                    size="sm"
-                                                    :variant="p.status === 'pending' ? 'default' : 'ghost'"
-                                                    class="h-7 text-xs"
-                                                >
-                                                    {{ p.status === 'pending' ? 'Confirm' : 'View' }}
+                                                <Button variant="ghost" size="icon" class="h-8 w-8">
+                                                    <Eye class="h-4 w-4" />
                                                 </Button>
                                             </Link>
                                         </TableCell>
@@ -726,7 +722,7 @@ import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Link, useForm, router } from '@inertiajs/vue3';
-import { BadgeDollarSign, CreditCard, Plus, RotateCcw } from 'lucide-vue-next';
+import { BadgeDollarSign, CreditCard, Eye, Plus, RotateCcw } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

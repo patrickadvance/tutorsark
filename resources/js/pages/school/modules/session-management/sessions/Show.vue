@@ -37,23 +37,23 @@
 
             <!-- Left column (2/3) -->
             <div class="space-y-6 lg:col-span-2">
-                <Tabs default-value="classes" class="space-y-0">
-                    <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
-                        <div class="border-b px-1">
-                            <TabsList class="h-11 gap-0 bg-transparent p-0">
-                                <TabsTrigger
-                                    value="classes"
-                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
-                                >
-                                    <GraduationCap class="mr-1.5 inline h-3.5 w-3.5" />
-                                    Classes
-                                </TabsTrigger>
+                <Tabs default-value="terms" class="space-y-0">
+                    <Card class="overflow-hidden">
+                        <CardHeader class="overflow-x-auto border-b px-1 py-0">
+                            <TabsList class="h-11 w-max min-w-full gap-0 bg-transparent p-0">
                                 <TabsTrigger
                                     value="terms"
                                     class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
                                 >
                                     <CalendarDays class="mr-1.5 inline h-3.5 w-3.5" />
                                     Terms
+                                </TabsTrigger>
+                                <TabsTrigger
+                                    value="classes"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <GraduationCap class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Academic Classes
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="heads"
@@ -69,10 +69,25 @@
                                     <Banknote class="mr-1.5 inline h-3.5 w-3.5" />
                                     Fee Structures
                                 </TabsTrigger>
+                                <TabsTrigger
+                                    value="admissions"
+                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
+                                >
+                                    <CalendarRange class="mr-1.5 inline h-3.5 w-3.5" />
+                                    Admissions Schedules
+                                </TabsTrigger>
                             </TabsList>
-                        </div>
+                        </CardHeader>
 
-                        <TabsContent value="classes" class="m-0">
+                        <TabsContent value="terms" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
+                            <SessionTermsCard
+                                :session="session"
+                                :terms="terms"
+                                :term-names="termNames"
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="classes" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
                             <SessionAcademicClassesCard
                                 :session-uuid="session.uuid"
                                 :academic-classes="academicClasses"
@@ -85,15 +100,7 @@
                             />
                         </TabsContent>
 
-                        <TabsContent value="terms" class="m-0">
-                            <SessionTermsCard
-                                :session="session"
-                                :terms="terms"
-                                :term-names="termNames"
-                            />
-                        </TabsContent>
-
-                        <TabsContent value="heads" class="m-0">
+                        <TabsContent value="heads" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
                             <DivisionHeadsCard
                                 :session-id="session.id"
                                 :divisions="divisions"
@@ -101,7 +108,7 @@
                             />
                         </TabsContent>
 
-                        <TabsContent value="fees" class="m-0">
+                        <TabsContent value="fees" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
                             <div v-if="terms.length === 0" class="py-16 text-center text-sm text-muted-foreground">
                                 Add terms to this session before managing fee structures.
                             </div>
@@ -125,7 +132,55 @@
                                 </div>
                             </div>
                         </TabsContent>
-                    </div>
+
+                        <TabsContent value="admissions" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
+                            <div class="flex items-center justify-between border-b px-4 py-3">
+                                <p class="text-sm font-medium text-muted-foreground">Admission Schedules</p>
+                                <Button variant="outline" size="sm" @click="router.visit(scheduleCreate.url())">
+                                    <Plus class="mr-1.5 h-3.5 w-3.5" />
+                                    New Schedule
+                                </Button>
+                            </div>
+                            <div v-if="admissionSchedules.length === 0" class="py-16 text-center text-sm text-muted-foreground">
+                                No admission schedules linked to this session.
+                            </div>
+                            <table v-else class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b bg-muted/30 text-left text-xs text-muted-foreground">
+                                        <th class="px-4 py-2">Name</th>
+                                        <th class="px-4 py-2">Opens</th>
+                                        <th class="px-4 py-2">Closes</th>
+                                        <th class="px-4 py-2 text-center">Apps</th>
+                                        <th class="px-4 py-2 text-center">Status</th>
+                                        <th class="px-4 py-2"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr v-for="sched in admissionSchedules" :key="sched.uuid" class="hover:bg-muted/20">
+                                        <td class="px-4 py-2.5">
+                                            <p class="font-medium">{{ sched.name }}</p>
+                                            <p class="text-xs text-muted-foreground">{{ sched.slug }}</p>
+                                        </td>
+                                        <td class="px-4 py-2.5 text-xs">{{ sched.opens_at ?? '—' }}</td>
+                                        <td class="px-4 py-2.5 text-xs">{{ sched.closes_at ?? '—' }}</td>
+                                        <td class="px-4 py-2.5 text-center">
+                                            <Badge variant="secondary" class="text-xs">{{ sched.applications_count }}</Badge>
+                                        </td>
+                                        <td class="px-4 py-2.5 text-center">
+                                            <Badge :variant="sched.is_active ? 'success' : 'outline'" class="text-xs">
+                                                {{ sched.is_active ? 'Active' : 'Inactive' }}
+                                            </Badge>
+                                        </td>
+                                        <td class="px-4 py-2.5 text-right">
+                                            <Button variant="ghost" size="icon" class="h-7 w-7" @click="router.visit(scheduleShow.url({ schedule: sched.uuid }))">
+                                                <Eye class="h-3.5 w-3.5" />
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </TabsContent>
+                    </Card>
                 </Tabs>
             </div>
 
@@ -188,38 +243,7 @@
                     </CardContent>
                 </Card>
 
-                <!-- Admission Window -->
-                <Card>
-                    <CardHeader class="pb-2">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <CalendarClock class="h-4 w-4 text-muted-foreground" />
-                                <CardTitle class="text-base">Admission Window</CardTitle>
-                            </div>
-                            <Badge v-if="admissionStatus === 'open'" variant="success">Open</Badge>
-                            <Badge v-else-if="admissionStatus === 'upcoming'" variant="info">Upcoming</Badge>
-                            <Badge v-else-if="admissionStatus === 'closed'" variant="secondary">Closed</Badge>
-                            <Badge v-else variant="outline" class="text-muted-foreground">Not Set</Badge>
-                        </div>
-                        <CardDescription>Period during which admissions are accepted.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
-                                <span class="text-xs text-muted-foreground">Opens</span>
-                                <span class="text-xs font-medium">
-                                    {{ session.admission_opens_at ? formatDateTime(session.admission_opens_at) : '—' }}
-                                </span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2">
-                                <span class="text-xs text-muted-foreground">Closes</span>
-                                <span class="text-xs font-medium">
-                                    {{ session.admission_closes_at ? formatDateTime(session.admission_closes_at) : '—' }}
-                                </span>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                <!-- Admission Window removed — see Admissions tab -->
 
 
             </div>
@@ -257,11 +281,12 @@
 </template>
 
 <script setup lang="ts">
-import { destroy, index as sessionsIndex, show as sessionShow } from '@/routes/school/session-management/sessions';
+import { destroy, index as sessionsIndex } from '@/routes/school/session-management/sessions';
 import { index as feeStructuresIndex } from '@/routes/school/session-management/sessions/school-classes/terms/fee-structures';
+import { create as scheduleCreate, show as scheduleShow } from '@/routes/school/admission-management/schedules';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import SessionFormDialog from './partials/SessionFormDialog.vue';
@@ -270,7 +295,7 @@ import SessionTermsCard from './partials/SessionTermsCard.vue';
 import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck2, CalendarClock, CalendarDays, Edit, FileText, GraduationCap, Trash2, Users } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck2, CalendarDays, CalendarRange, Edit, Eye, FileText, GraduationCap, Plus, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -288,8 +313,6 @@ interface AcademicSession {
     end_date?: string;
     terms_count: number;
     academic_classes_count: number;
-    admission_opens_at?: string | null;
-    admission_closes_at?: string | null;
 }
 
 interface Division {
@@ -329,6 +352,17 @@ interface ClassRoom { id: number; name: string }
 interface GradingSystem { uuid: string; name: string }
 interface Teacher { id: number; name: string }
 
+interface AdmissionSchedule {
+    uuid: string;
+    name: string;
+    slug: string;
+    opens_at?: string | null;
+    closes_at?: string | null;
+    is_active: boolean;
+    requires_payment: boolean;
+    applications_count: number;
+}
+
 interface Props {
     session:                     AcademicSession;
     divisions:                   Division[];
@@ -344,27 +378,10 @@ interface Props {
     usedRoomIds:                 number[];
     multiple_academic_sessions:  boolean;
     sessionSchoolClasses:        { uuid: string; name: string }[];
+    admissionSchedules:          AdmissionSchedule[];
 }
 
 const props = defineProps<Props>();
-
-const formatDateTime = (value: string) => {
-    return new Date(value).toLocaleString(undefined, {
-        year: 'numeric', month: 'short', day: 'numeric',
-        hour: '2-digit', minute: '2-digit',
-    });
-};
-
-const admissionStatus = computed(() => {
-    const { admission_opens_at, admission_closes_at } = props.session;
-    if (!admission_opens_at && !admission_closes_at) return null;
-    const now = new Date();
-    const opens  = admission_opens_at  ? new Date(admission_opens_at)  : null;
-    const closes = admission_closes_at ? new Date(admission_closes_at) : null;
-    if (opens && now < opens)   return 'upcoming';
-    if (closes && now > closes) return 'closed';
-    return 'open';
-});
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },

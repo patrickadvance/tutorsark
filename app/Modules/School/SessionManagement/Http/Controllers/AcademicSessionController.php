@@ -3,6 +3,7 @@
 namespace App\Modules\School\SessionManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
@@ -153,6 +154,10 @@ class AcademicSessionController extends Controller
                 ->sortBy('name')
                 ->values()
                 ->map(fn (SchoolClass $sc) => ['uuid' => $sc->uuid, 'name' => $sc->name]),
+            'admissionSchedules'         => AdmissionSchedule::where('academic_session_id', $session->id)
+                ->withCount('applications')
+                ->orderByDesc('opens_at')
+                ->get(['id', 'uuid', 'name', 'slug', 'opens_at', 'closes_at', 'is_active', 'requires_payment', 'applications_count']),
         ]);
     }
 

@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Modules\School\FeesManagement\Http\Controllers;
+namespace App\Modules\School\PaymentManagement\Http\Controllers;
 
-use App\Enums\PaymentStatus;
+use App\Modules\School\PaymentManagement\Enums\PayableType;
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
 use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
-use App\Modules\School\FeesManagement\Http\Requests\ConfirmPaymentRequest;
-use App\Modules\School\FeesManagement\Http\Requests\StoreFeePaymentRequest;
 use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
+use App\Modules\School\PaymentManagement\Http\Requests\ConfirmPaymentRequest;
+use App\Modules\School\PaymentManagement\Http\Requests\StoreFeePaymentRequest;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Notifications\PaymentConfirmedNotification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -53,21 +54,24 @@ class PaymentController extends Controller
 
         return Inertia::render('school/modules/fees-management/payments/Index', [
             'payments' => $payments->through(fn ($p) => [
-                'uuid'             => $p->uuid,
-                'amount'           => $p->amount,
-                'channel'          => $p->channel->value,
-                'channel_label'    => $p->channel->label(),
-                'paid_at'          => $p->paid_at->format('d M Y, g:i A'),
-                'receipt_number'   => $p->receipt_number,
-                'reference_number' => $p->reference_number,
-                'notes'            => $p->notes,
-                'status'           => $p->status->value,
-                'status_label'     => $p->status->label(),
-                'badge_variant'    => $p->status->badgeVariant(),
-                'student'          => $p->user ? ['name' => $p->user->name] : null,
-                'invoice_number'   => $p->payable?->invoice_number,
-                'invoice_uuid'     => $p->payable?->uuid,
-                'recorded_by'      => $p->recordedBy?->name,
+                'uuid'               => $p->uuid,
+                'amount'             => $p->amount,
+                'channel'            => $p->channel->value,
+                'channel_label'      => $p->channel->label(),
+                'paid_at'            => $p->paid_at->format('d M Y, g:i A'),
+                'receipt_number'     => $p->receipt_number,
+                'reference_number'   => $p->reference_number,
+                'notes'              => $p->notes,
+                'status'             => $p->status->value,
+                'status_label'       => $p->status->label(),
+                'badge_variant'      => $p->status->badgeVariant(),
+                'student'            => $p->user ? ['name' => $p->user->name] : null,
+                'payable_type'       => $p->payable_type ? PayableType::fromMorphClass($p->payable_type)?->value : null,
+                'payable_type_label' => $p->payable_type ? PayableType::fromMorphClass($p->payable_type)?->label() : null,
+                'payable_type_badge' => $p->payable_type ? PayableType::fromMorphClass($p->payable_type)?->badgeVariant() : null,
+                'payable_reference'  => $p->payable?->invoice_number ?? $p->payable?->reference_number ?? null,
+                'invoice_uuid'       => $p->payable?->uuid,
+                'recorded_by'        => $p->recordedBy?->name,
             ]),
             'filters'  => $request->only('search', 'status', 'from', 'to'),
             'statuses' => PaymentStatus::options(),
@@ -83,52 +87,60 @@ class PaymentController extends Controller
 
         $payment->load([
             'user',
-            'payable.term',
-            'payable.academicSession',
+            'payable',
             'bankAccount',
             'recordedBy',
             'statusChangedBy',
             'statusChanges.changedBy',
         ]);
 
+        if ($payment->payable instanceof FeeInvoice) {
+            $payment->payable->load(['term', 'academicSession']);
+        }
+
         $invoice = $payment->payable;
 
         return Inertia::render('school/modules/fees-management/payments/Show', [
             'payment' => [
-                'uuid'             => $payment->uuid,
-                'amount'           => $payment->amount,
-                'channel'          => $payment->channel->value,
-                'channel_label'    => $payment->channel->label(),
-                'paid_at'          => $payment->paid_at->format('d M Y, g:i A'),
-                'receipt_number'   => $payment->receipt_number,
-                'reference_number' => $payment->reference_number,
-                'notes'            => $payment->notes,
-                'status'           => $payment->status->value,
-                'status_label'     => $payment->status->label(),
-                'badge_variant'    => $payment->status->badgeVariant(),
-                'status_at'        => $payment->status_at?->format('d M Y, g:ia'),
-                'status_changed_by'=> $payment->statusChangedBy?->name,
-                'student'          => $payment->user ? [
+                'uuid'               => $payment->uuid,
+                'amount'             => $payment->amount,
+                'channel'            => $payment->channel->value,
+                'channel_label'      => $payment->channel->label(),
+                'paid_at'            => $payment->paid_at->format('d M Y, g:i A'),
+                'receipt_number'     => $payment->receipt_number,
+                'reference_number'   => $payment->reference_number,
+                'notes'              => $payment->notes,
+                'status'             => $payment->status->value,
+                'status_label'       => $payment->status->label(),
+                'badge_variant'      => $payment->status->badgeVariant(),
+                'status_at'          => $payment->status_at?->format('d M Y, g:ia'),
+                'status_changed_by'  => $payment->statusChangedBy?->name,
+                'payable_type'       => $payment->payable_type ? PayableType::fromMorphClass($payment->payable_type)?->value : null,
+                'payable_type_label' => $payment->payable_type ? PayableType::fromMorphClass($payment->payable_type)?->label() : null,
+                'payable_type_desc'  => $payment->payable_type ? PayableType::fromMorphClass($payment->payable_type)?->description() : null,
+                'payable_type_badge' => $payment->payable_type ? PayableType::fromMorphClass($payment->payable_type)?->badgeVariant() : null,
+                'payable_reference'  => $payment->payable?->invoice_number ?? $payment->payable?->reference_number ?? null,
+                'student'            => $payment->user ? [
                     'id'   => $payment->user->id,
                     'name' => $payment->user->name,
                 ] : null,
-                'bank_account'     => $payment->bankAccount ? [
+                'bank_account'       => $payment->bankAccount ? [
                     'bank_name'      => $payment->bankAccount->bank_name,
                     'account_number' => $payment->bankAccount->account_number,
                     'account_name'   => $payment->bankAccount->account_name,
                 ] : null,
-                'recorded_by'      => $payment->recordedBy?->name,
-                'created_at'       => $payment->created_at->format('d M Y, g:ia'),
-                'status_history'   => $payment->statusChanges->map(fn ($sc) => [
-                    'from'         => $sc->from_status,
-                    'to'           => $sc->to_status,
+                'recorded_by'        => $payment->recordedBy?->name,
+                'created_at'         => $payment->created_at->format('d M Y, g:ia'),
+                'status_history'     => $payment->statusChanges->map(fn ($sc) => [
+                    'from'          => $sc->from_status,
+                    'to'            => $sc->to_status,
                     'badge_variant' => PaymentStatus::tryFrom($sc->to_status)?->badgeVariant() ?? 'outline',
-                    'changed_by'   => $sc->changedBy?->name,
-                    'reason'       => $sc->reason,
-                    'changed_at'   => $sc->changed_at?->format('d M Y, g:ia'),
+                    'changed_by'    => $sc->changedBy?->name,
+                    'reason'        => $sc->reason,
+                    'changed_at'    => $sc->changed_at?->format('d M Y, g:ia'),
                 ]),
             ],
-            'invoice' => $invoice ? [
+            'invoice' => $invoice instanceof FeeInvoice ? [
                 'uuid'           => $invoice->uuid,
                 'invoice_number' => $invoice->invoice_number,
                 'status'         => $invoice->status->value,
@@ -180,8 +192,14 @@ class PaymentController extends Controller
         $payment->update(['receipt_number' => $request->validated('receipt_number')]);
         $payment->changeStatus(PaymentStatus::Confirmed, $request->user());
 
-        $invoice = $payment->payable;
-        $invoice?->syncStatus();
+        $payable = $payment->payable;
+        if ($payable && method_exists($payable, 'syncStatus')) {
+            $payable->syncStatus();
+        }
+
+        if ($payable && method_exists($payable, 'onPaymentConfirmed')) {
+            $payable->onPaymentConfirmed($payment, $request->user());
+        }
 
         $payment->user?->notify(new PaymentConfirmedNotification($payment, tenant()));
 
@@ -202,8 +220,10 @@ class PaymentController extends Controller
 
         $payment->changeStatus(PaymentStatus::Cancelled, $request->user(), $request->input('reason'));
 
-        $invoice = $payment->payable;
-        $invoice?->syncStatus();
+        $payable = $payment->payable;
+        if ($payable && method_exists($payable, 'syncStatus')) {
+            $payable->syncStatus();
+        }
 
         return redirect()->route('school.fees-management.payments.show', $payment->uuid)
             ->with('success', 'Payment cancelled.');

@@ -4,22 +4,43 @@ use App\Features\AdmissionManagement;
 use App\Modules\School\AdmissionManagement\Http\Controllers\AdmissionApplicationController;
 use App\Modules\School\AdmissionManagement\Http\Controllers\AdmissionController;
 use App\Modules\School\AdmissionManagement\Http\Controllers\AdmissionResponseController;
+use App\Modules\School\AdmissionManagement\Http\Controllers\AdmissionScheduleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-// Public admission application form — no auth required
+// Public admission routes — no auth required
 Route::middleware([EnsureFeaturesAreActive::using(AdmissionManagement::class)])
     ->prefix('admissions')
     ->name('admission-management.')
     ->group(function () {
+        // Schedule directory
+        Route::get('/', [AdmissionApplicationController::class, 'directory'])
+            ->name('applications.directory');
+
+        // Legacy generic form — kept for backward compat
         Route::get('apply', [AdmissionApplicationController::class, 'apply'])
             ->name('applications.apply');
 
         Route::post('apply', [AdmissionApplicationController::class, 'store'])
             ->name('applications.store');
 
+        // Application tracking
         Route::get('track', [AdmissionApplicationController::class, 'trackIndex'])
             ->name('applications.track');
+
+        // Payment submission (applicant submits bank reference)
+        Route::get('{reference}/pay', [AdmissionApplicationController::class, 'paymentForm'])
+            ->name('applications.pay');
+
+        Route::post('{reference}/pay', [AdmissionApplicationController::class, 'submitPayment'])
+            ->name('applications.pay.store');
+
+        // Schedule-specific application form (must come after named static segments)
+        Route::get('{slug}/apply', [AdmissionApplicationController::class, 'applyToSchedule'])
+            ->name('schedules.apply');
+
+        Route::post('{slug}/apply', [AdmissionApplicationController::class, 'storeForSchedule'])
+            ->name('schedules.submit');
 
         // Student acceptance / rejection of an admission offer (no auth)
         Route::get('offers/{token}/respond', [AdmissionResponseController::class, 'show'])
@@ -50,4 +71,10 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(AdmissionM
             ->name('admissions.grant');
 
         Route::resource('admissions', AdmissionController::class, ['only' => ['index', 'show']]);
+
+        // Admission schedule management
+        Route::resource('schedules', AdmissionScheduleController::class, ['only' => ['index', 'create', 'show', 'store', 'edit', 'update', 'destroy']]);
+
+        Route::patch('schedules/{schedule}/toggle-active', [AdmissionScheduleController::class, 'toggleActive'])
+            ->name('schedules.toggle-active');
     });

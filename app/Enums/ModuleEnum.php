@@ -9,6 +9,7 @@ enum ModuleEnum: string
     case AUTHORIZATION_MANAGEMENT = 'authorization-management';
     case STUDENT_MANAGEMENT = 'student-management';
     case FEES_MANAGEMENT = 'fees-management';
+    case PAYMENT_MANAGEMENT = 'payment-management';
     case SESSION_MANAGEMENT = 'session-management';
     case CLASS_MANAGEMENT = 'class-management';
     case SCHOOL_SYSTEM_SETTINGS = 'school-system-settings';
@@ -31,6 +32,7 @@ enum ModuleEnum: string
             self::AUTHORIZATION_MANAGEMENT => 'Authorization Management',
             self::STUDENT_MANAGEMENT => 'Student Management',
             self::FEES_MANAGEMENT => 'Fees Management',
+            self::PAYMENT_MANAGEMENT => 'Payment Management',
             self::SESSION_MANAGEMENT => 'Session Management',
             self::CLASS_MANAGEMENT => 'Class Management',
             self::SCHOOL_SYSTEM_SETTINGS => 'School System Settings',
@@ -55,6 +57,7 @@ enum ModuleEnum: string
             self::AUTHORIZATION_MANAGEMENT => 'Roles and permissions management',
             self::STUDENT_MANAGEMENT => 'Student profiles and academic records',
             self::FEES_MANAGEMENT => 'Fee types, structures, invoices, payments, and refunds',
+            self::PAYMENT_MANAGEMENT => 'Payment records, confirmations, and payment history',
             self::SESSION_MANAGEMENT => 'Academic sessions and terms management',
             self::CLASS_MANAGEMENT => 'Divisions, school classes, class arms, and classrooms',
             self::SCHOOL_SYSTEM_SETTINGS => 'School-level system configuration and feature settings',

@@ -30,8 +30,6 @@ class AcademicSessionRequest extends FormRequest
             'year'        => ['required', 'integer', 'min:2000', 'max:2100'],
             'description'         => ['nullable', 'string', 'max:1000'],
             'max_terms'           => ['required', 'integer', 'min:1', 'max:10'],
-            'admission_opens_at'  => ['nullable', 'date'],
-            'admission_closes_at' => ['nullable', 'date', 'after_or_equal:admission_opens_at'],
         ];
 
         if ($multipleAllowed) {

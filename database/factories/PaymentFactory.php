@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\PaymentStatus;
-use App\Models\Payment;
+use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Models\User;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use App\Modules\School\FeesManagement\Models\FeeInvoice;

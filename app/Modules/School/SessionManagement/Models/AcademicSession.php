@@ -3,6 +3,7 @@
 namespace App\Modules\School\SessionManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
@@ -30,13 +31,11 @@ class AcademicSession extends Model
      * @var array
      */
     protected $casts = [
-        'year'                 => 'integer',
-        'status'               => TermStatus::class,
-        'max_terms'            => 'integer',
-        'admission_opens_at'   => "datetime:Y-m-d\\TH:i",
-        'admission_closes_at'  => "datetime:Y-m-d\\TH:i",
-        'created_at'           => 'datetime:Y-m-d H:i:s',
-        'updated_at'           => 'datetime:Y-m-d H:i:s',
+        'year'       => 'integer',
+        'status'     => TermStatus::class,
+        'max_terms'  => 'integer',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
@@ -97,6 +96,11 @@ class AcademicSession extends Model
     public function academicClasses(): HasMany
     {
         return $this->hasMany(AcademicClass::class, 'academic_session_id');
+    }
+
+    public function admissionSchedules(): HasMany
+    {
+        return $this->hasMany(AdmissionSchedule::class, 'academic_session_id');
     }
 
     /**

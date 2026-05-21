@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\School\PaymentManagement\Policies;
 
-use App\Models\Payment;
 use App\Models\User;
-use App\Modules\School\FeesManagement\Permissions\PaymentPermissions;
+use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
+use App\Modules\School\PaymentManagement\Models\Payment;
 
 class PaymentPolicy
 {

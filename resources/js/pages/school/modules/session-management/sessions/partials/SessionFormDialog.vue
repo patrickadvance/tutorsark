@@ -102,30 +102,6 @@
                     <p v-if="form.errors.max_terms" class="text-sm text-destructive">{{ form.errors.max_terms }}</p>
                 </div>
 
-                <!-- Admission Window -->
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="space-y-2">
-                        <Label for="dialog-admission-opens">Admission Opens At</Label>
-                        <Input
-                            id="dialog-admission-opens"
-                            v-model="form.admission_opens_at"
-                            type="datetime-local"
-                            :class="{ 'border-destructive': form.errors.admission_opens_at }"
-                        />
-                        <p v-if="form.errors.admission_opens_at" class="text-sm text-destructive">{{ form.errors.admission_opens_at }}</p>
-                    </div>
-                    <div class="space-y-2">
-                        <Label for="dialog-admission-closes">Admission Closes At</Label>
-                        <Input
-                            id="dialog-admission-closes"
-                            v-model="form.admission_closes_at"
-                            type="datetime-local"
-                            :class="{ 'border-destructive': form.errors.admission_closes_at }"
-                        />
-                        <p v-if="form.errors.admission_closes_at" class="text-sm text-destructive">{{ form.errors.admission_closes_at }}</p>
-                    </div>
-                </div>
-
             </form>
 
             <DialogFooter>
@@ -161,8 +137,6 @@ interface AcademicSession {
     code?: string;
     status: string;
     max_terms: number;
-    admission_opens_at?: string | null;
-    admission_closes_at?: string | null;
 }
 
 const props = defineProps<{
@@ -181,8 +155,7 @@ const form = useForm({
     year:                props.session?.year ?? new Date().getFullYear(),
     batch:               props.session?.batch ?? 'A',
     max_terms:           props.session?.max_terms ?? 3,
-    admission_opens_at:  props.session?.admission_opens_at ?? '',
-    admission_closes_at: props.session?.admission_closes_at ?? '',
+
 });
 
 watch(
@@ -196,8 +169,6 @@ watch(
             form.year                = props.session?.year ?? new Date().getFullYear();
             form.batch               = props.session?.batch ?? 'A';
             form.max_terms           = props.session?.max_terms ?? 3;
-            form.admission_opens_at  = props.session?.admission_opens_at ?? '';
-            form.admission_closes_at = props.session?.admission_closes_at ?? '';
         }
     },
     { deep: true },

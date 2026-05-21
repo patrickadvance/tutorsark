@@ -23,8 +23,6 @@ return new class extends Migration
             $table->char('batch', 1)->nullable();
 
             $table->unsignedTinyInteger('max_terms')->default(3);
-            $table->timestamp('admission_opens_at')->nullable();
-            $table->timestamp('admission_closes_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
             $table->unique(

@@ -36,8 +36,8 @@
                     <TableHeader>
                         <TableRow>
                             <TableHead>Date</TableHead>
-                            <TableHead>Student</TableHead>
-                            <TableHead class="hidden md:table-cell">Invoice #</TableHead>
+                            <TableHead>Student / Payer</TableHead>
+                            <TableHead class="hidden md:table-cell">For</TableHead>
                             <TableHead class="hidden lg:table-cell">Channel</TableHead>
                             <TableHead class="hidden xl:table-cell">Reference</TableHead>
                             <TableHead class="text-right">Amount</TableHead>
@@ -54,8 +54,14 @@
                         <TableRow v-for="p in payments.data" :key="p.uuid">
                             <TableCell class="text-sm whitespace-nowrap">{{ p.paid_at }}</TableCell>
                             <TableCell class="font-medium">{{ p.student?.name ?? '—' }}</TableCell>
-                            <TableCell class="hidden md:table-cell font-mono text-xs text-muted-foreground">
-                                {{ p.invoice_number ?? '—' }}
+                            <TableCell class="hidden md:table-cell">
+                                <div class="flex flex-col gap-0.5">
+                                    <Badge v-if="p.payable_type_label" :variant="(p.payable_type_badge as any)" class="w-fit text-xs">
+                                        {{ p.payable_type_label }}
+                                    </Badge>
+                                    <span v-if="p.payable_reference" class="font-mono text-xs text-muted-foreground">{{ p.payable_reference }}</span>
+                                    <span v-if="!p.payable_type_label" class="text-xs text-muted-foreground">—</span>
+                                </div>
                             </TableCell>
                             <TableCell class="hidden lg:table-cell text-sm text-muted-foreground capitalize">
                                 {{ p.channel_label }}
@@ -87,13 +93,15 @@
 
         <!-- Pagination -->
         <div v-if="payments.last_page > 1" class="flex justify-end gap-2">
-            <Button
+            <button
                 v-for="link in payments.links"
                 :key="link.label"
-                variant="outline"
-                size="sm"
+                type="button"
                 :disabled="!link.url"
-                :class="{ 'font-bold': link.active }"
+                :class="[
+                    'inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-3 text-sm shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50',
+                    link.active ? 'font-bold' : 'font-normal',
+                ]"
                 @click="link.url && router.visit(link.url, { preserveScroll: true })"
                 v-html="link.label"
             />
@@ -128,8 +136,10 @@ interface PaymentRow {
     status_label: string;
     badge_variant: string;
     student: { name: string } | null;
-    invoice_number: string | null;
-    invoice_uuid: string | null;
+    payable_type: string | null;
+    payable_type_label: string | null;
+    payable_type_badge: string | null;
+    payable_reference: string | null;
     recorded_by: string | null;
 }
 

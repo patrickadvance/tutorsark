@@ -29,6 +29,7 @@ return new class extends Migration
             // Academic information
             $table->foreignId('class_id')->nullable()->constrained('school_classes')->nullOnDelete();
             $table->foreignId('academic_session_id')->nullable()->constrained('academic_sessions')->nullOnDelete();
+            $table->foreignId('admission_schedule_id')->nullable()->constrained('admission_schedules')->nullOnDelete();
             // Guardian / parent information
             $table->string('guardian_name', 150)->nullable();
             $table->string('guardian_relationship', 50)->nullable();

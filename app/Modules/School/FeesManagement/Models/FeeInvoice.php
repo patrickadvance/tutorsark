@@ -3,8 +3,8 @@
 namespace App\Modules\School\FeesManagement\Models;
 
 use App\Concerns\HasUuids;
-use App\Enums\PaymentStatus;
-use App\Models\Payment;
+use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Models\User;
 use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
 use App\Modules\School\FeesManagement\Enums\FeeRefundStatus;

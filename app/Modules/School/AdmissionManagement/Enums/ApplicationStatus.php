@@ -4,6 +4,7 @@ namespace App\Modules\School\AdmissionManagement\Enums;
 
 enum ApplicationStatus: string
 {
+    case AWAITING_PAYMENT = 'awaiting_payment';
     case PENDING = 'pending';
     case IN_REVIEW = 'in_review';
     case APPROVED = 'approved';
@@ -15,6 +16,7 @@ enum ApplicationStatus: string
     public function label(): string
     {
         return match ($this) {
+            self::AWAITING_PAYMENT => 'Awaiting Payment',
             self::PENDING    => 'Pending',
             self::IN_REVIEW  => 'In Review',
             self::APPROVED   => 'Approved',
@@ -28,6 +30,7 @@ enum ApplicationStatus: string
     public function badgeVariant(): string
     {
         return match ($this) {
+            self::AWAITING_PAYMENT => 'warning',
             self::PENDING    => 'secondary',
             self::IN_REVIEW  => 'warning',
             self::APPROVED   => 'info',
@@ -40,7 +43,7 @@ enum ApplicationStatus: string
 
     public function isActive(): bool
     {
-        return in_array($this, [self::PENDING, self::IN_REVIEW, self::APPROVED, self::WAITLISTED]);
+        return in_array($this, [self::AWAITING_PAYMENT, self::PENDING, self::IN_REVIEW, self::APPROVED, self::WAITLISTED]);
     }
 
     public static function values(): array

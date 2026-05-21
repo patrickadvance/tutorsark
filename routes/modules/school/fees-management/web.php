@@ -3,7 +3,7 @@
 use App\Features\FeesManagement;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeInvoiceController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeManagementDashboardController;
-use App\Modules\School\FeesManagement\Http\Controllers\PaymentController;
+use App\Modules\School\PaymentManagement\Http\Controllers\PaymentController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeRefundController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeStructureController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeTypeController;

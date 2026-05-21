@@ -1,12 +1,14 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\School\PaymentManagement\Models;
 
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
-use App\Enums\PaymentStatus;
+use App\Models\BankAccount;
+use App\Models\User;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
-use App\Policies\PaymentPolicy;
+use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
+use App\Modules\School\PaymentManagement\Policies\PaymentPolicy;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\Factory;

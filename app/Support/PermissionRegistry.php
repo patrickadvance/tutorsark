@@ -17,6 +17,7 @@ use App\Permissions\SupportTicketPermissions;
 use App\Permissions\TicketReplyPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
+use App\Modules\School\AdmissionManagement\Permissions\AdmissionSchedulePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
 use App\Modules\School\AuthorizationManagement\Permissions\PermissionPermissions;
@@ -30,7 +31,7 @@ use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
 use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
-use App\Modules\School\FeesManagement\Permissions\PaymentPermissions;
+use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
@@ -120,17 +121,19 @@ class PermissionRegistry
         // Fees management
         BankAccountPermissions::class,
         FeeInvoicePermissions::class,
-        PaymentPermissions::class,
         FeeRefundPermissions::class,
         FeeStructurePermissions::class,
         FeeTypePermissions::class,
         StudentFeePermissions::class,
+        // Payment management
+        PaymentPermissions::class,
         // Attendance management
         AttendancePermissions::class,
         CalendarEventPermissions::class,
         // Admission management
         AdmissionPermissions::class,
         AdmissionApplicationPermissions::class,
+        AdmissionSchedulePermissions::class,
         // Document management
         DocumentPermissions::class,
         DocumentRequirementPermissions::class,

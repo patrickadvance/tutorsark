@@ -3,6 +3,7 @@
 namespace App\Modules\School\AdmissionManagement\Models;
 
 use App\Concerns\HasDocuments;
+use App\Modules\School\PaymentManagement\Concerns\HasPayments;
 use App\Concerns\HasReviews;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
@@ -13,6 +14,7 @@ use App\Modules\School\AdmissionManagement\Policies\AdmissionApplicationPolicy;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Enums\Gender;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,7 +27,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AdmissionApplicationPolicy::class)]
 class AdmissionApplication extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking, HasReviews, HasDocuments;
+    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking, HasReviews, HasDocuments, HasPayments;
 
     protected $table = 'admission_applications';
 
@@ -74,6 +76,20 @@ class AdmissionApplication extends Model
     public function admission(): HasOne
     {
         return $this->hasOne(Admission::class, 'admission_application_id');
+    }
+
+    public function admissionSchedule(): BelongsTo
+    {
+        return $this->belongsTo(AdmissionSchedule::class, 'admission_schedule_id');
+    }
+
+    // ── Payment hook ─────────────────────────────────────────────
+
+    public function onPaymentConfirmed(Payment $payment, ?User $confirmedBy = null): void
+    {
+        if ($this->status === ApplicationStatus::AWAITING_PAYMENT) {
+            $this->changeStatus(ApplicationStatus::PENDING, $confirmedBy, 'Application fee confirmed');
+        }
     }
 
     // ── Accessors ────────────────────────────────────────────────
