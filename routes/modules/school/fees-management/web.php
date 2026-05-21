@@ -3,7 +3,7 @@
 use App\Features\FeesManagement;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeInvoiceController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeManagementDashboardController;
-use App\Modules\School\FeesManagement\Http\Controllers\FeePaymentController;
+use App\Modules\School\FeesManagement\Http\Controllers\PaymentController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeRefundController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeStructureController;
 use App\Modules\School\FeesManagement\Http\Controllers\FeeTypeController;
@@ -44,9 +44,19 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(FeesManage
             'only' => ['index', 'show'],
         ]);
 
-        // ── Fee Payments (nested under invoice) ────────────────────────────────────
-        Route::post('fee-invoices/{feeInvoice}/payments', [FeePaymentController::class, 'store'])
+        // ── Fee Payments ──────────────────────────────────────────────────────────
+        // Record payment (nested under invoice so we can reference the invoice)
+        Route::post('fee-invoices/{feeInvoice}/payments', [PaymentController::class, 'store'])
             ->name('fee-invoices.payments.store');
+        // Standalone payment routes
+        Route::get('payments', [PaymentController::class, 'index'])
+            ->name('payments.index');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])
+            ->name('payments.show');
+        Route::patch('payments/{payment}/confirm', [PaymentController::class, 'confirm'])
+            ->name('payments.confirm');
+        Route::patch('payments/{payment}/cancel', [PaymentController::class, 'cancel'])
+            ->name('payments.cancel');
 
         // ── Fee Refunds (nested under invoice) ─────────────────────────────────────
         Route::post('fee-invoices/{feeInvoice}/refunds', [FeeRefundController::class, 'store'])

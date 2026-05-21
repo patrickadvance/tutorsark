@@ -4,7 +4,7 @@ namespace App\Support\RolePermissions\School;
 
 use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
-use App\Modules\School\FeesManagement\Permissions\FeePaymentPermissions;
+use App\Modules\School\FeesManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
@@ -27,10 +27,10 @@ class BursarPermissions implements RolePermissionSet
             FeeInvoicePermissions::VIEW_FEE_INVOICES,
             FeeInvoicePermissions::CREATE_FEE_INVOICES,
             FeeInvoicePermissions::EDIT_FEE_INVOICES,
-            FeePaymentPermissions::VIEW_FEE_PAYMENTS,
-            FeePaymentPermissions::CREATE_FEE_PAYMENTS,
-            FeePaymentPermissions::EDIT_FEE_PAYMENTS,
-            FeePaymentPermissions::DELETE_FEE_PAYMENTS,
+            PaymentPermissions::VIEW_PAYMENTS,
+            PaymentPermissions::CREATE_PAYMENTS,
+            PaymentPermissions::EDIT_PAYMENTS,
+            PaymentPermissions::DELETE_PAYMENTS,
             FeeRefundPermissions::VIEW_FEE_REFUNDS,
             FeeRefundPermissions::CREATE_FEE_REFUNDS,
             FeeRefundPermissions::APPROVE_FEE_REFUNDS,

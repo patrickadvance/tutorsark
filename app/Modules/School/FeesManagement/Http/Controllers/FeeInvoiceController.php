@@ -114,16 +114,18 @@ class FeeInvoiceController extends Controller
         ]);
 
         $payments = $feeInvoice->payments->map(fn ($p) => [
-            'uuid'                 => $p->uuid,
-            'amount'               => $p->amount,
-            'payment_method'       => $p->payment_method->value,
-            'payment_method_label' => $p->payment_method->label(),
-            'payment_date'         => $p->payment_date->toDateString(),
-            'receipt_number'       => $p->receipt_number,
-            'reference_number'     => $p->reference_number,
-            'recorded_by'          => $p->recordedBy?->name,
-            'notes'                => $p->notes,
-            'created_at'           => $p->created_at->toDateString(),
+            'uuid'             => $p->uuid,
+            'amount'           => $p->amount,
+            'channel'          => $p->channel->value,
+            'channel_label'    => $p->channel->label(),
+            'paid_at'          => $p->paid_at->toDateString(),
+            'receipt_number'   => $p->receipt_number,
+            'reference_number' => $p->reference_number,
+            'recorded_by'      => $p->recordedBy?->name,
+            'notes'            => $p->notes,
+            'status'           => $p->status->value,
+            'status_label'     => $p->status->label(),
+            'created_at'       => $p->created_at->toDateString(),
         ]);
 
         // Totals — use model attributes (relationships already loaded above)
@@ -199,20 +201,22 @@ class FeeInvoiceController extends Controller
                 ]),
             ]),
             'paymentMethods'    => \App\Modules\School\FeesManagement\Enums\PaymentMethod::options(),
-            'bankAccounts'      => BankAccount::where('owner_type', School::class)
-                ->where('owner_id', tenancy()->tenant->getKey())
-                ->where('is_active', true)
-                ->orderBy('bank_name')
+            'bankAccounts'      => BankAccount::query()
+                ->where('owner_type', '=', School::class)
+                ->where('owner_id', '=', tenancy()->tenant->getKey())
+                ->where('is_active', '=', true)
+                ->orderBy('bank_name', 'asc')
                 ->get(['id', 'uuid', 'bank_name', 'account_name', 'account_number'])
                 ->map(fn ($a) => [
                     'id'             => $a->id,
                     'label'          => "{$a->bank_name} — {$a->account_name} ({$a->account_number})",
                 ])
                 ->values(),
-            'userBankAccounts'  => BankAccount::where('owner_type', \App\Models\User::class)
-                ->where('owner_id', $feeInvoice->user_id)
-                ->where('is_active', true)
-                ->orderBy('bank_name')
+            'userBankAccounts'  => BankAccount::query()
+                ->where('owner_type', '=', \App\Models\User::class)
+                ->where('owner_id', '=', $feeInvoice->user_id)
+                ->where('is_active', '=', true)
+                ->orderBy('bank_name', 'asc')
                 ->get(['id', 'bank_name', 'account_name', 'account_number'])
                 ->map(fn ($a) => [
                     'id'    => $a->id,

@@ -6,44 +6,48 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('fee_payments', function (Blueprint $table) {
+        Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
 
-            // Denormalised — avoids join for per-student payment reporting
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            // Polymorphic target (e.g. FeeInvoice, AdmissionApplication)
+            $table->nullableMorphs('payable');
 
-            // Payment is made against the invoice, not individual fee lines
-            $table->foreignId('fee_invoice_id')->constrained('fee_invoices')->cascadeOnDelete();
+            // Denormalised — avoids joins for per-user payment reporting
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
 
             $table->decimal('amount', 10, 2);
-            $table->string('payment_method');
-            $table->date('payment_date');
-            $table->foreignId('bank_account_id')->constrained('bank_accounts')->restrictOnDelete();
-            $table->string('receipt_number');               // School-issued receipt (required)
-            $table->string('reference_number');              // External ref — bank teller / cheque / POS (required, no cash)
+            $table->string('channel');                       // bank_transfer, pos, cash, card, ussd…
+            $table->datetime('paid_at');                     // when money was received / payment date
 
-            // Staff member who entered the payment
-            $table->foreignId('recorded_by')->constrained('users')->restrictOnDelete();
+            $table->string('gateway')->nullable();           // paystack, flutterwave, manual, etc.
+            $table->json('gateway_data')->nullable();        // raw webhook / API response
 
+            $table->foreignId('bank_account_id')->nullable()->constrained('bank_accounts')->nullOnDelete();
+            $table->string('receipt_number')->nullable();    // school-issued receipt (set at confirmation)
+            $table->string('reference_number')->nullable();  // external / gateway ref — unique per school
+
+            $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('notes')->nullable();
+
+            // Status tracking (HasStatusTracking trait)
+            $table->string('status')->default('pending');
+            $table->foreignId('status_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('status_at')->nullable();
 
             $table->timestamps();
             $table->softDeletes();
+
+            // reference_number must be unique within a school (NULLs are excluded by DB engine)
+            $table->unique(['school_id', 'reference_number'], 'payments_school_reference_unique');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('fee_payments');
+        Schema::dropIfExists('payments');
     }
 };

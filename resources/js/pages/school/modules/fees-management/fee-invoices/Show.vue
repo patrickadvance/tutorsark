@@ -190,24 +190,43 @@
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Date</TableHead>
-                                        <TableHead>Method</TableHead>
+                                        <TableHead>Channel</TableHead>
                                         <TableHead class="hidden md:table-cell">Receipt No.</TableHead>
                                         <TableHead class="hidden lg:table-cell">Reference</TableHead>
                                         <TableHead class="text-right">Amount</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     <TableRow v-for="p in payments" :key="p.uuid">
-                                        <TableCell class="text-sm">{{ p.payment_date }}</TableCell>
-                                        <TableCell class="text-sm capitalize">{{ p.payment_method_label }}</TableCell>
+                                        <TableCell class="text-sm">{{ p.paid_at }}</TableCell>
+                                        <TableCell class="text-sm capitalize">{{ p.channel_label }}</TableCell>
                                         <TableCell class="hidden md:table-cell font-mono text-sm text-muted-foreground">
                                             {{ p.receipt_number ?? '—' }}
                                         </TableCell>
                                         <TableCell class="hidden lg:table-cell font-mono text-sm text-muted-foreground">
                                             {{ p.reference_number ?? '—' }}
                                         </TableCell>
-                                        <TableCell class="text-right font-mono text-sm font-semibold text-green-600">
+                                        <TableCell class="text-right font-mono text-sm font-semibold"
+                                            :class="p.status === 'confirmed' ? 'text-green-600' : 'text-muted-foreground'">
                                             {{ formatAmount(p.amount) }}
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge :variant="paymentStatusVariant(p.status)" class="text-xs capitalize">
+                                                {{ p.status_label }}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Link :href="showPaymentRoute.url({ payment: p.uuid })">
+                                                <Button
+                                                    size="sm"
+                                                    :variant="p.status === 'pending' ? 'default' : 'ghost'"
+                                                    class="h-7 text-xs"
+                                                >
+                                                    {{ p.status === 'pending' ? 'Confirm' : 'View' }}
+                                                </Button>
+                                            </Link>
                                         </TableCell>
                                     </TableRow>
                                 </TableBody>
@@ -347,15 +366,15 @@
                     </p>
                 </div>
 
-                <!-- Payment method -->
+                <!-- Channel -->
                 <div class="space-y-1.5">
-                    <Label>Payment Method <span class="text-destructive">*</span></Label>
+                    <Label>Payment Channel <span class="text-destructive">*</span></Label>
                     <Select
-                        :model-value="paymentForm.payment_method"
-                        @update:model-value="(v) => (paymentForm.payment_method = String(v ?? ''))"
+                        :model-value="paymentForm.channel"
+                        @update:model-value="(v) => (paymentForm.channel = String(v ?? ''))"
                     >
-                        <SelectTrigger :class="{ 'border-destructive': paymentForm.errors.payment_method }">
-                            <SelectValue placeholder="Select method" />
+                        <SelectTrigger :class="{ 'border-destructive': paymentForm.errors.channel }">
+                            <SelectValue placeholder="Select channel" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem v-for="m in paymentMethods" :key="m.value" :value="m.value">
@@ -363,8 +382,8 @@
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                    <p v-if="paymentForm.errors.payment_method" class="text-xs text-destructive">
-                        {{ paymentForm.errors.payment_method }}
+                    <p v-if="paymentForm.errors.channel" class="text-xs text-destructive">
+                        {{ paymentForm.errors.channel }}
                     </p>
                 </div>
 
@@ -394,27 +413,13 @@
                     <Label for="pay-date">Payment Date <span class="text-destructive">*</span></Label>
                     <Input
                         id="pay-date"
-                        v-model="paymentForm.payment_date"
-                        type="date"
-                        :max="todayDate"
-                        :class="{ 'border-destructive': paymentForm.errors.payment_date }"
+                        v-model="paymentForm.paid_at"
+                        type="datetime-local"
+                        :max="nowDateTime"
+                        :class="{ 'border-destructive': paymentForm.errors.paid_at }"
                     />
-                    <p v-if="paymentForm.errors.payment_date" class="text-xs text-destructive">
-                        {{ paymentForm.errors.payment_date }}
-                    </p>
-                </div>
-
-                <!-- Receipt number -->
-                <div class="space-y-1.5">
-                    <Label for="pay-receipt">Receipt Number <span class="text-destructive">*</span></Label>
-                    <Input
-                        id="pay-receipt"
-                        v-model="paymentForm.receipt_number"
-                        placeholder="e.g. RCP-0042"
-                        :class="{ 'border-destructive': paymentForm.errors.receipt_number }"
-                    />
-                    <p v-if="paymentForm.errors.receipt_number" class="text-xs text-destructive">
-                        {{ paymentForm.errors.receipt_number }}
+                    <p v-if="paymentForm.errors.paid_at" class="text-xs text-destructive">
+                        {{ paymentForm.errors.paid_at }}
                     </p>
                 </div>
 
@@ -455,7 +460,7 @@
                     </Button>
                     <Button
                         type="submit"
-                        :disabled="paymentForm.processing || !paymentForm.payment_method || !paymentForm.payment_date || !paymentForm.bank_account_id || !paymentForm.receipt_number || !paymentForm.reference_number"
+                        :disabled="paymentForm.processing || !paymentForm.channel || !paymentForm.paid_at || !paymentForm.bank_account_id || !paymentForm.reference_number"
                     >
                         {{ paymentForm.processing ? 'Saving…' : 'Record Payment' }}
                     </Button>
@@ -699,6 +704,7 @@ import {
     index as feeInvoicesIndex,
 } from '@/routes/school/fees-management/fee-invoices';
 import { store as storePayment } from '@/routes/school/fees-management/fee-invoices/payments';
+import { show as showPaymentRoute } from '@/routes/school/fees-management/payments';
 import { store as storeRefund, approve as approveRefundRoute, reject as rejectRefundRoute, process as processRefundRoute } from '@/routes/school/fees-management/fee-invoices/refunds';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -719,7 +725,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { useForm, router } from '@inertiajs/vue3';
+import { Link, useForm, router } from '@inertiajs/vue3';
 import { BadgeDollarSign, CreditCard, Plus, RotateCcw } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
@@ -739,13 +745,15 @@ interface StudentFeeRow {
 interface PaymentRow {
     uuid: string;
     amount: string;
-    payment_method: string;
-    payment_method_label: string;
-    payment_date: string;
+    channel: string;
+    channel_label: string;
+    paid_at: string;
     receipt_number: string | null;
     reference_number: string | null;
     recorded_by: string | null;
     notes: string | null;
+    status: string;
+    status_label: string;
     created_at: string;
 }
 
@@ -809,6 +817,7 @@ const props = defineProps<Props>();
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const todayDate = new Date().toISOString().split('T')[0];
+const nowDateTime = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 const activeTab = ref(props.refunds.some(r => r.status === 'pending') ? 'refunds' : 'fees');
 
@@ -851,6 +860,18 @@ const refundStatusVariant = (s: string): 'default' | 'secondary' | 'destructive'
     }
 };
 
+const paymentStatusVariant = (s: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+    switch (s) {
+        case 'confirmed':  return 'default';
+        case 'pending':    return 'secondary';
+        case 'processing': return 'outline';
+        case 'failed':     return 'destructive';
+        case 'cancelled':  return 'destructive';
+        case 'expired':    return 'destructive';
+        default:           return 'outline';
+    }
+};
+
 // ── Payment dialog ────────────────────────────────────────────────────────────
 
 const paymentDialog = ref(false);
@@ -858,10 +879,9 @@ const paymentDialog = ref(false);
 const paymentForm = useForm({
     fee_invoice_uuid: props.invoice.uuid,
     amount:           '',
-    payment_method:   '',
-    payment_date:     todayDate,
+    channel:          '',
+    paid_at:          nowDateTime,
     bank_account_id:  '' as string | number,
-    receipt_number:   '',
     reference_number: '',
     notes:            '',
 });
@@ -869,7 +889,7 @@ const paymentForm = useForm({
 const openPaymentDialog = () => {
     paymentForm.reset();
     paymentForm.fee_invoice_uuid = props.invoice.uuid;
-    paymentForm.payment_date = todayDate;
+    paymentForm.paid_at = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     paymentDialog.value = true;
 };
 

@@ -30,7 +30,7 @@ use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
 use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
-use App\Modules\School\FeesManagement\Permissions\FeePaymentPermissions;
+use App\Modules\School\FeesManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
@@ -120,7 +120,7 @@ class PermissionRegistry
         // Fees management
         BankAccountPermissions::class,
         FeeInvoicePermissions::class,
-        FeePaymentPermissions::class,
+        PaymentPermissions::class,
         FeeRefundPermissions::class,
         FeeStructurePermissions::class,
         FeeTypePermissions::class,

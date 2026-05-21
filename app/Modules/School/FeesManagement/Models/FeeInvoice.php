@@ -3,6 +3,8 @@
 namespace App\Modules\School\FeesManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Enums\PaymentStatus;
+use App\Models\Payment;
 use App\Models\User;
 use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
 use App\Modules\School\FeesManagement\Enums\FeeRefundStatus;
@@ -66,7 +68,9 @@ class FeeInvoice extends Model
     protected function totalPaid(): Attribute
     {
         return Attribute::get(function () {
-            $paid = $this->payments->sum(fn ($p) => $p->amount);
+            $paid = $this->payments
+                ->filter(fn ($p) => $p->status === PaymentStatus::Confirmed)
+                ->sum(fn ($p) => $p->amount);
             $refunded = $this->refunds
                 ->filter(fn ($r) => in_array($r->status, [FeeRefundStatus::APPROVED, FeeRefundStatus::PROCESSED]))
                 ->sum(fn ($r) => $r->amount);
@@ -153,9 +157,9 @@ class FeeInvoice extends Model
     }
 
     /** All payments made against this invoice. */
-    public function payments(): HasMany
+    public function payments()
     {
-        return $this->hasMany(FeePayment::class);
+        return $this->morphMany(Payment::class, 'payable');
     }
 
     /** Refunds issued against this invoice. */

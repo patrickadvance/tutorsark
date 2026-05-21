@@ -135,6 +135,7 @@ const adminNavGroups: NavGroup[] = [
             { title: 'Fee Structures',  href: '/fees-management/fee-structures',  icon: Layers,     permission: 'fee-structures.view'  },
             { title: 'Student Fees',    href: '/fees-management/student-fees',    icon: Receipt,    permission: 'student-fees.view'    },
             { title: 'Fee Invoices',    href: '/fees-management/fee-invoices',    icon: FileCheck2, permission: 'fee-invoices.view'    },
+            { title: 'Payments',        href: '/fees-management/payments',        icon: CreditCard, permission: 'payments.view'        },
             { title: 'Bank Accounts',   href: '/fees-management/bank-accounts',   icon: Landmark,   permission: 'bank-accounts.view'   },
         ],
     },
