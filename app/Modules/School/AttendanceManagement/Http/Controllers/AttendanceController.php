@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Http\Requests\StoreAttendanceRequest;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
@@ -10,7 +11,6 @@ use App\Modules\School\IdCardManagement\Models\IdCard;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
-use App\Modules\School\StaffManagement\Models\Department;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
@@ -50,7 +50,7 @@ class AttendanceController extends BaseAttendanceController
             ]);
 
         // Existing flat attendance rows for this date (one row per student)
-        $rows = Attendance::where('contextable_type', AcademicClass::class)
+        $rows = Attendance::where('contextable_type', MorphAlias::AcademicClass->value)
             ->where('contextable_id', $academicClass->id)
             ->whereDate('date', $date)
             ->get();
@@ -59,7 +59,7 @@ class AttendanceController extends BaseAttendanceController
         $isSaved   = $rows->isNotEmpty();
 
         // All dates for which attendance already exists for this class
-        $takenDates = Attendance::where('contextable_type', AcademicClass::class)
+        $takenDates = Attendance::where('contextable_type', MorphAlias::AcademicClass->value)
             ->where('contextable_id', $academicClass->id)
             ->distinct()
             ->pluck('date')
@@ -101,8 +101,8 @@ class AttendanceController extends BaseAttendanceController
 
         $this->upsertAttendanceRecords(
             $data['records'],
-            AcademicStudent::class,
-            AcademicClass::class,
+            MorphAlias::AcademicStudent->value,
+            MorphAlias::AcademicClass->value,
             $academicClass->id,
             $data['date'],
         );
@@ -162,7 +162,7 @@ class AttendanceController extends BaseAttendanceController
     private function markAttendanceForCard(IdCard $idCard): \Illuminate\Http\JsonResponse
     {
         $identifiable = $idCard->identifiable;
-        $isStaff      = $idCard->identifiable_type === StaffProfile::class;
+        $isStaff      = $identifiable instanceof StaffProfile;
         $date         = now()->toDateString();
         $attendeeType = $isStaff ? 'staff' : 'students';
 
@@ -192,9 +192,9 @@ class AttendanceController extends BaseAttendanceController
             $attendance = Attendance::updateOrCreate(
                 [
                     'school_id'        => tenant('id'),
-                    'attendable_type'  => StaffProfile::class,
+                    'attendable_type'  => MorphAlias::StaffProfile->value,
                     'attendable_id'    => $identifiable->id,
-                    'contextable_type' => $contextId ? Department::class : null,
+                    'contextable_type' => $contextId ? MorphAlias::Department->value : null,
                     'contextable_id'   => $contextId,
                     'date'             => $date,
                 ],
@@ -239,9 +239,9 @@ class AttendanceController extends BaseAttendanceController
         $attendance = Attendance::updateOrCreate(
             [
                 'school_id'        => tenant('id'),
-                'attendable_type'  => AcademicStudent::class,
+                'attendable_type'  => MorphAlias::AcademicStudent->value,
                 'attendable_id'    => $identifiable->id,
-                'contextable_type' => AcademicClass::class,
+                'contextable_type' => MorphAlias::AcademicClass->value,
                 'contextable_id'   => $identifiable->academic_class_id,
                 'date'             => $date,
             ],
@@ -289,7 +289,7 @@ class AttendanceController extends BaseAttendanceController
         $dateFrom = $request->input('date_from');
         $dateTo   = $request->input('date_to');
 
-        $baseQuery = fn () => Attendance::where('contextable_type', AcademicClass::class)
+        $baseQuery = fn () => Attendance::where('contextable_type', MorphAlias::AcademicClass->value)
             ->where('contextable_id', $academicClass->id)
             ->when($dateFrom, fn ($q) => $q->whereDate('date', '>=', $dateFrom))
             ->when($dateTo,   fn ($q) => $q->whereDate('date', '<=', $dateTo));
@@ -311,7 +311,7 @@ class AttendanceController extends BaseAttendanceController
         // Aggregate per-student counts
         $counts = $baseQuery()
             ->select('attendable_id', 'status', 'is_late', 'is_excused', DB::raw('count(*) as total'))
-            ->where('attendable_type', AcademicStudent::class)
+            ->where('attendable_type', MorphAlias::AcademicStudent->value)
             ->groupBy('attendable_id', 'status', 'is_late', 'is_excused')
             ->get()
             ->groupBy('attendable_id');

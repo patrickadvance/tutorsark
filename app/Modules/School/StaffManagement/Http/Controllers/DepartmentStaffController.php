@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Enums\ScopedRoleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ScopedRole;
@@ -34,7 +35,7 @@ class DepartmentStaffController extends Controller
         $query = StaffProfile::with([
                 'user',
                 'user.scopedRoleEntries' => fn ($q) => $q
-                    ->where('roleable_type', $department->getMorphClass())
+                    ->where('roleable_type', MorphAlias::Department->value)
                     ->where('roleable_id', $department->getKey())
                     ->with('role:id,name'),
             ])
@@ -117,7 +118,7 @@ class DepartmentStaffController extends Controller
 
         $user = User::findOrFail($validated['user_id']);
 
-        abort_unless($user->staffProfile, 422, 'User does not have a staff profile.');
+        abort_unless((bool) $user->staffProfile, 422, 'User does not have a staff profile.');
 
         // Prevent re-attaching if already in department
         if ($department->users()->where('users.id', $user->id)->exists()) {

@@ -88,7 +88,7 @@
                 <EntityDocuments
                     :documents="documents"
                     :requirements="documentRequirements"
-                    :documentable-type="'App\\Modules\\School\\StaffManagement\\Models\\StaffProfile'"
+                    :documentable-type="'staff_profile'"
                     :documentable-id="staffProfile.id"
                     :can-manage="true"
                 />

@@ -2,8 +2,7 @@
 
 namespace App\Modules\School\PaymentManagement\Enums;
 
-use App\Modules\School\AdmissionManagement\Models\AdmissionApplication;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Enums\MorphAlias;
 
 enum PayableType: string
 {
@@ -37,27 +36,21 @@ enum PayableType: string
         };
     }
 
-    /** Eloquent FQCN stored in the payable_type morph column. */
+    /** Morph alias stored in the payable_type column (matches MorphAlias registration). */
     public function morphClass(): string
     {
         return match ($this) {
-            self::FeeInvoice           => FeeInvoice::class,
-            self::AdmissionApplication => AdmissionApplication::class,
+            self::FeeInvoice           => MorphAlias::FeeInvoice->value,
+            self::AdmissionApplication => MorphAlias::AdmissionApplication->value,
         };
     }
 
     /**
-     * Resolve from the raw FQCN stored in payable_type.
-     * Returns null when the class is unknown / not yet registered.
+     * Resolve from the raw alias stored in payable_type.
+     * Returns null when the value is unknown / not yet registered.
      */
     public static function fromMorphClass(string $class): ?self
     {
-        foreach (self::cases() as $case) {
-            if ($case->morphClass() === $class) {
-                return $case;
-            }
-        }
-
-        return null;
+        return self::tryFrom($class);
     }
 }

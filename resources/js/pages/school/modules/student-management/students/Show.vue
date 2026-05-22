@@ -172,7 +172,7 @@
                 <EntityDocuments
                     :documents="documents"
                     :requirements="documentRequirements"
-                    :documentable-type="'App\\Modules\\School\\StudentManagement\\Models\\StudentProfile'"
+                    :documentable-type="'student_profile'"
                     :documentable-id="studentProfile.id"
                     :can-manage="true"
                 />

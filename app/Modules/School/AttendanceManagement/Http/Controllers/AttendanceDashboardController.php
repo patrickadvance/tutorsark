@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
@@ -54,7 +55,7 @@ class AttendanceDashboardController extends Controller
 
         // ── Classes panel ─────────────────────────────────────────────────────
         $markedClassIds = Attendance::whereDate('date', $date)
-            ->where('contextable_type', AcademicClass::class)
+            ->where('contextable_type', MorphAlias::AcademicClass->value)
             ->pluck('contextable_id')
             ->unique();
 
@@ -81,7 +82,7 @@ class AttendanceDashboardController extends Controller
 
         // ── Departments panel ─────────────────────────────────────────────────
         $markedDeptIds = Attendance::whereDate('date', $date)
-            ->where('contextable_type', Department::class)
+            ->where('contextable_type', MorphAlias::Department->value)
             ->pluck('contextable_id')
             ->unique();
 
@@ -109,8 +110,8 @@ class AttendanceDashboardController extends Controller
         $deptModel  = $selectedDept  ? Department::where('uuid', $selectedDept)->first()      : null;
 
         [$contextModel, $contextType, $attendableType, $nameSearch] = match (true) {
-            $classModel !== null => [$classModel, AcademicClass::class, AcademicStudent::class, $studentSearch],
-            $deptModel  !== null => [$deptModel,  Department::class,    StaffProfile::class,    $staffSearch],
+            $classModel !== null => [$classModel, MorphAlias::AcademicClass->value,  MorphAlias::AcademicStudent->value, $studentSearch],
+            $deptModel  !== null => [$deptModel,  MorphAlias::Department->value,      MorphAlias::StaffProfile->value,   $staffSearch],
             default              => [null, null, null, ''],
         };
 

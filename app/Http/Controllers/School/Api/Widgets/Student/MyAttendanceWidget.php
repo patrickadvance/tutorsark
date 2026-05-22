@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\School\Api\Widgets\Student;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
@@ -28,7 +29,7 @@ class MyAttendanceWidget extends Controller
 
         $since = Carbon::today()->subDays(30);
 
-        $records = Attendance::where('attendable_type', AcademicStudent::class)
+        $records = Attendance::where('attendable_type', MorphAlias::AcademicStudent->value)
             ->where('attendable_id', $academicStudent->id)
             ->where('date', '>=', $since)
             ->orderByDesc('date')

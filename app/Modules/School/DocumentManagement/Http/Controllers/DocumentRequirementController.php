@@ -2,8 +2,9 @@
 
 namespace App\Modules\School\DocumentManagement\Http\Controllers;
 
-use App\Enums\FileType;
+use App\Enums\MorphAlias;
 use App\Enums\DocumentCategory;
+use App\Enums\FileType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDocumentRequirementRequest;
 use App\Http\Requests\UpdateDocumentRequirementRequest;
@@ -23,16 +24,16 @@ class DocumentRequirementController extends Controller
     {
         return [
             [
-                'class' => \App\Modules\School\AdmissionManagement\Models\AdmissionApplication::class,
+                'class' => MorphAlias::AdmissionApplication->value,
                 'label' => 'Admission Applications',
             ],
             
             [
-                'class' => \App\Modules\School\StaffManagement\Models\StaffProfile::class,
+                'class' => MorphAlias::StaffProfile->value,
                 'label' => 'Staff',
             ],
             [
-                'class' => \App\Modules\School\StudentManagement\Models\StudentProfile::class,
+                'class' => MorphAlias::StudentProfile->value,
                 'label' => 'Students',
             ],
         ];
@@ -73,7 +74,7 @@ class DocumentRequirementController extends Controller
             'allow_multiple'    => $validated['allow_multiple'] ?? false,
             'accepted_types'    => $validated['accepted_types'] ?? null,
             'max_size_kb'       => $validated['max_size_kb'] ?? null,
-            'sort_order'        => DocumentRequirement::where('documentable_type', $validated['documentable_type'])->max('sort_order') + 1,
+            'sort_order'        => DocumentRequirement::query()->forModel($validated['documentable_type'])->max('sort_order') + 1,
             'is_active'         => true,
         ]);
 
@@ -96,7 +97,7 @@ class DocumentRequirementController extends Controller
             app(\App\Actions\Documents\DeleteDocument::class)->handle($doc);
         });
 
-        $requirement->delete();
+        $requirement->deleteOrFail();
 
         return back()->with('success', 'Document requirement and all associated documents deleted.');
     }

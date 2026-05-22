@@ -12,9 +12,9 @@ import type { AppPageProps, SharedScopedRole } from '@/types';
  *   hasAnyRole(['school-admin', 'staff'])
  *
  * Scoped roles (role assigned in context of a specific model):
- *   hasScopedRole('department-head', { type: 'App\\Models\\Department', id: 5 })
- *   hasAnyScopedRole(['head', 'coordinator'], { type: 'App\\Models\\Department', id: 5 })
- *   getScopedRoles({ type: 'App\\Models\\Department', id: 5 })
+ *   hasScopedRole('department-head', { type: 'department', id: 5 })
+ *   hasAnyScopedRole(['head', 'coordinator'], { type: 'department', id: 5 })
+ *   getScopedRoles({ type: 'department', id: 5 })
  */
 export const useRole = () => {
     const page = usePage<AppPageProps>();

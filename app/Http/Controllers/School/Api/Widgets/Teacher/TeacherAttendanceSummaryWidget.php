@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\School\Api\Widgets\Teacher;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
@@ -37,7 +38,7 @@ class TeacherAttendanceSummaryWidget extends Controller
             $studentIds = AcademicStudent::where('academic_class_id', $cls->id)->pluck('id');
 
             $rows = Attendance::whereDate('date', $today)
-                ->where('attendable_type', AcademicStudent::class)
+                ->where('attendable_type', MorphAlias::AcademicStudent->value)
                 ->whereIn('attendable_id', $studentIds)
                 ->selectRaw('status, COUNT(*) as count')
                 ->groupBy('status')

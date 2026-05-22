@@ -3,7 +3,7 @@
 namespace App\Modules\School\AttendanceManagement\Models;
 
 use App\Concerns\HasUuids;
-use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Enums\MorphAlias;
 use App\Models\User;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Policies\AttendancePolicy;
@@ -67,7 +67,7 @@ class Attendance extends Model
 
     public function scopeForClass($query, int $classId)
     {
-        return $query->where('contextable_type', AcademicClass::class)
+        return $query->where('contextable_type', MorphAlias::AcademicClass->value)
                      ->where('contextable_id', $classId);
     }
 }

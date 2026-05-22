@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\FeesManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use App\Models\School;
@@ -202,7 +203,7 @@ class FeeInvoiceController extends Controller
             ]),
             'paymentMethods'    => \App\Modules\School\FeesManagement\Enums\PaymentMethod::options(),
             'bankAccounts'      => BankAccount::query()
-                ->where('owner_type', '=', School::class)
+                ->where('owner_type', '=', MorphAlias::School->value)
                 ->where('owner_id', '=', tenancy()->tenant->getKey())
                 ->where('is_active', '=', true)
                 ->orderBy('bank_name', 'asc')
@@ -213,7 +214,7 @@ class FeeInvoiceController extends Controller
                 ])
                 ->values(),
             'userBankAccounts'  => BankAccount::query()
-                ->where('owner_type', '=', \App\Models\User::class)
+                ->where('owner_type', '=', MorphAlias::User->value)
                 ->where('owner_id', '=', $feeInvoice->user_id)
                 ->where('is_active', '=', true)
                 ->orderBy('bank_name', 'asc')

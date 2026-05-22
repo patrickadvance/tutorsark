@@ -2,9 +2,9 @@
 
 namespace App\Modules\School\ResultManagement\Concerns;
 
+use App\Enums\MorphAlias;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
-use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ResultManagement\Enums\TraitCategory;
 use App\Modules\School\ResultManagement\Models\Score;
@@ -20,6 +20,22 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Str;
 
+/**
+ * @property AcademicStudent|null                        $academicStudent
+ * @property Term|null                                   $term
+ * @property string|float                                $total_score
+ * @property string|float                                $average_score
+ * @property string|float|null                           $grade_point_average
+ * @property int|null                                    $class_position
+ * @property int|null                                    $class_size
+ * @property int|null                                    $total_subjects
+ * @property int|null                                    $subjects_passed
+ * @property string|null                                 $teacher_remarks
+ * @property string|null                                 $division_head_remarks
+ * @property bool                                        $is_published
+ * @property \Illuminate\Support\Carbon|null             $published_at
+ * @property bool                                        $is_promoted
+ */
 trait HasReportCard
 {
     /**
@@ -134,9 +150,9 @@ trait HasReportCard
         $division = $academicClass->arm?->schoolClass?->division;
 
         // ── Attendance summary for this student × class × term ─────────────
-        $attendanceQuery = Attendance::where('attendable_type', AcademicStudent::class)
+        $attendanceQuery = Attendance::where('attendable_type', MorphAlias::AcademicStudent->value)
             ->where('attendable_id', $academicStudent->id)
-            ->where('contextable_type', AcademicClass::class)
+            ->where('contextable_type', MorphAlias::AcademicClass->value)
             ->where('contextable_id', $academicClass->id);
 
         if ($term->start_date && $term->end_date) {
@@ -149,7 +165,7 @@ trait HasReportCard
         $attendanceRecords = $attendanceQuery->get();
 
         // Total unique school days attendance was taken for this class during the term
-        $totalSessionsQuery = Attendance::where('contextable_type', AcademicClass::class)
+        $totalSessionsQuery = Attendance::where('contextable_type', MorphAlias::AcademicClass->value)
             ->where('contextable_id', $academicClass->id);
 
         if ($term->start_date && $term->end_date) {

@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
@@ -81,8 +82,8 @@ class StudentProfileController extends Controller
 
         $documentRequirements = \App\Models\DocumentRequirement::query()
             ->active()
-            ->forModel(StudentProfile::class)
-            ->orderBy('sort_order')
+            ->forModel(MorphAlias::StudentProfile->value)
+            ->orderBy('sort_order', 'asc')
             ->get();
 
         return Inertia::render('school/modules/student-management/students/Show', [

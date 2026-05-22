@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\MorphAlias;
 use App\Models\DatabaseNotification;
 use App\Models\User;
 
@@ -19,7 +20,7 @@ class DatabaseNotificationPolicy
     private function owns(User $user, DatabaseNotification $notification): bool
     {
         return $notification->notifiable_id == $user->id
-            && $notification->notifiable_type === User::class;
+            && $notification->notifiable_type === MorphAlias::User->value;
     }
 
     public function viewAny(User $user): bool

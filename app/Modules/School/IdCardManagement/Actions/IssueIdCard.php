@@ -15,7 +15,7 @@ class IssueIdCard
         $userId     = Auth::id();
 
         $idCard = IdCard::create([
-            'identifiable_type' => get_class($identifiable),
+            'identifiable_type' => $identifiable->getMorphClass(),
             'identifiable_id'   => $identifiable->getKey(),
             'card_number'       => $cardNumber,
             'rfid_uid'          => $data['rfid_uid'] ?? null,

@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Actions\CreateStaffProfile;
@@ -97,7 +98,7 @@ class StaffProfileController extends Controller
         // Notify the user they've been added as staff
         $staffProfile->load('user.departments');
         
-        $user = User::find($validated['user_id']);
+        $user = User::findOrFail($validated['user_id']);
         optional($user)->notify(new StaffAddedNotification($staffProfile));
 
         return redirect()->back()->with('success', 'Staff profile created successfully.');
@@ -114,8 +115,8 @@ class StaffProfileController extends Controller
 
         $documentRequirements = \App\Models\DocumentRequirement::query()
             ->active()
-            ->forModel(StaffProfile::class)
-            ->orderBy('sort_order')
+            ->forModel(MorphAlias::StaffProfile->value)
+            ->orderBy('sort_order', 'asc')
             ->get();
 
         return Inertia::render('school/modules/staff-management/staff/Show', [

@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AdmissionManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Actions\Documents\UploadDocument;
 use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
@@ -141,10 +142,10 @@ class AdmissionApplicationController extends Controller
             'genders'               => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
             'academicClasses'       => $academicClasses,
-            'requirements'          => DocumentRequirement::forModel(AdmissionApplication::class)
+            'requirements'          => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
                 ->active()->orderBy('sort_order', 'asc')->orderBy('name', 'asc')
                 ->get(['id', 'uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
-            'documentableType'      => AdmissionApplication::class,
+            'documentableType'      => MorphAlias::AdmissionApplication->value,
         ]);
     }
 
@@ -269,7 +270,7 @@ class AdmissionApplicationController extends Controller
             'guardianRelationships' => GuardianRelationship::options(),
             'academicSessions'      => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
             'schoolClasses'         => SchoolClass::orderBy('level')->get(['id', 'name', 'code']),
-            'requirements'          => DocumentRequirement::forModel(AdmissionApplication::class)
+            'requirements'          => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
                 ->active()->orderBy('sort_order', 'asc')->orderBy('name', 'asc')
                 ->get(['uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
         ]);
@@ -398,7 +399,7 @@ class AdmissionApplicationController extends Controller
 
         Payment::create([
             'school_id'        => tenancy()->tenant->getKey(),
-            'payable_type'     => AdmissionApplication::class,
+            'payable_type'     => MorphAlias::AdmissionApplication->value,
             'payable_id'       => $application->id,
             'amount'           => $application->admissionSchedule?->application_fee ?? 0,
             'channel'          => $validated['channel'],

@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Enums\ScopedRoleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ScopedRole;
@@ -27,7 +28,7 @@ class DepartmentStaffRoleStatusController extends Controller
         // Ensure the scoped role belongs to this department and user
         abort_unless(
             $scopedRole->user_id === $user->id
-            && $scopedRole->roleable_type === $department->getMorphClass()
+            && $scopedRole->roleable_type === MorphAlias::Department->value
             && $scopedRole->roleable_id == $department->getKey(),
             404,
             'Role assignment not found for this department and user.'

@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
+use App\Enums\MorphAlias;
 use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
 use App\Models\BankAccount;
-use App\Models\School;
 use App\Models\User;
 
 class BankAccountPolicy
@@ -34,12 +34,12 @@ class BankAccountPolicy
     private function ownsOrManages(User $user, BankAccount $bankAccount): bool
     {
         // User owns this account
-        if ($bankAccount->owner_type === User::class && (int) $bankAccount->owner_id === $user->id) {
+        if ($bankAccount->owner_type === MorphAlias::User->value && (int) $bankAccount->owner_id === $user->id) {
             return true;
         }
 
         // School-owned: require MANAGE_FEE_STRUCTURE permission
-        if ($bankAccount->owner_type === School::class) {
+        if ($bankAccount->owner_type === MorphAlias::School->value) {
             return $user->hasPermissionTo(BankAccountPermissions::EDIT_BANK_ACCOUNTS->value);
         }
 

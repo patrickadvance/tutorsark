@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers\Api;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\ScopedRole;
 use App\Models\User;
@@ -20,7 +21,7 @@ class DepartmentStaffRoleController extends Controller
      */
     public function __invoke(Request $request, Department $department, User $user): JsonResponse
     {
-        $entries = ScopedRole::where('roleable_type', $department->getMorphClass())
+        $entries = ScopedRole::query()->where('roleable_type', MorphAlias::Department->value)
             ->where('roleable_id', $department->getKey())
             ->where('user_id', $user->id)
             ->get();

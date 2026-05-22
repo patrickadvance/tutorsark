@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\FormManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\Universal\FormManagement\Actions\CreateForm;
 use App\Modules\Universal\FormManagement\Enums\FormStatus;
@@ -24,7 +25,7 @@ class SchoolFormController extends Controller
 
         $tenant = tenant();
         $query = Form::with('creator')->withCount(['fields', 'submissions'])
-            ->where('formable_type', $tenant->getMorphClass())
+            ->where('formable_type', MorphAlias::School->value)
             ->where('formable_id', $tenant->getKey());
 
         if ($request->filled('search')) {

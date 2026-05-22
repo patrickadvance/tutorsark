@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\PaymentManagement\Http\Requests;
 
-use App\Models\School;
+use App\Enums\MorphAlias;
 use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,7 +25,7 @@ class StoreFeePaymentRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('bank_accounts', 'id')
-                    ->where('owner_type', School::class)
+                    ->where('owner_type', MorphAlias::School->value)
                     ->where('owner_id', tenancy()->tenant->getKey())
                     ->where('is_active', true),
             ],

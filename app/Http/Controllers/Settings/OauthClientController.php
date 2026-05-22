@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\Auth\Passport\Client;
 use App\Models\User;
@@ -83,14 +84,14 @@ class OauthClientController extends Controller
     /**
      * Remove the specified OAuth client.
      */
-    public function destroy(Client $client)
+    public function destroy(ClientRepository $clientRepository, Client $client)
     {
         $this->abortUnlessOwner($client);
 
-        $client->delete();
+        $clientRepository->delete($client);
 
         return redirect()
-            ->route('school.settings.developer.oauth-clients.index')
+            ->route('settings.developer.oauth-clients.index')
             ->with('status', 'OAuth client deleted successfully.');
     }
 
@@ -117,7 +118,7 @@ class OauthClientController extends Controller
      */
     private function abortUnlessOwner(Client $client): void
     {
-        if ((int) $client->owner_id !== Auth::id() || $client->owner_type !== User::class) {
+        if ((int) $client->owner_id !== Auth::id() || $client->owner_type !== MorphAlias::User->value) {
             abort(404);
         }
     }

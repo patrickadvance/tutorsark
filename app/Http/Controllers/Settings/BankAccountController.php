@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -16,7 +17,7 @@ class BankAccountController extends Controller
 
     public function index(Request $request): Response
     {
-        $accounts = BankAccount::where('owner_type', get_class($request->user()))
+        $accounts = BankAccount::query()->where('owner_type', MorphAlias::User->value)
             ->where('owner_id', $request->user()->id)
             ->orderByDesc('created_at')
             ->get(['uuid', 'bank_name', 'account_name', 'account_number', 'is_active', 'created_at']);
@@ -37,7 +38,7 @@ class BankAccountController extends Controller
         ]);
 
         BankAccount::create([
-            'owner_type'     => get_class($request->user()),
+            'owner_type'     => MorphAlias::User->value,
             'owner_id'       => $request->user()->id,
             'bank_name'      => $validated['bank_name'],
             'account_name'   => $validated['account_name'],

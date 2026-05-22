@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\HasUuids;
 use App\Enums\DocumentCategory;
+use App\Enums\MorphAlias;
 use App\Policies\DocumentRequirementPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -67,11 +68,11 @@ class DocumentRequirement extends Model
     public static function allowedDocumentableTypes(): array
     {
         return [
-            \App\Modules\School\AdmissionManagement\Models\AdmissionApplication::class,
-            \App\Modules\School\StaffManagement\Models\StaffProfile::class,
-            \App\Modules\School\StudentManagement\Models\StudentProfile::class,
-            \App\Models\SupportTicket::class,
-            \App\Models\TicketReply::class,
+            MorphAlias::AdmissionApplication->value,
+            MorphAlias::StaffProfile->value,
+            MorphAlias::StudentProfile->value,
+            MorphAlias::SupportTicket->value,
+            MorphAlias::TicketReply->value,
         ];
     }
 }

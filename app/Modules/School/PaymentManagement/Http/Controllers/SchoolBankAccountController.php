@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\PaymentManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use App\Models\School;
@@ -19,7 +20,7 @@ class SchoolBankAccountController extends Controller
     {
         $this->authorize('viewAny', BankAccount::class);
 
-        $accounts = BankAccount::query()->where('owner_type', School::class)
+        $accounts = BankAccount::query()->where('owner_type', MorphAlias::School->value)
             ->where('owner_id', tenancy()->tenant->getKey())
             ->orderByDesc('created_at')
             ->get();
@@ -47,7 +48,7 @@ class SchoolBankAccountController extends Controller
 
         BankAccount::create([
             ...$validated,
-            'owner_type' => School::class,
+            'owner_type' => MorphAlias::School->value,
             'owner_id'   => tenancy()->tenant->getKey(),
         ]);
 

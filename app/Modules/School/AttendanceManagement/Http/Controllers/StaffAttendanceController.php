@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AttendanceManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Http\Requests\StoreStaffAttendanceRequest;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
@@ -43,14 +44,14 @@ class StaffAttendanceController extends BaseAttendanceController
             ]);
 
         // Existing attendance rows for this date + department
-        $rows = Attendance::where('contextable_type', Department::class)
+        $rows = Attendance::where('contextable_type', MorphAlias::Department->value)
             ->where('contextable_id', $department->id)
             ->whereDate('date', $date)
             ->get();
 
         $recordMap = $this->buildRecordMap($rows);
 
-        $takenDates = Attendance::where('contextable_type', Department::class)
+        $takenDates = Attendance::where('contextable_type', MorphAlias::Department->value)
             ->where('contextable_id', $department->id)
             ->distinct()
             ->pluck('date')
@@ -88,8 +89,8 @@ class StaffAttendanceController extends BaseAttendanceController
 
         $this->upsertAttendanceRecords(
             $data['records'],
-            StaffProfile::class,
-            Department::class,
+            MorphAlias::StaffProfile->value,
+            MorphAlias::Department->value,
             $department->id,
             $data['date'],
         );
@@ -121,7 +122,7 @@ class StaffAttendanceController extends BaseAttendanceController
                 ])
             : [];
 
-        $baseQuery = fn () => Attendance::where('contextable_type', Department::class)
+        $baseQuery = fn () => Attendance::where('contextable_type', MorphAlias::Department->value)
             ->where('contextable_id', $department->id)
             ->when($dateFrom, fn ($q) => $q->whereDate('date', '>=', $dateFrom))
             ->when($dateTo,   fn ($q) => $q->whereDate('date', '<=', $dateTo));
@@ -143,7 +144,7 @@ class StaffAttendanceController extends BaseAttendanceController
 
         $counts = $baseQuery()
             ->select('attendable_id', 'status', 'is_late', 'is_excused', DB::raw('count(*) as total'))
-            ->where('attendable_type', StaffProfile::class)
+            ->where('attendable_type', MorphAlias::StaffProfile->value)
             ->groupBy('attendable_id', 'status', 'is_late', 'is_excused')
             ->get()
             ->groupBy('attendable_id');

@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\FeesManagement\Http\Requests;
 
-use App\Models\User;
+use App\Enums\MorphAlias;
 use App\Modules\School\FeesManagement\Models\FeeInvoice;
 use App\Modules\School\FeesManagement\Models\FeeRefund;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,7 +25,7 @@ class StoreFeeRefundRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('bank_accounts', 'id')->where(function ($query) use ($feeInvoice) {
-                    $query->where('owner_type', User::class)
+                    $query->where('owner_type', MorphAlias::User->value)
                           ->where('owner_id', $feeInvoice->user_id)
                           ->where('is_active', true);
                 }),

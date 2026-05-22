@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AdmissionManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use App\Models\School;
@@ -52,7 +53,7 @@ class AdmissionScheduleController extends Controller
 
         return Inertia::render('school/modules/admission-management/schedules/Form', [
             'sessions'     => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
-            'bankAccounts' => BankAccount::query()->where('owner_type', School::class)
+            'bankAccounts' => BankAccount::query()->where('owner_type', MorphAlias::School->value)
                 ->where('owner_id', tenancy()->tenant->getKey())
                 ->where('is_active', true)
                 ->get(['id', 'bank_name', 'account_name', 'account_number']),
@@ -68,7 +69,7 @@ class AdmissionScheduleController extends Controller
         return Inertia::render('school/modules/admission-management/schedules/Form', [
             'schedule'     => $schedule,
             'sessions'     => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
-            'bankAccounts' => BankAccount::query()->where('owner_type', School::class)
+            'bankAccounts' => BankAccount::query()->where('owner_type', MorphAlias::School->value)
                 ->where('owner_id', tenancy()->tenant->getKey())
                 ->where('is_active', true)
                 ->get(['id', 'bank_name', 'account_name', 'account_number']),

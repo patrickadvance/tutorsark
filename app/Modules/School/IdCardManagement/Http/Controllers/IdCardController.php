@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\IdCardManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Modules\School\IdCardManagement\Actions\IssueIdCard;
 use App\Modules\School\IdCardManagement\Enums\IdCardStatus;
@@ -61,7 +62,7 @@ class IdCardController extends Controller
         }
 
         if ($request->filled('type') && $request->type !== 'all') {
-            $map = ['staff' => StaffProfile::class, 'student' => AcademicStudent::class];
+            $map = ['staff' => MorphAlias::StaffProfile->value, 'student' => MorphAlias::AcademicStudent->value];
             if (isset($map[$request->type])) {
                 $query->where('identifiable_type', $map[$request->type]);
             }
@@ -77,13 +78,13 @@ class IdCardController extends Controller
             'total'    => IdCard::count(),
             'active'   => IdCard::where('status', IdCardStatus::ACTIVE)->count(),
             'no_rfid'  => IdCard::whereNull('rfid_uid')->count(),
-            'staff'    => IdCard::where('identifiable_type', StaffProfile::class)->count(),
-            'students' => IdCard::where('identifiable_type', AcademicStudent::class)->count(),
+            'staff'    => IdCard::where('identifiable_type', MorphAlias::StaffProfile->value)->count(),
+            'students' => IdCard::where('identifiable_type', MorphAlias::AcademicStudent->value)->count(),
         ];
 
         $idCards = $query->paginate(20)->withQueryString()->through(function (IdCard $card) {
             $identifiable = $card->identifiable;
-            $isStaff = $card->identifiable_type === StaffProfile::class;
+            $isStaff = $identifiable instanceof StaffProfile;
             return [
                 'uuid'             => $card->uuid,
                 'card_number'      => $card->card_number,
@@ -185,7 +186,7 @@ class IdCardController extends Controller
     {
         $this->authorize('view', $idCard);
 
-        $isStaff = $idCard->identifiable_type === StaffProfile::class;
+        $isStaff = $idCard->identifiable_type === MorphAlias::StaffProfile->value;
 
         if ($isStaff) {
             $idCard->load('identifiable.user.profile', 'identifiable.primaryDepartment');
