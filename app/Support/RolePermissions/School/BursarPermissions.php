@@ -4,7 +4,7 @@ namespace App\Support\RolePermissions\School;
 
 use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
-use App\Modules\School\FeesManagement\Permissions\PaymentPermissions;
+use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
