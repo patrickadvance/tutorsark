@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-md">
+        <DialogScrollContent class="max-w-md">
             <DialogHeader>
                 <DialogTitle>Add Staff to Department</DialogTitle>
                 <DialogDescription>
@@ -27,7 +27,7 @@
                     Add to Department
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -36,7 +36,7 @@ import { store } from '@/routes/school/staff-management/departments/staff';
 import { staff as departmentStaffApi } from '@/routes/school/api/staff-management/departments';
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useForm } from '@inertiajs/vue3';
 import { Loader2 } from 'lucide-vue-next';
 import { watch } from 'vue';

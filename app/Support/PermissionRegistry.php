@@ -29,7 +29,7 @@ use App\Modules\School\ClassManagement\Permissions\DivisionPermissions;
 use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
-use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
 use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
@@ -119,13 +119,13 @@ class PermissionRegistry
         DepartmentPermissions::class,
         StaffProfilePermissions::class,
         // Fees management
-        BankAccountPermissions::class,
-        FeeInvoicePermissions::class,
         FeeRefundPermissions::class,
         FeeStructurePermissions::class,
         FeeTypePermissions::class,
         StudentFeePermissions::class,
+        FeeInvoicePermissions::class,
         // Payment management
+        BankAccountPermissions::class,
         PaymentPermissions::class,
         // Attendance management
         AttendancePermissions::class,

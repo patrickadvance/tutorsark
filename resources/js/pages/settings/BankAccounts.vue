@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -178,7 +178,7 @@ const confirmDeactivate = () => {
 
     <!-- Add Account Dialog -->
     <Dialog v-model:open="addDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Add Bank Account</DialogTitle>
                 <DialogDescription>
@@ -228,6 +228,6 @@ const confirmDeactivate = () => {
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

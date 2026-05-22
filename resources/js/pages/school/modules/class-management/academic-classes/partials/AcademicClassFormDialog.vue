@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-md">
+        <DialogScrollContent class="max-w-md">
             <DialogHeader>
                 <DialogTitle>{{ academicClass ? 'Edit Class' : 'Add Class' }}</DialogTitle>
                 <DialogDescription>
@@ -124,7 +124,7 @@
                     {{ academicClass ? 'Save Changes' : 'Add Class' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -132,7 +132,7 @@
 import { store } from '@/routes/school/class-management/sessions/academic-classes';
 import { update } from '@/routes/school/class-management/academic-classes';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm } from '@inertiajs/vue3';

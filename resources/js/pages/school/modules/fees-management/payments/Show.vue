@@ -146,7 +146,7 @@
 
     <!-- Confirm Payment Dialog -->
     <Dialog v-model:open="confirmDialog">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Confirm Payment</DialogTitle>
                 <DialogDescription>
@@ -175,12 +175,12 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Cancel Payment Dialog -->
     <Dialog v-model:open="cancelDialog">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Cancel Payment</DialogTitle>
                 <DialogDescription>
@@ -208,16 +208,16 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
-import { index as paymentsIndex, confirm as confirmRoute, cancel as cancelRoute } from '@/routes/school/fees-management/payments';
+import { index as paymentsIndex, confirm as confirmRoute, cancel as cancelRoute } from '@/routes/school/payment-management/payments';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';

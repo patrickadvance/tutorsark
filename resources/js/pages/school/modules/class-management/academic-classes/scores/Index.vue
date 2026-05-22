@@ -173,7 +173,7 @@
 
         <!-- Import dialog -->
         <Dialog :open="importDialogOpen" @update:open="val => { importDialogOpen = val; if (!val) clearFile(); }">
-            <DialogContent class="sm:max-w-lg lg:max-w-2xl">
+            <DialogScrollContent class="sm:max-w-lg lg:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle class="flex items-center gap-2.5">
                         <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
@@ -277,7 +277,7 @@
                         {{ importForm.processing ? 'Importing…' : 'Import Scores' }}
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
     </SchoolLayout>
@@ -291,7 +291,7 @@ import { show as classShow } from '@/routes/school/class-management/academic-cla
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AutosaveControl from '@/components/AutosaveControl.vue';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

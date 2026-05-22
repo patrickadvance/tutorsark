@@ -4,7 +4,7 @@ import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import { useToast } from '@/composables/useToast';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -99,7 +99,7 @@ const submitProfile = async () => {
 
 <template>
     <Dialog :open="open" @update:open="(val) => { emit('update:open', val); if (!val) resetForm(); }">
-        <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogScrollContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
             <DialogHeader>
                 <DialogTitle>Edit Profile</DialogTitle>
                 <DialogDescription>
@@ -254,6 +254,6 @@ const submitProfile = async () => {
                     Save Changes
                 </Button>
             </div>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

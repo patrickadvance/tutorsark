@@ -128,7 +128,7 @@
 
         <!-- Create / Edit Dialog -->
         <Dialog v-model:open="dialog.open">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{{ dialog.editing ? 'Edit Fee Type' : 'New Fee Type' }}</DialogTitle>
                     <DialogDescription>
@@ -191,7 +191,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </SchoolLayout>
 </template>
@@ -214,7 +214,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

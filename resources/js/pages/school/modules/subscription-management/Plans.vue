@@ -7,7 +7,7 @@ import { type BreadcrumbItem, type Plan } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { CheckCircle2, CalendarDays, CreditCard, History, AlertTriangle, ArrowRight, TrendingUp, Loader2, Info } from 'lucide-vue-next';
 
@@ -262,7 +262,7 @@ function confirm() {
 
     <!-- ── Subscribe / Upgrade Dialog ──────────────────────────────────────── -->
     <Dialog v-model:open="upgradeDialogOpen">
-        <DialogContent class="max-h-[90vh] overflow-auto rounded-lg">
+        <DialogScrollContent>
             <DialogHeader>
                 <div class="flex text-start items-start gap-3">
                     <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900/30">
@@ -431,6 +431,6 @@ function confirm() {
                     </Button>
                 </div>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

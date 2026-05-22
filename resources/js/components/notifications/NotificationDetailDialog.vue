@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
@@ -76,7 +76,7 @@ const handleAction = (url: string, method = 'GET') => {
 
 <template>
     <Dialog :open="open" @update:open="emit('update:open', $event)">
-        <DialogContent class="gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogScrollContent class="gap-0 overflow-hidden p-0 sm:max-w-2xl">
             <template v-if="notification">
                 <!-- Coloured header strip -->
                 <div :class="['flex items-start gap-4 px-6 py-5', iconBg]">
@@ -141,6 +141,6 @@ const handleAction = (url: string, method = 'GET') => {
                     <Button variant="outline" size="sm" @click="close">Close</Button>
                 </div>
             </template>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

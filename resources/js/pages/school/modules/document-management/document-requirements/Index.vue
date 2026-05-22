@@ -113,7 +113,7 @@
 
         <!-- Create / Edit Dialog -->
         <Dialog v-model:open="formDialog.open">
-            <DialogContent class="max-w-lg">
+            <DialogScrollContent class="max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{{ formDialog.editing ? 'Edit Requirement' : 'Add Requirement' }}</DialogTitle>
                     <DialogDescription>
@@ -193,7 +193,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- Delete Confirmation -->
@@ -247,7 +247,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

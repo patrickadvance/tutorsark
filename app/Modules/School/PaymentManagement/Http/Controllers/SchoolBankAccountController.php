@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\FeesManagement\Http\Controllers;
+namespace App\Modules\School\PaymentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
@@ -19,12 +19,12 @@ class SchoolBankAccountController extends Controller
     {
         $this->authorize('viewAny', BankAccount::class);
 
-        $accounts = BankAccount::where('owner_type', School::class)
+        $accounts = BankAccount::query()->where('owner_type', School::class)
             ->where('owner_id', tenancy()->tenant->getKey())
             ->orderByDesc('created_at')
             ->get();
 
-        return Inertia::render('school/modules/fees-management/bank-accounts/Index', [
+        return Inertia::render('school/modules/payment-management/bank-accounts/Index', [
             'accounts' => $accounts->map(fn ($a) => [
                 'uuid'           => $a->uuid,
                 'bank_name'      => $a->bank_name,

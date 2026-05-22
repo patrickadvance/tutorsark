@@ -159,7 +159,7 @@
         </div>
         <!-- ── Apply Discount Dialog ───────────────────────────────────────── -->
         <Dialog v-model:open="discountDialog.open">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Apply Discount</DialogTitle>
                     <DialogDescription v-if="discountDialog.fee">
@@ -211,12 +211,12 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- ── Waive Fee Dialog ────────────────────────────────────────────────── -->
         <Dialog v-model:open="waiveDialog.open">
-            <DialogContent class="sm:max-w-sm">
+            <DialogScrollContent class="sm:max-w-sm">
                 <DialogHeader>
                     <DialogTitle>Mark as Waived</DialogTitle>
                     <DialogDescription v-if="waiveDialog.fee">
@@ -250,7 +250,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
     </SchoolLayout>
@@ -264,7 +264,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

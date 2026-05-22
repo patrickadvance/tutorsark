@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogScrollContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
             <DialogHeader>
                 <DialogTitle>{{ textbook ? 'Edit Textbook' : 'New Textbook' }}</DialogTitle>
                 <DialogDescription>
@@ -87,14 +87,14 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { store, update } from '@/routes/school/subject-management/textbooks';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';

@@ -53,7 +53,7 @@
 
     <!-- Assign Dialog -->
     <Dialog v-model:open="showDialog">
-        <DialogContent>
+        <DialogScrollContent>
             <DialogHeader>
                 <DialogTitle>Assign {{ assigningDiv?.head_title }}</DialogTitle>
                 <DialogDescription>
@@ -77,7 +77,7 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -85,7 +85,7 @@
 import { store as headsStore } from '@/routes/school/class-management/divisions/heads';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useForm } from '@inertiajs/vue3';

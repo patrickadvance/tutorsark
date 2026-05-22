@@ -336,7 +336,7 @@
 
     <!-- Record Payment Dialog -->
     <Dialog v-model:open="paymentDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Record Payment</DialogTitle>
                 <DialogDescription>
@@ -462,12 +462,12 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Request Refund Dialog -->
     <Dialog v-model:open="refundDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Request Refund</DialogTitle>
                 <DialogDescription>
@@ -550,12 +550,12 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Approve Refund Dialog -->
     <Dialog v-model:open="approveDialog">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Approve Refund</DialogTitle>
                 <DialogDescription>
@@ -570,12 +570,12 @@
                     {{ approvingRefund ? 'Approving…' : 'Approve Refund' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Mark Processed Dialog -->
     <Dialog v-model:open="processDialog">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Mark Refund as Processed</DialogTitle>
                 <DialogDescription>
@@ -616,12 +616,12 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Reject Refund Dialog -->
     <Dialog v-model:open="rejectDialog">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Reject Refund</DialogTitle>
                 <DialogDescription>Provide a reason for rejecting this refund request.</DialogDescription>
@@ -648,11 +648,11 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
     <!-- Status History Dialog -->
     <Dialog v-model:open="historyDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Refund Status History</DialogTitle>
                 <DialogDescription>
@@ -692,7 +692,7 @@
             <DialogFooter>
                 <Button variant="outline" @click="historyDialog = false">Close</Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog></template>
 
 <script setup lang="ts">
@@ -700,14 +700,14 @@ import {
     index as feeInvoicesIndex,
 } from '@/routes/school/fees-management/fee-invoices';
 import { store as storePayment } from '@/routes/school/fees-management/fee-invoices/payments';
-import { show as showPaymentRoute } from '@/routes/school/fees-management/payments';
+import { show as showPaymentRoute } from '@/routes/school/payment-management/payments';
 import { store as storeRefund, approve as approveRefundRoute, reject as rejectRefundRoute, process as processRefundRoute } from '@/routes/school/fees-management/fee-invoices/refunds';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

@@ -70,7 +70,7 @@
 
         <!-- Edit RFID Dialog -->
         <Dialog v-model:open="editDialogOpen">
-            <DialogContent class="sm:max-w-sm">
+            <DialogScrollContent class="sm:max-w-sm">
                 <DialogHeader>
                     <DialogTitle>Update ID Card</DialogTitle>
                     <DialogDescription>
@@ -91,7 +91,7 @@
                         Save
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- Filters -->
@@ -223,7 +223,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

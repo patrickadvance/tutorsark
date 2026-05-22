@@ -9,7 +9,7 @@ import { type BreadcrumbItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CreditCard, Loader2 } from 'lucide-vue-next';
 
 interface SubscriptionRow {
@@ -190,7 +190,7 @@ function fmtDate(iso: string | null) {
 
         <!-- ── Renew dialog ──────────────────────────────────────────────── -->
         <Dialog v-model:open="renewDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Confirm Renewal</DialogTitle>
                     <DialogDescription>
@@ -230,7 +230,7 @@ function fmtDate(iso: string | null) {
                         {{ renewForm.processing ? 'Processing…' : 'Confirm Renewal' }}
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </SchoolLayout>
 </template>

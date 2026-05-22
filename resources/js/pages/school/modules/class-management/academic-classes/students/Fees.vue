@@ -211,7 +211,7 @@
 
     <!-- Add Optional Fee Dialog -->
     <Dialog v-model:open="addOptionalDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Add Optional Fee</DialogTitle>
                 <DialogDescription>
@@ -253,7 +253,7 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -272,7 +272,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

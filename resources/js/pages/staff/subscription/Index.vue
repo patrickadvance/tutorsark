@@ -10,7 +10,7 @@ import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-    Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+    Dialog, DialogScrollContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -289,7 +289,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
         <!-- Create dialog -->
         <Dialog v-model:open="showCreate">
-            <DialogContent class="max-w-md">
+            <DialogScrollContent class="max-w-md">
                 <DialogHeader>
                     <DialogTitle>New Subscription</DialogTitle>
                 </DialogHeader>
@@ -344,7 +344,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </StaffLayout>
 </template>

@@ -63,7 +63,7 @@
 
         <!-- Create / Edit Dialog -->
         <Dialog v-model:open="formDialog.open">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{{ formDialog.period ? 'Edit Period' : 'Add Period' }}</DialogTitle>
                     <DialogDescription>
@@ -106,7 +106,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- Delete confirmation -->
@@ -155,7 +155,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

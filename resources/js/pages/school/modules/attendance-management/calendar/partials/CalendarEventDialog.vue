@@ -5,7 +5,7 @@ import { store, update } from '@/routes/school/attendance-management/calendar-ev
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -105,7 +105,7 @@ const submit = () => {
 
 <template>
     <Dialog :open="open" @update:open="emit('update:open', $event)">
-        <DialogContent class="sm:max-w-lg">
+        <DialogScrollContent class="sm:max-w-lg">
             <DialogHeader>
                 <DialogTitle>{{ isEditing() ? 'Edit Event' : 'New Calendar Event' }}</DialogTitle>
                 <DialogDescription>
@@ -245,6 +245,6 @@ const submit = () => {
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

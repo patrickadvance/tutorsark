@@ -4,7 +4,7 @@ import { ref, watch, computed } from 'vue';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { destroy } from '@/routes/settings/developer/oauth-clients';
@@ -70,7 +70,7 @@ const handleCancel = () => {
 
 <template>
     <Dialog v-model:open="open">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Delete OAuth Application</DialogTitle>
                 <Alert variant="destructive" class="bg-red-50">
@@ -107,6 +107,6 @@ const handleCancel = () => {
                     {{ isDeleting ? 'Deleting...' : 'Delete Application' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

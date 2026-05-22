@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-lg">
+        <DialogScrollContent class="max-w-lg">
             <DialogHeader>
                 <DialogTitle>{{ guardian ? 'Edit Guardian' : 'Add Guardian' }}</DialogTitle>
                 <DialogDescription>
@@ -68,7 +68,7 @@
                     {{ guardian ? 'Update' : 'Add Guardian' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -77,7 +77,7 @@ import { store as storeGuardian, update as updateGuardian } from '@/routes/schoo
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';

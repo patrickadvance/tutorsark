@@ -134,7 +134,7 @@
 
     <!-- Upload Dialog -->
     <Dialog v-model:open="uploadDialogOpen">
-        <DialogContent class="max-w-sm">
+        <DialogScrollContent class="max-w-sm">
             <DialogHeader>
                 <DialogTitle>Upload Document</DialogTitle>
                 <DialogDescription>Select a file to attach to this record.</DialogDescription>
@@ -177,7 +177,7 @@
                     {{ uploadForm.processing ? 'Uploading…' : 'Upload' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- Delete Confirmation -->
@@ -233,7 +233,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

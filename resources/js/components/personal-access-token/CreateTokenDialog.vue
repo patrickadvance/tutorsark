@@ -4,7 +4,7 @@ import { ref, watch } from 'vue';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { store } from '@/routes/settings/developer/personal-access-tokens';
@@ -61,7 +61,7 @@ const resetForm = () => {
 
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Create Personal Access Token</DialogTitle>
                 <DialogDescription> Create a new personal access token for API authentication. </DialogDescription>
@@ -118,6 +118,6 @@ const resetForm = () => {
                     {{ form.processing ? 'Creating...' : 'Create Token' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

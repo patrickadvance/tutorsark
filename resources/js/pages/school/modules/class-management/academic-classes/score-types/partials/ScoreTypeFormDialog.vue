@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-md">
+        <DialogScrollContent class="max-w-md">
             <DialogHeader>
                 <DialogTitle>{{ scoreType ? 'Edit Score Type' : 'Add Score Type' }}</DialogTitle>
                 <DialogDescription>
@@ -79,14 +79,14 @@
                     {{ scoreType ? 'Save Changes' : 'Add Score Type' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { store, update } from '@/routes/school/class-management/academic-classes/score-types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';

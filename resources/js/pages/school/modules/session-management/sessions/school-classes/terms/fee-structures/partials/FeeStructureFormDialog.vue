@@ -1,7 +1,7 @@
 <template>
     <!-- ── Add Fee Dialog ────────────────────────────────────────────────── -->
     <Dialog :open="addOpen" @update:open="$emit('update:addOpen', $event)">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Add Fee Structure</DialogTitle>
                 <DialogDescription>
@@ -48,14 +48,14 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { store as feeStructuresStore } from '@/routes/school/session-management/sessions/school-classes/terms/fee-structures';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

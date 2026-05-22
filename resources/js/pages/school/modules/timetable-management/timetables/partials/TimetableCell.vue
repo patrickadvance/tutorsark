@@ -36,7 +36,7 @@
 
     <!-- Assignment dialog -->
     <Dialog v-model:open="dialogOpen">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>{{ entry ? 'Edit Slot' : 'Assign Slot' }}</DialogTitle>
                 <DialogDescription>
@@ -117,7 +117,7 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -126,7 +126,7 @@ import { store, destroy } from '@/routes/school/timetable-management/timetables/
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

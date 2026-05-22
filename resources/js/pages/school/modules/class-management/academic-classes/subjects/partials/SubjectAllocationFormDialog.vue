@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-md">
+        <DialogScrollContent class="max-w-md">
             <DialogHeader>
                 <DialogTitle>{{ allocation ? 'Change Teacher' : 'Add Subject' }}</DialogTitle>
                 <DialogDescription>
@@ -59,7 +59,7 @@
                     {{ allocation ? 'Save Changes' : 'Add Subject' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -67,7 +67,7 @@
 import { store, update } from '@/routes/school/class-management/academic-classes/subjects';
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm } from '@inertiajs/vue3';

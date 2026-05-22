@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import {
-    Dialog, DialogContent, DialogDescription, DialogFooter,
+    Dialog, DialogScrollContent, DialogDescription, DialogFooter,
     DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import {
@@ -144,7 +144,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                                 <DialogTrigger as-child>
                                     <Button variant="outline" size="sm">Give Discount</Button>
                                 </DialogTrigger>
-                                <DialogContent>
+                                <DialogScrollContent>
                                     <DialogHeader>
                                         <DialogTitle>Apply Discount</DialogTitle>
                                         <DialogDescription>
@@ -175,7 +175,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                                             {{ applyingDiscount ? 'Applying…' : 'Apply Discount' }}
                                         </Button>
                                     </DialogFooter>
-                                </DialogContent>
+                                </DialogScrollContent>
                             </Dialog>
 
                         </div>

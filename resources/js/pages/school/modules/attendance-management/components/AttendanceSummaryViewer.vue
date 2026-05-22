@@ -124,7 +124,7 @@
 
                 <!-- Custom date range dialog -->
                 <Dialog v-model:open="dialogOpen">
-                    <DialogContent class="sm:max-w-fit">
+                    <DialogScrollContent class="sm:max-w-fit">
                         <DialogHeader>
                             <DialogTitle>Custom Date Range</DialogTitle>
                         </DialogHeader>
@@ -138,7 +138,7 @@
                                 Apply
                             </Button>
                         </DialogFooter>
-                    </DialogContent>
+                    </DialogScrollContent>
                 </Dialog>
             </CardHeader>
             <CardContent class="p-0">
@@ -218,7 +218,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RangeCalendar } from '@/components/ui/range-calendar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AttendanceDonut from './AttendanceDonut.vue';

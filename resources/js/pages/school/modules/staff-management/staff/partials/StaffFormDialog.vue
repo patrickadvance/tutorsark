@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-lg">
+        <DialogScrollContent class="max-w-lg">
             <DialogHeader>
                 <DialogTitle>{{ staffProfile ? 'Edit Staff Profile' : 'Add Staff Profile' }}</DialogTitle>
                 <DialogDescription>
@@ -102,7 +102,7 @@
                     {{ staffProfile ? 'Update' : 'Create' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -110,7 +110,7 @@
 import { store, update } from '@/routes/school/staff-management/staff';
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

@@ -39,7 +39,7 @@
 
         <!-- ── Edit Grading System Dialog ─────────────────────────── -->
         <Dialog v-model:open="editDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Edit Grading System</DialogTitle>
                     <DialogDescription>Update the grading system details.</DialogDescription>
@@ -71,7 +71,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
         <!-- ── Grade Scales ─────────────────────────────────────────── -->
         <Card>
@@ -135,7 +135,7 @@
 
         <!-- ── Scale Dialog ───────────────────────────────────────── -->
         <Dialog v-model:open="scaleDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{{ editingScale ? 'Edit Scale' : 'Add Grade Scale' }}</DialogTitle>
                     <DialogDescription>
@@ -192,7 +192,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- ── Delete Scale Confirmation ─────────────────────────── -->
@@ -258,7 +258,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

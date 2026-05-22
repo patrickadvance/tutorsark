@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { index as paymentsIndex, show as showRoute } from '@/routes/school/fees-management/payments';
+import { index as paymentsIndex, show as showRoute } from '@/routes/school/payment-management/payments';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

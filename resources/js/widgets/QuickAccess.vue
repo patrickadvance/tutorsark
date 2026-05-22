@@ -43,7 +43,7 @@ import { index as admissionsIndex }        from '@/routes/school/admission-manag
 import { index as feeInvoicesIndex }       from '@/routes/school/fees-management/fee-invoices';
 import { index as feeStructuresIndex }     from '@/routes/school/fees-management/fee-structures';
 import { index as feeTypesIndex }          from '@/routes/school/fees-management/fee-types';
-import { index as bankAccountsIndex }      from '@/routes/school/fees-management/bank-accounts';
+import { index as bankAccountsIndex }      from '@/routes/school/payment-management/bank-accounts';
 import { index as studentFeesIndex }       from '@/routes/school/fees-management/student-fees';
 import { index as calendarIndex }          from '@/routes/school/attendance-management/calendar-events';
 import { index as attendanceDashboard }    from '@/routes/school/attendance-management/dashboard';

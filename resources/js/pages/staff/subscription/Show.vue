@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -169,7 +169,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                                     Cancel Subscription
                                 </Button>
                             </DialogTrigger>
-                            <DialogContent>
+                            <DialogScrollContent>
                                 <DialogHeader>
                                     <DialogTitle>Cancel Subscription</DialogTitle>
                                     <DialogDescription>
@@ -204,7 +204,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                                         {{ cancelling ? 'Cancelling…' : 'Yes, Cancel' }}
                                     </Button>
                                 </DialogFooter>
-                            </DialogContent>
+                            </DialogScrollContent>
                         </Dialog>
                     </div>
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\School\FeesManagement\Permissions;
+namespace App\Modules\School\PaymentManagement\Permissions;
 
 use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
@@ -28,7 +28,7 @@ enum BankAccountPermissions: string implements ModelPermission
             self::VIEW_BANK_ACCOUNTS,
             self::CREATE_BANK_ACCOUNTS,
             self::EDIT_BANK_ACCOUNTS,
-            self::DEACTIVATE_BANK_ACCOUNTS => ModuleEnum::FEES_MANAGEMENT,
+            self::DEACTIVATE_BANK_ACCOUNTS => ModuleEnum::PAYMENT_MANAGEMENT,
         };
     }
 

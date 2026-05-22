@@ -5,7 +5,7 @@ import { current as weatherApiCurrent } from '@/routes/school/api/system-setting
 import { Cloud, CloudRain, Sun, RefreshCw, Quote, Droplets, Wind, Thermometer, MapPin, Eye, Gauge, CloudCog } from 'lucide-vue-next';
 import { usePage } from '@inertiajs/vue3';
 import {
-    Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+    Dialog, DialogScrollContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
 import WeatherStat from '@/components/WeatherStat.vue';
 
@@ -335,7 +335,7 @@ onUnmounted(() => {
 
     <!-- ── City Detail Dialog ──────────────────────────────────── -->
     <Dialog v-model:open="dialogOpen">
-        <DialogContent class="max-w-sm lg:max-w-md rounded-lg gap-0 p-0 overflow-hidden">
+        <DialogScrollContent class="max-w-sm lg:max-w-md rounded-lg gap-0 p-0 overflow-hidden">
             <DialogHeader class="bg-primary/10 p-4">
                 <DialogTitle class="text-sm font-semibold text-primary">Weather Details</DialogTitle>
             </DialogHeader>
@@ -415,7 +415,7 @@ onUnmounted(() => {
                     </span>
                 </div>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 

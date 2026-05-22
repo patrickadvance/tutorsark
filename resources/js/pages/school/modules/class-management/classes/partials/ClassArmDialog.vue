@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-lg">
+        <DialogScrollContent class="max-w-lg">
             <DialogHeader>
                 <DialogTitle>{{ arm ? 'Edit Arm' : 'Add Arm' }}</DialogTitle>
                 <DialogDescription>
@@ -43,14 +43,14 @@
                     {{ arm ? 'Update Arm' : 'Create Arm' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { store, update } from '@/routes/school/class-management/class-arms';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';

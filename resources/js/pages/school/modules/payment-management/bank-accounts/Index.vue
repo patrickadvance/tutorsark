@@ -58,7 +58,7 @@
 
     <!-- Add Account Dialog -->
     <Dialog v-model:open="addDialog">
-        <DialogContent class="sm:max-w-md">
+        <DialogScrollContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Add Bank Account</DialogTitle>
                 <DialogDescription>
@@ -116,7 +116,7 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -125,12 +125,12 @@ import {
     index as bankAccountsIndex,
     store as storeBankAccount,
     deactivate as deactivateAccount,
-} from '@/routes/school/fees-management/bank-accounts';
+} from '@/routes/school/payment-management/bank-accounts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -161,7 +161,7 @@ defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Fees Management', href: '/fees-management/fee-types' },
+    { title: 'Payment Management', href: '/payment-management/bank-accounts' },
     { title: 'Bank Accounts', href: bankAccountsIndex.url() },
 ];
 

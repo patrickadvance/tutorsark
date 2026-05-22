@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="max-w-lg">
+        <DialogScrollContent class="max-w-lg">
             <DialogHeader>
                 <DialogTitle>{{ subject ? 'Edit Subject' : 'New Subject' }}</DialogTitle>
                 <DialogDescription>
@@ -86,14 +86,14 @@
                     {{ subject ? 'Update Subject' : 'Create Subject' }}
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { store, update } from '@/routes/school/subject-management/subjects';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -154,7 +154,7 @@ const handleCancel = () => {
 
 <template>
     <Dialog v-model:open="open">
-        <DialogContent class="lg:max-w-xl">
+        <DialogScrollContent class="lg:max-w-xl">
             <DialogHeader>
                 <DialogTitle>
                     {{ isCreateMode ? 'Create OAuth App' : 'Edit OAuth App' }}
@@ -227,6 +227,6 @@ const handleCancel = () => {
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

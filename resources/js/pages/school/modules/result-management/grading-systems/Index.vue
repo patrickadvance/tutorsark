@@ -98,7 +98,7 @@
 
         <!-- GS Create Dialog -->
         <Dialog v-model:open="gsDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>New Grading System</DialogTitle>
                     <DialogDescription>
@@ -132,7 +132,7 @@
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </SchoolLayout>
 </template>
@@ -144,7 +144,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

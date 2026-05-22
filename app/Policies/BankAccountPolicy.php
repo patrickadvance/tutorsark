@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Modules\School\FeesManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
 use App\Models\BankAccount;
 use App\Models\School;
 use App\Models\User;

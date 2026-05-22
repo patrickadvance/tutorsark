@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="!!student" @update:open="val => { if (!val) emit('close') }">
-        <DialogContent class="max-w-lg">
+        <DialogScrollContent class="max-w-lg">
             <DialogHeader>
                 <DialogTitle class="flex items-center gap-2">
                     <component
@@ -124,13 +124,13 @@
                     Save Ratings
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { router } from '@inertiajs/vue3';
 import { Brain, Check, ChevronLeft, ChevronRight, Heart, ListChecks, Loader2, Zap } from 'lucide-vue-next';

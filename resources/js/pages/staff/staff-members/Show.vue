@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -361,7 +361,7 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                                                 <Pencil class="h-3 w-3" /> Manage Roles
                                             </Button>
                                         </DialogTrigger>
-                                        <DialogContent class="max-w-sm">
+                                        <DialogScrollContent class="max-w-sm">
                                             <DialogHeader>
                                                 <DialogTitle>Manage Roles</DialogTitle>
                                                 <DialogDescription>
@@ -396,7 +396,7 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                                                     Save Roles
                                                 </Button>
                                             </DialogFooter>
-                                        </DialogContent>
+                                        </DialogScrollContent>
                                     </Dialog>
                                 </div>
                                 <div v-if="member.roles.length" class="flex flex-wrap gap-2">

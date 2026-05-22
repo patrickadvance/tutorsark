@@ -1,6 +1,6 @@
 <template>
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
-        <DialogContent class="sm:max-w-lg">
+        <DialogScrollContent class="sm:max-w-lg">
             <DialogHeader>
                 <DialogTitle>New Communication Entry</DialogTitle>
                 <DialogDescription>
@@ -90,7 +90,7 @@
                     </Button>
                 </DialogFooter>
             </form>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>
 
@@ -99,7 +99,7 @@ import { store as commStore } from '@/routes/school/student-management/academic-
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
+    DialogScrollContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,

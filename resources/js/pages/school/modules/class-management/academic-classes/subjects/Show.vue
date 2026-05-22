@@ -153,7 +153,7 @@
 
         <!-- Change Teacher Dialog -->
         <Dialog v-model:open="editDialogOpen">
-            <DialogContent class="sm:max-w-sm">
+            <DialogScrollContent class="sm:max-w-sm">
                 <DialogHeader>
                     <DialogTitle>Change Teacher</DialogTitle>
                     <DialogDescription>
@@ -181,7 +181,7 @@
                         Save Changes
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
         <!-- Remove Allocation -->
@@ -211,7 +211,7 @@
 
         <!-- Attach Textbook Dialog -->
         <Dialog v-model:open="attachDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Add Textbook</DialogTitle>
                     <DialogDescription>
@@ -248,7 +248,7 @@
                         Add
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
     </SchoolLayout>
@@ -264,7 +264,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';

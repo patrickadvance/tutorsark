@@ -6,7 +6,7 @@ import { Badge, badgeVariants } from '@/components/ui/badge';
 import type { BadgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -275,7 +275,7 @@ function toggleNotify(val: boolean) {
 
     <!-- ─── Assign Agent dialog ─────────────────────────────────────────── -->
     <Dialog v-if="isStaff && agents" v-model:open="assignOpen">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Assign Ticket</DialogTitle>
             </DialogHeader>
@@ -309,12 +309,12 @@ function toggleNotify(val: boolean) {
                     Assign
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 
     <!-- ─── Change Priority dialog ────────────────────────────────────────── -->
     <Dialog v-if="isStaff && priorities" v-model:open="priorityOpen">
-        <DialogContent class="sm:max-w-sm">
+        <DialogScrollContent class="sm:max-w-sm">
             <DialogHeader>
                 <DialogTitle>Change Priority</DialogTitle>
             </DialogHeader>
@@ -336,6 +336,6 @@ function toggleNotify(val: boolean) {
                     Save
                 </Button>
             </DialogFooter>
-        </DialogContent>
+        </DialogScrollContent>
     </Dialog>
 </template>

@@ -4,7 +4,7 @@ import StaffLayout from '@/layouts/StaffLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -128,7 +128,7 @@ function deleteCategory(cat: Category) {
 
         <!-- Create / Edit Dialog -->
         <Dialog v-model:open="dialogOpen">
-            <DialogContent>
+            <DialogScrollContent>
                 <DialogHeader>
                     <DialogTitle>{{ editing ? 'Edit Category' : 'New Category' }}</DialogTitle>
                 </DialogHeader>
@@ -159,7 +159,7 @@ function deleteCategory(cat: Category) {
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </StaffLayout>
 </template>

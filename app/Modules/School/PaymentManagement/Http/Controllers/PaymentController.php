@@ -203,7 +203,7 @@ class PaymentController extends Controller
 
         $payment->user?->notify(new PaymentConfirmedNotification($payment, tenant()));
 
-        return redirect()->route('school.fees-management.payments.show', $payment->uuid)
+        return redirect()->route('school.payment-management.payments.show', $payment->uuid)
             ->with('success', 'Payment confirmed and receipt issued.');
     }
 
@@ -225,7 +225,7 @@ class PaymentController extends Controller
             $payable->syncStatus();
         }
 
-        return redirect()->route('school.fees-management.payments.show', $payment->uuid)
+        return redirect()->route('school.payment-management.payments.show', $payment->uuid)
             ->with('success', 'Payment cancelled.');
     }
 }

@@ -12,7 +12,7 @@
                         Invite User
                     </Button>
                 </DialogTrigger>
-                <DialogContent class="sm:max-w-md">
+                <DialogScrollContent class="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Invite a User</DialogTitle>
                         <DialogDescription>
@@ -74,7 +74,7 @@
                             </Button>
                         </DialogFooter>
                     </form>
-                </DialogContent>
+                </DialogScrollContent>
             </Dialog>
         </div>
 
@@ -194,7 +194,7 @@ import { index, store, destroy, resend } from '@/routes/school/user-management/u
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

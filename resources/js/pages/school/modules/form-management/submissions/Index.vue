@@ -142,7 +142,7 @@
 
         <!-- Bulk Status Update Dialog -->
         <Dialog v-model:open="bulkDialogOpen">
-            <DialogContent>
+            <DialogScrollContent>
                 <DialogHeader>
                     <DialogTitle>Update Status</DialogTitle>
                     <DialogDescription>Change the status of {{ selectedIds.length }} selected submission(s).</DialogDescription>
@@ -170,7 +170,7 @@
                         {{ bulkProcessing ? 'Updating...' : 'Update' }}
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
 
 
@@ -186,7 +186,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-    Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
+    Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
 } from '@/components/ui/dialog';
 import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger

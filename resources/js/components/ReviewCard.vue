@@ -83,7 +83,7 @@
 
         <!-- Add Review Dialog -->
         <Dialog v-model:open="isDialogOpen">
-            <DialogContent class="sm:max-w-md">
+            <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle class="flex items-center gap-2">
                         <div class="flex h-6 w-6 items-center justify-center rounded-md bg-yellow-500">
@@ -155,7 +155,7 @@
                         {{ form.processing ? 'Submitting...' : 'Submit Review' }}
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </DialogScrollContent>
         </Dialog>
     </Card>
 </template>
@@ -165,7 +165,7 @@ import DateTime from '@/components/DateTime.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from '@inertiajs/vue3';
