@@ -19,11 +19,6 @@ interface Profile {
     gender?: string;
     date_of_birth?: string;
     religion?: string;
-    address?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    postal_code?: string;
     avatar?: string | null;
 }
 
@@ -57,11 +52,6 @@ const form = useForm({
         ? (props.profile.date_of_birth as string).substring(0, 10)
         : '',
     religion:      props.profile?.religion      ?? '',
-    address:       props.profile?.address       ?? '',
-    city:          props.profile?.city          ?? '',
-    state:         props.profile?.state         ?? '',
-    country:       props.profile?.country       ?? '',
-    postal_code:   props.profile?.postal_code   ?? '',
 });
 
 // ── Avatar ───────────────────────────────────────────────────────────────────
@@ -90,7 +80,6 @@ function onDrop(event: DragEvent) {
 const steps = [
     { id: 1, label: 'Photo' },
     { id: 2, label: 'Personal' },
-    { id: 3, label: 'Address' },
 ];
 
 const currentStep = ref(1);
@@ -126,9 +115,7 @@ const submit = () => {
         onError: () => {
             // Jump to the first step that has errors
             if (form.errors.avatar) { currentStep.value = 1; return; }
-            const step2Fields = ['first_name','last_name','phone','gender','date_of_birth','religion'] as const;
-            if (step2Fields.some((f) => form.errors[f])) { currentStep.value = 2; return; }
-            currentStep.value = 3;
+            currentStep.value = 2;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },
     });
@@ -392,81 +379,6 @@ const submit = () => {
                                     <span class="font-medium">year</span> is kept strictly confidential.
                                 </AlertDescription>
                             </Alert>
-                        </div>
-
-                        <!-- ════════════════════════════════════════════════ -->
-                        <!-- Step 3 — Address                                -->
-                        <!-- ════════════════════════════════════════════════ -->
-                        <div v-if="currentStep === 3" class="flex flex-col gap-4">
-                            <p class="text-xs text-muted-foreground">
-                                Fields marked <span class="text-destructive font-medium">*</span> are required.
-                            </p>
-
-                            <div class="grid gap-2">
-                                <Label for="address">
-                                    Street address <span class="text-destructive">*</span>
-                                </Label>
-                                <Input
-                                    id="address"
-                                    v-model="form.address"
-                                    required
-                                    placeholder="123 Main St"
-                                    autocomplete="street-address"
-                                />
-                                <InputError :message="form.errors.address" />
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div class="grid gap-2">
-                                    <Label for="city">
-                                        City <span class="text-destructive">*</span>
-                                    </Label>
-                                    <Input
-                                        id="city"
-                                        v-model="form.city"
-                                        required
-                                        placeholder="City"
-                                        autocomplete="address-level2"
-                                    />
-                                    <InputError :message="form.errors.city" />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="state">
-                                        State / Province <span class="text-destructive">*</span>
-                                    </Label>
-                                    <Input
-                                        id="state"
-                                        v-model="form.state"
-                                        required
-                                        placeholder="State"
-                                        autocomplete="address-level1"
-                                    />
-                                    <InputError :message="form.errors.state" />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="country">
-                                        Country <span class="text-destructive">*</span>
-                                    </Label>
-                                    <Input
-                                        id="country"
-                                        v-model="form.country"
-                                        required
-                                        placeholder="Country"
-                                        autocomplete="country-name"
-                                    />
-                                    <InputError :message="form.errors.country" />
-                                </div>
-                                <div class="grid gap-2">
-                                    <Label for="postal_code">Postal code</Label>
-                                    <Input
-                                        id="postal_code"
-                                        v-model="form.postal_code"
-                                        placeholder="Postal / ZIP code (optional)"
-                                        autocomplete="postal-code"
-                                    />
-                                    <InputError :message="form.errors.postal_code" />
-                                </div>
-                            </div>
                         </div>
 
                         <!-- ── Navigation ─────────────────────────────────── -->

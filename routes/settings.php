@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AddressController;
 use App\Http\Controllers\Settings\BankAccountController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -34,6 +35,13 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/account', function () {
         return Inertia::render('settings/DeleteAccount');
     })->name('account.show');
+
+    // Addresses
+    Route::get('settings/addresses', [AddressController::class, 'index'])->name('settings.addresses.index');
+    Route::post('settings/addresses', [AddressController::class, 'store'])->name('settings.addresses.store');
+    Route::patch('settings/addresses/{address}', [AddressController::class, 'update'])->name('settings.addresses.update');
+    Route::delete('settings/addresses/{address}', [AddressController::class, 'destroy'])->name('settings.addresses.destroy');
+    Route::patch('settings/addresses/{address}/primary', [AddressController::class, 'setPrimary'])->name('settings.addresses.set-primary');
 
     // Bank accounts
     Route::get('settings/bank-accounts', [BankAccountController::class, 'index'])->name('settings.bank-accounts.index');

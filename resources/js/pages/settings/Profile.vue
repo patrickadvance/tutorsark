@@ -23,11 +23,6 @@ interface Profile {
     other_names?: string;
     bio?: string;
     phone?: string;
-    address?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    postal_code?: string;
     date_of_birth?: string;
     gender?: string;
     religion?: string;
@@ -55,11 +50,6 @@ const form = useForm({
     other_names:    props.profile?.other_names ?? '',
     bio:            props.profile?.bio ?? '',
     phone:          props.profile?.phone ?? '',
-    address:        props.profile?.address ?? '',
-    city:           props.profile?.city ?? '',
-    state:          props.profile?.state ?? '',
-    country:        props.profile?.country ?? '',
-    postal_code:    props.profile?.postal_code ?? '',
     date_of_birth:  props.profile?.date_of_birth ? (props.profile.date_of_birth as string).substring(0, 10) : '',
     gender:         props.profile?.gender ?? '',
     religion:       props.profile?.religion ?? '',
@@ -220,42 +210,6 @@ const submit = () => {
                             placeholder="e.g. Christianity, Islam…"
                         />
                         <InputError :message="form.errors.religion" />
-                    </div>
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="address">Address</Label>
-                    <Input
-                        id="address"
-                        v-model="form.address"
-                        placeholder="123 Main St"
-                    />
-                    <InputError :message="form.errors.address" />
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="grid gap-2">
-                        <Label for="city">City</Label>
-                        <Input id="city" v-model="form.city" placeholder="New York" />
-                        <InputError :message="form.errors.city" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="state">State / Province</Label>
-                        <Input id="state" v-model="form.state" placeholder="NY" />
-                        <InputError :message="form.errors.state" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="grid gap-2">
-                        <Label for="country">Country</Label>
-                        <Input id="country" v-model="form.country" placeholder="United States" />
-                        <InputError :message="form.errors.country" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="postal_code">Postal code</Label>
-                        <Input id="postal_code" v-model="form.postal_code" placeholder="10001" />
-                        <InputError :message="form.errors.postal_code" />
                     </div>
                 </div>
 

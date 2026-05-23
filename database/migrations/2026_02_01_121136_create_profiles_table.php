@@ -20,11 +20,6 @@ return new class extends Migration
             $table->string('other_names')->nullable();
             $table->string('bio')->nullable();
             $table->string('phone')->nullable();
-            $table->string('address')->nullable();
-            $table->string('city')->nullable();
-            $table->string('state')->nullable();
-            $table->string('country')->nullable();
-            $table->string('postal_code')->nullable();
             $table->date('date_of_birth')->nullable();
              $table->string('gender', 20)->nullable();
             $table->string('religion', 100)->nullable();

@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Models\Address;
 use App\Models\Profile;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\Guardian;
@@ -11,6 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 trait HasProfiles
 {
+    /**
+     * Get the user's saved addresses.
+     */
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
     /**
      * Get the user's profile.
      */

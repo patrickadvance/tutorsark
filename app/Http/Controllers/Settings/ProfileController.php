@@ -42,8 +42,7 @@ class ProfileController extends Controller
         $profileFields = array_filter(
             array_intersect_key($validated, array_flip([
                 'first_name', 'last_name', 'other_names',
-                'bio', 'phone', 'address', 'city', 'state',
-                'country', 'postal_code', 'date_of_birth', 'gender', 'religion',
+                'bio', 'phone', 'date_of_birth', 'gender', 'religion',
             ])),
             fn ($v) => $v !== null,
         );
@@ -98,11 +97,6 @@ class ProfileController extends Controller
             'gender'        => ['required', 'string', 'in:' . implode(',', \App\Enums\Gender::values())],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'religion'      => ['required', 'string', 'in:' . implode(',', \App\Enums\Religion::values())],
-            'address'       => ['required', 'string', 'max:255'],
-            'city'          => ['required', 'string', 'max:100'],
-            'state'         => ['required', 'string', 'max:100'],
-            'country'       => ['required', 'string', 'max:100'],
-            'postal_code'   => ['nullable', 'string', 'max:20'],
         ]);
 
         // Handle avatar file upload
@@ -131,7 +125,7 @@ class ProfileController extends Controller
         if (tenancy()->initialized) {
             // School domain: stay on same domain — plain redirect, no CORS concern.
             $fallback = route('school.dashboard');
-            $target   = session()->pull('url.intended', $fallback);
+            $target   = $request->session()->pull('url.intended', $fallback);
 
             return redirect()->to($target);
         }
@@ -150,7 +144,7 @@ class ProfileController extends Controller
             }
         }
 
-        $target = session()->pull('url.intended', $fallback);
+        $target = $request->session()->pull('url.intended', $fallback);
 
         return Inertia::location($target);
     }

@@ -30,7 +30,7 @@ class EnsureProfileIsComplete
         if ($user && $this->isIncomplete($user) && ! $request->routeIs(...self::EXEMPT_ROUTES)) {
             $url = route('school.profile.complete');
 
-            session()->put('url.intended', $request->fullUrl());
+            $request->session()->put('url.intended', $request->fullUrl());
 
             if ($request->header('X-Inertia')) {
                 return Inertia::location($url);
@@ -57,10 +57,6 @@ class EnsureProfileIsComplete
             'gender',
             'date_of_birth',
             'religion',
-            'address',
-            'city',
-            'state',
-            'country',
         ] as $field) {
             if (empty($profile->$field)) {
                 return true;

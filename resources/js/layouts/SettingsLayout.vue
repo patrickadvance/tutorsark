@@ -4,10 +4,11 @@ import { Separator } from '@/components/ui/separator';
 import { toUrl } from '@/lib/utils';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { User, Lock, ShieldCheck, Palette, Trash2, CreditCard, Code2 } from 'lucide-vue-next';
+import { User, Lock, ShieldCheck, Palette, Trash2, CreditCard, Code2, MapPin } from 'lucide-vue-next';
 
 const navItems: NavItem[] = [
     { title: 'Profile',          href: '/settings/profile',         icon: User },
+    { title: 'Addresses',        href: '/settings/addresses',       icon: MapPin },
     { title: 'Password',         href: '/settings/password',        icon: Lock },
     { title: 'Two-Factor Auth',  href: '/settings/two-factor',                icon: ShieldCheck },
     { title: 'Appearance',       href: '/settings/appearance',      icon: Palette },
