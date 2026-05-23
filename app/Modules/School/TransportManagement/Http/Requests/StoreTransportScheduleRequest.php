@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Modules\School\TransportManagement\Http\Requests;
+
+use App\Modules\School\TransportManagement\Enums\ScheduleType;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreTransportScheduleRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'academic_session_id' => ['required', 'integer', Rule::exists('academic_sessions', 'id')],
+            'term_id'             => ['required', 'integer', Rule::exists('terms', 'id')],
+            'transport_route_id'  => [
+                'required',
+                'integer',
+                Rule::exists('transport_routes', 'id'),
+                Rule::unique('transport_schedules')
+                    ->where('school_id', tenant('id'))
+                    ->where('term_id', $this->term_id)
+                    ->whereNull('deleted_at'),
+            ],
+            'vehicle_id'          => ['required', 'integer', Rule::exists('vehicles', 'id')],
+            'driver_id'           => ['required', 'integer', Rule::exists('users', 'id')],
+            'is_active'           => ['sometimes', 'boolean'],
+            'notes'               => ['nullable', 'string', 'max:1000'],
+            'prices'              => ['sometimes', 'array'],
+            'prices.*'            => ['nullable', 'numeric', 'min:0'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'transport_route_id.unique' => 'This route already has a transport schedule for the selected term.',
+        ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($v) {
+            $prices = $this->prices ?? [];
+            $hasPrice = collect($prices)->contains(fn ($val) => $val !== null && $val !== '');
+
+            if (! $hasPrice) {
+                $v->errors()->add('prices', 'At least one schedule type price must be set.');
+            }
+
+            foreach (array_keys($prices) as $key) {
+                if (ScheduleType::tryFrom($key) === null) {
+                    $v->errors()->add("prices.{$key}", 'Invalid schedule type.');
+                }
+            }
+        });
+    }
+}

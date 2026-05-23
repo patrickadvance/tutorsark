@@ -2,6 +2,7 @@
 
 use App\Features\TransportManagement;
 use App\Modules\School\TransportManagement\Http\Controllers\DriverProfileController;
+use App\Modules\School\TransportManagement\Http\Controllers\TransportScheduleController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportRouteController;
 use App\Modules\School\TransportManagement\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -28,4 +29,7 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(TransportM
 
         Route::patch('transport-routes/{transport_route}/status', [TransportRouteController::class, 'changeStatus'])
             ->name('transport-routes.change-status');
+
+        Route::resource('transport-schedules', TransportScheduleController::class)
+            ->except(['create', 'edit', 'show', 'destroy']);
     });

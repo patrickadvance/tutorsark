@@ -7,6 +7,7 @@ use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
@@ -24,6 +25,7 @@ class DriverPermissions implements RolePermissionSet
             DriverProfilePermissions::VIEW_DRIVER_PROFILES,
             VehiclePermissions::VIEW_VEHICLES,
             TransportRoutePermissions::VIEW_TRANSPORT_ROUTES,
+            TransportSchedulePermissions::VIEW_TRANSPORT_SCHEDULES,
         ];
     }
 }
