@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @method bool|null delete()
+ */
 class Address extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;

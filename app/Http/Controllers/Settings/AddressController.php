@@ -71,6 +71,20 @@ class AddressController extends Controller
         return back()->with('success', 'Address removed.');
     }
 
+    public function setLocation(Request $request, Address $address): RedirectResponse
+    {
+        $this->authorizeAddress($address, $request);
+
+        $validated = $request->validate([
+            'latitude'  => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $address->update($validated);
+
+        return back()->with('success', 'Location saved.');
+    }
+
     public function setPrimary(Request $request, Address $address): RedirectResponse
     {
         $this->authorizeAddress($address, $request);

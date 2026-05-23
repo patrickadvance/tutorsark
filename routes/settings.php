@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('settings/addresses/{address}', [AddressController::class, 'update'])->name('settings.addresses.update');
     Route::delete('settings/addresses/{address}', [AddressController::class, 'destroy'])->name('settings.addresses.destroy');
     Route::patch('settings/addresses/{address}/primary', [AddressController::class, 'setPrimary'])->name('settings.addresses.set-primary');
+    Route::patch('settings/addresses/{address}/location', [AddressController::class, 'setLocation'])->name('settings.addresses.set-location');
 
     // Bank accounts
     Route::get('settings/bank-accounts', [BankAccountController::class, 'index'])->name('settings.bank-accounts.index');
