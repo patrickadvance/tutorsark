@@ -157,6 +157,16 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
+        title: 'Transport Management',
+        icon: School,
+        defaultOpen: true,
+        items: [
+            { title: 'Driver Profiles', href: '/transport-management/driver-profiles', icon: Users, permission: 'driver-profiles.view' },
+            { title: 'Vehicles',        href: '/transport-management/vehicles',        icon: LayoutGrid, permission: 'vehicles.view' },
+            { title: 'Routes',          href: '/transport-management/transport-routes', icon: CalendarRange, permission: 'transport-routes.view' },
+        ],
+    },
+    {
         title: 'Announcement Management',
         icon: Megaphone,
         defaultOpen: true,

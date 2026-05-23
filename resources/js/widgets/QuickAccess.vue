@@ -108,6 +108,9 @@ const adminLinks = computed<QuickLink[]>(() => {
     if (can('academic-sessions.view'))      l.push({ label: 'Sessions',        href: sessionsIndex.url(),       icon: BookOpenCheck   });
     if (can('documents.view'))              l.push({ label: 'Doc. Requirements', href: docRequirementsIndex.url(),   icon: FileSearch    });
     if (can('id-cards.view'))               l.push({ label: 'ID Cards',        href: idCardsIndex.url(),        icon: IdCard          });
+    if (can('driver-profiles.view'))        l.push({ label: 'Drivers',         href: '/transport-management/driver-profiles', icon: Users        });
+    if (can('vehicles.view'))               l.push({ label: 'Vehicles',        href: '/transport-management/vehicles', icon: LayoutGrid      });
+    if (can('transport-routes.view'))       l.push({ label: 'Routes',          href: '/transport-management/transport-routes', icon: CalendarRange });
 
     // Admin / settings
     if (can('users.view'))                  l.push({ label: 'Users',           href: usersIndex.url(),          icon: UserCircle      });

@@ -23,6 +23,7 @@ enum SchoolRole: string implements SystemRole
     case LIBRARIAN               = 'librarian';
     case COUNSELOR               = 'counselor';
     case SECRETARY               = 'secretary';
+    case DRIVER                  = 'driver';
     case STUDENT                 = 'student';
     case GUARDIAN                = 'guardian';
     case STAFF                   = 'staff';
@@ -45,6 +46,7 @@ enum SchoolRole: string implements SystemRole
             self::LIBRARIAN               => 'Librarian',
             self::COUNSELOR               => 'Counselor',
             self::SECRETARY               => 'Secretary',
+            self::DRIVER                  => 'Driver',
             self::STUDENT                 => 'Student',
             self::GUARDIAN                => 'Guardian',
             self::STAFF                   => 'Staff',
@@ -69,6 +71,7 @@ enum SchoolRole: string implements SystemRole
             self::LIBRARIAN               => 'Manages the school textbook library — creates, edits and removes textbook records',
             self::COUNSELOR               => 'Provides student guidance and communicates with parents via the communication book',
             self::SECRETARY               => 'Manages school documents, forms and official correspondence',
+            self::DRIVER                  => 'Operates school transport vehicles and supports route-based student transportation',
             self::STUDENT                 => 'Enrolled student with access to learning materials and activities',
             self::GUARDIAN                => 'Parent or guardian with access to student information and updates',
             self::STAFF                   => 'General staff member with various responsibilities',

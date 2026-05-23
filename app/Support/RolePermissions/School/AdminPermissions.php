@@ -34,6 +34,9 @@ use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
+use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
+use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
@@ -172,6 +175,19 @@ class AdminPermissions implements RolePermissionSet
             TimetableEntryPermissions::CREATE_TIMETABLE_ENTRIES,
             TimetableEntryPermissions::EDIT_TIMETABLE_ENTRIES,
             TimetableEntryPermissions::DELETE_TIMETABLE_ENTRIES,
+            // Transport
+            DriverProfilePermissions::VIEW_DRIVER_PROFILES,
+            DriverProfilePermissions::CREATE_DRIVER_PROFILES,
+            DriverProfilePermissions::EDIT_DRIVER_PROFILES,
+            DriverProfilePermissions::DELETE_DRIVER_PROFILES,
+            VehiclePermissions::VIEW_VEHICLES,
+            VehiclePermissions::CREATE_VEHICLES,
+            VehiclePermissions::EDIT_VEHICLES,
+            VehiclePermissions::DELETE_VEHICLES,
+            TransportRoutePermissions::VIEW_TRANSPORT_ROUTES,
+            TransportRoutePermissions::CREATE_TRANSPORT_ROUTES,
+            TransportRoutePermissions::EDIT_TRANSPORT_ROUTES,
+            TransportRoutePermissions::DELETE_TRANSPORT_ROUTES,
             // Users & Profiles
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,

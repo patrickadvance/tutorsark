@@ -34,6 +34,7 @@ class PlanSeeder extends Seeder
         ModuleEnum::ADMISSION_MANAGEMENT,
         ModuleEnum::ID_CARD_MANAGEMENT,
         ModuleEnum::TIMETABLE_MANAGEMENT,
+        ModuleEnum::TRANSPORT_MANAGEMENT,
     ];
 
     private const PRESTIGE_MODULES = [

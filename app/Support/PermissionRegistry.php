@@ -46,6 +46,9 @@ use App\Modules\School\SessionManagement\Permissions\AcademicSessionPermissions;
 use App\Modules\School\SessionManagement\Permissions\TermPermissions;
 use App\Modules\School\StaffManagement\Permissions\DepartmentPermissions;
 use App\Modules\School\StaffManagement\Permissions\StaffProfilePermissions;
+use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
+use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
@@ -118,6 +121,10 @@ class PermissionRegistry
         // Staff management
         DepartmentPermissions::class,
         StaffProfilePermissions::class,
+        // Transport management
+        DriverProfilePermissions::class,
+        VehiclePermissions::class,
+        TransportRoutePermissions::class,
         // Fees management
         FeeRefundPermissions::class,
         FeeStructurePermissions::class,

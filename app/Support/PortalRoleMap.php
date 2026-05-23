@@ -36,6 +36,7 @@ class PortalRoleMap
             SchoolRole::ASSISTANT_CLASS_TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::COUNSELOR->value               => PortalEnum::TEACHER,
             SchoolRole::LIBRARIAN->value               => PortalEnum::TEACHER,
+            SchoolRole::DRIVER->value                  => PortalEnum::TEACHER,
             SchoolRole::STAFF->value                   => PortalEnum::TEACHER,
 
             // ── Student portal ────────────────────────────────────
