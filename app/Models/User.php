@@ -148,6 +148,11 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     /**
      * Get the OAuth client applications owned by the user.
      */
+    public function addresses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
     public function oauthApps(): MorphMany
     {
         return $this->morphMany(\App\Models\Auth\Passport\Client::class, 'owner');

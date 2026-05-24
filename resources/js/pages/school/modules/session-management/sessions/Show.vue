@@ -122,7 +122,7 @@
                                         <Link
                                             v-for="t in terms"
                                             :key="t.uuid"
-                                            :href="feeStructuresIndex.url({ session: session.uuid, school_class: sc.uuid, term: t.uuid })"
+                                            :href="feeStructuresIndex.url({ term: t.uuid, school_class: sc.uuid })"
                                         >
                                             <Button variant="outline" size="sm" class="h-7 px-2.5 text-xs">
                                                 {{ t.name }}
@@ -282,7 +282,7 @@
 
 <script setup lang="ts">
 import { destroy, index as sessionsIndex } from '@/routes/school/session-management/sessions';
-import { index as feeStructuresIndex } from '@/routes/school/session-management/sessions/school-classes/terms/fee-structures';
+import { index as feeStructuresIndex } from '@/routes/school/fees-management/sessions/school-classes/terms/fee-structures';
 import { create as scheduleCreate, show as scheduleShow } from '@/routes/school/admission-management/schedules';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

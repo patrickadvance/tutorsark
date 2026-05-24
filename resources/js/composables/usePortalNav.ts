@@ -68,7 +68,10 @@ const adminNavGroups: NavGroup[] = [
         title: 'Session Management',
         icon: CalendarDays,
         defaultOpen: true,
-        items: [{ title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange, permission: 'academic-sessions.view' }],
+        items: [
+            { title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange,  permission: 'academic-sessions.view' },
+            { title: 'Terms',             href: '/session-management/terms',    icon: CalendarDays,   permission: 'terms.view'             },
+        ],
     },
     {
         title: 'Class Management',

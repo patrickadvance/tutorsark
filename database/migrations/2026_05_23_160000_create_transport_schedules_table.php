@@ -23,8 +23,8 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->unique(
-                ['school_id', 'transport_route_id', 'term_id'],
-                'transport_schedules_route_term_unique'
+                ['school_id', 'term_id', 'vehicle_id'],
+                'transport_schedules_vehicle_term_unique'
             );
             $table->index('is_active');
         });

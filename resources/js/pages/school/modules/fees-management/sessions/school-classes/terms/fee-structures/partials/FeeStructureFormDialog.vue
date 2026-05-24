@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { store as feeStructuresStore } from '@/routes/school/session-management/sessions/school-classes/terms/fee-structures';
+import { store as feeStructuresStore } from '@/routes/school/fees-management/sessions/school-classes/terms/fee-structures';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -96,9 +96,8 @@ const addForm = useForm({
 
 const submitAdd = () => {
     addForm.post(feeStructuresStore.url({
-        session:      props.session.uuid,
-        school_class: props.schoolClass.uuid,
         term:         props.term.uuid,
+        school_class: props.schoolClass.uuid,
     }), {
         preserveScroll: true,
         onSuccess: () => {

@@ -104,6 +104,53 @@ class TransportScheduleController extends Controller
         ]);
     }
 
+    public function show(TransportSchedule $transport_schedule): Response
+    {
+        $this->authorize('view', $transport_schedule);
+
+        $transport_schedule->load([
+            'academicSession:id,uuid,name',
+            'term:id,uuid,name',
+            'transportRoute:id,name,code,start_location,end_location',
+            'vehicle:id,name,plate_number,seat_capacity',
+            'driver:id,name,email',
+            'prices',
+        ]);
+
+        $sessions = AcademicSession::with('terms:id,academic_session_id,name')
+            ->select('id', 'name')
+            ->latest('id')
+            ->get();
+
+        $vehicles = Vehicle::where('is_active', true)
+            ->select('id', 'uuid', 'name', 'plate_number', 'seat_capacity')
+            ->orderBy('name')->get();
+
+        $drivers = DriverProfile::with('user:id,name,email')
+            ->where('is_active', true)
+            ->get()
+            ->map(fn (DriverProfile $dp) => [
+                'id'            => $dp->user_id,
+                'name'          => $dp->user?->name,
+                'license_class' => $dp->license_class,
+            ])
+            ->filter(fn ($d) => $d['name'] !== null)
+            ->values();
+
+        $routes = TransportRoute::where('is_active', true)
+            ->select('id', 'uuid', 'name', 'code', 'start_location', 'end_location')
+            ->orderBy('name')->get();
+
+        return Inertia::render('school/modules/transport-management/transport-schedules/Show', [
+            'schedule'      => $transport_schedule,
+            'sessions'      => $sessions,
+            'vehicles'      => $vehicles,
+            'drivers'       => $drivers,
+            'routes'        => $routes,
+            'scheduleTypes' => ScheduleType::options(),
+        ]);
+    }
+
     public function store(StoreTransportScheduleRequest $request, CreateTransportSchedule $action): RedirectResponse
     {
         $this->authorize('create', TransportSchedule::class);

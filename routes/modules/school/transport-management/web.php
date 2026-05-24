@@ -2,8 +2,9 @@
 
 use App\Features\TransportManagement;
 use App\Modules\School\TransportManagement\Http\Controllers\DriverProfileController;
-use App\Modules\School\TransportManagement\Http\Controllers\TransportScheduleController;
+use App\Modules\School\TransportManagement\Http\Controllers\Terms\TransportScheduleController as TermTransportScheduleController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportRouteController;
+use App\Modules\School\TransportManagement\Http\Controllers\TransportScheduleController;
 use App\Modules\School\TransportManagement\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -12,6 +13,9 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(TransportM
     ->prefix('transport-management')
     ->name('transport-management.')
     ->group(function () {
+        Route::get('terms/{term}/transport-schedules', [TermTransportScheduleController::class, '__invoke'])
+            ->name('terms.transport-schedules.index');
+        
         Route::resource('driver-profiles', DriverProfileController::class)
             ->except(['create', 'edit', 'show']);
 
@@ -19,17 +23,17 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(TransportM
             ->name('driver-profiles.activate');
 
         Route::resource('vehicles', VehicleController::class)
-            ->except(['create', 'edit', 'show', 'destroy']);
+            ->only(['index', 'store', 'update']);
 
         Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'changeStatus'])
             ->name('vehicles.change-status');
 
         Route::resource('transport-routes', TransportRouteController::class)
-            ->except(['create', 'edit', 'show', 'destroy']);
+            ->only(['index', 'store', 'update']);
 
         Route::patch('transport-routes/{transport_route}/status', [TransportRouteController::class, 'changeStatus'])
             ->name('transport-routes.change-status');
 
         Route::resource('transport-schedules', TransportScheduleController::class)
-            ->except(['create', 'edit', 'show', 'destroy']);
+            ->only(['index', 'show', 'store', 'update']);
     });

@@ -8,7 +8,7 @@ use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
 use App\Modules\School\FeesManagement\Enums\FeeRefundStatus;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use App\Modules\School\FeesManagement\Models\FeeInvoice;
-use App\Modules\School\FeesManagement\Models\FeePayment;
+use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Modules\School\FeesManagement\Models\FeeRefund;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
@@ -57,19 +57,20 @@ class FeeManagementDashboardController extends Controller
 
         // ── Payment stats ─────────────────────────────────────────────────────
 
-        $paymentScope = fn () => FeePayment::query()
-            ->when($termId,    fn ($q) => $q->whereHas('feeInvoice', fn ($qi) => $qi->where('term_id', $termId)))
-            ->when($sessionId, fn ($q) => $q->whereHas('feeInvoice', fn ($qi) => $qi->where('academic_session_id', $sessionId)));
+        $paymentScope = fn () => Payment::query()
+            ->where('payable_type', 'fee_invoice')
+            ->when($termId,    fn ($q) => $q->whereHasMorph('payable', FeeInvoice::class, fn ($qi) => $qi->where('term_id', $termId)))
+            ->when($sessionId, fn ($q) => $q->whereHasMorph('payable', FeeInvoice::class, fn ($qi) => $qi->where('academic_session_id', $sessionId)));
 
         $totalCollected = (float) (clone $paymentScope())->sum('amount');
 
         // Payments by method
         $paymentsByMethod = (clone $paymentScope())
-            ->select('payment_method', DB::raw('sum(amount) as total'), DB::raw('count(*) as count'))
-            ->groupBy('payment_method')
+            ->select('channel', DB::raw('sum(amount) as total'), DB::raw('count(*) as count'))
+            ->groupBy('channel')
             ->get()
             ->map(fn ($row) => [
-                'method' => ($row->payment_method instanceof PaymentMethod ? $row->payment_method : PaymentMethod::from($row->payment_method))->label(),
+                'method' => ($row->channel instanceof PaymentMethod ? $row->channel : PaymentMethod::from($row->channel))->label(),
                 'total'  => (float) $row->total,
                 'count'  => (int) $row->count,
             ])
@@ -78,9 +79,9 @@ class FeeManagementDashboardController extends Controller
 
         // Daily collections — last 30 days
         $dailyCollections = (clone $paymentScope())
-            ->select(DB::raw('DATE(payment_date) as date'), DB::raw('sum(amount) as total'))
-            ->where('payment_date', '>=', now()->subDays(29)->toDateString())
-            ->groupBy(DB::raw('DATE(payment_date)'))
+            ->select(DB::raw('DATE(paid_at) as date'), DB::raw('sum(amount) as total'))
+            ->where('paid_at', '>=', now()->subDays(29)->startOfDay())
+            ->groupBy(DB::raw('DATE(paid_at)'))
             ->orderBy('date')
             ->get()
             ->map(fn ($row) => [
@@ -90,8 +91,8 @@ class FeeManagementDashboardController extends Controller
 
         // Recent payments (10)
         $recentPayments = (clone $paymentScope())
-            ->with(['user', 'feeInvoice.term'])
-            ->orderByDesc('payment_date')
+            ->with(['user', 'payable.term'])
+            ->orderByDesc('paid_at')
             ->orderByDesc('id')
             ->limit(10)
             ->get()
@@ -99,8 +100,8 @@ class FeeManagementDashboardController extends Controller
                 'uuid'           => $p->uuid,
                 'student'        => $p->user?->name,
                 'amount'         => (float) $p->amount,
-                'method'         => $p->payment_method->label(),
-                'date'           => $p->payment_date->toDateString(),
+                'method'         => $p->channel->label(),
+                'date'           => $p->paid_at->toDateString(),
                 'receipt_number' => $p->receipt_number,
             ]);
 
@@ -125,14 +126,14 @@ class FeeManagementDashboardController extends Controller
             ->when($termId,    fn ($q) => $q->where('fi.term_id', $termId))
             ->when($sessionId, fn ($q) => $q->where('fi.academic_session_id', $sessionId))
             ->whereNull('fi.deleted_at')
-            ->selectRaw('
+            ->selectRaw("
                 COALESCE(SUM(
                     GREATEST(0,
-                        COALESCE((SELECT SUM(fp.amount) FROM fee_payments fp WHERE fp.fee_invoice_id = fi.id), 0) -
+                        COALESCE((SELECT SUM(fp.amount) FROM payments fp WHERE fp.payable_type = 'fee_invoice' AND fp.payable_id = fi.id AND fp.deleted_at IS NULL), 0) -
                         COALESCE((SELECT SUM(sf.amount - sf.discount_amount) FROM student_fees sf WHERE sf.fee_invoice_id = fi.id AND sf.is_waived = 0 AND sf.deleted_at IS NULL), 0)
                     )
                 ), 0) as total_overpaid
-            ')
+            ")
             ->value('total_overpaid') ?? 0.0;
 
         // ── Refund stats ──────────────────────────────────────────────────────
@@ -190,8 +191,8 @@ class FeeManagementDashboardController extends Controller
                 ), 0) as charged'),
                 DB::raw('COALESCE((
                     SELECT SUM(fp.amount)
-                    FROM fee_payments fp
-                    WHERE fp.fee_invoice_id = fee_invoices.id
+                    FROM payments fp
+                    WHERE fp.payable_type = \'fee_invoice\' AND fp.payable_id = fee_invoices.id AND fp.deleted_at IS NULL
                 ), 0) as paid'),
             )
             ->groupBy('fee_invoices.uuid', 'fee_invoices.id', 'users.name')

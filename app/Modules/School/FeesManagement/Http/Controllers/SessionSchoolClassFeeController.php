@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Modules\School\SessionManagement\Http\Controllers;
+namespace App\Modules\School\FeesManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\FeesManagement\Models\FeeType;
-use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -19,17 +18,18 @@ class SessionSchoolClassFeeController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(AcademicSession $session, SchoolClass $schoolClass, Term $term): Response
+    public function index(Term $term, SchoolClass $schoolClass): Response
     {
         $this->authorize('viewAny', FeeStructure::class);
 
-        abort_unless($term->academic_session_id === $session->id, 404);
+        $term->load('session');
+        $session = $term->session;
 
-        $sessionTerms = Term::where('academic_session_id', $session->id)
+        $sessionTerms = Term::where('academic_session_id', $term->academic_session_id)
             ->orderBy('position')
             ->get(['id', 'uuid', 'name', 'position']);
 
-        $feeStructures = FeeStructure::where('academic_session_id', $session->id)
+        $feeStructures = FeeStructure::where('academic_session_id', $term->academic_session_id)
             ->where('school_class_id', $schoolClass->id)
             ->where('term_id', $term->id)
             ->with(['feeType'])
@@ -47,7 +47,7 @@ class SessionSchoolClassFeeController extends Controller
 
         $feeTypes = FeeType::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('school/modules/session-management/sessions/school-classes/terms/fee-structures/Index', [
+        return Inertia::render('school/modules/fees-management/sessions/school-classes/terms/fee-structures/Index', [
             'session'      => [
                 'uuid' => $session->uuid,
                 'name' => $session->name,
@@ -66,11 +66,9 @@ class SessionSchoolClassFeeController extends Controller
         ]);
     }
 
-    public function store(Request $request, AcademicSession $session, SchoolClass $schoolClass, Term $term): RedirectResponse
+    public function store(Request $request, Term $term, SchoolClass $schoolClass): RedirectResponse
     {
         $this->authorize('create', FeeStructure::class);
-
-        abort_unless($term->academic_session_id === $session->id, 404);
 
         $schoolId = tenant('id');
 
@@ -82,7 +80,7 @@ class SessionSchoolClassFeeController extends Controller
                 }),
                 Rule::unique('fee_structures')
                     ->where('school_id', $schoolId)
-                    ->where('academic_session_id', $session->id)
+                    ->where('academic_session_id', $term->academic_session_id)
                     ->where('term_id', $term->id)
                     ->where('school_class_id', $schoolClass->id)
                     ->whereNull('deleted_at'),
@@ -96,7 +94,7 @@ class SessionSchoolClassFeeController extends Controller
 
         FeeStructure::create(array_merge($validated, [
             'school_id'           => $schoolId,
-            'academic_session_id' => $session->id,
+            'academic_session_id' => $term->academic_session_id,
             'term_id'             => $term->id,
             'school_class_id'     => $schoolClass->id,
         ]));

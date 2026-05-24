@@ -52,6 +52,11 @@
                         </TableCell>
                         <TableCell class="text-right">
                             <div class="flex justify-end gap-1">
+                                <Link :href="`/session-management/terms/${term.uuid}`">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </Link>
                                 <Button variant="ghost" size="sm" title="Edit" @click="openEdit(term)">
                                     <Edit class="h-4 w-4" />
                                 </Button>
@@ -111,8 +116,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { router } from '@inertiajs/vue3';
-import { Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Link, router } from '@inertiajs/vue3';
+import { Edit, Eye, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Session {

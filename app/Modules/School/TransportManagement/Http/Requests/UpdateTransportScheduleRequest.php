@@ -29,13 +29,17 @@ class UpdateTransportScheduleRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('transport_routes', 'id'),
+            ],
+            'vehicle_id'          => [
+                'required',
+                'integer',
+                Rule::exists('vehicles', 'id'),
                 Rule::unique('transport_schedules')
                     ->ignore($schedule?->id)
                     ->where('school_id', tenant('id'))
                     ->where('term_id', $this->term_id)
                     ->whereNull('deleted_at'),
             ],
-            'vehicle_id'          => ['required', 'integer', Rule::exists('vehicles', 'id')],
             'driver_id'           => ['required', 'integer', Rule::exists('users', 'id')],
             'is_active'           => ['sometimes', 'boolean'],
             'notes'               => ['nullable', 'string', 'max:1000'],
@@ -47,7 +51,7 @@ class UpdateTransportScheduleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'transport_route_id.unique' => 'This route already has a transport schedule for the selected term.',
+            'vehicle_id.unique' => 'This vehicle is already assigned to a schedule for the selected term.',
         ];
     }
 
