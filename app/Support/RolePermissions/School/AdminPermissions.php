@@ -37,6 +37,8 @@ use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportInvoicePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
@@ -193,6 +195,10 @@ class AdminPermissions implements RolePermissionSet
             TransportSchedulePermissions::CREATE_TRANSPORT_SCHEDULES,
             TransportSchedulePermissions::EDIT_TRANSPORT_SCHEDULES,
             TransportSchedulePermissions::DELETE_TRANSPORT_SCHEDULES,
+            TransportEnrollmentPermissions::VIEW_TRANSPORT_ENROLLMENTS,
+            TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS,
+            TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS,
+            TransportInvoicePermissions::VIEW_TRANSPORT_INVOICES,
             // Users & Profiles
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,

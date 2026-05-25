@@ -164,10 +164,12 @@ const adminNavGroups: NavGroup[] = [
         icon: School,
         defaultOpen: true,
         items: [
-            { title: 'Driver Profiles',    href: '/transport-management/driver-profiles',   icon: Users,          permission: 'driver-profiles.view' },
-            { title: 'Vehicles',           href: '/transport-management/vehicles',          icon: LayoutGrid,     permission: 'vehicles.view' },
-            { title: 'Routes',             href: '/transport-management/transport-routes',  icon: CalendarRange,  permission: 'transport-routes.view' },
-            { title: 'Transport Schedules', href: '/transport-management/transport-schedules', icon: ClipboardList,  permission: 'transport-schedules.view' },
+            { title: 'Driver Profiles',        href: '/transport-management/driver-profiles',         icon: Users,         permission: 'driver-profiles.view'            },
+            { title: 'Vehicles',               href: '/transport-management/vehicles',                icon: LayoutGrid,    permission: 'vehicles.view'                   },
+            { title: 'Routes',                 href: '/transport-management/transport-routes',        icon: CalendarRange, permission: 'transport-routes.view'           },
+            { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: ClipboardList, permission: 'transport-schedules.view'        },
+            { title: 'Enrollments',            href: '/transport-management/transport-enrollments',   icon: UsersRound,    permission: 'transport-enrollments.view'      },
+            { title: 'Transport Invoices',     href: '/transport-management/transport-invoices',      icon: Receipt,       permission: 'transport-invoices.view'         },
         ],
     },
     {

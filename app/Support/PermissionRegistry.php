@@ -50,6 +50,8 @@ use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportInvoicePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
@@ -127,6 +129,8 @@ class PermissionRegistry
         VehiclePermissions::class,
         TransportRoutePermissions::class,
         TransportSchedulePermissions::class,
+        TransportEnrollmentPermissions::class,
+        TransportInvoicePermissions::class,
         // Fees management
         FeeRefundPermissions::class,
         FeeStructurePermissions::class,

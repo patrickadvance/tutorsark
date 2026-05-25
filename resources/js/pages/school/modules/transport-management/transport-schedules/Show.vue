@@ -136,6 +136,24 @@
             </CardContent>
         </Card>
 
+        <!-- ─── Enrollments nav ───────────────────────────────────────────────── -->
+        <a :href="enrollmentsIndex.url(schedule)" class="block">
+            <Card class="transition-colors hover:bg-muted/40">
+                <CardContent class="flex items-center justify-between px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                            <Users class="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium">Enrollments</p>
+                            <p class="text-xs text-muted-foreground">Manage students and staff enrolled in this schedule</p>
+                        </div>
+                    </div>
+                    <ChevronRight class="h-4 w-4 text-muted-foreground" />
+                </CardContent>
+            </Card>
+        </a>
+
     </SchoolLayout>
 
     <!-- ─── Edit Dialog ──────────────────────────────────────────────────────── -->
@@ -184,18 +202,6 @@
                     </div>
                 </div>
 
-                <!-- Status -->
-                <div class="space-y-1.5">
-                    <Label>Status</Label>
-                    <Select v-model="editForm.is_active">
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="true">Active</SelectItem>
-                            <SelectItem value="false">Inactive</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-
                 <!-- Prices -->
                 <div class="space-y-2">
                     <Label>Prices <span class="text-xs font-normal text-muted-foreground">(at least one required)</span></Label>
@@ -239,9 +245,10 @@ import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { index as termTransportSchedulesIndex } from '@/routes/school/transport-management/terms/transport-schedules';
 import { index as termsIndex, show as termShow } from '@/routes/school/session-management/terms';
+import { index as enrollmentsIndex } from '@/routes/school/transport-management/enrollments';
 import type { BreadcrumbItem } from '@/types';
 import { useForm } from '@inertiajs/vue3';
-import { ArrowRight, Banknote, Bus, FileText, MapPin, Pencil, Truck, UserRound } from 'lucide-vue-next';
+import { ArrowRight, Banknote, Bus, ChevronRight, FileText, MapPin, Pencil, Truck, UserRound, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -297,7 +304,6 @@ const editForm = useForm({
     transport_route_id:  String(props.schedule.transport_route_id),
     vehicle_id:          String(props.schedule.vehicle_id),
     driver_id:           String(props.schedule.driver_id),
-    is_active:           props.schedule.is_active ? 'true' : 'false',
     notes:               props.schedule.notes ?? '',
     prices:              (() => {
         const p = emptyPrices();
@@ -309,7 +315,6 @@ const editForm = useForm({
 const openEdit = () => {
     editForm.vehicle_id = String(props.schedule.vehicle_id);
     editForm.driver_id  = String(props.schedule.driver_id);
-    editForm.is_active  = props.schedule.is_active ? 'true' : 'false';
     editForm.notes      = props.schedule.notes ?? '';
     editForm.prices     = emptyPrices();
     for (const pr of props.schedule.prices ?? []) editForm.prices[pr.schedule_type] = String(pr.amount);
@@ -320,7 +325,6 @@ const openEdit = () => {
 const submitEdit = () => {
     const payload = {
         ...editForm.data(),
-        is_active: editForm.is_active === 'true',
         prices: Object.fromEntries(
             Object.entries(editForm.prices).map(([k, v]) => [k, v === '' ? null : Number(v)])
         ),

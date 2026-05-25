@@ -261,7 +261,6 @@ const form = useForm({
     transport_route_id:  '',
     vehicle_id:          '',
     driver_id:           '',
-    is_active:           'true',
     notes:               '',
     prices:              emptyPrices(),
 });
@@ -271,7 +270,6 @@ const openCreate = () => {
     form.clearErrors();
     form.academic_session_id = String(props.term.session?.id ?? '');
     form.term_id             = String(props.term.id);
-    form.is_active           = 'true';
     form.prices              = emptyPrices();
     dialogOpen.value = true;
 };
@@ -279,7 +277,6 @@ const openCreate = () => {
 const submit = () => {
     const payload = {
         ...form.data(),
-        is_active: form.is_active === 'true',
         prices: Object.fromEntries(
             Object.entries(form.prices).map(([k, v]) => [k, v === '' ? null : Number(v)])
         ),
