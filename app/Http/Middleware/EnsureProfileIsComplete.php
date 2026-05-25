@@ -57,6 +57,7 @@ class EnsureProfileIsComplete
             'gender',
             'date_of_birth',
             'religion',
+            'avatar',
         ] as $field) {
             if (empty($profile->$field)) {
                 return true;

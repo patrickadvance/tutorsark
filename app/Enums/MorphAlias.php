@@ -56,18 +56,19 @@ use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 
 // Fees Management
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
-use App\Modules\School\FeesManagement\Models\FeeRefund;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\FeesManagement\Models\FeeType;
-use App\Modules\School\FeesManagement\Models\StudentFee;
+
+// Payment Management
+use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\PaymentManagement\Models\InvoiceItem;
+use App\Modules\School\PaymentManagement\Models\InvoiceRefund;
 
 // ID Card Management
 use App\Modules\School\IdCardManagement\Models\IdCard;
 
 // Transport Management
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
-use App\Modules\School\TransportManagement\Models\TransportInvoice;
 
 // Payment Management
 use App\Modules\School\PaymentManagement\Models\Payment;
@@ -175,16 +176,16 @@ enum MorphAlias: string
     case SchoolClass                = 'school_class';
 
     // ── Fees Management ───────────────────────────────────────────────────────
-    case FeeInvoice                 = 'fee_invoice';
-    case FeeRefund                  = 'fee_refund';
     case FeeStructure               = 'fee_structure';
     case FeeType                    = 'fee_type';
-    case StudentFee                 = 'student_fee';
 
     // ── ID Card Management ────────────────────────────────────────────────────
     case IdCard                     = 'id_card';
 
     // ── Payment Management ────────────────────────────────────────────────────
+    case Invoice                    = 'invoice';
+    case InvoiceItem                = 'invoice_item';
+    case InvoiceRefund              = 'invoice_refund';
     case Payment                    = 'payment';
 
     // ── Result Management ─────────────────────────────────────────────────────
@@ -221,7 +222,6 @@ enum MorphAlias: string
 
     // ── Transport Management ─────────────────────────────────────────────────
     case TransportEnrollment        = 'transport_enrollment';
-    case TransportInvoice           = 'transport_invoice';
 
     // ── Timetable Management ──────────────────────────────────────────────────
     case Period                     = 'period';
@@ -293,14 +293,14 @@ enum MorphAlias: string
             self::DivisionHead               => DivisionHead::class,
             self::SchoolClass                => SchoolClass::class,
             // Fees Management
-            self::FeeInvoice                 => FeeInvoice::class,
-            self::FeeRefund                  => FeeRefund::class,
             self::FeeStructure               => FeeStructure::class,
             self::FeeType                    => FeeType::class,
-            self::StudentFee                 => StudentFee::class,
             // ID Card Management
             self::IdCard                     => IdCard::class,
             // Payment Management
+            self::Invoice                    => Invoice::class,
+            self::InvoiceItem                => InvoiceItem::class,
+            self::InvoiceRefund              => InvoiceRefund::class,
             self::Payment                    => Payment::class,
             // Result Management
             self::GradingScale               => GradingScale::class,
@@ -330,7 +330,6 @@ enum MorphAlias: string
             self::CityWeather                => CityWeather::class,
             // Transport Management
             self::TransportEnrollment        => TransportEnrollment::class,
-            self::TransportInvoice           => TransportInvoice::class,
             // Timetable Management
             self::Period                     => Period::class,
             self::Timetable                  => Timetable::class,

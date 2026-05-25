@@ -4,11 +4,11 @@ namespace App\Modules\School\PaymentManagement\Http\Controllers;
 
 use App\Modules\School\PaymentManagement\Enums\PayableType;
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Enums\FeeInvoiceStatus;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Modules\School\PaymentManagement\Enums\InvoiceStatus;
 use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
 use App\Modules\School\PaymentManagement\Http\Requests\ConfirmPaymentRequest;
 use App\Modules\School\PaymentManagement\Http\Requests\StoreFeePaymentRequest;
+use App\Modules\School\PaymentManagement\Models\Invoice;
 use App\Modules\School\PaymentManagement\Models\Payment;
 use App\Notifications\PaymentConfirmedNotification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -94,7 +94,7 @@ class PaymentController extends Controller
             'statusChanges.changedBy',
         ]);
 
-        if ($payment->payable instanceof FeeInvoice) {
+        if ($payment->payable instanceof Invoice) {
             $payment->payable->load(['term', 'academicSession']);
         }
 
@@ -140,9 +140,11 @@ class PaymentController extends Controller
                     'changed_at'    => $sc->changed_at?->format('d M Y, g:ia'),
                 ]),
             ],
-            'invoice' => $invoice instanceof FeeInvoice ? [
+            'invoice' => $invoice instanceof Invoice ? [
                 'uuid'           => $invoice->uuid,
                 'invoice_number' => $invoice->invoice_number,
+                'type'           => $invoice->type->value,
+                'type_label'     => $invoice->type->label(),
                 'status'         => $invoice->status->value,
                 'status_label'   => $invoice->status->label(),
                 'session'        => $invoice->academicSession?->name,
@@ -152,18 +154,19 @@ class PaymentController extends Controller
     }
 
     /**
-     * Record a new payment (pending — awaiting confirmation).
+     * Record a new payment against an invoice (pending — awaiting confirmation).
      */
-    public function store(StoreFeePaymentRequest $request, FeeInvoice $feeInvoice): RedirectResponse
+    public function store(StoreFeePaymentRequest $request, Invoice $invoice): RedirectResponse
     {
         $this->authorize('create', Payment::class);
 
-        if ($feeInvoice->status === FeeInvoiceStatus::CANCELLED) {
+        if ($invoice->status === InvoiceStatus::CANCELLED) {
             return redirect()->back()->withErrors(['amount' => 'Cannot record a payment for a cancelled invoice.']);
         }
 
-        $feeInvoice->payments()->create([
-            'user_id'          => $feeInvoice->user_id,
+        $invoice->payments()->create([
+            'school_id'        => tenant('id'),
+            'user_id'          => $invoice->user_id,
             'amount'           => $request->validated('amount'),
             'channel'          => $request->validated('channel'),
             'paid_at'          => $request->validated('paid_at'),

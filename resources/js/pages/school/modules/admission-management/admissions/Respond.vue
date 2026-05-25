@@ -1,6 +1,6 @@
 <template>
-    <PublicLayout :title="`Admission Offer — ${school.name}`" max-width="max-w-2xl">
-        <div class="px-4 py-10 sm:px-6">
+    <PublicLayout :title="`Admission Offer — ${school.name}`">
+        <div class="mx-auto max-w-2xl">
 
             <!-- Flash messages -->
             <div v-if="flash.success" class="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-300">

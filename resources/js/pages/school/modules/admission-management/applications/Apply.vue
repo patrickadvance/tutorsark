@@ -1,5 +1,5 @@
 <template>
-    <PublicLayout title="Apply for Admission" max-width="max-w-5xl" :no-padding="true">
+    <PublicLayout title="Apply for Admission">
         <template #header-extra>
             <!-- Step indicator — hidden on success screen -->
             <div v-if="!flash.success" class="border-b bg-background">
@@ -50,7 +50,7 @@
         </template>
 
         <!-- ── Success Screen ─────────────────────────────────────────────── -->
-        <div v-if="flash.success" class="flex min-h-[70vh] items-center justify-center px-4 py-16">
+        <div v-if="flash.success" class="flex min-h-[60vh] items-center justify-center">
             <div class="w-full max-w-lg">
                 <!-- Animated icon -->
                 <div class="mb-6 flex justify-center">
@@ -114,7 +114,7 @@
 
         <!-- ── Application Form ───────────────────────────────────────────────── -->
         <template v-else>
-            <div class="mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-6">
+            <div class="mx-auto max-w-5xl">
 
                 <!-- Schedule banner (top, no bank account strip) -->
                 <div v-if="props.schedule" class="mb-5 overflow-hidden rounded-xl border bg-card shadow-sm">

@@ -3,6 +3,7 @@
 namespace App\Modules\School\TransportManagement\Http\Controllers\TransportSchedules;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 use App\Modules\School\TransportManagement\Actions\CreateTransportEnrollment;
@@ -13,19 +14,21 @@ use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class EnrollmentController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(TransportSchedule $transport_schedule): Response
     {
-        Gate::authorize('viewAny', TransportEnrollment::class);
+        $this->authorize('viewAny', TransportEnrollment::class);
 
         $transport_schedule->load([
             'academicSession:id,uuid,name',
@@ -56,7 +59,7 @@ class EnrollmentController extends Controller
         $enrolledUserIds = TransportEnrollment::where('transport_schedule_id', $transport_schedule->id)
             ->pluck('user_id');
 
-        $users = \App\Models\User::whereIn('id', $eligibleUserIds)
+        $users = User::query()->whereKey($eligibleUserIds)
             ->with(['addresses' => fn ($q) => $q->select('id', 'user_id', 'label', 'address', 'city', 'state', 'is_primary')])
             ->select('id', 'name', 'email')
             ->orderBy('name')
@@ -74,8 +77,8 @@ class EnrollmentController extends Controller
             'enrollments'   => $enrollments,
             'users'         => $users,
             'scheduleTypes' => ScheduleType::options(),
-            'canCreate'         => Gate::check(TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS->value),
-            'canChangeStatus'   => Gate::check(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
+            'canCreate'         => request()->user()->can(TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS->value),
+            'canChangeStatus'   => request()->user()->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
             'enrollmentStatuses' => TransportEnrollmentStatus::options(),
         ]);
     }
@@ -85,7 +88,7 @@ class EnrollmentController extends Controller
         TransportSchedule $transport_schedule,
         CreateTransportEnrollment $action,
     ): RedirectResponse {
-        Gate::authorize('create', TransportEnrollment::class);
+        $this->authorize('create', TransportEnrollment::class);
 
         $transport_schedule->load('prices');
 
@@ -103,7 +106,7 @@ class EnrollmentController extends Controller
         TransportSchedule $transport_schedule,
         TransportEnrollment $enrollment,
     ): RedirectResponse {
-        Gate::authorize('delete', $enrollment); // reuse delete permission for status changes
+        $this->authorize('delete', $enrollment); // reuse delete permission for status changes
 
         $validated = $request->validate([
             'status' => ['required', Rule::enum(TransportEnrollmentStatus::class)],

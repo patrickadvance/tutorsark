@@ -43,7 +43,7 @@
                 </a>
                 <Link
                     v-if="invoice"
-                    :href="invoiceShow.url({ fee_invoice: invoice.uuid })"
+                    :href="invoiceShow.url({ invoice: invoice.uuid })"
                 >
                     <Button size="sm" variant="outline">
                         <ExternalLink class="mr-1.5 h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ import {
     optionalFee as optionalFeeRoute,
     show as studentShow,
 } from '@/routes/school/student-management/academic-students';
-import { show as invoiceShow } from '@/routes/school/fees-management/fee-invoices';
+import { show as invoiceShow } from '@/routes/school/payment-management/invoices';
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';

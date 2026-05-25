@@ -12,7 +12,6 @@ import {
     ClipboardList,
     Cloud,
     CreditCard,
-    FileCheck2,
     FileSpreadsheet,
     FileText,
     FolderOpen,
@@ -135,11 +134,8 @@ const adminNavGroups: NavGroup[] = [
         icon: Receipt,
         defaultOpen: true,
         items: [
-            { title: 'Dashboard',       href: '/fees-management/dashboard',       icon: LayoutGrid, permission: 'fee-invoices.view'    },
-            { title: 'Fee Types',       href: '/fees-management/fee-types',       icon: Tag,        permission: 'fee-types.view'       },
-            { title: 'Fee Structures',  href: '/fees-management/fee-structures',  icon: Layers,     permission: 'fee-structures.view'  },
-            { title: 'Student Fees',    href: '/fees-management/student-fees',    icon: Receipt,    permission: 'student-fees.view'    },
-            { title: 'Fee Invoices',    href: '/fees-management/fee-invoices',    icon: FileCheck2, permission: 'fee-invoices.view'    },
+            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
+            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
         ],
     },
     {
@@ -147,6 +143,8 @@ const adminNavGroups: NavGroup[] = [
         icon: Wallet,
         defaultOpen: true,
         items: [
+            { title: 'Dashboard',     href: '/payment-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
+            { title: 'Invoices',      href: '/payment-management/invoices',      icon: Receipt,    permission: 'invoices.view'      },
             { title: 'Payments',      href: '/payment-management/payments',      icon: CreditCard, permission: 'payments.view'      },
             { title: 'Bank Accounts', href: '/payment-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view' },
         ],
@@ -168,8 +166,7 @@ const adminNavGroups: NavGroup[] = [
             { title: 'Vehicles',               href: '/transport-management/vehicles',                icon: LayoutGrid,    permission: 'vehicles.view'                   },
             { title: 'Routes',                 href: '/transport-management/transport-routes',        icon: CalendarRange, permission: 'transport-routes.view'           },
             { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: ClipboardList, permission: 'transport-schedules.view'        },
-            { title: 'Enrollments',            href: '/transport-management/transport-enrollments',   icon: UsersRound,    permission: 'transport-enrollments.view'      },
-            { title: 'Transport Invoices',     href: '/transport-management/transport-invoices',      icon: Receipt,       permission: 'transport-invoices.view'         },
+            { title: 'Enrollments', href: '/transport-management/transport-enrollments', icon: UsersRound, permission: 'transport-enrollments.view' },
         ],
     },
     {
@@ -331,6 +328,14 @@ const studentNavGroups: NavGroup[] = [
             { title: 'My Results', href: '/result-management/grading-systems', icon: ClipboardCheck },
         ],
     },
+    {
+        title: 'Fees',
+        icon: Receipt,
+        defaultOpen: true,
+        items: [
+            { title: 'My Invoices', href: '/payment-management/invoices', icon: Receipt, permission: 'invoices.view' },
+        ],
+    },
 ];
 
 // ─── Guardian portal ──────────────────────────────────────────────────────────
@@ -354,8 +359,7 @@ const guardianNavGroups: NavGroup[] = [
         icon: Receipt,
         defaultOpen: true,
         items: [
-            { title: 'Fee Invoices', href: '/fees-management/fee-invoices', icon: FileCheck2 },
-            { title: 'Student Fees', href: '/fees-management/student-fees', icon: Receipt    },
+            { title: 'My Invoices', href: '/payment-management/invoices', icon: Receipt, permission: 'invoices.view' },
         ],
     },
 ];

@@ -3,10 +3,12 @@
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Actions\GenerateStudentFees;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
-use App\Modules\School\FeesManagement\Models\StudentFee;
+use App\Modules\School\PaymentManagement\Enums\InvoiceItemCategory;
+use App\Modules\School\PaymentManagement\Enums\InvoiceType;
+use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\PaymentManagement\Models\InvoiceItem;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Actions\EnrolStudent;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
@@ -109,28 +111,30 @@ class AcademicStudentController extends Controller
 
         $academicClass = $academicStudent->academicClass;
 
-        $studentFees = StudentFee::where('academic_student_id', $academicStudent->id)
-            ->whereHas('feeStructure', fn ($q) => $q->where('term_id', $term->id))
-            ->with([
-                'feeStructure.feeType',
-                'feeStructure.term',
-            ])
-            ->orderByDesc('created_at')
-            ->get()
-            ->map(fn (StudentFee $fee) => [
-                'uuid'            => $fee->uuid,
-                'amount'          => $fee->amount,
-                'discount_amount' => $fee->discount_amount,
-                'discount_reason' => $fee->discount_reason,
-                'is_waived'       => $fee->is_waived,
-                'waive_reason'    => $fee->waive_reason,
-                'waived_at'       => $fee->waived_at?->toDateString(),
-                'fee_type'        => $fee->feeStructure?->feeType?->name,
-                'term'            => $fee->feeStructure?->term?->name,
-                'term_position'   => $fee->feeStructure?->term?->position ?? 999,
-                'is_optional'     => $fee->feeStructure?->is_optional ?? false,
-                'created_at'      => $fee->created_at?->toDateString(),
-            ]);
+        // Load the school-fee invoice for this student + term
+        $invoice = Invoice::query()
+            ->where('user_id', $academicStudent->user_id)
+            ->where('term_id', $term->id)
+            ->where('type', InvoiceType::SCHOOL_FEE->value)
+            ->with(['payments', 'invoiceItems.itemable.feeType', 'invoiceItems.itemable.term'])
+            ->first();
+
+        $studentFees = $invoice
+            ? $invoice->invoiceItems->map(fn (InvoiceItem $item) => [
+                'uuid'            => $item->uuid,
+                'amount'          => $item->total_amount,
+                'discount_amount' => $item->discount_amount,
+                'discount_reason' => $item->discount_reason,
+                'is_waived'       => $item->is_waived,
+                'waive_reason'    => $item->waive_reason,
+                'waived_at'       => $item->waived_at?->toDateString(),
+                'fee_type'        => $item->itemable?->feeType?->name,
+                'term'            => $item->itemable?->term?->name,
+                'term_position'   => $item->itemable?->term?->position ?? 999,
+                'is_optional'     => $item->itemable?->is_optional ?? false,
+                'created_at'      => $item->created_at?->toDateString(),
+            ])->values()
+            : collect();
 
         $optionalFeeStructures = $academicClass
             ? FeeStructure::applicableToAcademicClass($academicClass)
@@ -146,39 +150,36 @@ class AcademicStudentController extends Controller
                 ->get(['id', 'uuid', 'name', 'position'])
             : collect();
 
-        $termFeeCounts = StudentFee::where('academic_student_id', $academicStudent->id)
-            ->join('fee_structures', 'student_fees.fee_structure_id', '=', 'fee_structures.id')
-            ->join('terms', 'fee_structures.term_id', '=', 'terms.id')
-            ->selectRaw('terms.uuid as term_uuid, count(student_fees.id) as cnt')
-            ->groupBy('terms.uuid')
-            ->pluck('cnt', 'term_uuid');
-
-        // Load the invoice for this student + term (if it exists)
-        $invoice = FeeInvoice::where('user_id', $academicStudent->user_id)
-            ->where('term_id', $term->id)
-            ->with('payments')
-            ->first();
+        // Count invoice items per term for tab badges
+        $termFeeCounts = Invoice::query()
+            ->where('user_id', $academicStudent->user_id)
+            ->where('type', InvoiceType::SCHOOL_FEE->value)
+            ->withCount('invoiceItems')
+            ->with('term:id,uuid')
+            ->get()
+            ->mapWithKeys(fn ($inv) => [$inv->term?->uuid => $inv->invoice_items_count]);
 
         $invoiceData = null;
         if ($invoice) {
-            $invoice->load('studentFees', 'refunds');
-            $totalCharged = (float) $invoice->totalCharged;
-            $totalPaid    = (float) $invoice->totalPaid;
-            $invoiceData  = [
+            $totalCharged = (float) $invoice->total;
+            $totalPaid    = $invoice->payments
+                ->filter(fn ($p) => $p->status->value === 'confirmed')
+                ->sum(fn ($p) => (float) $p->amount);
+            $invoiceData = [
                 'uuid'           => $invoice->uuid,
                 'invoice_number' => $invoice->invoice_number,
-                'status'        => $invoice->status->value,
-                'status_label'  => $invoice->status->label(),
-                'due_date'      => $invoice->due_date?->toDateString(),
-                'total_charged' => number_format($totalCharged, 2, '.', ''),
-                'total_paid'    => number_format($totalPaid, 2, '.', ''),
-                'balance'       => number_format(max(0, $totalCharged - $totalPaid), 2, '.', ''),
-                'payments'      => $invoice->payments->map(fn ($p) => [
+                'status'         => $invoice->status->value,
+                'status_label'   => $invoice->status->label(),
+                'due_date'       => $invoice->due_date?->toDateString(),
+                'total_charged'  => number_format($totalCharged, 2, '.', ''),
+                'total_paid'     => number_format($totalPaid, 2, '.', ''),
+                'balance'        => number_format(max(0, $totalCharged - $totalPaid), 2, '.', ''),
+                'payments'       => $invoice->payments->map(fn ($p) => [
                     'uuid'                 => $p->uuid,
                     'amount'               => $p->amount,
-                    'payment_method'       => $p->payment_method->value,
-                    'payment_method_label' => $p->payment_method->label(),
-                    'payment_date'         => $p->payment_date->toDateString(),
+                    'payment_method'       => $p->channel->value,
+                    'payment_method_label' => $p->channel->label(),
+                    'payment_date'         => $p->paid_at->toDateString(),
                     'reference_number'     => $p->reference_number,
                     'notes'                => $p->notes,
                     'created_at'           => $p->created_at->toDateString(),
@@ -219,7 +220,7 @@ class AcademicStudentController extends Controller
     public function generateFees(Request $request, AcademicStudent $academicStudent): RedirectResponse
     {
         $this->authorize('update', $academicStudent);
-        $this->authorize('create', StudentFee::class);
+        $this->authorize('create', InvoiceItem::class);
 
         $academicClass = $academicStudent->academicClass;
 
@@ -228,7 +229,7 @@ class AcademicStudentController extends Controller
         }
 
         $termId = $request->input('term_id') ? (int) $request->input('term_id') : null;
-        $count = app(GenerateStudentFees::class)->handle($academicClass, $termId);
+        $count = app(GenerateSchoolFeeInvoice::class)->handle($academicClass, $termId);
 
         return redirect()->back()->with(
             'success',
@@ -241,7 +242,7 @@ class AcademicStudentController extends Controller
     public function addOptionalFee(Request $request, AcademicStudent $academicStudent): RedirectResponse
     {
         $this->authorize('update', $academicStudent);
-        $this->authorize('create', StudentFee::class);
+        $this->authorize('create', InvoiceItem::class);
 
         $request->validate([
             'fee_structure_uuid' => ['required', 'string', 'exists:fee_structures,uuid'],
@@ -255,8 +256,24 @@ class AcademicStudentController extends Controller
 
         $feeStructure = FeeStructure::where('uuid', $request->fee_structure_uuid)->firstOrFail();
 
-        $exists = StudentFee::where('user_id', $academicStudent->user_id)
-            ->where('fee_structure_id', $feeStructure->id)
+        // Ensure an invoice exists for this student + term (SCHOOL_FEE type)
+        $invoice = Invoice::firstOrCreate(
+            [
+                'school_id' => $academicClass->school_id,
+                'user_id'   => $academicStudent->user_id,
+                'term_id'   => $feeStructure->term_id,
+                'type'      => InvoiceType::SCHOOL_FEE->value,
+            ],
+            [
+                'academic_session_id' => $feeStructure->academic_session_id,
+                'status'              => 'pending',
+            ]
+        );
+
+        $exists = InvoiceItem::query()
+            ->where('invoice_id', $invoice->id)
+            ->where('itemable_type', 'fee_structure')
+            ->where('itemable_id', $feeStructure->id)
             ->whereNull('deleted_at')
             ->exists();
 
@@ -264,28 +281,16 @@ class AcademicStudentController extends Controller
             return redirect()->back()->with('error', 'This optional fee has already been added for this student.');
         }
 
-        // Ensure a FeeInvoice exists for this student + term
-        $invoice = FeeInvoice::firstOrCreate(
-            [
-                'school_id' => $academicClass->school_id,
-                'user_id'   => $academicStudent->user_id,
-                'term_id'   => $feeStructure->term_id,
-            ],
-            [
-                'academic_student_id' => $academicStudent->id,
-                'academic_session_id' => $feeStructure->academic_session_id,
-                'status'              => 'pending',
-            ]
-        );
-
-        StudentFee::create([
-            'school_id'           => $academicClass->school_id,
-            'user_id'             => $academicStudent->user_id,
-            'academic_student_id' => $academicStudent->id,
-            'fee_invoice_id'      => $invoice->id,
-            'fee_structure_id'    => $feeStructure->id,
-            'amount'              => $feeStructure->amount,
-            'discount_amount'     => 0,
+        $invoice->invoiceItems()->create([
+            'school_id'       => $academicClass->school_id,
+            'itemable_type'   => 'fee_structure',
+            'itemable_id'     => $feeStructure->id,
+            'title'           => $feeStructure->feeType?->name ?? 'Fee',
+            'category'        => InvoiceItemCategory::TUITION->value,
+            'quantity'        => 1,
+            'unit_amount'     => $feeStructure->amount,
+            'total_amount'    => $feeStructure->amount,
+            'discount_amount' => 0,
         ]);
 
         return redirect()->back()->with('success', 'Optional fee added successfully.');

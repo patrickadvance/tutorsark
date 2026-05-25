@@ -3,9 +3,11 @@
 namespace App\Modules\School\TransportManagement\Actions;
 
 use App\Models\Address;
+use App\Modules\School\PaymentManagement\Enums\InvoiceItemCategory;
+use App\Modules\School\PaymentManagement\Enums\InvoiceType;
+use App\Modules\School\PaymentManagement\Models\Invoice;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
-use App\Modules\School\TransportManagement\Models\TransportInvoice;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ class CreateTransportEnrollment
             // Build address snapshot from a saved address or raw data
             $addressSnapshot = null;
             if (! empty($data['pickup_address_id'])) {
-                $address = Address::find($data['pickup_address_id']);
+                $address = Address::query()->find($data['pickup_address_id']);
                 if ($address) {
                     $addressSnapshot = [
                         'label'       => $address->label?->value ?? $address->label,
@@ -52,15 +54,38 @@ class CreateTransportEnrollment
                 'notes'          => $data['notes'] ?? null,
             ]);
 
-            TransportInvoice::create([
-                'school_id'               => tenant('id'),
-                'transport_enrollment_id' => $enrollment->id,
-                'amount'                  => $amount,
-                'status'                  => 'pending',
-                'due_date'                => $data['due_date'] ?? null,
+            // Build invoice title from route name + schedule type
+            $routeName    = $schedule->transportRoute?->name ?? 'Transport';
+            $scheduleType = ucwords(str_replace('_', ' ', $data['schedule_type']));
+            $itemTitle    = "{$routeName} — {$scheduleType}";
+
+            $invoice = Invoice::create([
+                'school_id'           => tenant('id'),
+                'type'                => InvoiceType::TRANSPORT->value,
+                'user_id'             => $data['user_id'],
+                'academic_session_id' => $schedule->academic_session_id,
+                'term_id'             => $schedule->term_id,
+                'subtotal'            => $amount,
+                'discount_total'      => 0,
+                'total'               => $amount,
+                'balance'             => $amount,
+                'status'              => 'pending',
+                'due_date'            => $data['due_date'] ?? null,
             ]);
 
-            return $enrollment->load('invoice');
+            $invoice->invoiceItems()->create([
+                'school_id'       => tenant('id'),
+                'itemable_type'   => 'transport_enrollment',
+                'itemable_id'     => $enrollment->id,
+                'title'           => $itemTitle,
+                'category'        => InvoiceItemCategory::TRANSPORT->value,
+                'quantity'        => 1,
+                'unit_amount'     => $amount,
+                'total_amount'    => $amount,
+                'discount_amount' => 0,
+            ]);
+
+            return $enrollment;
         });
     }
 }

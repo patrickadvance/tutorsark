@@ -67,11 +67,6 @@ class FeeStructure extends Model
         return $this->hasMany(AcademicClass::class, 'school_class_id', 'school_class_id');
     }
 
-    public function studentFees(): HasMany
-    {
-        return $this->hasMany(StudentFee::class);
-    }
-
     public function scopeApplicableToAcademicClass(Builder $query, AcademicClass $academicClass): Builder
     {
         return $query

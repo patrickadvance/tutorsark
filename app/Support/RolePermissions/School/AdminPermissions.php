@@ -38,8 +38,9 @@ use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportInvoicePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoiceItemPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
@@ -198,7 +199,13 @@ class AdminPermissions implements RolePermissionSet
             TransportEnrollmentPermissions::VIEW_TRANSPORT_ENROLLMENTS,
             TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS,
             TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS,
-            TransportInvoicePermissions::VIEW_TRANSPORT_INVOICES,
+            InvoicePermissions::VIEW_INVOICES,
+            InvoicePermissions::CREATE_INVOICES,
+            InvoicePermissions::EDIT_INVOICES,
+            InvoicePermissions::CANCEL_INVOICES,
+            InvoiceItemPermissions::VIEW_INVOICE_ITEMS,
+            InvoiceItemPermissions::DISCOUNT_INVOICE_ITEM,
+            InvoiceItemPermissions::WAIVE_INVOICE_ITEM,
             // Users & Profiles
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,

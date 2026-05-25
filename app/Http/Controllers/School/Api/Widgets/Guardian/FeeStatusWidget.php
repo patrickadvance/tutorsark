@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\School\Api\Widgets\Guardian;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Modules\School\PaymentManagement\Models\Invoice;
 use App\Modules\School\StudentManagement\Models\Guardian;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,25 +23,25 @@ class FeeStatusWidget extends Controller
             return response()->json(['invoices' => [], 'outstanding_count' => 0]);
         }
 
-        $invoices = FeeInvoice::whereIn('user_id', $wardUserIds)
+        $invoices = Invoice::whereIn('user_id', $wardUserIds)
+            ->where('type', 'school_fee')
             ->with([
                 'term:id,name',
                 'user:id,name',
-                'academicStudent.academicClass:id,name',
             ])
             ->latest()
             ->take(10)
             ->get()
             ->map(fn ($inv) => [
-                'uuid'       => $inv->uuid,
-                'student'    => $inv->user?->name,
-                'class'      => $inv->academicStudent?->academicClass?->name,
-                'term'       => $inv->term?->name,
-                'status'     => $inv->status?->value,
-                'due_date'   => $inv->due_date?->toDateString(),
+                'uuid'     => $inv->uuid,
+                'student'  => $inv->user?->name,
+                'term'     => $inv->term?->name,
+                'status'   => $inv->status?->value,
+                'due_date' => $inv->due_date?->toDateString(),
             ]);
 
-        $outstandingCount = FeeInvoice::whereIn('user_id', $wardUserIds)
+        $outstandingCount = Invoice::whereIn('user_id', $wardUserIds)
+            ->where('type', 'school_fee')
             ->whereIn('status', ['pending', 'partial'])
             ->count();
 

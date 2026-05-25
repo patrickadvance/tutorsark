@@ -1,5 +1,5 @@
 <template>
-    <PublicLayout title="Admission Schedules" max-width="max-w-4xl">
+    <PublicLayout title="Admission Schedules">
         <!-- Header -->
         <div class="mb-8 text-center">
             <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -19,56 +19,58 @@
         </div>
 
         <!-- Schedule cards -->
-        <div v-else class="grid gap-4 sm:grid-cols-2">
-            <div
+        <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Card
                 v-for="schedule in schedules"
                 :key="schedule.uuid"
-                class="relative overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md"
+                class="overflow-hidden transition-shadow hover:shadow-md"
                 :class="{ 'opacity-60': !schedule.is_open }"
             >
-                <!-- Open badge -->
-                <div class="absolute right-3 top-3">
-                    <span
-                        class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
-                        :class="schedule.is_open ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-muted text-muted-foreground'"
-                    >
-                        <span class="h-1.5 w-1.5 rounded-full" :class="schedule.is_open ? 'bg-emerald-500' : 'bg-muted-foreground'" />
-                        {{ schedule.is_open ? 'Open' : 'Closed' }}
-                    </span>
-                </div>
+                <CardHeader class="pb-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <CardTitle class="text-base leading-snug">{{ schedule.name }}</CardTitle>
+                            <CardDescription v-if="schedule.session" class="mt-0.5">{{ schedule.session }}</CardDescription>
+                        </div>
+                        <span
+                            class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                            :class="schedule.is_open ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-muted text-muted-foreground'"
+                        >
+                            <span class="h-1.5 w-1.5 rounded-full" :class="schedule.is_open ? 'bg-emerald-500' : 'bg-muted-foreground'" />
+                            {{ schedule.is_open ? 'Open' : 'Closed' }}
+                        </span>
+                    </div>
+                </CardHeader>
 
-                <div class="p-5">
-                    <h2 class="pr-16 text-base font-bold leading-snug">{{ schedule.name }}</h2>
-                    <p v-if="schedule.session" class="mt-0.5 text-xs text-muted-foreground">{{ schedule.session }}</p>
-                    <p v-if="schedule.description" class="mt-2 text-sm text-muted-foreground line-clamp-2">{{ schedule.description }}</p>
-
-                    <dl class="mt-4 space-y-1.5 text-sm">
+                <CardContent class="pb-4">
+                    <p v-if="schedule.description" class="mb-3 text-sm text-muted-foreground line-clamp-2">{{ schedule.description }}</p>
+                    <dl class="space-y-1.5 text-sm">
                         <div class="flex items-center gap-2 text-muted-foreground">
                             <Clock class="h-3.5 w-3.5 shrink-0" />
                             <span>Closes: {{ schedule.closes_at ? formatDate(schedule.closes_at) : 'No deadline' }}</span>
                         </div>
                         <div v-if="schedule.application_fee" class="flex items-center gap-2 text-muted-foreground">
                             <Banknote class="h-3.5 w-3.5 shrink-0" />
-                            <span>Application fee: <strong class="text-foreground">{{ formatAmount(schedule.application_fee) }}</strong></span>
+                            <span>Fee: <strong class="text-foreground">{{ formatAmount(schedule.application_fee) }}</strong></span>
                         </div>
                         <div v-if="schedule.remaining !== null" class="flex items-center gap-2 text-muted-foreground">
                             <Users class="h-3.5 w-3.5 shrink-0" />
                             <span>{{ schedule.remaining }} slot{{ schedule.remaining !== 1 ? 's' : '' }} remaining</span>
                         </div>
                     </dl>
-                </div>
+                </CardContent>
 
-                <div class="border-t bg-muted/30 px-5 py-3">
-                    <a
-                        v-if="schedule.is_open"
-                        :href="schedule.apply_url"
-                        class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                    >
-                        Apply Now <ArrowRight class="h-3.5 w-3.5" />
-                    </a>
-                    <span v-else class="text-sm text-muted-foreground">Applications closed</span>
-                </div>
-            </div>
+                <CardFooter class="border-t bg-muted/30 flex items-center justify-between gap-3 px-5 py-3">
+                    <span class="text-xs text-muted-foreground">
+                        <template v-if="!schedule.is_open">Applications closed</template>
+                        <template v-else-if="schedule.closes_at">Closes {{ formatDate(schedule.closes_at) }}</template>
+                        <template v-else>No deadline</template>
+                    </span>
+                    <Button v-if="schedule.is_open" size="sm" as="a" :href="schedule.apply_url">
+                        Apply Now <ArrowRight class="ml-1.5 h-3.5 w-3.5" />
+                    </Button>
+                </CardFooter>
+            </Card>
         </div>
 
         <!-- Track link -->
@@ -83,6 +85,8 @@
 
 <script setup lang="ts">
 import PublicLayout from '@/layouts/PublicLayout.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { track } from '@/routes/school/admission-management/applications';
 import { ArrowRight, Banknote, CalendarDays, CalendarX, Clock, Users } from 'lucide-vue-next';
 

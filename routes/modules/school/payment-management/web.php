@@ -1,7 +1,11 @@
 <?php
 
 use App\Features\PaymentManagement;
+use App\Modules\School\PaymentManagement\Http\Controllers\InvoiceController;
+use App\Modules\School\PaymentManagement\Http\Controllers\InvoiceItemController;
+use App\Modules\School\PaymentManagement\Http\Controllers\InvoiceRefundController;
 use App\Modules\School\PaymentManagement\Http\Controllers\PaymentController;
+use App\Modules\School\PaymentManagement\Http\Controllers\PaymentManagementDashboardController;
 use App\Modules\School\PaymentManagement\Http\Controllers\SchoolBankAccountController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -10,6 +14,34 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(PaymentMan
     ->prefix('payment-management')
     ->name('payment-management.')
     ->group(function () {
+
+        // ── Dashboard ──────────────────────────────────────────────────────────────
+        Route::get('dashboard', PaymentManagementDashboardController::class)
+            ->name('dashboard');
+
+        // ── Invoices ───────────────────────────────────────────────────────────────
+        Route::get('invoices', [InvoiceController::class, 'index'])
+            ->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])
+            ->name('invoices.show');
+        Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'storePayment'])
+            ->name('invoices.payments.store');
+
+        // ── Invoice Items (discount / waive) ───────────────────────────────────────
+        Route::patch('invoices/{invoice}/items/{invoiceItem}/discount', [InvoiceItemController::class, 'discount'])
+            ->name('invoices.items.discount');
+        Route::patch('invoices/{invoice}/items/{invoiceItem}/waive', [InvoiceItemController::class, 'waive'])
+            ->name('invoices.items.waive');
+
+        // ── Refunds (nested under invoices) ────────────────────────────────────────
+        Route::post('invoices/{invoice}/refunds', [InvoiceRefundController::class, 'store'])
+            ->name('invoices.refunds.store');
+        Route::patch('invoices/{invoice}/refunds/{invoiceRefund}/approve', [InvoiceRefundController::class, 'approve'])
+            ->name('invoices.refunds.approve');
+        Route::patch('invoices/{invoice}/refunds/{invoiceRefund}/reject', [InvoiceRefundController::class, 'reject'])
+            ->name('invoices.refunds.reject');
+        Route::patch('invoices/{invoice}/refunds/{invoiceRefund}/process', [InvoiceRefundController::class, 'process'])
+            ->name('invoices.refunds.process');
 
         // ── Payments ───────────────────────────────────────────────────────────────
         Route::get('payments', [PaymentController::class, 'index'])

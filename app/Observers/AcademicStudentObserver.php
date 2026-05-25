@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Modules\School\FeesManagement\Actions\GenerateStudentFees;
+use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\IdCardManagement\Actions\IssueIdCard;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
@@ -40,7 +40,7 @@ class AcademicStudentObserver
                 ->where('status', TermStatus::ACTIVE->value)
                 ->get();
 
-            $action = app(GenerateStudentFees::class);
+            $action = app(GenerateSchoolFeeInvoice::class);
 
             foreach ($activeTerms as $term) {
                 $action->handle($academicClass, $term->id);

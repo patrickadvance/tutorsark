@@ -3,7 +3,7 @@
 namespace App\Modules\School\FeesManagement\Jobs;
 
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\FeesManagement\Actions\GenerateStudentFees;
+use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\SessionManagement\Models\Term;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -24,7 +24,7 @@ class GenerateFeesOnTermActivation implements ShouldQueue
             ->where('is_active', true)
             ->get();
 
-        $action = app(GenerateStudentFees::class);
+        $action = app(GenerateSchoolFeeInvoice::class);
         $total  = 0;
 
         foreach ($classes as $academicClass) {

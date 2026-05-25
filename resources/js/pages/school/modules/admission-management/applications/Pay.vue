@@ -1,5 +1,6 @@
 <template>
-    <PublicLayout title="Submit Payment" max-width="max-w-lg">
+    <PublicLayout title="Submit Payment">
+        <div class="mx-auto max-w-xl">
         <!-- Header -->
         <div class="mb-6 text-center">
             <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -108,6 +109,7 @@
         <p class="mt-4 text-center text-xs text-muted-foreground">
             After submission, the admissions team will verify your payment and update your application status.
         </p>
+        </div>
     </PublicLayout>
 </template>
 

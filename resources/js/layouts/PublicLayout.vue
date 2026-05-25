@@ -12,16 +12,9 @@ import 'vue-sonner/style.css';
 interface Props {
     title?: string;
     description?: string;
-    /** Tailwind max-width class applied to inner content wrapper. Default: max-w-5xl */
-    maxWidth?: string;
-    /** Remove default vertical padding from the main content area */
-    noPadding?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-    maxWidth: 'max-w-5xl',
-    noPadding: false,
-});
+const props = defineProps<Props>();
 
 const page = usePage();
 
@@ -74,7 +67,7 @@ useFlashToasts();
 
         <!-- ── Sticky Header ──────────────────────────────────────────────── -->
         <header class="sticky top-0 z-40 border-b bg-background/95 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/80">
-            <div :class="['mx-auto flex items-center justify-between px-4 py-3 sm:px-6', props.maxWidth]">
+            <div class="container mx-auto flex items-center justify-between px-4 py-3 sm:px-6">
 
                 <!-- ── Tenant branding (school domain) ── -->
                 <div v-if="isTenant" class="flex items-center gap-2.5">
@@ -143,20 +136,14 @@ useFlashToasts();
                 class="pointer-events-none fixed inset-0 -z-10 bg-linear-to-br from-primary/3 via-transparent to-transparent"
             />
 
-            <div
-                :class="[
-                    'mx-auto w-full px-4 sm:px-6',
-                    props.maxWidth,
-                    props.noPadding ? '' : 'py-8 sm:py-10',
-                ]"
-            >
+            <div class="container mx-auto w-full px-4 py-8 sm:px-6 sm:py-10">
                 <slot />
             </div>
         </main>
 
         <!-- ── Footer ───────────────────────────────────────────────────── -->
         <footer class="border-t bg-muted/30">
-            <div :class="['mx-auto px-4 pt-8 pb-6 sm:px-6', props.maxWidth]">
+            <div class="container mx-auto px-4 pt-8 pb-6 sm:px-6">
 
                 <!-- ── Tenant footer ── -->
                 <template v-if="isTenant">

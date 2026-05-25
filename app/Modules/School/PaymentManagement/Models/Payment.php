@@ -48,7 +48,7 @@ class Payment extends Model
 
     // ── Relations ─────────────────────────────────────────────────────────────
 
-    /** The payable model this payment is for (e.g. FeeInvoice). */
+    /** The payable model this payment is for (e.g. Invoice). */
     public function payable(): MorphTo
     {
         return $this->morphTo();

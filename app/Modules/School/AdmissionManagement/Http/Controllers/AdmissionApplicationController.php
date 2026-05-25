@@ -221,14 +221,12 @@ class AdmissionApplicationController extends Controller
     }
 
     /**
-     * Public admission application form — no auth required.
-     * Updated to redirect to directory; legacy {slug}-less form is deprecated.
+     * Legacy generic admission form — redirects to the schedule directory.
+     * Kept so any bookmarked or shared /admissions/apply URLs don't 404.
      */
-    public function apply(): Response
+    public function apply(): RedirectResponse
     {
-        return Inertia::render('school/modules/admission-management/applications/Directory', [
-            'schedules' => [],
-        ]);
+        return redirect()->route('school.admission-management.applications.directory');
     }
 
     /**

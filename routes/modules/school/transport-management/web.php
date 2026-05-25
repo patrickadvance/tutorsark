@@ -4,7 +4,6 @@ use App\Features\TransportManagement;
 use App\Modules\School\TransportManagement\Http\Controllers\DriverProfileController;
 use App\Modules\School\TransportManagement\Http\Controllers\Terms\TransportScheduleController as TermTransportScheduleController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportEnrollmentController;
-use App\Modules\School\TransportManagement\Http\Controllers\TransportInvoiceController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportRouteController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportScheduleController;
 use App\Modules\School\TransportManagement\Http\Controllers\TransportSchedules\EnrollmentController;
@@ -48,10 +47,4 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(TransportM
 
         Route::get('transport-enrollments', [TransportEnrollmentController::class, 'index'])
             ->name('transport-enrollments.index');
-
-        Route::resource('transport-invoices', TransportInvoiceController::class)
-            ->only(['index', 'show']);
-
-        Route::post('transport-invoices/{transport_invoice}/payments', [TransportInvoiceController::class, 'storePayment'])
-            ->name('transport-invoices.payments.store');
     });

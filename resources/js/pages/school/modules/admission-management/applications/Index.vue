@@ -8,9 +8,9 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Admission Applications</h2>
                 <p class="text-muted-foreground">Review and manage school admission applications</p>
             </div>
-            <Link :href="apply.url()" target="_blank">
+            <Link :href="directory.url()" target="_blank">
                 <Button variant="outline" size="sm">
-                    <ExternalLink class="mr-2 h-4 w-4" /> Admission Form
+                    <ExternalLink class="mr-2 h-4 w-4" /> Admission Portal
                 </Button>
             </Link>
         </div>
@@ -138,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { index, show, apply } from '@/routes/school/admission-management/applications';
+import { index, show, directory } from '@/routes/school/admission-management/applications';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

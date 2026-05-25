@@ -30,12 +30,12 @@ use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
 use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
-use App\Modules\School\FeesManagement\Permissions\FeeInvoicePermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoiceItemPermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoiceRefundPermissions;
 use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
-use App\Modules\School\FeesManagement\Permissions\FeeRefundPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
-use App\Modules\School\FeesManagement\Permissions\StudentFeePermissions;
 use App\Modules\School\IdCardManagement\Permissions\IdCardPermissions;
 use App\Modules\School\ResultManagement\Permissions\GradingScalePermissions;
 use App\Modules\School\ResultManagement\Permissions\GradingSystemPermissions;
@@ -51,7 +51,6 @@ use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissi
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportInvoicePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
@@ -130,15 +129,14 @@ class PermissionRegistry
         TransportRoutePermissions::class,
         TransportSchedulePermissions::class,
         TransportEnrollmentPermissions::class,
-        TransportInvoicePermissions::class,
+        InvoicePermissions::class,
+        InvoiceItemPermissions::class,
         // Fees management
-        FeeRefundPermissions::class,
         FeeStructurePermissions::class,
         FeeTypePermissions::class,
-        StudentFeePermissions::class,
-        FeeInvoicePermissions::class,
         // Payment management
         BankAccountPermissions::class,
+        InvoiceRefundPermissions::class,
         PaymentPermissions::class,
         // Attendance management
         AttendancePermissions::class,

@@ -76,22 +76,48 @@ class AdmissionScheduleController extends Controller
         ]);
     }
 
-    public function show(AdmissionSchedule $schedule): Response
+    public function show(Request $request, AdmissionSchedule $schedule): Response
     {
         $this->authorize('view', $schedule);
 
         $schedule->load('academicSession', 'bankAccount');
 
-        $applications = $schedule->applications()
-            ->with(['schoolClass', 'academicSession'])
+        // Per-status application counts for the breakdown section.
+        $statusCounts = $schedule->applications()
+            ->selectRaw('status, count(*) as cnt')
+            ->groupBy('status')
+            ->pluck('cnt', 'status')
+            ->toArray();
+
+        $applicationsQuery = $schedule->applications()
+            ->with(['schoolClass']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $applicationsQuery->where(fn ($q) =>
+                $q->where('first_name', 'like', "%{$search}%")
+                  ->orWhere('last_name',  'like', "%{$search}%")
+                  ->orWhere('email',       'like', "%{$search}%")
+                  ->orWhere('reference_code', 'like', "%{$search}%")
+            );
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $applicationsQuery->where('status', $request->status);
+        }
+
+        $applications = $applicationsQuery
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
         return Inertia::render('school/modules/admission-management/schedules/Show', [
             'schedule'     => $schedule,
             'applications' => $applications,
+            'statusCounts' => $statusCounts,
             'statuses'     => ApplicationStatus::options(),
             'applyUrl'     => route('school.admission-management.schedules.apply', $schedule->slug),
+            'filters'      => $request->only(['search', 'status']),
         ]);
     }
 

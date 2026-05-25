@@ -1,6 +1,6 @@
 <template>
-    <PublicLayout :title="form.title" max-width="max-w-2xl">
-        <div>
+    <PublicLayout :title="form.title">
+        <div class="mx-auto max-w-2xl">
             <!-- Form Header -->
             <div class="mb-6 rounded-lg bg-background p-8 shadow-sm border">
                 <h1 class="mb-2 text-3xl font-bold tracking-tight">{{ form.title }}</h1>

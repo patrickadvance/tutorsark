@@ -3,8 +3,8 @@
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
-use App\Modules\School\FeesManagement\Models\StudentFee;
+use App\Modules\School\PaymentManagement\Enums\InvoiceType;
+use App\Modules\School\PaymentManagement\Models\Invoice;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SessionManagement\Models\Term;
 use Dompdf\Dompdf;
@@ -27,31 +27,31 @@ class FeeInvoiceDownloadController extends Controller
             'academicClass.arm.schoolClass',
         ]);
 
-        $invoice = FeeInvoice::where('user_id', $academicStudent->user_id)
+        $invoice = Invoice::query()
+            ->where('user_id', $academicStudent->user_id)
             ->where('term_id', $term->id)
+            ->where('type', InvoiceType::SCHOOL_FEE->value)
             ->first();
 
-        $studentFees = StudentFee::where('academic_student_id', $academicStudent->id)
-            ->whereHas('feeStructure', fn ($q) => $q->where('term_id', $term->id))
-            ->with(['feeStructure.feeType'])
-            ->orderByDesc('created_at')
-            ->get();
+        $invoiceItems = $invoice
+            ? $invoice->invoiceItems()->withoutTrashed()->with('itemable')->get()
+            : collect();
 
         $fmt = fn ($v) => 'NGN ' . number_format((float) $v, 2);
 
-        $fees = $studentFees->map(fn ($fee) => [
-            'fee_type'          => $fee->feeStructure?->feeType?->name,
-            'is_optional'       => $fee->feeStructure?->is_optional ?? false,
-            'is_waived'         => $fee->is_waived,
-            'discount_reason'   => $fee->discount_reason,
-            'has_discount'      => (float) $fee->discount_amount > 0,
-            'formatted_amount'  => $fmt($fee->amount),
-            'formatted_discount'=> $fmt($fee->discount_amount),
-            'formatted_net'     => $fmt(max(0, (float) $fee->amount - (float) $fee->discount_amount)),
+        $fees = $invoiceItems->map(fn ($item) => [
+            'fee_type'          => $item->title,
+            'is_optional'       => false,
+            'is_waived'         => $item->is_waived,
+            'discount_reason'   => $item->discount_reason,
+            'has_discount'      => (float) $item->discount_amount > 0,
+            'formatted_amount'  => $fmt($item->unit_amount),
+            'formatted_discount'=> $fmt($item->discount_amount),
+            'formatted_net'     => $fmt($item->netAmount()),
         ])->values()->toArray();
 
-        $totalCharged = $studentFees->filter(fn ($f) => !$f->is_waived)
-            ->sum(fn ($f) => (float) $f->amount - (float) $f->discount_amount);
+        $totalCharged = $invoiceItems->filter(fn ($i) => ! $i->is_waived)
+            ->sum(fn ($i) => $i->netAmount());
 
         $school = tenant();
 
@@ -68,7 +68,7 @@ class FeeInvoiceDownloadController extends Controller
             'invoice_number'      => $invoice?->invoice_number,
             'invoice_status'      => $invoice?->status?->value ?? 'pending',
             'invoice_status_label'=> $invoice?->status?->label() ?? 'Pending',
-            'issued_date'         => $invoice?->created_at->format('d M Y') ?? now()->format('d M Y'),
+            'issued_date'         => $invoice?->created_at?->format('d M Y') ?? now()->format('d M Y'),
             'due_date'            => $invoice?->due_date?->format('d M Y'),
             'notes'               => $invoice?->notes,
             'fees'                => $fees,

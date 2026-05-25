@@ -11,7 +11,6 @@ use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Models\Vehicle;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,7 +18,7 @@ class TransportScheduleController extends Controller
 {
     public function __invoke(Request $request, Term $term): Response
     {
-        Gate::authorize('viewAny', TransportSchedule::class);
+        request()->user()->can('viewAny', TransportSchedule::class);
 
         $term->load('session:id,uuid,name');
 
@@ -81,7 +80,7 @@ class TransportScheduleController extends Controller
             'routes'        => $routes,
             'scheduleTypes' => ScheduleType::options(),
             'filters'       => $request->only(['search']),
-            'canCreate'     => Gate::check(TransportSchedulePermissions::CREATE_TRANSPORT_SCHEDULES->value),
+            'canCreate'     => request()->user()->can(TransportSchedulePermissions::CREATE_TRANSPORT_SCHEDULES->value),
         ]);
     }
 }

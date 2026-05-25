@@ -2,7 +2,6 @@
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { usePortalContext } from '@/composables/usePortalContext';
 import {
-    BadgeDollarSign,
     BookOpen,
     BookOpenCheck,
     Building2,
@@ -40,11 +39,10 @@ import { index as classesIndex }           from '@/routes/school/class-managemen
 import { index as divisionsIndex }         from '@/routes/school/class-management/divisions';
 import { index as applicationsIndex }      from '@/routes/school/admission-management/applications';
 import { index as admissionsIndex }        from '@/routes/school/admission-management/admissions';
-import { index as feeInvoicesIndex }       from '@/routes/school/fees-management/fee-invoices';
+import { index as invoicesIndex }          from '@/routes/school/payment-management/invoices';
 import { index as feeStructuresIndex }     from '@/routes/school/fees-management/fee-structures';
 import { index as feeTypesIndex }          from '@/routes/school/fees-management/fee-types';
 import { index as bankAccountsIndex }      from '@/routes/school/payment-management/bank-accounts';
-import { index as studentFeesIndex }       from '@/routes/school/fees-management/student-fees';
 import { index as calendarIndex }          from '@/routes/school/attendance-management/calendar-events';
 import { index as attendanceDashboard }    from '@/routes/school/attendance-management/dashboard';
 import { index as sessionsIndex }          from '@/routes/school/session-management/sessions';
@@ -98,8 +96,7 @@ const adminLinks = computed<QuickLink[]>(() => {
     if (can('calendar-events.view'))        l.push({ label: 'Calendar',        href: calendarIndex.url(),       icon: CalendarRange   });
 
     // Finance
-    if (can('fee-invoices.view'))           l.push({ label: 'Fee Invoices',    href: feeInvoicesIndex.url(),    icon: Receipt         });
-    if (can('student-fees.view'))           l.push({ label: 'Student Fees',    href: studentFeesIndex.url(),    icon: BadgeDollarSign  });
+    if (can('invoices.view'))               l.push({ label: 'Invoices',        href: invoicesIndex.url(),       icon: Receipt         });
     if (can('fee-structures.view'))         l.push({ label: 'Fee Structures',  href: feeStructuresIndex.url(),  icon: FileText        });
     if (can('fee-types.view'))              l.push({ label: 'Fee Types',       href: feeTypesIndex.url(),       icon: CreditCard      });
     if (can('bank-accounts.view'))          l.push({ label: 'Bank Accounts',   href: bankAccountsIndex.url(),   icon: Wallet          });
@@ -141,11 +138,10 @@ const teacherLinks = computed<QuickLink[]>(() => {
 // ── Student links ─────────────────────────────────────────────────────────────
 const studentLinks = computed<QuickLink[]>(() => {
     const l: QuickLink[] = [];
-    if (can('timetable-entries.view')) l.push({ label: 'Timetable',   href: timetableStaffIndex.url(), icon: CalendarDays  });
-    if (can('student-results.view'))   l.push({ label: 'My Results',  href: gradingSystemsIndex.url(), icon: FileCheck2    });
-    if (can('student-fees.view'))      l.push({ label: 'My Fees',     href: studentFeesIndex.url(),    icon: Receipt       });
-    if (can('fee-invoices.view'))      l.push({ label: 'Fee Invoices',href: feeInvoicesIndex.url(),    icon: BadgeDollarSign});
-    if (can('subjects.view'))          l.push({ label: 'Subjects',    href: subjectsIndex.url(),       icon: BookOpen      });
+    if (can('timetable-entries.view')) l.push({ label: 'Timetable',    href: timetableStaffIndex.url(), icon: CalendarDays  });
+    if (can('student-results.view'))   l.push({ label: 'My Results',   href: gradingSystemsIndex.url(), icon: FileCheck2    });
+    if (can('invoices.view'))          l.push({ label: 'My Invoices',  href: invoicesIndex.url(),       icon: Receipt       });
+    if (can('subjects.view'))          l.push({ label: 'Subjects',     href: subjectsIndex.url(),       icon: BookOpen      });
     if (can('textbooks.view'))         l.push({ label: 'Textbooks',   href: textbooksIndex.url(),      icon: Library       });
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',    href: calendarIndex.url(),       icon: CalendarRange });
     if (can('documents.view'))         l.push({ label: 'Documents',   href: docRequirementsIndex.url(), icon: FileSearch    });
@@ -158,8 +154,7 @@ const studentLinks = computed<QuickLink[]>(() => {
 const guardianLinks = computed<QuickLink[]>(() => {
     const l: QuickLink[] = [];
     if (can('academic-students.view')) l.push({ label: 'Ward Progress', href: studentsIndex.url(),    icon: GraduationCap });
-    if (can('student-fees.view'))      l.push({ label: 'My Fees',       href: studentFeesIndex.url(), icon: Receipt       });
-    if (can('fee-invoices.view'))      l.push({ label: 'Fee Invoices',  href: feeInvoicesIndex.url(), icon: BadgeDollarSign});
+    if (can('invoices.view'))          l.push({ label: 'Invoices',      href: invoicesIndex.url(),    icon: Receipt       });
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',      href: calendarIndex.url(),    icon: CalendarRange });
     if (can('documents.view'))         l.push({ label: 'Documents',     href: docRequirementsIndex.url(), icon: FileSearch    });
     l.push({ label: 'My Profile', href: profileEdit.url(), icon: UserCircle });

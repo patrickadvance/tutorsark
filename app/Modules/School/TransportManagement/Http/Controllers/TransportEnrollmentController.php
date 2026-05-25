@@ -7,16 +7,18 @@ use App\Modules\School\TransportManagement\Enums\ScheduleType;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TransportEnrollmentController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(Request $request): Response
     {
-        Gate::authorize('viewAny', TransportEnrollment::class);
+        $this->authorize('viewAny', TransportEnrollment::class);
 
         $query = TransportEnrollment::with([
             'user:id,name,email',
@@ -51,7 +53,7 @@ class TransportEnrollmentController extends Controller
             'enrollments'        => $enrollments,
             'scheduleTypes'      => ScheduleType::options(),
             'enrollmentStatuses' => TransportEnrollmentStatus::options(),
-            'canChangeStatus'    => Gate::check(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
+            'canChangeStatus'    => request()->user()->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
             'filters'            => $request->only(['search', 'status', 'schedule_type']),
         ]);
     }

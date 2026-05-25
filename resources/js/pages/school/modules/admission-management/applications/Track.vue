@@ -1,6 +1,6 @@
 <template>
-    <PublicLayout title="Track Application" max-width="max-w-2xl">
-        <div>
+    <PublicLayout title="Track Application">
+        <div class="mx-auto max-w-2xl">
             <!-- Header -->
             <div class="mb-8 text-center">
                 <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">

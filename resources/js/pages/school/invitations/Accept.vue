@@ -1,5 +1,5 @@
 <template>
-    <PublicLayout title="School Invitation" max-width="max-w-md">
+    <PublicLayout title="School Invitation">
         <div class="flex justify-center">
         <Card class="w-full max-w-md">
             <CardHeader class="text-center">
