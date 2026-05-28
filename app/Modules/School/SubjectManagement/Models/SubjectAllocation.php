@@ -5,6 +5,7 @@ namespace App\Modules\School\SubjectManagement\Models;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\LibraryManagement\Models\Book;
 use App\Modules\School\SubjectManagement\Policies\SubjectAllocationPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -47,13 +48,13 @@ class SubjectAllocation extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
-    public function textbooks(): BelongsToMany
+    public function books(): BelongsToMany
     {
         return $this->belongsToMany(
-            Textbook::class,
-            'subject_allocation_textbook',
+            Book::class,
+            'book_subject_allocation',
             'subject_allocation_id',
-            'textbook_id',
+            'book_id',
         )->withTimestamps();
     }
 }

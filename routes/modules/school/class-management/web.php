@@ -12,7 +12,7 @@ use App\Modules\School\ClassManagement\Http\Controllers\DivisionController;
 use App\Modules\School\ClassManagement\Http\Controllers\DivisionHeadController;
 use App\Modules\School\ClassManagement\Http\Controllers\SchoolClassController;
 use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationController;
-use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationTextbookController;
+use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationBookController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreTypeController;
 use App\Modules\School\ResultManagement\Http\Controllers\StudentResultController;
@@ -78,16 +78,16 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         Route::resource('academic-classes.subjects', SubjectAllocationController::class)
             ->only(['index', 'show', 'store', 'update', 'destroy']);
 
-        // ── Subject Allocation Textbooks ──────────────────────────────────────
+        // ── Subject Allocation Books ───────────────────────────────────────────
         Route::post(
-            'academic-classes/{academic_class}/subjects/{subject}/textbooks',
-            [SubjectAllocationTextbookController::class, 'store']
-        )->name('academic-classes.subjects.textbooks.store');
+            'academic-classes/{academic_class}/subjects/{subject}/books',
+            [SubjectAllocationBookController::class, 'store']
+        )->name('academic-classes.subjects.books.store');
 
         Route::delete(
-            'academic-classes/{academic_class}/subjects/{subject}/textbooks/{textbook}',
-            [SubjectAllocationTextbookController::class, 'destroy']
-        )->name('academic-classes.subjects.textbooks.destroy');
+            'academic-classes/{academic_class}/subjects/{subject}/books/{book}',
+            [SubjectAllocationBookController::class, 'destroy']
+        )->name('academic-classes.subjects.books.destroy');
 
         // ── Academic Class Students ───────────────────────────────────────────
         Route::get('academic-classes/{academic_class}/students', [AcademicClassStudentsController::class, 'index'])

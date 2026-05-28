@@ -8,7 +8,7 @@ use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions
 use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
 use App\Modules\School\ResultManagement\Permissions\StudentResultPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
@@ -23,7 +23,7 @@ class StudentPermissions implements RolePermissionSet
             AttendancePermissions::VIEW_ATTENDANCE,
             TimetablePermissions::VIEW_TIMETABLES,
             TimetableEntryPermissions::VIEW_TIMETABLE_ENTRIES,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,
             ProfilePermissions::VIEW_PROFILES,

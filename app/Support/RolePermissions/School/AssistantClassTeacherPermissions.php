@@ -8,7 +8,7 @@ use App\Modules\School\ResultManagement\Permissions\ScorePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
@@ -27,7 +27,7 @@ class AssistantClassTeacherPermissions implements RolePermissionSet
             AcademicStudentPermissions::VIEW_ACADEMIC_STUDENTS,
             ScorePermissions::VIEW_SCORES,
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
             TimetablePermissions::VIEW_TIMETABLES,
             TimetableEntryPermissions::VIEW_TIMETABLE_ENTRIES,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,

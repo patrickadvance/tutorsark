@@ -13,7 +13,7 @@ use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
@@ -32,7 +32,7 @@ class SubjectHeadPermissions implements RolePermissionSet
             SubjectAllocationPermissions::CREATE_SUBJECT_ALLOCATIONS,
             SubjectAllocationPermissions::EDIT_SUBJECT_ALLOCATIONS,
             SubjectAllocationPermissions::DELETE_SUBJECT_ALLOCATIONS,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
             ScorePermissions::VIEW_SCORES,
             ScorePermissions::CREATE_SCORES,
             ScorePermissions::EDIT_SCORES,

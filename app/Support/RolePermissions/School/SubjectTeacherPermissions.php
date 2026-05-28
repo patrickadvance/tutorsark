@@ -9,7 +9,7 @@ use App\Modules\School\ResultManagement\Permissions\StudentResultPermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
@@ -26,7 +26,7 @@ class SubjectTeacherPermissions implements RolePermissionSet
             ScorePermissions::EDIT_SCORES,
             StudentResultPermissions::VIEW_STUDENT_RESULTS,
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
             StudentProfilePermissions::VIEW_STUDENT_PROFILES,
             AcademicStudentPermissions::VIEW_ACADEMIC_STUDENTS,
             AttendancePermissions::VIEW_ATTENDANCE,

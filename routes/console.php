@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\School\LibraryManagement\Console\Commands\ExpireReservations;
 use App\Modules\School\SystemSettings\Actions\GenerateCityWeatherReport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -16,6 +17,11 @@ Schedule::command('queue:restart')
     ->daily()
     ->at('00:00')
     ->evenInMaintenanceMode()
+    ->runInBackground();
+
+Schedule::command(ExpireReservations::class)
+    ->hourly()
+    ->withoutOverlapping()
     ->runInBackground();
 
 

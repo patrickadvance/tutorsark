@@ -31,7 +31,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermiss
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
@@ -183,7 +183,10 @@ class AdminPermissions implements RolePermissionSet
             SubjectPermissions::CREATE_SUBJECTS,
             SubjectPermissions::EDIT_SUBJECTS,
             SubjectPermissions::DELETE_SUBJECTS,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
+            BookPermissions::CREATE_BOOKS,
+            BookPermissions::EDIT_BOOKS,
+            BookPermissions::DELETE_BOOKS,
             // Timetable
             TimetablePermissions::VIEW_TIMETABLES,
             TimetablePermissions::CREATE_TIMETABLES,

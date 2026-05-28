@@ -90,4 +90,5 @@ Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../modules/school/timetable-management/web.php';
     require __DIR__.'/../../modules/school/announcement-management/web.php';
     require __DIR__.'/../../modules/school/transport-management/web.php';
+    require __DIR__.'/../../modules/school/library-management/web.php';
 });

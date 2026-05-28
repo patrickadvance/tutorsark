@@ -4,6 +4,7 @@ namespace App\Modules\School\ClassManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\LibraryManagement\Models\Book;
 use App\Modules\School\SubjectManagement\Actions\CreateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Actions\UpdateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Http\Requests\StoreSubjectAllocationRequest;
@@ -12,7 +13,6 @@ use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
-use App\Modules\School\SubjectManagement\Models\Textbook;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -63,30 +63,32 @@ class SubjectAllocationController extends Controller
 
         $subject->load(['subject', 'teacher', 'academicClass.session']);
 
-        $attachedTextbooks = $subject->textbooks()
+        $attachedBooks = $subject->books()
             ->orderBy('title')
             ->get()
-            ->map(fn (Textbook $t) => [
-                'uuid'         => $t->uuid,
-                'title'        => $t->title,
-                'author'       => $t->author,
-                'isbn'         => $t->isbn,
-                'edition'      => $t->edition,
-                'external_url' => $t->external_url,
-                'is_active'    => $t->is_active,
+            ->map(fn (Book $b) => [
+                'uuid'         => $b->uuid,
+                'title'        => $b->title,
+                'author'       => $b->author,
+                'isbn'         => $b->isbn,
+                'edition'      => $b->edition,
+                'external_url' => $b->external_url,
+                'library'      => $b->library ? ['name' => $b->library->name] : null,
             ]);
 
-        $attachedIds = $subject->textbooks()->pluck('textbooks.id')->toArray();
+        $attachedIds = $subject->books()->pluck('books.id')->toArray();
 
-        $availableTextbooks = Textbook::where('is_active', true)
+        $availableBooks = Book::where('is_active', true)
             ->whereNotIn('id', $attachedIds)
             ->orderBy('title')
+            ->with('library')
             ->get()
-            ->map(fn (Textbook $t) => [
-                'uuid'    => $t->uuid,
-                'title'   => $t->title,
-                'author'  => $t->author,
-                'edition' => $t->edition,
+            ->map(fn (Book $b) => [
+                'uuid'    => $b->uuid,
+                'title'   => $b->title,
+                'author'  => $b->author,
+                'edition' => $b->edition,
+                'library' => $b->library ? ['name' => $b->library->name] : null,
             ]);
 
         return Inertia::render('school/modules/class-management/academic-classes/subjects/Show', [
@@ -109,8 +111,8 @@ class SubjectAllocationController extends Controller
                     ? ['id' => $subject->teacher->id, 'name' => $subject->teacher->name]
                     : null,
             ],
-            'attachedTextbooks'   => $attachedTextbooks,
-            'availableTextbooks'  => $availableTextbooks,
+            'attachedBooks'      => $attachedBooks,
+            'availableBooks'     => $availableBooks,
             'hasScores'           => Score::where('subject_id', $subject->subject_id)
                 ->whereIn(
                     'academic_student_id',

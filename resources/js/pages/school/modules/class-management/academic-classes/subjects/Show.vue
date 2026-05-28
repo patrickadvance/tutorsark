@@ -83,18 +83,18 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <BookOpen class="h-4 w-4 text-muted-foreground" />
-                        <CardTitle class="text-sm font-semibold">Textbooks</CardTitle>
-                        <Badge variant="secondary" class="text-xs font-semibold">{{ attachedTextbooks.length }}</Badge>
+                        <CardTitle class="text-sm font-semibold">Books</CardTitle>
+                        <Badge variant="secondary" class="text-xs font-semibold">{{ attachedBooks.length }}</Badge>
                     </div>
                     <Button
                         size="sm"
                         variant="outline"
-                        :disabled="availableTextbooks.length === 0"
-                        :title="availableTextbooks.length === 0 ? 'All active textbooks are already attached' : undefined"
+                        :disabled="availableBooks.length === 0"
+                        :title="availableBooks.length === 0 ? 'All library books are already attached' : undefined"
                         @click="attachDialogOpen = true"
                     >
                         <Plus class="mr-1.5 h-3.5 w-3.5" />
-                        Add Textbook
+                        Add Book
                     </Button>
                 </div>
             </CardHeader>
@@ -110,12 +110,12 @@
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow v-if="attachedTextbooks.length === 0">
+                        <TableRow v-if="attachedBooks.length === 0">
                             <TableCell colspan="5" class="py-8 text-center text-sm text-muted-foreground">
-                                No textbooks added to this subject yet.
+                                No books assigned to this subject yet.
                             </TableCell>
                         </TableRow>
-                        <TableRow v-for="book in attachedTextbooks" :key="book.uuid">
+                        <TableRow v-for="book in attachedBooks" :key="book.uuid">
                             <TableCell class="py-2.5 font-medium">{{ book.title }}</TableCell>
                             <TableCell class="py-2.5 hidden sm:table-cell text-sm text-muted-foreground">
                                 {{ book.author || '—' }}
@@ -125,13 +125,13 @@
                             </TableCell>
                             <TableCell class="py-2.5 hidden lg:table-cell">
                                 <div class="flex items-center gap-1.5">
-                                    <Badge v-if="book.file_original_name" variant="secondary" class="text-xs gap-1">
-                                        <FileText class="h-3 w-3" /> File
-                                    </Badge>
                                     <Badge v-if="book.external_url" variant="outline" class="text-xs gap-1">
                                         <Link2 class="h-3 w-3" /> URL
                                     </Badge>
-                                    <span v-if="!book.file_original_name && !book.external_url" class="text-xs text-muted-foreground">—</span>
+                                    <Badge v-if="book.library" variant="secondary" class="text-xs">
+                                        {{ book.library.name }}
+                                    </Badge>
+                                    <span v-if="!book.external_url && !book.library" class="text-xs text-muted-foreground">—</span>
                                 </div>
                             </TableCell>
                             <TableCell class="py-2.5 text-right">
@@ -209,41 +209,42 @@
             </AlertDialogContent>
         </AlertDialog>
 
-        <!-- Attach Textbook Dialog -->
+        <!-- Attach Book Dialog -->
         <Dialog v-model:open="attachDialogOpen">
             <DialogScrollContent class="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Add Textbook</DialogTitle>
+                    <DialogTitle>Add Book</DialogTitle>
                     <DialogDescription>
-                        Select a textbook to add to <span class="font-medium text-foreground">{{ allocation.subject.name }}</span>.
+                        Select a library book to assign to <span class="font-medium text-foreground">{{ allocation.subject.name }}</span>.
                     </DialogDescription>
                 </DialogHeader>
                 <div class="space-y-3 py-2">
-                    <Input v-model="attachSearch" placeholder="Search textbooks..." />
+                    <Input v-model="attachSearch" placeholder="Search books..." />
                     <div class="max-h-64 overflow-y-auto divide-y rounded-md border">
                         <p v-if="filteredAvailable.length === 0" class="py-4 text-center text-sm text-muted-foreground">
-                            No textbooks found.
+                            No books found.
                         </p>
                         <button
                             v-for="book in filteredAvailable"
                             :key="book.uuid"
                             type="button"
                             class="w-full px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted"
-                            :class="{ 'bg-primary/10 font-medium': selectedTextbook === book.uuid }"
-                            @click="selectedTextbook = book.uuid"
+                            :class="{ 'bg-primary/10 font-medium': selectedBook === book.uuid }"
+                            @click="selectedBook = book.uuid"
                         >
                             <div>{{ book.title }}</div>
                             <div class="text-xs text-muted-foreground">
                                 <span v-if="book.author">{{ book.author }}</span>
                                 <span v-if="book.author && book.edition"> &middot; </span>
                                 <span v-if="book.edition">{{ book.edition }}</span>
+                                <span v-if="book.library"> · {{ book.library.name }}</span>
                             </div>
                         </button>
                     </div>
                 </div>
                 <DialogFooter>
                     <Button variant="ghost" @click="attachDialogOpen = false">Cancel</Button>
-                    <Button :disabled="!selectedTextbook || attachForm.processing" @click="attach">
+                    <Button :disabled="!selectedBook || attachForm.processing" @click="attach">
                         <Loader2 v-if="attachForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                         Add
                     </Button>
@@ -256,7 +257,7 @@
 
 <script setup lang="ts">
 import { index as indexRoute, update, destroy } from '@/routes/school/class-management/academic-classes/subjects';
-import { store as textbookStore, destroy as textbookDestroy } from '@/routes/school/class-management/academic-classes/subjects/textbooks';
+import { store as bookStore, destroy as bookDestroy } from '@/routes/school/class-management/academic-classes/subjects/books';
 import { redirect as scoresRedirect } from '@/routes/school/class-management/academic-classes/subjects/scores';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import SchoolUserSelect from '@/components/SchoolUserSelect.vue';
@@ -270,7 +271,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { BookOpen, CalendarDays, ClipboardEdit, FileText, GraduationCap, Link2, Loader2, Pencil, Plus, Trash2, User, X } from 'lucide-vue-next';
+import { BookOpen, CalendarDays, ClipboardEdit, GraduationCap, Link2, Loader2, Pencil, Plus, Trash2, User, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 interface AcademicClass {
@@ -285,28 +286,28 @@ interface Allocation {
     teacher: { id: number; name: string } | null;
 }
 
-interface AttachedTextbook {
+interface AttachedBook {
     uuid: string;
     title: string;
     author?: string | null;
     edition?: string | null;
-    file_original_name?: string | null;
     external_url?: string | null;
-    is_active: boolean;
+    library?: { name: string } | null;
 }
 
-interface AvailableTextbook {
+interface AvailableBook {
     uuid: string;
     title: string;
     author?: string | null;
     edition?: string | null;
+    library?: { name: string } | null;
 }
 
 interface Props {
     academicClass: AcademicClass;
     allocation: Allocation;
-    attachedTextbooks: AttachedTextbook[];
-    availableTextbooks: AvailableTextbook[];
+    attachedBooks: AttachedBook[];
+    availableBooks: AvailableBook[];
     hasScores: boolean;
 }
 
@@ -330,16 +331,16 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.allocation.subject.name, href: '#' },
 ]);
 
-// — Attach textbook —
+// — Attach book —
 const attachDialogOpen  = ref(false);
 const attachSearch      = ref('');
-const selectedTextbook  = ref<string | null>(null);
-const attachForm        = useForm({ textbook_uuid: '' });
+const selectedBook      = ref<string | null>(null);
+const attachForm        = useForm({ book_uuid: '' });
 
 const filteredAvailable = computed(() => {
     const q = attachSearch.value.toLowerCase();
-    if (!q) return props.availableTextbooks;
-    return props.availableTextbooks.filter(
+    if (!q) return props.availableBooks;
+    return props.availableBooks.filter(
         (b) =>
             b.title.toLowerCase().includes(q) ||
             b.author?.toLowerCase().includes(q) ||
@@ -348,26 +349,26 @@ const filteredAvailable = computed(() => {
 });
 
 const attach = () => {
-    if (!selectedTextbook.value) return;
-    attachForm.textbook_uuid = selectedTextbook.value;
+    if (!selectedBook.value) return;
+    attachForm.book_uuid = selectedBook.value;
     attachForm.post(
-        textbookStore.url({ academic_class: props.academicClass.uuid, subject: props.allocation.uuid }),
+        bookStore.url({ academic_class: props.academicClass.uuid, subject: props.allocation.uuid }),
         {
             onSuccess: () => {
                 attachDialogOpen.value = false;
-                selectedTextbook.value = null;
+                selectedBook.value = null;
                 attachSearch.value     = '';
             },
         },
     );
 };
 
-const detach = (textbookUuid: string) => {
+const detach = (bookUuid: string) => {
     router.delete(
-        textbookDestroy.url({
+        bookDestroy.url({
             academic_class: props.academicClass.uuid,
             subject:        props.allocation.uuid,
-            textbook:       textbookUuid,
+            book:           bookUuid,
         }),
         { preserveScroll: true },
     );

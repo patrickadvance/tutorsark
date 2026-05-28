@@ -25,7 +25,6 @@ import {
     Landmark,
     Layers,
     LayoutGrid,
-    Library,
     ListChecks,
     Mail,
     Megaphone,
@@ -41,6 +40,7 @@ import {
     Users,
     UsersRound,
     Wallet,
+    BookCopy,
 } from 'lucide-vue-next';
 import type { AppPageProps } from '@/types';
 import { usePermission } from '@/composables/usePermission';
@@ -94,7 +94,6 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Subjects',   href: '/subject-management/subjects',   icon: BookOpen, permission: 'subjects.view'   },
-            { title: 'Textbooks',  href: '/subject-management/textbooks',  icon: Library,  permission: 'textbooks.view'  },
         ],
     },
     {
@@ -174,6 +173,18 @@ const adminNavGroups: NavGroup[] = [
             { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: CalendarDays,  permission: 'transport-schedules.view'        },
             { title: 'Enrollments', href: '/transport-management/transport-enrollments', icon: UsersRound, permission: 'transport-enrollments.view' },
             { title: 'Trips',                  href: '/transport-management/trips',                   icon: Bus,           permission: 'transport-trips.view'            },
+        ],
+    },
+    {
+        title: 'Library Management',
+        icon: BookCopy,
+        defaultOpen: true,
+        items: [
+            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
+            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
+            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
+            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'             },
+            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view'      },
         ],
     },
     {
@@ -279,7 +290,6 @@ const teacherNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
-            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library,  permission: 'textbooks.view' },
         ],
     },
     {
@@ -324,7 +334,6 @@ const studentNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
-            { title: 'Textbooks', href: '/subject-management/textbooks', icon: Library,  permission: 'textbooks.view' },
         ],
     },
     {

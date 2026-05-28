@@ -41,6 +41,7 @@ class PlanSeeder extends Seeder
         ...self::SCHOLAR_MODULES,
         ModuleEnum::FORM_MANAGEMENT,
         ModuleEnum::DOCUMENT_MANAGEMENT,
+        ModuleEnum::LIBRARY_MANAGEMENT,
     ];
 
     public function run(): void

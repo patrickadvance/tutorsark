@@ -60,7 +60,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermiss
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+
 
 use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
 use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
@@ -76,6 +76,12 @@ use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
+use App\Modules\School\LibraryManagement\Permissions\LibraryPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookCopyPermissions;
+use App\Modules\School\LibraryManagement\Permissions\LibraryMemberPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookLoanPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookReservationPermissions;
 
 class PermissionRegistry
 {
@@ -165,7 +171,7 @@ class PermissionRegistry
         // Subject management
         SubjectPermissions::class,
         SubjectAllocationPermissions::class,
-        TextbookPermissions::class,
+
         // Timetable management
         TimetablePermissions::class,
         TimetableEntryPermissions::class,
@@ -177,6 +183,13 @@ class PermissionRegistry
         FormResponsePermissions::class,
         // Announcement management
         AnnouncementPermissions::class,
+        // Library management
+        LibraryPermissions::class,
+        BookPermissions::class,
+        BookCopyPermissions::class,
+        LibraryMemberPermissions::class,
+        BookLoanPermissions::class,
+        BookReservationPermissions::class,
     ];
 
     /**

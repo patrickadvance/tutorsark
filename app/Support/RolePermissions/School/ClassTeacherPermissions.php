@@ -11,7 +11,7 @@ use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
-use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
@@ -37,7 +37,7 @@ class ClassTeacherPermissions implements RolePermissionSet
             ScorePermissions::EDIT_SCORES,
             StudentResultPermissions::VIEW_STUDENT_RESULTS,
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
-            TextbookPermissions::VIEW_TEXTBOOKS,
+            BookPermissions::VIEW_BOOKS,
             TimetablePermissions::VIEW_TIMETABLES,
             TimetableEntryPermissions::VIEW_TIMETABLE_ENTRIES,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,

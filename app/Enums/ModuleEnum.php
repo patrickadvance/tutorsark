@@ -25,6 +25,7 @@ enum ModuleEnum: string
     case SUBSCRIPTION_MANAGEMENT = 'subscription-management';
     case ANNOUNCEMENT_MANAGEMENT = 'announcement-management';
     case TRANSPORT_MANAGEMENT = 'transport-management';
+    case LIBRARY_MANAGEMENT = 'library-management';
 
     public function label(): string
     {
@@ -49,6 +50,7 @@ enum ModuleEnum: string
             self::SUBSCRIPTION_MANAGEMENT => 'Subscription Management',
             self::ANNOUNCEMENT_MANAGEMENT => 'Announcement Management',
             self::TRANSPORT_MANAGEMENT => 'Transport Management',
+            self::LIBRARY_MANAGEMENT => 'Library Management',
         };
     }
 
@@ -75,6 +77,7 @@ enum ModuleEnum: string
             self::SUBSCRIPTION_MANAGEMENT => 'Subscription plans, billing, and invoice management',
             self::ANNOUNCEMENT_MANAGEMENT => 'Post and deliver announcements to staff, students, and parents',
             self::TRANSPORT_MANAGEMENT => 'Drivers, vehicles, and route operations management',
+            self::LIBRARY_MANAGEMENT => 'Books, copies, members, loans, and reservations management',
         };
     }
 
