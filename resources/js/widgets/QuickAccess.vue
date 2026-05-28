@@ -17,7 +17,6 @@ import {
     GraduationCap,
     IdCard,
     LayoutGrid,
-    Library,
     MailPlus,
     Receipt,
     Settings,
@@ -47,7 +46,6 @@ import { index as calendarIndex }          from '@/routes/school/attendance-mana
 import { index as attendanceDashboard }    from '@/routes/school/attendance-management/dashboard';
 import { index as sessionsIndex }          from '@/routes/school/session-management/sessions';
 import { index as subjectsIndex }          from '@/routes/school/subject-management/subjects';
-import { index as textbooksIndex }         from '@/routes/school/subject-management/textbooks';
 import { index as docRequirementsIndex }   from '@/routes/school/document-management/document-requirements';
 import { index as idCardsIndex }           from '@/routes/school/id-card-management';
 import { index as gradingSystemsIndex }    from '@/routes/school/result-management/grading-systems';
@@ -83,7 +81,6 @@ const adminLinks = computed<QuickLink[]>(() => {
     if (can('academic-classes.view'))       l.push({ label: 'Classes',         href: classesIndex.url(),        icon: LayoutGrid      });
     if (can('divisions.view'))              l.push({ label: 'Divisions',       href: divisionsIndex.url(),      icon: Shapes          });
     if (can('subjects.view'))               l.push({ label: 'Subjects',        href: subjectsIndex.url(),       icon: BookOpen        });
-    if (can('textbooks.view'))              l.push({ label: 'Textbooks',       href: textbooksIndex.url(),      icon: Library         });
     if (can('timetables.view'))             l.push({ label: 'Timetables',      href: timetableStaffIndex.url(), icon: CalendarDays    });
     if (can('grading-systems.view'))        l.push({ label: 'Grading',         href: gradingSystemsIndex.url(), icon: ClipboardCheck  });
 
@@ -127,7 +124,6 @@ const teacherLinks = computed<QuickLink[]>(() => {
     if (can('timetables.view'))        l.push({ label: 'Timetable',   href: timetableStaffIndex.url(), icon: CalendarDays  });
     if (can('attendance.view'))        l.push({ label: 'Attendance',  href: attendanceDashboard.url(), icon: CalendarCheck });
     if (can('subjects.view'))          l.push({ label: 'Subjects',    href: subjectsIndex.url(),       icon: BookOpen      });
-    if (can('textbooks.view'))         l.push({ label: 'Textbooks',   href: textbooksIndex.url(),      icon: Library       });
     if (can('grading-systems.view'))   l.push({ label: 'Grading',     href: gradingSystemsIndex.url(), icon: ClipboardCheck});
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',    href: calendarIndex.url(),       icon: CalendarRange });
     if (can('documents.view'))         l.push({ label: 'Documents',   href: docRequirementsIndex.url(), icon: FileSearch    });
@@ -142,7 +138,6 @@ const studentLinks = computed<QuickLink[]>(() => {
     if (can('student-results.view'))   l.push({ label: 'My Results',   href: gradingSystemsIndex.url(), icon: FileCheck2    });
     if (can('invoices.view'))          l.push({ label: 'My Invoices',  href: invoicesIndex.url(),       icon: Receipt       });
     if (can('subjects.view'))          l.push({ label: 'Subjects',     href: subjectsIndex.url(),       icon: BookOpen      });
-    if (can('textbooks.view'))         l.push({ label: 'Textbooks',   href: textbooksIndex.url(),      icon: Library       });
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',    href: calendarIndex.url(),       icon: CalendarRange });
     if (can('documents.view'))         l.push({ label: 'Documents',   href: docRequirementsIndex.url(), icon: FileSearch    });
     l.push({ label: 'My Profile', href: profileEdit.url(),  icon: UserCircle });
