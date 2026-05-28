@@ -95,15 +95,22 @@
                                 {{ row.schedule?.vehicle?.name ?? '—' }}
                             </TableCell>
                             <TableCell>
-                                <Button
-                                    v-if="canChangeStatus"
-                                    variant="ghost"
-                                    size="icon"
-                                    class="h-7 w-7"
-                                    @click="openStatusChange(row)"
-                                >
-                                    <ArrowRightLeft class="h-3.5 w-3.5" />
-                                </Button>
+                                <div class="flex gap-1">
+                                    <Button variant="ghost" size="icon" class="h-7 w-7" as-child>
+                                        <Link :href="enrollmentShow.url(row)">
+                                            <Eye class="h-3.5 w-3.5" />
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        v-if="canChangeStatus"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-7 w-7"
+                                        @click="openStatusChange(row)"
+                                    >
+                                        <ArrowRightLeft class="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -149,10 +156,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { changeStatus as enrollmentsChangeStatus } from '@/routes/school/transport-management/transport-schedules/enrollments';
+import { show as enrollmentShow } from '@/routes/school/transport-management/transport-enrollments';
 import { index as transportEnrollmentsIndex } from '@/routes/school/transport-management/transport-enrollments';
 import type { BreadcrumbItem } from '@/types';
-import { router } from '@inertiajs/vue3';
-import { ArrowRightLeft, X } from 'lucide-vue-next';
+import { Link, router } from '@inertiajs/vue3';
+import { ArrowRightLeft, Eye, X } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

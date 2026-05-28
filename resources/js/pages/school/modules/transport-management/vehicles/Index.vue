@@ -77,14 +77,11 @@
                                 </div>
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end gap-1">
-                                    <Button variant="ghost" size="sm" title="Edit" @click="openEdit(vehicle)">
-                                        <Pencil class="h-4 w-4" />
+                                <Link :href="vehicleShow.url(vehicle)">
+                                    <Button variant="ghost" size="sm" title="View">
+                                        <Eye class="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" title="Change Status" @click="openStatus(vehicle)">
-                                        <RefreshCw class="h-4 w-4 text-blue-600" />
-                                    </Button>
-                                </div>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -110,32 +107,32 @@
     <Dialog :open="dialogOpen" @update:open="dialogOpen = $event">
         <DialogScrollContent class="sm:max-w-2xl">
             <DialogHeader>
-                <DialogTitle>{{ editing ? 'Edit Vehicle' : 'Add Vehicle' }}</DialogTitle>
+                <DialogTitle>Add Vehicle</DialogTitle>
                 <DialogDescription>Keep transport fleet details up to date.</DialogDescription>
             </DialogHeader>
 
             <div class="space-y-4">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1.5 sm:col-span-2">
-                        <Label for="vehicle-name">Vehicle Name</Label>
+                        <Label for="vehicle-name">Vehicle Name <span class="text-destructive">*</span></Label>
                         <Input id="vehicle-name" v-model="form.name" placeholder="School Bus A" />
                         <InputError :message="form.errors.name" />
                     </div>
 
                     <div class="space-y-1.5">
-                        <Label for="vehicle-plate">Plate Number</Label>
+                        <Label for="vehicle-plate">Plate Number <span class="text-destructive">*</span></Label>
                         <Input id="vehicle-plate" v-model="form.plate_number" placeholder="ABC-123XY" />
                         <InputError :message="form.errors.plate_number" />
                     </div>
 
                     <div class="space-y-1.5">
-                        <Label for="vehicle-brand">Brand</Label>
+                        <Label for="vehicle-brand">Brand <span class="text-destructive">*</span></Label>
                         <Input id="vehicle-brand" v-model="form.brand" placeholder="Toyota" />
                         <InputError :message="form.errors.brand" />
                     </div>
 
                     <div class="space-y-1.5">
-                        <Label for="vehicle-model">Model</Label>
+                        <Label for="vehicle-model">Model <span class="text-destructive">*</span></Label>
                         <Input id="vehicle-model" v-model="form.model" placeholder="Hiace" />
                         <InputError :message="form.errors.model" />
                     </div>
@@ -147,7 +144,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <Label for="vehicle-fuel">Fuel Type</Label>
+                        <Label for="vehicle-fuel">Fuel Type <span class="text-destructive">*</span></Label>
                         <Select v-model="form.fuel_type">
                             <SelectTrigger id="vehicle-fuel">
                                 <SelectValue placeholder="Select fuel type" />
@@ -169,9 +166,8 @@
                         <InputError :message="form.errors.tracker_device_id" />
                     </div>
 
-
                     <div class="space-y-1.5">
-                        <Label for="vehicle-seat-capacity">Seat Capacity</Label>
+                        <Label for="vehicle-seat-capacity">Seat Capacity <span class="text-destructive">*</span></Label>
                         <Input id="vehicle-seat-capacity" v-model="form.seat_capacity" type="number" min="0" />
                         <InputError :message="form.errors.seat_capacity" />
                     </div>
@@ -192,28 +188,21 @@
 
             <DialogFooter>
                 <Button variant="outline" type="button" @click="dialogOpen = false">Cancel</Button>
-                <Button type="button" :disabled="form.processing" @click="submit">
-                    {{ editing ? 'Save Changes' : 'Create Vehicle' }}
+                <Button type="button" class="gap-1.5" :disabled="form.processing" @click="submit">
+                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    {{ form.processing ? 'Creating…' : 'Create Vehicle' }}
                 </Button>
             </DialogFooter>
         </DialogScrollContent>
     </Dialog>
 
-    <ChangeStatusDialog
-        v-model:open="statusDialogOpen"
-        :submit-url="statusVehicle ? `/transport-management/vehicles/${statusVehicle.uuid}/status` : ''"
-        :current-status="statusVehicle?.status ?? ''"
-        :statuses="statuses"
-        title="Change Vehicle Status"
-        :description="`Update the status for <strong>${statusVehicle?.name ?? statusVehicle?.plate_number ?? 'this vehicle'}</strong>.`"
-    />
+
 </template>
 
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import {
     Dialog,
     DialogDescription,
@@ -231,7 +220,9 @@ import InputError from '@/components/InputError.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, RefreshCw } from 'lucide-vue-next';
+import { Eye, Loader2, Plus } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { show as vehicleShow } from '@/routes/school/transport-management/vehicles';
 import { reactive, ref } from 'vue';
 
 interface StatusOption {
@@ -302,9 +293,6 @@ const goToPage = (page: number) => {
 };
 
 const dialogOpen = ref(false);
-const editing = ref<VehicleRow | null>(null);
-const statusDialogOpen = ref(false);
-const statusVehicle = ref<VehicleRow | null>(null);
 
 const form = useForm({
     name: '',
@@ -335,30 +323,8 @@ const resetForm = () => {
 };
 
 const openCreate = () => {
-    editing.value = null;
     resetForm();
     dialogOpen.value = true;
-};
-
-const openEdit = (vehicle: VehicleRow) => {
-    editing.value = vehicle;
-    form.name = vehicle.name || '';
-    form.plate_number = vehicle.plate_number;
-    form.brand = vehicle.brand || '';
-    form.model = vehicle.model || '';
-    form.fuel_type = vehicle.fuel_type || 'petrol';
-    form.tracker_device_id = vehicle.tracker_device_id || '';
-    form.year = vehicle.year ? String(vehicle.year) : '';
-    form.seat_capacity = String(vehicle.seat_capacity ?? 0);
-    form.fuel_capacity = String(vehicle.fuel_capacity ?? 0);
-    form.notes = vehicle.notes || '';
-    form.clearErrors();
-    dialogOpen.value = true;
-};
-
-const openStatus = (vehicle: VehicleRow) => {
-    statusVehicle.value = vehicle;
-    statusDialogOpen.value = true;
 };
 
 const normalizePayload = (data: Record<string, unknown>) => ({
@@ -371,23 +337,14 @@ const normalizePayload = (data: Record<string, unknown>) => ({
 });
 
 const submit = () => {
-    const options = {
+    form.transform((data) => normalizePayload(data));
+    form.post('/transport-management/vehicles', {
         preserveScroll: true,
         onSuccess: () => {
             dialogOpen.value = false;
             resetForm();
-            editing.value = null;
         },
-    };
-
-    form.transform((data) => normalizePayload(data));
-
-    if (editing.value) {
-        form.put(`/transport-management/vehicles/${editing.value.uuid}`, options);
-        return;
-    }
-
-    form.post('/transport-management/vehicles', options);
+    });
 };
 
 const getStatusOption = (value: string) => props.statuses.find((status) => status.value === value);

@@ -12,6 +12,7 @@ use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Contracts\RolePermissionSet;
 
@@ -55,6 +56,7 @@ class BursarPermissions implements RolePermissionSet
             StudentProfilePermissions::VIEW_STUDENT_PROFILES,
             AcademicStudentPermissions::VIEW_ACADEMIC_STUDENTS,
             GuardianPermissions::VIEW_GUARDIANS,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
         ];

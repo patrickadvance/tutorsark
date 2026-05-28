@@ -31,9 +31,25 @@ enum ScheduleType: string
         return array_column(self::cases(), 'value');
     }
 
+    /** Only PICKUP and DROPOFF are valid for trips (a trip is an execution, not a subscription plan). */
+    public static function tripValues(): array
+    {
+        return [self::PICKUP->value, self::DROPOFF->value];
+    }
+
     public static function options(): array
     {
         return collect(self::cases())->map(fn (self $type) => [
+            'value' => $type->value,
+            'label' => $type->label(),
+            'variant' => $type->badgeVariant(),
+        ])->all();
+    }
+
+    /** Options allowed when creating/editing a trip. */
+    public static function tripOptions(): array
+    {
+        return collect([self::PICKUP, self::DROPOFF])->map(fn (self $type) => [
             'value' => $type->value,
             'label' => $type->label(),
             'variant' => $type->badgeVariant(),

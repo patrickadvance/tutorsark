@@ -2,8 +2,11 @@
 
 namespace App\Modules\School\PaymentManagement\Observers;
 
+use App\Enums\MorphAlias;
+use App\Modules\School\PaymentManagement\Enums\InvoiceStatus;
 use App\Modules\School\PaymentManagement\Enums\InvoiceType;
 use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use Illuminate\Support\Facades\DB;
 
 class InvoiceObserver
@@ -49,5 +52,41 @@ class InvoiceObserver
 
             $invoice->invoice_number = sprintf('%s/%d/%05d', $prefix, $year, $sequence);
         });
+    }
+
+    /**
+     * When a TRANSPORT invoice transitions to PAID, auto-confirm the linked enrollment.
+     */
+    public function updated(Invoice $invoice): void
+    {
+        if (! $invoice->wasChanged('status')) {
+            return;
+        }
+
+        if ($invoice->status !== InvoiceStatus::PAID) {
+            return;
+        }
+
+        if ($invoice->type !== InvoiceType::TRANSPORT) {
+            return;
+        }
+
+        $invoice->invoiceItems()
+            ->where('itemable_type', MorphAlias::TransportEnrollment->value)
+            ->with('itemable')
+            ->get()
+            ->each(function ($item) {
+                $enrollment = $item->itemable;
+
+                if (
+                    $enrollment &&
+                    $enrollment->status === TransportEnrollmentStatus::PENDING
+                ) {
+                    $enrollment->changeStatus(
+                        TransportEnrollmentStatus::CONFIRMED,
+                        automated: true,
+                    );
+                }
+            });
     }
 }

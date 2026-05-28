@@ -39,8 +39,18 @@ class Vehicle extends Model
         return 'uuid';
     }
 
-    public function routes(): HasMany
+    public function schedules(): HasMany
     {
-        return $this->hasMany(TransportRoute::class);
+        return $this->hasMany(TransportSchedule::class);
+    }
+
+    public function fuelLogs(): HasMany
+    {
+        return $this->hasMany(VehicleFuelLog::class);
+    }
+
+    public function maintenances(): HasMany
+    {
+        return $this->hasMany(VehicleMaintenance::class);
     }
 }

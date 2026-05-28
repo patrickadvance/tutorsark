@@ -10,32 +10,32 @@ class VehiclePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(VehiclePermissions::VIEW_VEHICLES->value);
+        return $user->can(VehiclePermissions::VIEW_VEHICLES->value);
     }
 
     public function view(User $user, Vehicle $vehicle): bool
     {
-        return $user->hasPermissionTo(VehiclePermissions::VIEW_VEHICLES->value);
+        return $user->can(VehiclePermissions::VIEW_VEHICLES->value);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(VehiclePermissions::CREATE_VEHICLES->value);
+        return $user->can(VehiclePermissions::CREATE_VEHICLES->value);
     }
 
     public function update(User $user, Vehicle $vehicle): bool
     {
-        return $user->hasPermissionTo(VehiclePermissions::EDIT_VEHICLES->value);
+        return $user->can(VehiclePermissions::EDIT_VEHICLES->value);
     }
 
     public function delete(User $user, Vehicle $vehicle): bool
     {
-        return false;
+        return $user->can(VehiclePermissions::DELETE_VEHICLES->value);
     }
 
     public function restore(User $user, Vehicle $vehicle): bool
     {
-        return $user->hasPermissionTo(VehiclePermissions::EDIT_VEHICLES->value);
+        return $user->can(VehiclePermissions::EDIT_VEHICLES->value);
     }
 
     public function forceDelete(User $user, Vehicle $vehicle): bool

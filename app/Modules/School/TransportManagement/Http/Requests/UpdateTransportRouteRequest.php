@@ -32,7 +32,7 @@ class UpdateTransportRouteRequest extends FormRequest
                     ->ignore($transportRoute?->id),
             ],
             'code' => [
-                'nullable',
+                'required',
                 'string',
                 'max:100',
                 Rule::unique('transport_routes', 'code')

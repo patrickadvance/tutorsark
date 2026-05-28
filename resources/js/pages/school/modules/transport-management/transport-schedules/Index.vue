@@ -144,7 +144,7 @@ import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { Eye } from 'lucide-vue-next';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -262,6 +262,8 @@ const filteredTermsForFilter = computed<TermRow[]>(() => {
     if (filters.session_id === 'all') return props.sessions.flatMap((s) => s.terms);
     return props.sessions.find((s) => String(s.id) === filters.session_id)?.terms ?? [];
 });
+
+// ─── Delete ───────────────────────────────────────────────────────────────────
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

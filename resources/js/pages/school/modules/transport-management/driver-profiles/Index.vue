@@ -131,8 +131,9 @@
 
             <DialogFooter>
                 <Button variant="outline" type="button" @click="dialogOpen = false">Cancel</Button>
-                <Button type="button" :disabled="form.processing" @click="submit">
-                    {{ editing ? 'Save Changes' : 'Create Driver' }}
+                <Button type="button" class="gap-1.5" :disabled="form.processing" @click="submit">
+                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    {{ form.processing ? 'Saving…' : editing ? 'Save Changes' : 'Create Driver' }}
                 </Button>
             </DialogFooter>
         </DialogScrollContent>
@@ -192,7 +193,7 @@ import InputError from '@/components/InputError.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, Power } from 'lucide-vue-next';
+import { Loader2, Pencil, Plus, Power } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface DriverRow {

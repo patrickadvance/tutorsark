@@ -38,13 +38,23 @@ use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportTripPermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
 use App\Modules\School\PaymentManagement\Permissions\InvoiceItemPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
+use App\Modules\School\AdmissionManagement\Permissions\AdmissionSchedulePermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
+use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
+use App\Modules\School\PaymentManagement\Permissions\InvoiceRefundPermissions;
+use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormFieldPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;
+use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
 use App\Contracts\RolePermissionSet;
 
 class AdminPermissions implements RolePermissionSet
@@ -61,6 +71,10 @@ class AdminPermissions implements RolePermissionSet
             AdmissionPermissions::VIEW_ADMISSIONS,
             AdmissionPermissions::GRANT_ADMISSIONS,
             AdmissionPermissions::DELETE_ADMISSIONS,
+            AdmissionSchedulePermissions::VIEW_ADMISSION_SCHEDULES,
+            AdmissionSchedulePermissions::CREATE_ADMISSION_SCHEDULES,
+            AdmissionSchedulePermissions::EDIT_ADMISSION_SCHEDULES,
+            AdmissionSchedulePermissions::DELETE_ADMISSION_SCHEDULES,
             // Attendance & Calendar
             AttendancePermissions::VIEW_ATTENDANCE,
             AttendancePermissions::CREATE_ATTENDANCE,
@@ -198,7 +212,13 @@ class AdminPermissions implements RolePermissionSet
             TransportSchedulePermissions::DELETE_TRANSPORT_SCHEDULES,
             TransportEnrollmentPermissions::VIEW_TRANSPORT_ENROLLMENTS,
             TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS,
+            TransportEnrollmentPermissions::EDIT_TRANSPORT_ENROLLMENTS,
             TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS,
+            TransportTripPermissions::VIEW_TRANSPORT_TRIPS,
+            TransportTripPermissions::CREATE_TRANSPORT_TRIPS,
+            TransportTripPermissions::EDIT_TRANSPORT_TRIPS,
+            TransportTripPermissions::DELETE_TRANSPORT_TRIPS,
+            TransportTripPermissions::MARK_TRIP_ATTENDANCE,
             InvoicePermissions::VIEW_INVOICES,
             InvoicePermissions::CREATE_INVOICES,
             InvoicePermissions::EDIT_INVOICES,
@@ -206,6 +226,42 @@ class AdminPermissions implements RolePermissionSet
             InvoiceItemPermissions::VIEW_INVOICE_ITEMS,
             InvoiceItemPermissions::DISCOUNT_INVOICE_ITEM,
             InvoiceItemPermissions::WAIVE_INVOICE_ITEM,
+            InvoiceRefundPermissions::VIEW_INVOICE_REFUNDS,
+            InvoiceRefundPermissions::CREATE_INVOICE_REFUNDS,
+            InvoiceRefundPermissions::APPROVE_INVOICE_REFUNDS,
+            InvoiceRefundPermissions::REJECT_INVOICE_REFUNDS,
+            InvoiceRefundPermissions::PROCESS_INVOICE_REFUNDS,
+            InvoiceRefundPermissions::DELETE_INVOICE_REFUNDS,
+            PaymentPermissions::VIEW_PAYMENTS,
+            PaymentPermissions::CREATE_PAYMENTS,
+            PaymentPermissions::EDIT_PAYMENTS,
+            PaymentPermissions::DELETE_PAYMENTS,
+            FeeStructurePermissions::VIEW_FEE_STRUCTURES,
+            FeeStructurePermissions::CREATE_FEE_STRUCTURES,
+            FeeStructurePermissions::EDIT_FEE_STRUCTURES,
+            FeeStructurePermissions::DELETE_FEE_STRUCTURES,
+            FeeStructurePermissions::RESTORE_FEE_STRUCTURES,
+            FeeStructurePermissions::MANAGE_FEE_STRUCTURE,
+            FeeTypePermissions::VIEW_FEE_TYPES,
+            FeeTypePermissions::CREATE_FEE_TYPES,
+            FeeTypePermissions::EDIT_FEE_TYPES,
+            FeeTypePermissions::DELETE_FEE_TYPES,
+            FeeTypePermissions::RESTORE_FEE_TYPES,
+            // Form Management
+            FormPermissions::VIEW_FORMS,
+            FormPermissions::CREATE_FORMS,
+            FormPermissions::EDIT_FORMS,
+            FormPermissions::DELETE_FORMS,
+            FormFieldPermissions::VIEW_FORM_FIELDS,
+            FormFieldPermissions::EDIT_FORM_FIELDS,
+            FormSubmissionPermissions::VIEW_FORM_SUBMISSIONS,
+            FormSubmissionPermissions::CREATE_FORM_SUBMISSIONS,
+            FormSubmissionPermissions::EDIT_FORM_SUBMISSIONS,
+            FormSubmissionPermissions::DELETE_FORM_SUBMISSIONS,
+            FormResponsePermissions::VIEW_FORM_RESPONSES,
+            FormResponsePermissions::CREATE_FORM_RESPONSES,
+            FormResponsePermissions::EDIT_FORM_RESPONSES,
+            FormResponsePermissions::DELETE_FORM_RESPONSES,
             // Users & Profiles
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,

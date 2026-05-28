@@ -11,6 +11,8 @@ use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissi
 use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
 
 class DriverPermissions implements RolePermissionSet
 {
@@ -26,6 +28,8 @@ class DriverPermissions implements RolePermissionSet
             VehiclePermissions::VIEW_VEHICLES,
             TransportRoutePermissions::VIEW_TRANSPORT_ROUTES,
             TransportSchedulePermissions::VIEW_TRANSPORT_SCHEDULES,
+            TransportEnrollmentPermissions::VIEW_TRANSPORT_ENROLLMENTS,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
         ];
     }
 }

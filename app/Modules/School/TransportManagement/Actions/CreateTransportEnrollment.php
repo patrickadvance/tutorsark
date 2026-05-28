@@ -2,35 +2,53 @@
 
 namespace App\Modules\School\TransportManagement\Actions;
 
-use App\Models\Address;
 use App\Modules\School\PaymentManagement\Enums\InvoiceItemCategory;
 use App\Modules\School\PaymentManagement\Enums\InvoiceType;
 use App\Modules\School\PaymentManagement\Models\Invoice;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CreateTransportEnrollment
 {
     public function handle(TransportSchedule $schedule, array $data): TransportEnrollment
     {
         return DB::transaction(function () use ($schedule, $data) {
-            // Build address snapshot from a saved address or raw data
-            $addressSnapshot = null;
-            if (! empty($data['pickup_address_id'])) {
-                $address = Address::query()->find($data['pickup_address_id']);
-                if ($address) {
-                    $addressSnapshot = [
-                        'label'       => $address->label?->value ?? $address->label,
-                        'address'     => $address->address,
-                        'city'        => $address->city,
-                        'state'       => $address->state,
-                        'country'     => $address->country,
-                        'postal_code' => $address->postal_code,
-                    ];
+            // ── Capacity check (atomic inside transaction) ───────────────────────
+            $schedule->loadMissing('vehicle');
+
+            if ($schedule->vehicle?->seat_capacity > 0) {
+                $activeCount = $schedule->enrollments()
+                    ->whereNotIn('status', [TransportEnrollmentStatus::CANCELLED->value])
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($activeCount >= $schedule->vehicle->seat_capacity) {
+                    throw ValidationException::withMessages([
+                        'user_id' => "This schedule is at full capacity ({$schedule->vehicle->seat_capacity} seats).",
+                    ]);
                 }
+            }
+
+            // Build address snapshot from the user's primary address
+            $addressSnapshot = null;
+            $user = User::with(['addresses' => fn ($q) => $q->where('is_primary', true)->limit(1)])
+                ->find($data['user_id']);
+            $primaryAddress = $user?->addresses->first();
+            if ($primaryAddress) {
+                $addressSnapshot = [
+                    'address'     => $primaryAddress->address,
+                    'city'        => $primaryAddress->city,
+                    'state'       => $primaryAddress->state,
+                    'country'     => $primaryAddress->country,
+                    'postal_code' => $primaryAddress->postal_code,
+                    'latitude'    => $primaryAddress->latitude,
+                    'longitude'   => $primaryAddress->longitude,
+                ];
             }
 
             // Determine amount from schedule price for this type

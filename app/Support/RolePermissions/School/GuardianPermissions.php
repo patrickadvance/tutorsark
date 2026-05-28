@@ -2,6 +2,7 @@
 
 namespace App\Support\RolePermissions\School;
 
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
 use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
@@ -22,6 +23,7 @@ class GuardianPermissions implements RolePermissionSet
             StudentCommunicationPermissions::VIEW_STUDENT_COMMUNICATIONS,
             InvoicePermissions::VIEW_INVOICES,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
         ];

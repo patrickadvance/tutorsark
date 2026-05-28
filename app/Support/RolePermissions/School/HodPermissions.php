@@ -11,6 +11,7 @@ use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermission
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Contracts\RolePermissionSet;
 
@@ -32,6 +33,7 @@ class HodPermissions implements RolePermissionSet
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,
             TimetablePermissions::VIEW_TIMETABLES,
             TimetableEntryPermissions::VIEW_TIMETABLE_ENTRIES,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Support\RolePermissions\School;
 
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
 use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
@@ -28,6 +29,7 @@ class StudentPermissions implements RolePermissionSet
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
             InvoicePermissions::VIEW_INVOICES,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
         ];
     }
 }

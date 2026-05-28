@@ -9,6 +9,7 @@ use App\Modules\School\TransportManagement\Enums\VehicleStatus;
 use App\Modules\School\TransportManagement\Http\Requests\StoreVehicleRequest;
 use App\Modules\School\TransportManagement\Http\Requests\UpdateVehicleRequest;
 use App\Modules\School\TransportManagement\Models\Vehicle;
+use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -105,5 +106,19 @@ class VehicleController extends Controller
         $vehicle->delete();
 
         return redirect()->back()->with('success', 'Vehicle deleted successfully.');
+    }
+
+    public function show(Vehicle $vehicle): Response
+    {
+        $this->authorize('view', $vehicle);
+
+        return Inertia::render('school/modules/transport-management/vehicles/Show', [
+            'vehicle'      => $vehicle,
+            'statuses'     => VehicleStatus::options(),
+            'canEdit'      => Auth::user()?->can(VehiclePermissions::EDIT_VEHICLES->value),
+            'canDelete'    => Auth::user()?->can(VehiclePermissions::DELETE_VEHICLES->value),
+            'fuelLogCount' => $vehicle->fuelLogs()->count(),
+            'maintenanceCount' => $vehicle->maintenances()->count(),
+        ]);
     }
 }

@@ -69,6 +69,7 @@ use App\Modules\School\IdCardManagement\Models\IdCard;
 
 // Transport Management
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
+use App\Modules\School\TransportManagement\Models\TransportTrip;
 
 // Payment Management
 use App\Modules\School\PaymentManagement\Models\Payment;
@@ -221,8 +222,7 @@ enum MorphAlias: string
     case CityWeather                = 'city_weather';
 
     // ── Transport Management ─────────────────────────────────────────────────
-    case TransportEnrollment        = 'transport_enrollment';
-
+    case TransportEnrollment        = 'transport_enrollment';    case TransportTrip              = 'transport_trip';
     // ── Timetable Management ──────────────────────────────────────────────────
     case Period                     = 'period';
     case Timetable                  = 'timetable';
@@ -330,6 +330,7 @@ enum MorphAlias: string
             self::CityWeather                => CityWeather::class,
             // Transport Management
             self::TransportEnrollment        => TransportEnrollment::class,
+            self::TransportTrip              => TransportTrip::class,
             // Timetable Management
             self::Period                     => Period::class,
             self::Timetable                  => Timetable::class,

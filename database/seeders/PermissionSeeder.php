@@ -57,7 +57,7 @@ class PermissionSeeder extends Seeder
             );
 
             // Attach the permission to the module if not already attached
-            if (! $module->permissions->contains($permission->id)) {
+            if (! $module->permissions()->where('permissions.id', $permission->id)->exists()) {
                 $module->permissions()->attach($permission->id);
             }
         }

@@ -47,9 +47,10 @@
                             <TableHead>Person</TableHead>
                             <TableHead>Type</TableHead>
                             <TableHead>Pickup Address</TableHead>
+                            <TableHead>Invoice</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Amount</TableHead>
-                            <TableHead class="w-10" />
+                            <TableHead class="w-16" />
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -73,6 +74,17 @@
                                 <span v-else class="text-xs text-muted-foreground">—</span>
                             </TableCell>
                             <TableCell>
+                                <template v-if="row.invoice_item?.invoice">
+                                    <Badge
+                                        :variant="row.invoice_item.invoice.status === 'paid' ? 'success' : row.invoice_item.invoice.status === 'overdue' ? 'destructive' : 'secondary'"
+                                        class="text-xs capitalize"
+                                    >
+                                        {{ row.invoice_item.invoice.status }}
+                                    </Badge>
+                                </template>
+                                <span v-else class="text-xs text-muted-foreground">—</span>
+                            </TableCell>
+                            <TableCell>
                                 <Badge :variant="(getEnrollmentStatusOption(row.status)?.variant ?? 'secondary') as any" class="text-xs">
                                     {{ getEnrollmentStatusOption(row.status)?.label ?? row.status }}
                                 </Badge>
@@ -81,15 +93,22 @@
                                 {{ formatAmount(row.amount) }}
                             </TableCell>
                             <TableCell>
-                                <Button
-                                    v-if="canChangeStatus"
-                                    variant="ghost"
-                                    size="icon"
-                                    class="h-7 w-7"
-                                    @click="openStatusChange(row)"
-                                >
-                                    <ArrowRightLeft class="h-3.5 w-3.5" />
-                                </Button>
+                                <div class="flex gap-1">
+                                    <Button variant="ghost" size="icon" class="h-7 w-7" as-child>
+                                        <Link :href="enrollmentShow.url(row)">
+                                            <Eye class="h-3.5 w-3.5" />
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        v-if="canChangeStatus"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-7 w-7"
+                                        @click="openStatusChange(row)"
+                                    >
+                                        <ArrowRightLeft class="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -164,22 +183,9 @@
                     <InputError :message="form.errors.schedule_type" />
                 </div>
 
-                <!-- Pickup address (optional) -->
-                <div class="space-y-1.5">
-                    <Label>Pickup / Drop-off Address <span class="text-xs font-normal text-muted-foreground">(optional)</span></Label>
-                    <Select v-model="form.pickup_address_id">
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select address..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem v-for="addr in userAddresses" :key="addr.id" :value="String(addr.id)">
-                                {{ addr.address }}, {{ addr.city }}
-                                <Badge v-if="addr.is_primary" variant="outline" class="ml-1 text-[10px]">primary</Badge>
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="!selectedUserId" class="text-xs text-muted-foreground">Select a person first to load their addresses.</p>
-                    <InputError :message="form.errors.pickup_address_id" />
+                <!-- Pickup / drop-off address -->
+                <div class="rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                    The person's primary address will be used as the pickup address. You can change it on the enrollment page after saving.
                 </div>
 
                 <!-- Due date -->
@@ -199,7 +205,10 @@
 
             <DialogFooter>
                 <Button variant="outline" type="button" @click="dialogOpen = false">Cancel</Button>
-                <Button type="button" :disabled="form.processing" @click="submit">Enroll</Button>
+                <Button type="button" class="gap-1.5" :disabled="form.processing" @click="submit">
+                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    {{ form.processing ? 'Enrolling…' : 'Enroll' }}
+                </Button>
             </DialogFooter>
         </DialogScrollContent>
     </Dialog>
@@ -231,42 +240,38 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { index as enrollmentsIndex, store as enrollmentsStore } from '@/routes/school/transport-management/enrollments';
+import { show as enrollmentShow } from '@/routes/school/transport-management/transport-enrollments';
 import { changeStatus as enrollmentsChangeStatus } from '@/routes/school/transport-management/transport-schedules/enrollments';
 import { index as termsIndex, show as termShow } from '@/routes/school/session-management/terms';
 import { show as scheduleShow } from '@/routes/school/transport-management/transport-schedules';
 import { index as termTransportSchedulesIndex } from '@/routes/school/transport-management/terms/transport-schedules';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { ArrowRightLeft, Bus, UserPlus, Users } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { ArrowRightLeft, Bus, Eye, Loader2, UserPlus, Users } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ScheduleOption { value: string; label: string; variant?: string }
-
-interface AddressRow {
-    id: number;
-    address: string;
-    city?: string | null;
-    state?: string | null;
-    is_primary: boolean;
-}
 
 interface UserRow {
     id: number;
     name: string;
     email: string;
     is_enrolled: boolean;
-    addresses?: AddressRow[];
 }
 
 interface EnrollmentRow {
     uuid: string;
-    user?: { name: string; email: string } | null;
+    user?: { id: number; name: string; email: string } | null;
     schedule_type: string;
     pickup_address?: { address: string; city?: string; state?: string } | null;
     amount: string | number;
     status: string;
     is_active: boolean;
+    notes?: string | null;
+    invoice_item?: {
+        invoice?: { uuid: string; status: string } | null;
+    } | null;
 }
 
 interface PriceRow { schedule_type: string; amount: string | number }
@@ -294,7 +299,10 @@ interface Props {
     users: UserRow[];
     scheduleTypes: ScheduleOption[];
     enrollmentStatuses: StatusOption[];
+    enrolledCount: number;
+    capacity: number;
     canCreate: boolean;
+    canEdit: boolean;
     canChangeStatus: boolean;
 }
 
@@ -314,19 +322,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 const dialogOpen = ref(false);
 
 const form = useForm({
-    user_id:           '',
-    schedule_type:     '',
-    pickup_address_id: '',
-    due_date:          '',
-    notes:             '',
+    user_id:       '',
+    schedule_type: '',
+    due_date:      '',
+    notes:         '',
 });
-
-const selectedUserId = computed(() => (form.user_id ? Number(form.user_id) : null));
-const selectedUser   = computed(() => props.users.find((u) => u.id === selectedUserId.value));
-const userAddresses  = computed<AddressRow[]>(() => selectedUser.value?.addresses ?? []);
-
-// Reset address when user changes
-watch(selectedUserId, () => { form.pickup_address_id = ''; });
 
 const openCreate = () => {
     form.reset();
@@ -337,9 +337,10 @@ const openCreate = () => {
 const submit = () => {
     form
         .transform((d) => ({
-            ...d,
-            pickup_address_id: d.pickup_address_id || null,
-            due_date: d.due_date || null,
+            user_id:       d.user_id,
+            schedule_type: d.schedule_type,
+            due_date:      d.due_date || null,
+            notes:         d.notes   || null,
         }))
         .post(enrollmentsStore.url(props.schedule), {
             preserveScroll: true,

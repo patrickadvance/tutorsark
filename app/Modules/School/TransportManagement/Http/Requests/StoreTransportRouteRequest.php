@@ -27,7 +27,7 @@ class StoreTransportRouteRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'code' => [
-                'nullable',
+                'required',
                 'string',
                 'max:100',
                 Rule::unique('transport_routes', 'code')

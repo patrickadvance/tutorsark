@@ -69,4 +69,9 @@ class TransportSchedule extends Model
     {
         return $this->hasMany(TransportEnrollment::class);
     }
+
+    public function transportTrips(): HasMany
+    {
+        return $this->hasMany(TransportTrip::class);
+    }
 }

@@ -9,6 +9,7 @@ enum TransportEnrollmentPermissions: string implements ModelPermission
 {
     case VIEW_TRANSPORT_ENROLLMENTS   = 'transport-enrollments.view';
     case CREATE_TRANSPORT_ENROLLMENTS = 'transport-enrollments.create';
+    case EDIT_TRANSPORT_ENROLLMENTS   = 'transport-enrollments.edit';
     case DELETE_TRANSPORT_ENROLLMENTS = 'transport-enrollments.delete';
 
     public function description(): string
@@ -16,6 +17,7 @@ enum TransportEnrollmentPermissions: string implements ModelPermission
         return match ($this) {
             self::VIEW_TRANSPORT_ENROLLMENTS   => 'View transport enrollments',
             self::CREATE_TRANSPORT_ENROLLMENTS => 'Create new transport enrollments',
+            self::EDIT_TRANSPORT_ENROLLMENTS   => 'Edit transport enrollment details',
             self::DELETE_TRANSPORT_ENROLLMENTS => 'Delete transport enrollments',
         };
     }

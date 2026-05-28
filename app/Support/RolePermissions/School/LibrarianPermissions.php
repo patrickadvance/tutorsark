@@ -7,6 +7,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\SubjectManagement\Permissions\TextbookPermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Contracts\RolePermissionSet;
 
@@ -23,6 +24,7 @@ class LibrarianPermissions implements RolePermissionSet
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
             StudentProfilePermissions::VIEW_STUDENT_PROFILES,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
         ];

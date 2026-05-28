@@ -23,6 +23,11 @@ class TransportEnrollmentPolicy
         return $user->can(TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS->value);
     }
 
+    public function update(User $user, TransportEnrollment $enrollment): bool
+    {
+        return $user->can(TransportEnrollmentPermissions::EDIT_TRANSPORT_ENROLLMENTS->value);
+    }
+
     public function delete(User $user, TransportEnrollment $enrollment): bool
     {
         return $user->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value);

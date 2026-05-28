@@ -106,7 +106,7 @@
             <div class="space-y-4">
                 <!-- Route -->
                 <div class="space-y-1.5">
-                    <Label>Transport Route</Label>
+                    <Label>Transport Route <span class="text-destructive">*</span></Label>
                     <Select v-model="form.transport_route_id">
                         <SelectTrigger><SelectValue placeholder="Select route" /></SelectTrigger>
                         <SelectContent>
@@ -121,7 +121,7 @@
                 <!-- Vehicle + Driver -->
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1.5">
-                        <Label>Vehicle</Label>
+                        <Label>Vehicle <span class="text-destructive">*</span></Label>
                         <Select v-model="form.vehicle_id">
                             <SelectTrigger><SelectValue placeholder="Select vehicle" /></SelectTrigger>
                             <SelectContent>
@@ -133,7 +133,7 @@
                         <InputError :message="form.errors.vehicle_id" />
                     </div>
                     <div class="space-y-1.5">
-                        <Label>Driver</Label>
+                        <Label>Driver <span class="text-destructive">*</span></Label>
                         <Select v-model="form.driver_id">
                             <SelectTrigger><SelectValue placeholder="Select driver" /></SelectTrigger>
                             <SelectContent>
@@ -148,7 +148,7 @@
 
                 <!-- Prices -->
                 <div class="space-y-2">
-                    <Label>Prices <span class="text-xs font-normal text-muted-foreground">(at least one required)</span></Label>
+                    <Label>Prices <span class="text-destructive">*</span></Label>
                     <div class="grid grid-cols-3 gap-3">
                         <div v-for="st in scheduleTypes" :key="st.value" class="space-y-1.5">
                             <Badge :variant="(st.variant ?? 'secondary') as any" class="px-1.5 py-0 text-[11px]">{{ st.label }}</Badge>
@@ -169,7 +169,10 @@
 
             <DialogFooter>
                 <Button variant="outline" type="button" @click="dialogOpen = false">Cancel</Button>
-                <Button type="button" :disabled="form.processing" @click="submit">Create Schedule</Button>
+                <Button type="button" class="gap-1.5" :disabled="form.processing" @click="submit">
+                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    {{ form.processing ? 'Creating…' : 'Create Schedule' }}
+                </Button>
             </DialogFooter>
         </DialogScrollContent>
     </Dialog>
@@ -189,7 +192,7 @@ import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { Eye, Plus } from 'lucide-vue-next';
+import { Eye, Loader2, Plus } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface ScheduleOption { value: string; label: string; variant?: string }

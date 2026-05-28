@@ -67,6 +67,9 @@
                                     <Button variant="ghost" size="sm" title="Change Status" @click="openStatus(routeItem)">
                                         <RefreshCw class="h-4 w-4 text-blue-600" />
                                     </Button>
+                                    <Button variant="ghost" size="sm" title="Delete" @click="confirmDelete(routeItem)">
+                                        <Trash2 class="h-4 w-4 text-destructive" />
+                                    </Button>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -105,7 +108,7 @@
                         <InputError :message="form.errors.name" />
                     </div>
                     <div class="space-y-1.5">
-                        <Label for="route-code">Route Code</Label>
+                        <Label for="route-code">Route Code <span class="text-destructive">*</span></Label>
                         <Input id="route-code" v-model="form.code" placeholder="ER-01" />
                         <InputError :message="form.errors.code" />
                     </div>
@@ -129,8 +132,9 @@
 
             <DialogFooter>
                 <Button variant="outline" type="button" @click="dialogOpen = false">Cancel</Button>
-                <Button type="button" :disabled="form.processing" @click="submit">
-                    {{ editing ? 'Save Changes' : 'Create Route' }}
+                <Button type="button" class="gap-1.5" :disabled="form.processing" @click="submit">
+                    <Loader2 v-if="form.processing" class="h-4 w-4 animate-spin" />
+                    {{ form.processing ? 'Saving…' : editing ? 'Save Changes' : 'Create Route' }}
                 </Button>
             </DialogFooter>
         </DialogScrollContent>
@@ -144,6 +148,25 @@
         title="Change Route Status"
         :description="`Update the status for <strong>${statusRoute?.name ?? 'this route'}</strong>.`"
     />
+
+    <AlertDialog :open="deleteDialogOpen" @update:open="deleteDialogOpen = $event">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Delete Transport Route</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Are you sure you want to delete route
+                    <strong>{{ deleteTarget?.name }}</strong>?
+                    Existing schedule history will be preserved.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel @click="deleteDialogOpen = false">Cancel</AlertDialogCancel>
+                <AlertDialogAction class="bg-destructive text-destructive-foreground hover:bg-destructive/90" @click="executeDelete">
+                    Delete
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
 </template>
 
 <script setup lang="ts">
@@ -151,6 +174,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
     Dialog,
     DialogDescription,
@@ -166,7 +199,7 @@ import InputError from '@/components/InputError.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, RefreshCw } from 'lucide-vue-next';
+import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 
 interface StatusOption {
@@ -294,6 +327,23 @@ const submit = () => {
 const openStatus = (routeItem: TransportRouteRow) => {
     statusRoute.value = routeItem;
     statusDialogOpen.value = true;
+};
+
+// ─── Delete ───────────────────────────────────────────────────────────────────
+const deleteDialogOpen = ref(false);
+const deleteTarget = ref<TransportRouteRow | null>(null);
+
+const confirmDelete = (routeItem: TransportRouteRow) => {
+    deleteTarget.value = routeItem;
+    deleteDialogOpen.value = true;
+};
+
+const executeDelete = () => {
+    if (!deleteTarget.value) return;
+    router.delete(`/transport-management/transport-routes/${deleteTarget.value.uuid}`, {
+        preserveScroll: true,
+        onFinish: () => { deleteDialogOpen.value = false; },
+    });
 };
 
 const getStatusOption = (value: string) => props.statuses.find((s) => s.value === value);

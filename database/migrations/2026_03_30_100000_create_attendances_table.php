@@ -35,10 +35,10 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            // One attendance record per attendable per date
+            // One attendance record per attendable per context (trip/class) per date
             $table->unique(
-                ['school_id', 'attendable_type', 'attendable_id', 'date'],
-                'attendances_attendable_date_unique'
+                ['school_id', 'attendable_type', 'attendable_id', 'contextable_type', 'contextable_id', 'date'],
+                'attendances_attendable_context_date_unique'
             );
 
             // Fast lookups by context (class/department) + date

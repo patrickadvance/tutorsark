@@ -94,7 +94,9 @@ class Invoice extends Model
             default             => InvoiceStatus::PENDING,
         };
 
-        $this->saveQuietly();
+        // Use save() (not saveQuietly) so the InvoiceObserver::updated() fires
+        // and can trigger side effects such as auto-confirming transport enrollments.
+        $this->save();
     }
 
     public function isSchoolFee(): bool   { return $this->type === InvoiceType::SCHOOL_FEE; }

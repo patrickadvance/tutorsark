@@ -2,20 +2,26 @@
 
 namespace App\Modules\School\TransportManagement\Http\Controllers;
 
+use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
+use App\Modules\School\PaymentManagement\Enums\InvoiceStatus;
+use App\Modules\School\PaymentManagement\Models\InvoiceItem;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\TransportManagement\Actions\CreateTransportSchedule;
 use App\Modules\School\TransportManagement\Actions\UpdateTransportSchedule;
 use App\Modules\School\TransportManagement\Enums\ScheduleType;
+use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Http\Requests\StoreTransportScheduleRequest;
 use App\Modules\School\TransportManagement\Http\Requests\UpdateTransportScheduleRequest;
 use App\Modules\School\TransportManagement\Models\DriverProfile;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Models\TransportRoute;
 use App\Modules\School\TransportManagement\Models\Vehicle;
+use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -141,13 +147,21 @@ class TransportScheduleController extends Controller
             ->select('id', 'uuid', 'name', 'code', 'start_location', 'end_location')
             ->orderBy('name')->get();
 
+        $enrolledCount = $transport_schedule->enrollments()
+            ->whereNotIn('status', [TransportEnrollmentStatus::CANCELLED->value])
+            ->count();
+
         return Inertia::render('school/modules/transport-management/transport-schedules/Show', [
             'schedule'      => $transport_schedule,
             'sessions'      => $sessions,
             'vehicles'      => $vehicles,
             'drivers'       => $drivers,
             'routes'        => $routes,
-            'scheduleTypes' => ScheduleType::options(),
+            'scheduleTypes'   => ScheduleType::options(),
+            'enrolledCount'   => $enrolledCount,
+            'capacity'        => $transport_schedule->vehicle?->seat_capacity ?? 0,
+            'canDelete'       => Auth::user()?->can(TransportSchedulePermissions::DELETE_TRANSPORT_SCHEDULES->value),
+            'hasEnrollments'  => $enrolledCount > 0,
         ]);
     }
 
@@ -172,6 +186,21 @@ class TransportScheduleController extends Controller
     public function destroy(TransportSchedule $transport_schedule): RedirectResponse
     {
         $this->authorize('delete', $transport_schedule);
+
+        // Block deletion if any enrollment has a paid invoice
+        $enrollmentIds = $transport_schedule->enrollments()->pluck('id');
+        if ($enrollmentIds->isNotEmpty()) {
+            $hasPaid = InvoiceItem::whereIn('itemable_id', $enrollmentIds)
+                ->where('itemable_type', MorphAlias::TransportEnrollment->value)
+                ->whereHas('invoice', fn ($q) => $q->where('status', InvoiceStatus::PAID->value))
+                ->exists();
+
+            if ($hasPaid) {
+                return redirect()->back()->withErrors([
+                    'delete' => 'This schedule cannot be deleted because it has enrollments with paid invoices.',
+                ]);
+            }
+        }
 
         $transport_schedule->delete();
 

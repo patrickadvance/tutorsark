@@ -8,6 +8,7 @@ use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Contracts\RolePermissionSet;
 
@@ -23,6 +24,7 @@ class CounselorPermissions implements RolePermissionSet
             GuardianPermissions::VIEW_GUARDIANS,
             DocumentPermissions::VIEW_DOCUMENTS,
             CalendarEventPermissions::VIEW_CALENDAR_EVENTS,
+            AnnouncementPermissions::VIEW_ANNOUNCEMENTS,
             ProfilePermissions::VIEW_PROFILES,
             ProfilePermissions::EDIT_PROFILES,
         ];

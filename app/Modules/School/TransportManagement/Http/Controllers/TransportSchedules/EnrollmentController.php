@@ -7,12 +7,15 @@ use App\Models\User;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 use App\Modules\School\TransportManagement\Actions\CreateTransportEnrollment;
+use App\Modules\School\TransportManagement\Actions\UpdateTransportEnrollment;
 use App\Modules\School\TransportManagement\Enums\ScheduleType;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Http\Requests\StoreTransportEnrollmentRequest;
+use App\Modules\School\TransportManagement\Http\Requests\UpdateTransportEnrollmentRequest;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use App\Notifications\TransportEnrollmentStatusChangedNotification;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -34,12 +37,13 @@ class EnrollmentController extends Controller
             'academicSession:id,uuid,name',
             'term:id,uuid,name',
             'transportRoute:id,name,code',
-            'vehicle:id,name',
+            'vehicle:id,name,seat_capacity',
             'prices',
         ]);
 
         $enrollments = TransportEnrollment::with([
                 'user:id,name,email',
+                'invoiceItem.invoice:id,uuid,status',
             ])
             ->where('transport_schedule_id', $transport_schedule->id)
             ->latest('id')
@@ -72,14 +76,50 @@ class EnrollmentController extends Controller
                 'addresses'   => $u->addresses->values(),
             ]);
 
+        $enrolledCount = TransportEnrollment::where('transport_schedule_id', $transport_schedule->id)
+            ->whereNotIn('status', [TransportEnrollmentStatus::CANCELLED->value])
+            ->count();
+
         return Inertia::render('school/modules/transport-management/transport-schedules/enrollments/Index', [
-            'schedule'      => $transport_schedule,
-            'enrollments'   => $enrollments,
-            'users'         => $users,
-            'scheduleTypes' => ScheduleType::options(),
-            'canCreate'         => request()->user()->can(TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS->value),
-            'canChangeStatus'   => request()->user()->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
+            'schedule'           => $transport_schedule,
+            'enrollments'        => $enrollments,
+            'users'              => $users,
+            'scheduleTypes'      => ScheduleType::options(),
             'enrollmentStatuses' => TransportEnrollmentStatus::options(),
+            'enrolledCount'      => $enrolledCount,
+            'capacity'           => $transport_schedule->vehicle?->seat_capacity ?? 0,
+            'canCreate'          => request()->user()->can(TransportEnrollmentPermissions::CREATE_TRANSPORT_ENROLLMENTS->value),
+            'canEdit'            => request()->user()->can(TransportEnrollmentPermissions::EDIT_TRANSPORT_ENROLLMENTS->value),
+            'canChangeStatus'    => request()->user()->can(TransportEnrollmentPermissions::EDIT_TRANSPORT_ENROLLMENTS->value),
+        ]);
+    }
+
+    public function show(
+        TransportEnrollment $enrollment,
+    ): Response {
+        $this->authorize('view', $enrollment);
+
+        $enrollment->load([
+            'schedule' => fn ($q) => $q->with([
+                'academicSession:id,uuid,name',
+                'term:id,uuid,name',
+                'transportRoute:id,name,code',
+            ]),
+            'user' => fn ($q) => $q->with(['addresses' => fn ($q) => $q->select(
+                'id', 'user_id', 'label', 'address', 'city', 'state', 'country',
+                'postal_code', 'latitude', 'longitude', 'is_primary',
+            )]),
+            'invoiceItem.invoice:id,uuid,status,total,due_date',
+        ]);
+
+        $transport_schedule = $enrollment->schedule;
+
+        return Inertia::render('school/modules/transport-management/transport-schedules/enrollments/Show', [
+            'schedule'           => $transport_schedule,
+            'enrollment'         => $enrollment,
+            'scheduleTypes'      => ScheduleType::options(),
+            'enrollmentStatuses' => TransportEnrollmentStatus::options(),
+            'canEdit'            => request()->user()->can(TransportEnrollmentPermissions::EDIT_TRANSPORT_ENROLLMENTS->value),
         ]);
     }
 
@@ -101,12 +141,25 @@ class EnrollmentController extends Controller
         return back()->with('success', 'Enrollment created successfully.');
     }
 
+    public function update(
+        UpdateTransportEnrollmentRequest $request,
+        TransportSchedule $transport_schedule,
+        TransportEnrollment $enrollment,
+        UpdateTransportEnrollment $action,
+    ): RedirectResponse {
+        $this->authorize('update', $enrollment);
+
+        $action->handle($enrollment, $request->validated());
+
+        return back()->with('success', 'Enrollment updated successfully.');
+    }
+
     public function changeStatus(
         Request $request,
         TransportSchedule $transport_schedule,
         TransportEnrollment $enrollment,
     ): RedirectResponse {
-        $this->authorize('delete', $enrollment); // reuse delete permission for status changes
+        $this->authorize('update', $enrollment);
 
         $validated = $request->validate([
             'status' => ['required', Rule::enum(TransportEnrollmentStatus::class)],
@@ -114,6 +167,14 @@ class EnrollmentController extends Controller
         ]);
 
         $enrollment->changeStatus($validated['status'], Auth::user(), $validated['reason'] ?? null);
+
+        // Notify the enrolled user
+        $enrollment->load('user');
+        if ($enrollment->user) {
+            $enrollment->user->notify(
+                new TransportEnrollmentStatusChangedNotification($enrollment)
+            );
+        }
 
         return back()->with('success', 'Enrollment status updated.');
     }

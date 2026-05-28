@@ -1,17 +1,21 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import {
+    Banknote,
     BookMarked,
     BookOpen,
     BookOpenCheck,
     Building2,
+    Bus,
     CalendarCheck,
     CalendarDays,
     CalendarRange,
     ClipboardCheck,
     ClipboardList,
+    Clock,
     Cloud,
     CreditCard,
+    DoorOpen,
     FileSpreadsheet,
     FileText,
     FolderOpen,
@@ -27,12 +31,13 @@ import {
     Megaphone,
     Paperclip,
     Receipt,
-    School,
+    Route,
     Settings,
     Shield,
     Tag,
+    Truck,
     UserCheck,
-    UserLock,
+    UserRound,
     Users,
     UsersRound,
     Wallet,
@@ -79,7 +84,7 @@ const adminNavGroups: NavGroup[] = [
         items: [
             { title: 'Divisions',        href: '/class-management/divisions',        icon: LayoutGrid,    permission: 'divisions.view'        },
             { title: 'Classes',          href: '/class-management/school-classes',   icon: BookOpenCheck, permission: 'classes.view'        },
-            { title: 'Class Rooms',      href: '/class-management/class-rooms',      icon: School,        permission: 'class-rooms.view'      },
+            { title: 'Class Rooms',      href: '/class-management/class-rooms',      icon: DoorOpen,      permission: 'class-rooms.view'      },
             { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
         ],
     },
@@ -104,7 +109,7 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Student Management',
-        icon: UserLock,
+        icon: GraduationCap,
         defaultOpen: true,
         items: [
             { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
@@ -151,7 +156,7 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Timetable Management',
-        icon: CalendarRange,
+        icon: Clock,
         defaultOpen: true,
         items: [
             { title: 'Staff Timetables', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
@@ -159,14 +164,16 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Transport Management',
-        icon: School,
+        icon: Bus,
         defaultOpen: true,
         items: [
-            { title: 'Driver Profiles',        href: '/transport-management/driver-profiles',         icon: Users,         permission: 'driver-profiles.view'            },
-            { title: 'Vehicles',               href: '/transport-management/vehicles',                icon: LayoutGrid,    permission: 'vehicles.view'                   },
-            { title: 'Routes',                 href: '/transport-management/transport-routes',        icon: CalendarRange, permission: 'transport-routes.view'           },
-            { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: ClipboardList, permission: 'transport-schedules.view'        },
+            { title: 'Dashboard',              href: '/transport-management/dashboard',              icon: LayoutGrid,    permission: 'vehicles.view'                   },
+            { title: 'Driver Profiles',        href: '/transport-management/driver-profiles',         icon: UserRound,     permission: 'driver-profiles.view'            },
+            { title: 'Vehicles',               href: '/transport-management/vehicles',                icon: Truck,         permission: 'vehicles.view'                   },
+            { title: 'Routes',                 href: '/transport-management/transport-routes',        icon: Route,         permission: 'transport-routes.view'           },
+            { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: CalendarDays,  permission: 'transport-schedules.view'        },
             { title: 'Enrollments', href: '/transport-management/transport-enrollments', icon: UsersRound, permission: 'transport-enrollments.view' },
+            { title: 'Trips',                  href: '/transport-management/trips',                   icon: Bus,           permission: 'transport-trips.view'            },
         ],
     },
     {
@@ -183,7 +190,7 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks, permission: 'student-traits.view' },
         ],
     },
     {
@@ -230,7 +237,7 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Subscription Management',
-        icon: CreditCard,
+        icon: Banknote,
         defaultOpen: true,
         items: [
             { title: 'Subscriptions', href: '/subscription-management/subscriptions', icon: CreditCard },
