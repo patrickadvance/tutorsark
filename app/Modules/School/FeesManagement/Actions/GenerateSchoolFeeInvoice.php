@@ -4,9 +4,9 @@ namespace App\Modules\School\FeesManagement\Actions;
 
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
-use App\Modules\School\PaymentManagement\Enums\InvoiceItemCategory;
-use App\Modules\School\PaymentManagement\Enums\InvoiceType;
-use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Enums\InvoiceItemCategory;
+use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 
@@ -76,7 +76,7 @@ class GenerateSchoolFeeInvoice
 
                 foreach ($termStructures as $structure) {
                     // Skip if an item already exists for this student + fee structure.
-                    $exists = \App\Modules\School\PaymentManagement\Models\InvoiceItem::where('invoice_id', $invoice->id)
+                    $exists = \App\Modules\School\FinanceManagement\Models\InvoiceItem::where('invoice_id', $invoice->id)
                         ->where('itemable_type', 'fee_structure')
                         ->where('itemable_id', $structure->id)
                         ->whereNull('deleted_at')

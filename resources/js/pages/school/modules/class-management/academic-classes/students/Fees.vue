@@ -264,7 +264,7 @@ import {
     optionalFee as optionalFeeRoute,
     show as studentShow,
 } from '@/routes/school/student-management/academic-students';
-import { show as invoiceShow } from '@/routes/school/payment-management/invoices';
+import { show as invoiceShow } from '@/routes/school/finance-management/invoices';
 import { index as studentsIndex } from '@/routes/school/class-management/academic-classes/students';
 import { show as classShow } from '@/routes/school/class-management/academic-classes';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';

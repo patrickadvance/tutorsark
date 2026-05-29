@@ -29,11 +29,11 @@ use App\Modules\School\ClassManagement\Permissions\DivisionPermissions;
 use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
-use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoiceItemPermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoiceRefundPermissions;
-use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
+use App\Modules\School\FinanceManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceItemPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
+use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
 use App\Modules\School\IdCardManagement\Permissions\IdCardPermissions;
@@ -146,7 +146,7 @@ class PermissionRegistry
         // Fees management
         FeeStructurePermissions::class,
         FeeTypePermissions::class,
-        // Payment management
+        // Finance management
         BankAccountPermissions::class,
         InvoiceRefundPermissions::class,
         PaymentPermissions::class,

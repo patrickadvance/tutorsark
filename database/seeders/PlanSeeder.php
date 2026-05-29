@@ -32,7 +32,7 @@ class PlanSeeder extends Seeder
 
         // Finance
         ModuleEnum::FEES_MANAGEMENT,
-        ModuleEnum::PAYMENT_MANAGEMENT,
+        ModuleEnum::FINANCE_MANAGEMENT,
 
         // Communication & identity
         ModuleEnum::ANNOUNCEMENT_MANAGEMENT,

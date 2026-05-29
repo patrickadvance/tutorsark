@@ -2,9 +2,9 @@
 
 namespace App\Modules\School\TransportManagement\Actions;
 
-use App\Modules\School\PaymentManagement\Enums\InvoiceItemCategory;
-use App\Modules\School\PaymentManagement\Enums\InvoiceType;
-use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Enums\InvoiceItemCategory;
+use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportSchedule;

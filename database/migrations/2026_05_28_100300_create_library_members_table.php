@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('library_id')
                 ->nullable()
-                ->after('school_id')
                 ->constrained()
                 ->nullOnDelete();
 

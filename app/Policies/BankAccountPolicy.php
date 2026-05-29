@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\MorphAlias;
-use App\Modules\School\PaymentManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\FinanceManagement\Permissions\BankAccountPermissions;
 use App\Models\BankAccount;
 use App\Models\User;
 

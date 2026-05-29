@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\School\Api\Widgets\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\PaymentManagement\Enums\InvoiceStatus;
-use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

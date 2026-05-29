@@ -143,14 +143,14 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Payment Management',
+        title: 'Finance Management',
         icon: Wallet,
         defaultOpen: true,
         items: [
-            { title: 'Dashboard',     href: '/payment-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
-            { title: 'Invoices',      href: '/payment-management/invoices',      icon: Receipt,    permission: 'invoices.view'      },
-            { title: 'Payments',      href: '/payment-management/payments',      icon: CreditCard, permission: 'payments.view'      },
-            { title: 'Bank Accounts', href: '/payment-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view' },
+            { title: 'Dashboard',     href: '/finance-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
+            { title: 'Invoices',      href: '/finance-management/invoices',      icon: Receipt,    permission: 'invoices.view'      },
+            { title: 'Payments',      href: '/finance-management/payments',      icon: CreditCard, permission: 'payments.view'      },
+            { title: 'Bank Accounts', href: '/finance-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view' },
         ],
     },
     {
@@ -349,7 +349,7 @@ const studentNavGroups: NavGroup[] = [
         icon: Receipt,
         defaultOpen: true,
         items: [
-            { title: 'My Invoices', href: '/payment-management/invoices', icon: Receipt, permission: 'invoices.view' },
+            { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
         ],
     },
 ];
@@ -375,7 +375,7 @@ const guardianNavGroups: NavGroup[] = [
         icon: Receipt,
         defaultOpen: true,
         items: [
-            { title: 'My Invoices', href: '/payment-management/invoices', icon: Receipt, permission: 'invoices.view' },
+            { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
         ],
     },
 ];

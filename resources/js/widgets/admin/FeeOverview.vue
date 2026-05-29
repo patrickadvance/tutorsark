@@ -4,7 +4,7 @@ import WidgetSelectFilter from '@/components/dashboard/WidgetSelectFilter.vue';
 import { useWidget } from '@/composables/useWidget';
 import { useLocalWidgetFilter } from '@/composables/useWidgetContext';
 import { index } from '@/routes/school/api/widgets/fee-overview';
-import { index as feeInvoicesHref } from '@/routes/school/payment-management/invoices';
+import { index as feeInvoicesHref } from '@/routes/school/finance-management/invoices';
 import { Badge } from '@/components/ui/badge';
 import { watch } from 'vue';
 

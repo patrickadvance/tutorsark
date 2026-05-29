@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\FeesManagement\Http\Requests;
 
-use App\Modules\School\PaymentManagement\Models\Payment;
+use App\Modules\School\FinanceManagement\Models\Payment;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

@@ -59,10 +59,10 @@ use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\FeesManagement\Models\FeeType;
 
-// Payment Management
-use App\Modules\School\PaymentManagement\Models\Invoice;
-use App\Modules\School\PaymentManagement\Models\InvoiceItem;
-use App\Modules\School\PaymentManagement\Models\InvoiceRefund;
+// Finance Management
+use App\Modules\School\FinanceManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Models\InvoiceItem;
+use App\Modules\School\FinanceManagement\Models\InvoiceRefund;
 
 // ID Card Management
 use App\Modules\School\IdCardManagement\Models\IdCard;
@@ -71,8 +71,8 @@ use App\Modules\School\IdCardManagement\Models\IdCard;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportTrip;
 
-// Payment Management
-use App\Modules\School\PaymentManagement\Models\Payment;
+// Finance Management
+use App\Modules\School\FinanceManagement\Models\Payment;
 
 // Result Management
 use App\Modules\School\ResultManagement\Models\GradingScale;
@@ -101,7 +101,6 @@ use App\Modules\School\StudentManagement\Models\StudentProfile;
 // Subject Management
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
-use App\Modules\School\SubjectManagement\Models\Textbook;
 
 // System Settings
 use App\Modules\School\SystemSettings\Models\CityWeather;
@@ -183,7 +182,7 @@ enum MorphAlias: string
     // ── ID Card Management ────────────────────────────────────────────────────
     case IdCard                     = 'id_card';
 
-    // ── Payment Management ────────────────────────────────────────────────────
+    // ── Finance Management ─────────────────────────────────────────────────────
     case Invoice                    = 'invoice';
     case InvoiceItem                = 'invoice_item';
     case InvoiceRefund              = 'invoice_refund';
@@ -216,7 +215,6 @@ enum MorphAlias: string
     // ── Subject Management ────────────────────────────────────────────────────
     case Subject                    = 'subject';
     case SubjectAllocation          = 'subject_allocation';
-    case Textbook                   = 'textbook';
 
     // ── System Settings ───────────────────────────────────────────────────────
     case CityWeather                = 'city_weather';
@@ -297,7 +295,7 @@ enum MorphAlias: string
             self::FeeType                    => FeeType::class,
             // ID Card Management
             self::IdCard                     => IdCard::class,
-            // Payment Management
+            // Finance Management
             self::Invoice                    => Invoice::class,
             self::InvoiceItem                => InvoiceItem::class,
             self::InvoiceRefund              => InvoiceRefund::class,
@@ -325,7 +323,6 @@ enum MorphAlias: string
             // Subject Management
             self::Subject                    => Subject::class,
             self::SubjectAllocation          => SubjectAllocation::class,
-            self::Textbook                   => Textbook::class,
             // System Settings
             self::CityWeather                => CityWeather::class,
             // Transport Management

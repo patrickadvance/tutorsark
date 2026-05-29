@@ -4,8 +4,8 @@ namespace App\Modules\School\TransportManagement\Http\Controllers;
 
 use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
-use App\Modules\School\PaymentManagement\Enums\InvoiceStatus;
-use App\Modules\School\PaymentManagement\Models\InvoiceItem;
+use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
+use App\Modules\School\FinanceManagement\Models\InvoiceItem;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\TransportManagement\Actions\CreateTransportSchedule;
 use App\Modules\School\TransportManagement\Actions\UpdateTransportSchedule;

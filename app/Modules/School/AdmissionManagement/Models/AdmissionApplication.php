@@ -3,7 +3,7 @@
 namespace App\Modules\School\AdmissionManagement\Models;
 
 use App\Concerns\HasDocuments;
-use App\Modules\School\PaymentManagement\Concerns\HasPayments;
+use App\Modules\School\FinanceManagement\Concerns\HasPayments;
 use App\Concerns\HasReviews;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
@@ -14,7 +14,7 @@ use App\Modules\School\AdmissionManagement\Policies\AdmissionApplicationPolicy;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Enums\Gender;
-use App\Modules\School\PaymentManagement\Models\Payment;
+use App\Modules\School\FinanceManagement\Models\Payment;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

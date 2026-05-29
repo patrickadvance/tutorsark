@@ -40,8 +40,8 @@ use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions
 use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
 use App\Modules\School\TransportManagement\Permissions\TransportTripPermissions;
 use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoiceItemPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceItemPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
@@ -49,8 +49,8 @@ use App\Modules\School\AdmissionManagement\Permissions\AdmissionSchedulePermissi
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoiceRefundPermissions;
-use App\Modules\School\PaymentManagement\Permissions\PaymentPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
+use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormFieldPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
 use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;

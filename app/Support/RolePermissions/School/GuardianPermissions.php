@@ -5,7 +5,7 @@ namespace App\Support\RolePermissions\School;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
-use App\Modules\School\PaymentManagement\Permissions\InvoicePermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
 use App\Modules\School\ResultManagement\Permissions\StudentResultPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;

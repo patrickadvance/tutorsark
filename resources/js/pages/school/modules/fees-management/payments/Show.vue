@@ -213,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { index as paymentsIndex, confirm as confirmRoute, cancel as cancelRoute } from '@/routes/school/payment-management/payments';
+import { index as paymentsIndex, confirm as confirmRoute, cancel as cancelRoute } from '@/routes/school/finance-management/payments';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

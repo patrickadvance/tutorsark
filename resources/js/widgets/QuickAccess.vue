@@ -38,10 +38,10 @@ import { index as classesIndex }           from '@/routes/school/class-managemen
 import { index as divisionsIndex }         from '@/routes/school/class-management/divisions';
 import { index as applicationsIndex }      from '@/routes/school/admission-management/applications';
 import { index as admissionsIndex }        from '@/routes/school/admission-management/admissions';
-import { index as invoicesIndex }          from '@/routes/school/payment-management/invoices';
+import { index as invoicesIndex }          from '@/routes/school/finance-management/invoices';
 import { index as feeStructuresIndex }     from '@/routes/school/fees-management/fee-structures';
 import { index as feeTypesIndex }          from '@/routes/school/fees-management/fee-types';
-import { index as bankAccountsIndex }      from '@/routes/school/payment-management/bank-accounts';
+import { index as bankAccountsIndex }      from '@/routes/school/finance-management/bank-accounts';
 import { index as calendarIndex }          from '@/routes/school/attendance-management/calendar-events';
 import { index as attendanceDashboard }    from '@/routes/school/attendance-management/dashboard';
 import { index as sessionsIndex }          from '@/routes/school/session-management/sessions';

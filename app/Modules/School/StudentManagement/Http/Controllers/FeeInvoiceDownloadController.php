@@ -3,8 +3,8 @@
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\PaymentManagement\Enums\InvoiceType;
-use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SessionManagement\Models\Term;
 use Dompdf\Dompdf;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\School\Api\Widgets\Guardian;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\PaymentManagement\Models\Invoice;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\StudentManagement\Models\Guardian;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

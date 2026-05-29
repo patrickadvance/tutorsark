@@ -6,7 +6,7 @@ use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Enums\MorphAlias;
 use App\Models\User;
-use App\Modules\School\PaymentManagement\Models\InvoiceItem;
+use App\Modules\School\FinanceManagement\Models\InvoiceItem;
 use App\Modules\School\TransportManagement\Enums\ScheduleType;
 use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Policies\TransportEnrollmentPolicy;

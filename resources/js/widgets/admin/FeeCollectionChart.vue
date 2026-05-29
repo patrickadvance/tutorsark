@@ -7,7 +7,7 @@ import { useWidget } from '@/composables/useWidget';
 import { useChart } from '@/composables/useChart';
 import { useLocalWidgetFilter } from '@/composables/useWidgetContext';
 import { index } from '@/routes/school/api/widgets/fee-collection-by-term';
-import { index as feeInvoicesHref } from '@/routes/school/payment-management/invoices';
+import { index as feeInvoicesHref } from '@/routes/school/finance-management/invoices';
 import { ref, watch } from 'vue';
 
 interface StatusItem {

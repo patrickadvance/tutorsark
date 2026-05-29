@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Modules\School\PaymentManagement\Enums\PaymentStatus;
-use App\Modules\School\PaymentManagement\Models\Payment;
+use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
+use App\Modules\School\FinanceManagement\Models\Payment;
 use App\Models\User;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
-use App\Modules\School\FeesManagement\Models\FeeInvoice;
+use App\Modules\School\FinanceManagement\Models\Invoice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,8 +19,8 @@ class PaymentFactory extends Factory
     public function definition(): array
     {
         return [
-            'payable_type'     => FeeInvoice::class,
-            'payable_id'       => FeeInvoice::factory(),
+            'payable_type'     => Invoice::class,
+            'payable_id'       => Invoice::factory(),
             'user_id'          => User::factory(),
             'amount'           => $this->faker->randomFloat(2, 500, 20000),
             'channel'          => $this->faker->randomElement(PaymentMethod::cases())->value,
