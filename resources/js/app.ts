@@ -48,6 +48,22 @@ createInertiaApp({
     },
 });
 
+interface BeforeInstallPromptEvent extends Event {
+    prompt(): Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+declare global {
+    interface Window {
+        tutorsark: {
+            appInstallEvent?: BeforeInstallPromptEvent;
+            counterWorker?: Worker;
+        };
+    }
+}
+
+
+
 // Keep the CSRF meta tag in sync with the latest token from every Inertia response.
 // This prevents 419s from stale tokens after background navigations.
 router.on('navigate', (event) => {

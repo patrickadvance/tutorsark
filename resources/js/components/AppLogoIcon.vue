@@ -14,7 +14,7 @@ defineProps<Props>();
 
 <template>
     <img 
-        src="/icon.svg" 
+        src="/icon.png" 
         alt="TutorsArk Logo"
         :class="className"
     />

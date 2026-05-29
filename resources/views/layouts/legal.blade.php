@@ -27,7 +27,7 @@
                 <div class="flex items-center">
                     <a href="/" class="flex items-center space-x-3 group">
                         <div class="w-10 h-10 bg-linear-to-br from-emerald-600 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                            <img src="/icon.svg" alt="{{ config('app.name') }} Logo" class="w-10 h-10">
+                            <img src="/icon.png" alt="{{ config('app.name') }} Logo" class="w-10 h-10">
                         </div>
                         <span class="text-xl font-bold text-gray-900 dark:text-white">
                             {{ config('app.name') }}
@@ -108,7 +108,7 @@
                 <div class="col-span-1 md:col-span-2">
                     <div class="flex items-center space-x-3 mb-6">
                         <div class="w-12 h-12 bg-linear-to-br from-emerald-600 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg">
-                            <img src="/icon.svg" alt="{{ config('app.name') }} Logo" class="w-12 h-12">
+                            <img src="/icon.png" alt="{{ config('app.name') }} Logo" class="w-12 h-12">
                         </div>
                         <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ config('app.name') }}</span>
                     </div>

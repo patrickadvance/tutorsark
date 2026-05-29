@@ -13,6 +13,7 @@ import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import AppHeader from '@/layouts/headers/AppHeader.vue';
 import AppScrollBar from '@/layouts/scrollbars/AppScrollBar.vue';
 import AppSidebar from '@/layouts/sidebars/AppSidebar.vue';
+import PwaInstallBanner from '@/components/PwaInstallBanner.vue';
 import type { BreadcrumbItemType } from '@/types';
 import 'vue-sonner/style.css'; // vue-sonner v2 requires this import
 
@@ -198,5 +199,8 @@ useFlashToasts();
                 </div>
             </ResizablePanel>
         </ResizablePanelGroup>
+
+        <!-- PWA install prompt -->
+        <PwaInstallBanner />
     </div>
 </template>
