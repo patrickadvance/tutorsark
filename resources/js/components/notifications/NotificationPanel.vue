@@ -11,10 +11,12 @@ import {
 } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useNotifications } from '@/composables/useNotifications';
+import { usePushNotifications } from '@/composables/usePushNotifications';
 import NotificationItem from '@/components/notifications/NotificationItem.vue';
 import NotificationDetailDialog from '@/components/notifications/NotificationDetailDialog.vue';
 import {
     Bell,
+    BellOff,
     CheckCheck,
     Inbox,
     Loader2,
@@ -47,6 +49,16 @@ const {
     deleteNotification,
     deleteAll,
 } = useNotifications();
+
+const {
+    isSupported: pushSupported,
+    permission: pushPermission,
+    isSubscribed: pushSubscribed,
+    isLoading: pushLoading,
+    checkSubscription,
+    subscribe: subscribePush,
+    unsubscribe: unsubscribePush,
+} = usePushNotifications();
 
 const open = ref(false);
 const activeTab = ref('all');
@@ -91,6 +103,9 @@ const hasReadNotifications = computed(() => readNotifications.value.length > 0);
 watch(open, (isOpen) => {
     if (isOpen && notifications.value.length === 0) {
         fetchNotifications();
+    }
+    if (isOpen) {
+        checkSubscription();
     }
 });
 
@@ -200,6 +215,35 @@ onUnmounted(() => {
                         Delete all
                     </Button>
                 </div>
+
+                <!-- Push Notification Toggle -->
+                <div
+                    v-if="pushSupported && pushPermission !== 'denied'"
+                    class="flex items-center justify-between rounded-lg border px-3 py-2 mt-2"
+                >
+                    <div class="flex items-center gap-2">
+                        <component
+                            :is="pushSubscribed ? Bell : BellOff"
+                            class="h-4 w-4 text-muted-foreground"
+                        />
+                        <span class="text-sm">Push notifications</span>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :disabled="pushLoading"
+                        @click="pushSubscribed ? unsubscribePush() : subscribePush()"
+                    >
+                        <Loader2 v-if="pushLoading" class="mr-1 h-3 w-3 animate-spin" />
+                        {{ pushSubscribed ? 'Disable' : 'Enable' }}
+                    </Button>
+                </div>
+                <p
+                    v-else-if="pushSupported && pushPermission === 'denied'"
+                    class="mt-2 text-xs text-muted-foreground"
+                >
+                    Push notifications blocked — allow them in your browser settings.
+                </p>
             </SheetHeader>
 
             <!-- Loading State -->

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { onMounted, onUnmounted, ref } from 'vue';
 // import { useEcho } from '@laravel/echo-vue';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/resizable';
 import { Toaster } from '@/components/ui/sonner';
 import { useFlashToasts } from '@/composables/useFlashToasts';
+import { usePushNotifications } from '@/composables/usePushNotifications';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import SchoolHeader from '@/layouts/headers/SchoolHeader.vue';
 import AppScrollBar from '@/layouts/scrollbars/AppScrollBar.vue';
@@ -63,6 +64,17 @@ onMounted(() => {
     // Initialize sidebar state based on screen size
     isMobile.value = window.innerWidth < 1024;
     sidebarOpen.value = !isMobile.value; // Open on desktop, closed on mobile
+
+    // Auto-subscribe to push notifications if supported and user is authenticated
+    if (isSupported && page.props.auth?.user) {
+        checkSubscription().then(() => {
+            // Only auto-subscribe when permission was already granted in a previous session;
+            // never auto-prompt — the user must opt in via the notification settings UI.
+            if (permission.value === 'granted') {
+                subscribe();
+            }
+        });
+    }
 });
 
 onUnmounted(() => {
@@ -71,6 +83,10 @@ onUnmounted(() => {
 
 // Initialize flash toasts
 useFlashToasts();
+
+// Auto-subscribe to push notifications for logged-in users
+const { isSupported, permission, checkSubscription, subscribe } = usePushNotifications();
+const page = usePage();
 
 // Use Echo composable for private channels
 // useEcho(

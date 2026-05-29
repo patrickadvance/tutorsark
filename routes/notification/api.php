@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // User Notifications API
@@ -13,4 +14,11 @@ Route::middleware('auth:api')->prefix('notifications')->name('notifications.')->
     Route::delete('/delete-all', [NotificationController::class, 'destroyAll'])->name('destroy-all');
     Route::post('/{id}/mark-read', [NotificationController::class, 'markAsRead'])->name('mark-read');
     Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('destroy');
+});
+
+// Push Subscription API
+Route::get('push/vapid-key', [PushSubscriptionController::class, 'vapidPublicKey'])->name('push.vapid-key');
+Route::middleware('auth:api')->prefix('push')->name('push.')->group(function () {
+    Route::post('/subscribe', [PushSubscriptionController::class, 'store'])->name('subscribe');
+    Route::post('/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('unsubscribe');
 });

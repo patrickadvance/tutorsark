@@ -117,12 +117,26 @@ self.addEventListener('push', (event) => {
 // ─── Notification click → focus or open app ───────────────────────────────────
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
+
+    // Resolve the target URL: action button URL → data.action_url → '/'
+    const targetUrl =
+        event.action ||
+        (event.notification.data && event.notification.data.action_url) ||
+        '/';
+
     event.waitUntil(
-        clients.matchAll({ type: 'window' }).then((clientList) => {
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            // Try to focus an existing window that already has the target URL open
             for (const client of clientList) {
-                if (client.url === '/' && 'focus' in client) return client.focus();
+                if (client.url === targetUrl && 'focus' in client) return client.focus();
             }
-            if (clients.openWindow) return clients.openWindow(event.action || '/');
+            // Otherwise focus any open window and navigate it, or open a new one
+            for (const client of clientList) {
+                if ('navigate' in client && 'focus' in client) {
+                    return client.focus().then(() => client.navigate(targetUrl));
+                }
+            }
+            if (clients.openWindow) return clients.openWindow(targetUrl);
         }),
     );
 });

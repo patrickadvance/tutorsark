@@ -8,6 +8,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
 class SchoolUserNotification extends Notification implements ShouldQueue
 {
@@ -33,7 +35,7 @@ class SchoolUserNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database', 'broadcast', WebPushChannel::class];
     }
 
     /**
@@ -59,6 +61,30 @@ class SchoolUserNotification extends Notification implements ShouldQueue
     public function toBroadcast(object $notifiable): BroadcastMessage
     {
         return new BroadcastMessage($this->toArray($notifiable));
+    }
+
+    /**
+     * Get the web push representation of the notification.
+     */
+    public function toWebPush(object $notifiable, object $notification): WebPushMessage
+    {
+        $message = (new WebPushMessage)
+            ->title($this->title)
+            ->body($this->message)
+            ->icon('/icon.png')
+            ->badge('/icons/badge-72x72.png')
+            ->tag($notification->id)
+            ->data([
+                'notification_id' => $notification->id,
+                'action_url'      => $this->actionUrl,
+                'type'            => $this->type->value,
+            ]);
+
+        if ($this->actionUrl) {
+            $message->action('View', $this->actionUrl);
+        }
+
+        return $message;
     }
 
     /**

@@ -2,9 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\School;
 use App\Models\ScopedRole;
-use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
+use App\Modules\School\SessionManagement\Models\AcademicSession;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -57,7 +58,7 @@ class HandleInertiaRequests extends Middleware
                     ? $request->user()->roles->pluck('name')
                     : [],
                 'scopedRoles' => $request->user()
-                    ? ScopedRole::where('user_id', $request->user()->id)
+                    ? ScopedRole::query()->where('user_id', $request->user()->id)
                         ->active()
                         ->with('role:id,name')
                         ->get(['id', 'role_id', 'roleable_type', 'roleable_id'])
@@ -107,6 +108,7 @@ class HandleInertiaRequests extends Middleware
             // Only share on tenant-initialised requests (school domains).
             // Returns lightweight shape: id, uuid, name — no heavy relations.
             'widgetFilters' => tenancy()->initialized ? $this->widgetFilters() : null,
+            'vapidPublicKey' => config('webpush.vapid.public_key'),
         ];
     }
 
@@ -144,7 +146,7 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $school = \App\Models\School::find($user->current_school_id);
+        $school = School::query()->find($user->current_school_id);
         $domain = $school?->domains()->first();
 
         return $domain ? (config('app.secure') ? 'https' : 'http') . '://' . $domain->domain . '/dashboard' : null;

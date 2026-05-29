@@ -15,6 +15,7 @@ use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
 use App\Enums\SchoolRole;
 use App\Concerns\SchoolAwareNotifiable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use App\Models\Scopes\SchoolScope;
 use App\Observers\UserObserver;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -44,6 +45,7 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
         HasScopedRoles,
         HasPassportGrant,
         HasPermissions,
+        HasPushSubscriptions,
         HasRoles,
         HasSchools,
         HasSocialAccounts,
