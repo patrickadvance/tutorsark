@@ -233,7 +233,7 @@
 
 <script setup lang="ts">
 import { submit as publicSubmit } from '@/routes/school/form-management/forms/public';
-import { trackIndex } from '@/actions/App/Modules/Universal/FormManagement/Https/Controllers/FormSubmissionController';
+import { trackIndex } from '@/actions/App/Modules/School/FormManagement/Https/Controllers/FormSubmissionController';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

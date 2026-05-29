@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { trackIndex } from '@/actions/App/Modules/Universal/FormManagement/Https/Controllers/FormSubmissionController';
+import { trackIndex } from '@/actions/App/Modules/School/FormManagement/Https/Controllers/FormSubmissionController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
