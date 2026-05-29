@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useAppearance } from '@/composables/useAppearance';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
@@ -25,15 +24,17 @@ import {
     IdCard,
     KeyRound,
     LayoutGrid,
+    Library,
     Lock,
+    Megaphone,
     MessageSquare,
     Monitor,
     Server,
     Settings2,
     ShieldCheck,
     TrendingUp,
+    Truck,
     Users,
-    Zap,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
@@ -47,120 +48,181 @@ defineProps<{
     plans: Plan[];
 }>();
 
+type PlanTier = 'Basic' | 'Scholar' | 'Prestige';
+
+interface PlatformFeature {
+    icon: any;
+    title: string;
+    description: string;
+    tier: PlanTier;
+}
+
 const features = [
     {
+        tier: 'Basic',
         icon: GraduationCap,
         title: 'Student Management',
         description:
             'Keep complete profiles for every student, covering enrollment records, class assignments, parent contacts, and academic history across sessions.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: Users,
         title: 'Staff Management',
         description:
             'Track staff records, roles, and assigned subjects. Every teacher gets a dedicated portal to manage their classes and record assessments.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: CreditCard,
         title: 'Fees Management',
         description:
             'Configure session and term fees, generate invoices, record payments, and issue receipts. Real-time dashboards show collection status at a glance.',
-        badge: null,
     },
     {
+        tier: 'Basic',
+        icon: BarChart3,
+        title: 'Finance Management',
+        description:
+            'Track payment records, transaction history, and finance-side confirmations tied to your school billing operations.',
+    },
+    {
+        tier: 'Basic',
         icon: BarChart3,
         title: 'Results & Broadsheet',
         description:
             'Score continuous assessments and exams, then produce broadsheets showing grade remarks, class positions, and cumulative averages for each student.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: CheckCircle2,
         title: 'Attendance Tracking',
         description:
             'Record daily student and staff attendance by class. Absence summaries and term-level reports are always a click away.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: LayoutGrid,
         title: 'Class Management',
         description:
             'Organise your school into arms and streams. Assign class teachers, group students by arm, and manage promotions and roll-overs between academic sessions.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: BookOpen,
         title: 'Subject Management',
         description:
             'Define subjects across all levels and map them to the appropriate classes. Assign subject teachers and track curriculum delivery per class arm.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: Settings2,
         title: 'Session & Term Management',
         description:
             'Create academic sessions and terms, configure term dates, and control the active session across the platform. Student promotion workflows are built in.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: Users,
         title: 'User Management',
         description:
             'Create and manage platform accounts for admins, teachers, students, and parents. Covers account activation, profile updates, and password resets.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: ShieldCheck,
         title: 'Authorization Management',
         description:
             'Define roles and control what each user type can access. Grant or restrict permissions at a granular level across every module in the platform.',
-        badge: null,
     },
     {
+        tier: 'Basic',
         icon: Cog,
         title: 'School Configuration',
         description:
             'Configure the school profile, branding, academic preferences, and system-wide settings. Every option is adjustable to suit how your institution runs.',
-        badge: null,
     },
     {
-        icon: Calendar,
-        title: 'Timetable Management',
+        tier: 'Basic',
+        icon: Megaphone,
+        title: 'Announcement Management',
         description:
-            'Build weekly class timetables, assign periods to subjects and teachers, and catch scheduling conflicts before anything goes live.',
-        badge: 'Scholar',
+            'Publish school-wide announcements and push updates to the right audience through in-app and email notifications.',
     },
     {
-        icon: ClipboardList,
-        title: 'Admission Management',
-        description:
-            'Manage the full admission pipeline from application to enrolment, with status tracking, applicant communication, and shortlisting tools.',
-        badge: 'Scholar',
-    },
-    {
-        icon: FileText,
-        title: 'Form Builder',
-        description:
-            'Build custom forms for surveys, applications, and school processes. Just add your fields, set the rules, and publish.',
-        badge: 'Prestige',
-    },
-    {
+        tier: 'Basic',
         icon: IdCard,
         title: 'ID Card Generation',
         description:
             'Design branded student and staff ID cards with school logos and photos, then generate print-ready exports directly from the platform.',
-        badge: 'Scholar',
     },
     {
+        tier: 'Scholar',
+        icon: Calendar,
+        title: 'Timetable Management',
+        description:
+            'Build weekly class timetables, assign periods to subjects and teachers, and catch scheduling conflicts before anything goes live.',
+    },
+    {
+        tier: 'Scholar',
+        icon: ClipboardList,
+        title: 'Admission Management',
+        description:
+            'Manage the full admission pipeline from application to enrolment, with status tracking, applicant communication, and shortlisting tools.',
+    },
+    {
+        tier: 'Scholar',
+        icon: FileText,
+        title: 'Form Builder',
+        description:
+            'Build custom forms for surveys, applications, and school processes. Just add your fields, set the rules, and publish.',
+    },
+    {
+        tier: 'Prestige',
         icon: FileText,
         title: 'Document Management',
         description:
             'Upload, organise, and share school documents such as policies, circulars, and certificates, with access controlled by user role.',
-        badge: 'Prestige',
     },
-];
+    {
+        tier: 'Prestige',
+        icon: Truck,
+        title: 'Transport Management',
+        description:
+            'Manage routes, vehicles, driver profiles, trip schedules, and transport enrollments from one workflow.',
+    },
+    {
+        tier: 'Prestige',
+        icon: Library,
+        title: 'Library Management',
+        description:
+            'Track books, copies, members, reservations, and loan returns with complete lending visibility.',
+    },
+] as PlatformFeature[];
+
+const tierPillClass: Record<PlanTier, string> = {
+    Basic: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
+    Scholar: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+    Prestige: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
+};
+
+const tierCardClass: Record<PlanTier, string> = {
+    Basic: 'border border-transparent hover:border-slate-300 dark:hover:border-slate-700',
+    Scholar: 'border-2 border-transparent hover:border-emerald-500 dark:hover:border-emerald-500',
+    Prestige: 'border border-transparent hover:border-violet-300 dark:hover:border-violet-700',
+};
+
+const tierIconWrapClass: Record<PlanTier, string> = {
+    Basic: 'bg-slate-100 group-hover:bg-slate-600 dark:bg-slate-900/50 dark:group-hover:bg-slate-600',
+    Scholar: 'bg-emerald-100 group-hover:bg-emerald-600 dark:bg-emerald-900/40 dark:group-hover:bg-emerald-600',
+    Prestige: 'bg-violet-100 group-hover:bg-violet-600 dark:bg-violet-900/40 dark:group-hover:bg-violet-600',
+};
+
+const tierIconClass: Record<PlanTier, string> = {
+    Basic: 'text-slate-600 group-hover:text-white dark:text-slate-300 dark:group-hover:text-white',
+    Scholar: 'text-emerald-600 group-hover:text-white dark:text-emerald-300 dark:group-hover:text-white',
+    Prestige: 'text-violet-600 group-hover:text-white dark:text-violet-300 dark:group-hover:text-white',
+};
 
 const securityPoints = [
     {
@@ -185,7 +247,7 @@ const securityPoints = [
         icon: Server,
         title: 'Automated Backups',
         description:
-            'Automated daily backups run in the background to keep your school data safe and recoverable. Nothing needs to be configured or triggered manually.',
+            'Scheduled backups and recovery workflows run in the background to keep school data safe and recoverable.',
     },
 ];
 
@@ -207,15 +269,15 @@ const portals = [
     },
     {
         icon: MessageSquare,
-        title: 'Parent Portal',
-        description: "Parents get a dedicated view of their child's academic progress, fee balance, and school communications.",
+        title: 'Support Portal',
+        description: 'Schools can raise and track support requests directly inside the platform when operational help is needed.',
     },
 ];
 
 const highlights = [
-    { label: 'Modules Available', value: '23+', icon: LayoutGrid },
-    { label: 'Uptime SLA', value: '99.9%', icon: Zap },
-    { label: 'Support Response', value: '< 1 hr', icon: MessageSquare },
+    { label: 'Modules Available', value: '20+', icon: LayoutGrid },
+    { label: 'School Workspaces', value: 'Isolated', icon: ShieldCheck },
+    { label: 'Support Access', value: 'In-App + Email', icon: MessageSquare },
     { label: 'Free Trial', value: '14 Days', icon: TrendingUp },
 ];
 
@@ -395,35 +457,37 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         Platform Modules
                     </div>
                     <h2 class="mb-4 text-3xl font-bold sm:text-4xl md:text-5xl">
-                        Everything Your School Needs
+                        Built For Every Part of Your School
                     </h2>
-                    <p class="mx-auto max-w-2xl text-lg text-muted-foreground">
-                        Built for Nigerian school operations, covering everything from fees and results to admissions and ID cards. Modules marked
-                        <Badge variant="warning" class="mx-1">Scholar</Badge>
-                        or
-                        <Badge variant="warning" class="mx-1">Prestige</Badge>
-                        require the matching plan.
+                    <p class="mx-auto max-w-3xl text-lg text-muted-foreground">
+                        The module list below mirrors the current platform plan mapping from live configuration. Each card shows the minimum plan tier required.
                     </p>
+                    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Basic">Basic</span>
+                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Scholar">Scholar</span>
+                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Prestige">Prestige</span>
+                    </div>
                 </div>
 
                 <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     <Card
                         v-for="feature in features"
                         :key="feature.title"
-                        class="group relative border transition-all hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-50 dark:hover:border-emerald-700 dark:hover:shadow-emerald-950/50"
+                        class="group relative border bg-white/90 transition-all hover:-translate-y-0.5 hover:shadow-lg dark:bg-neutral-900/70"
+                        :class="tierCardClass[feature.tier]"
                     >
-                        <Badge
-                            v-if="feature.badge"
-                            variant="warning"
-                            class="absolute right-3 top-3"
+                        <span
+                            class="absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                            :class="tierPillClass[feature.tier]"
                         >
-                            {{ feature.badge }}
-                        </Badge>
+                            {{ feature.tier }}
+                        </span>
                         <CardHeader class="pb-3">
-                            <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 transition-colors group-hover:bg-emerald-600 dark:bg-emerald-950 dark:group-hover:bg-emerald-600">
+                            <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors" :class="tierIconWrapClass[feature.tier]">
                                 <component
                                     :is="feature.icon"
-                                    class="h-5 w-5 text-emerald-600 transition-colors group-hover:text-white dark:text-emerald-400 dark:group-hover:text-white"
+                                    class="h-5 w-5 transition-colors"
+                                    :class="tierIconClass[feature.tier]"
                                 />
                             </div>
                             <CardTitle class="text-base font-semibold">{{ feature.title }}</CardTitle>
@@ -507,9 +571,9 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             <div class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                                 Built-in Portals
                             </div>
-                            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-300">Every plan ships with a dedicated portal for each user type</p>
+                            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-300">Portal access is controlled by your school's roles and enabled modules</p>
                         </div>
-                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             <div
                                 v-for="portal in portals"
                                 :key="portal.title"

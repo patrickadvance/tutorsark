@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\InputTypeEnum;
-use App\Modules\Universal\FormManagement\Models\InputType;
+use App\Modules\School\FormManagement\Models\InputType;
 use Illuminate\Database\Seeder;
 
 class InputTypeSeeder extends Seeder

@@ -187,50 +187,11 @@
                             </label>
                         </div>
 
-                        <!-- File -->
+                        <!-- File (disabled) -->
                         <div v-else-if="field.input_type?.name === 'file'">
-                            <label
-                                :for="'field_' + field.id"
-                                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center transition-colors hover:border-primary/50"
-                                :class="{ 'border-destructive': formData.errors[`responses.${field.id}`] }"
-                            >
-                                <Paperclip class="mb-2 h-6 w-6 text-muted-foreground" />
-                                <span class="text-sm text-muted-foreground">
-                                    <span class="font-medium text-primary">Click to upload</span>
-                                    {{ field.multiple ? ' files' : ' a file' }}
-                                </span>
-                                <span v-if="field.allowed_types?.length" class="mt-1 text-xs text-muted-foreground">
-                                    Allowed: {{ field.allowed_types.join(', ').toUpperCase() }}
-                                </span>
-                                <span v-if="field.max_size" class="text-xs text-muted-foreground">
-                                    Max {{ (field.max_size / 1024).toFixed(0) }} KB per file
-                                </span>
-                                <input
-                                    :id="'field_' + field.id"
-                                    type="file"
-                                    class="hidden"
-                                    :multiple="field.multiple"
-                                    :accept="field.allowed_types?.map((t: string) => '.' + t).join(',')"
-                                    @change="handleFileChange(field.id, $event)"
-                                />
-                            </label>
-                            <!-- Selected file list -->
-                            <ul v-if="selectedFiles[field.id]?.length" class="mt-2 space-y-1">
-                                <li
-                                    v-for="(file, i) in selectedFiles[field.id]"
-                                    :key="i"
-                                    class="flex items-center justify-between rounded-md border bg-muted/40 px-3 py-1.5 text-sm"
-                                >
-                                    <span class="flex items-center gap-1.5 truncate">
-                                        <Paperclip class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                        <span class="truncate">{{ file.name }}</span>
-                                        <span class="shrink-0 text-xs text-muted-foreground">({{ (file.size / 1024).toFixed(1) }} KB)</span>
-                                    </span>
-                                    <button type="button" class="ml-2 shrink-0 text-muted-foreground hover:text-destructive" @click="removeFile(field.id, i)">
-                                        <X class="h-3.5 w-3.5" />
-                                    </button>
-                                </li>
-                            </ul>
+                            <div class="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+                                File upload fields are currently disabled for forms.
+                            </div>
                         </div>
 
                         <!-- Hidden -->
@@ -281,8 +242,8 @@ import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { usePage, useForm } from '@inertiajs/vue3';
-import { AlertTriangle, CheckCircle, Info, Loader2, Paperclip, Search, X } from 'lucide-vue-next';
-import { reactive, ref, watch } from 'vue';
+import { AlertTriangle, CheckCircle, Info, Loader2, Search } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
 
 interface InputType {
     id: number;
@@ -346,9 +307,6 @@ const buildInitialResponses = () => {
     return responses;
 };
 
-// Files are tracked separately so Inertia can detect File objects and send multipart
-const selectedFiles = reactive<Record<number, File[]>>({});
-
 const formData = useForm<Record<string, any>>({
     responses: buildInitialResponses(),
     name: '',
@@ -363,40 +321,12 @@ const toggleCheckbox = (fieldId: number, value: string) => {
     else arr.push(value);
 };
 
-const handleFileChange = (fieldId: number, event: Event) => {
-    const input = event.target as HTMLInputElement;
-    if (!input.files) return;
-    const incoming = Array.from(input.files);
-    if (!selectedFiles[fieldId]) selectedFiles[fieldId] = [];
-    // Append for multiple, replace for single
-    const field = props.form.fields.find(f => f.id === fieldId);
-    selectedFiles[fieldId] = field?.multiple
-        ? [...selectedFiles[fieldId], ...incoming]
-        : incoming.slice(0, 1);
-    input.value = ''; // reset so same file can be re-selected
-};
-
-const removeFile = (fieldId: number, index: number) => {
-    selectedFiles[fieldId]?.splice(index, 1);
-};
-
 const formatDate = (dateStr: string) =>
     new Date(dateStr).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 const submitForm = () => {
     formData
-        .transform((data) => {
-            // Merge selected files into responses so Inertia sends multipart/form-data
-            const responses = { ...data.responses };
-            for (const [fieldId, files] of Object.entries(selectedFiles)) {
-                if (files.length > 0) {
-                    const id = Number(fieldId);
-                    const field = props.form.fields.find(f => f.id === id);
-                    responses[id] = field?.multiple ? files : files[0];
-                }
-            }
-            return { ...data, responses };
-        })
+        .transform((data) => data)
         .post(publicSubmit.url({ form: props.form.uuid }), {
             onSuccess: () => {
                 submitted.value = true;

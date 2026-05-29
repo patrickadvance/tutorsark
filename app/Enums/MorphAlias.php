@@ -114,11 +114,11 @@ use App\Modules\School\TimetableManagement\Models\TimetableEntry;
 use App\Modules\School\UserManagement\Models\UserInvitation;
 
 // Form Management
-use App\Modules\Universal\FormManagement\Models\Form;
-use App\Modules\Universal\FormManagement\Models\FormField;
-use App\Modules\Universal\FormManagement\Models\FormResponse;
-use App\Modules\Universal\FormManagement\Models\FormSubmission;
-use App\Modules\Universal\FormManagement\Models\InputType;
+use App\Modules\School\FormManagement\Models\Form;
+use App\Modules\School\FormManagement\Models\FormField;
+use App\Modules\School\FormManagement\Models\FormResponse;
+use App\Modules\School\FormManagement\Models\FormSubmission;
+use App\Modules\School\FormManagement\Models\InputType;
 
 enum MorphAlias: string
 {

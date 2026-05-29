@@ -14,10 +14,11 @@ return new class extends Migration
         Schema::create('forms', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->morphs('formable');
+            $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
             $table->foreignId('created_by')->constrained('users')->onDelete('cascade');
             $table->string('title');
             $table->text('description')->nullable();
+            $table->string('form_type')->default('custom');
             $table->string('slug')->unique();
             $table->string('reference_code'); // form unique identifier
             $table->json('settings')->nullable(); // Store form settings as JSON []
@@ -38,9 +39,10 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['formable_type', 'formable_id', 'status']);
-            $table->index(['formable_type', 'formable_id', 'slug']);
-            $table->index(['formable_type', 'formable_id', 'reference_code']);
+            $table->index(['school_id', 'status']);
+            $table->index(['school_id', 'form_type']);
+            $table->index(['school_id', 'slug']);
+            $table->index(['school_id', 'reference_code']);
         });
     }
 

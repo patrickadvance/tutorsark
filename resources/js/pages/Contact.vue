@@ -20,10 +20,31 @@ const loading = ref(false);
 
 function handleSubmit() {
     loading.value = true;
-    setTimeout(() => {
-        loading.value = false;
-        submitted.value = true;
-    }, 800);
+
+    const subjectMap: Record<string, string> = {
+        demo: 'Request a Demo',
+        sales: 'Sales & Pricing',
+        support: 'Technical Support',
+        partnership: 'Partnership Opportunities',
+        feedback: 'Product Feedback',
+        general: 'General Inquiry',
+        other: 'Other',
+    };
+
+    const emailSubject = subjectMap[form.subject] ?? 'TutorsArk Inquiry';
+    const body = [
+        `Name: ${form.name}`,
+        `Email: ${form.email}`,
+        `Phone: ${form.phone || 'N/A'}`,
+        '',
+        form.message,
+    ].join('\n');
+
+    const mailto = `mailto:support@tutorsark.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+
+    loading.value = false;
+    submitted.value = true;
 }
 </script>
 
@@ -62,7 +83,7 @@ function handleSubmit() {
                         </div>
                         <h2 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">Message Sent!</h2>
                         <p class="mb-6 max-w-sm text-gray-600 dark:text-gray-400">
-                            Thank you for reaching out. We'll get back to you within 24 hours during business days.
+                            Your email draft has been opened and prefilled for support@tutorsark.com. Send it to reach our team.
                         </p>
                         <Button variant="outline" @click="submitted = false">Send another message</Button>
                     </div>
@@ -160,7 +181,7 @@ function handleSubmit() {
                             >
                                 <Send v-if="!loading" class="mr-2 h-5 w-5" />
                                 <span v-if="loading" class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                                {{ loading ? 'Sending…' : 'Send Message' }}
+                                {{ loading ? 'Opening…' : 'Open Email Draft' }}
                             </Button>
                         </form>
                     </div>

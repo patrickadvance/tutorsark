@@ -58,17 +58,17 @@ const categories = [
             {
                 id: 'core-modules',
                 q: 'What modules does TutorsArk include?',
-                a: 'TutorsArk ships with 16 fully operational modules across three plan tiers:\n\nAll plans (Basic and above) — 11 modules:\n• Student Management — rich profiles, guardian records, academic enrolment\n• Staff Management — profiles, departments, roles, permissions\n• Fees Management — fee types, structures, invoices, discounts, partial payments, refunds, PDF invoices\n• Result Management — configurable score types, grading systems, report cards, auto-computation, publish workflow\n• Attendance Management — student & staff attendance, late thresholds, attendance calendar\n• Class Management — classes, arms, classrooms, academic class sessions\n• Subject Management — subject library, textbooks, allocation per class\n• Session Management — academic sessions, terms, session-scoped data\n• User Management — user accounts, profile management, access control\n• Authorization Management — custom roles, granular permissions, audit trails\n• School Configuration — school profile, branding, and system-wide settings\n\nScholar plan adds — 3 modules:\n• Admission Management — online application portal, document uploads, status workflow, auto-enrolment on approval\n• ID Card Management — generate and print branded student and staff ID cards\n• Timetable Management — period definitions, timetable builder, conflict detection\n\nPrestige plan adds — 2 modules:\n• Form Management — custom form builder, public links, submission tracking\n• Document Management — document requests, generation, and status tracking',
+                a: 'TutorsArk includes end-to-end school operations modules such as student, staff, class, subject, session, attendance, result, fees, user, authorization, and school settings management.\n\nDepending on your plan, additional modules can include admissions, timetable, ID cards, form builder, document workflows, transport operations, announcement publishing, and library operations.\n\nFor the current module matrix by plan, see the Pricing page where plan modules are listed live from the platform configuration.',
             },
             {
                 id: 'scholar-vs-prestige',
                 q: 'What is the difference between the Basic, Scholar, and Prestige plans?',
-                a: 'All three plans share a foundation of 11 core operational modules — covering student and staff management, fees, results, attendance, class organisation, subjects, sessions, user accounts, authorization, and school configuration.\n\nScholar builds on Basic by adding three modules: Admission Management (online application pipeline), ID Card Generation (branded student and staff IDs), and Timetable Management (period-based timetable builder with conflict detection).\n\nPrestige builds on Scholar by adding two more: Form Builder (custom forms for applications and surveys) and Document Management (document requests, generation, and tracking). That is 16 modules in total.\n\nChoose Basic for full day-to-day operational management. Upgrade to Scholar if you need online admissions and ID cards. Choose Prestige if you also need custom form workflows and document management.',
+                a: 'Basic covers core day-to-day school operations. Scholar extends Basic with more advanced operational workflows. Prestige extends Scholar with broader workflow automation and expanded module access.\n\nThe exact features available in each tier are shown on the Pricing page and reflect the current platform configuration in real time.',
             },
             {
                 id: 'class-arms',
                 q: 'Can TutorsArk handle multiple arms per class (e.g. JSS1A, JSS1B, JSS1C)?',
-                a: 'Yes. TutorsArk is built around the Nigerian class-arm model. You can create any number of arms per class (JSS1A, JSS1B, JSS2A, etc.), assign subject teachers per arm, track attendance per arm, and generate results and broadsheets per arm independently. Each plan includes a class arm limit: Basic supports up to 10 arms, Scholar up to 30, and Prestige up to 50.',
+                a: 'Yes. TutorsArk is built around the Nigerian class-arm model. You can create arms per class, assign teachers by arm, and track attendance and results at arm level independently.\n\nClass-arm capacity depends on your selected plan; check the current limits on the Pricing page.',
             },
             {
                 id: 'admission',
@@ -116,7 +116,7 @@ const categories = [
             {
                 id: 'cost',
                 q: 'How much does TutorsArk cost?',
-                a: 'TutorsArk offers three subscription plans with monthly, termly (4-month), or annual billing:\n\nBasic Plan — up to 10 class arms, 120 students, 30 staff\n• Monthly: ₦60,000/month\n• Termly: ₦216,000 every 4 months (10% saving vs monthly)\n• Annual: ₦540,000/year (25% saving vs monthly)\n\nScholar Plan — up to 30 class arms, unlimited students & staff\n• Monthly: ₦90,000/month\n• Termly: ₦324,000 every 4 months\n• Annual: ₦810,000/year (25% saving)\n\nPrestige Plan — up to 50 class arms, unlimited students & staff\n• Monthly: ₦120,000/month\n• Termly: ₦432,000 every 4 months\n• Annual: ₦1,080,000/year (25% saving)\n\nAll prices are in Nigerian Naira (₦). Every plan starts with a 14-day free trial — no payment required to get started. See the Pricing page for a full side-by-side breakdown.',
+                a: 'TutorsArk uses subscription pricing with Basic, Scholar, and Prestige tiers. Billing options include monthly, termly, and annual cycles, and new schools start with a 14-day free trial.\n\nFor the latest pricing values and plan details, please refer to the Pricing page.',
             },
             {
                 id: 'billing-model',
@@ -126,7 +126,7 @@ const categories = [
             {
                 id: 'volume-discounts',
                 q: 'What are the class arm limits for each plan?',
-                a: 'Each plan is designed to accommodate schools of different sizes:\n\n• Basic — up to 10 class arms, 120 students, 30 staff\n• Scholar — up to 30 class arms, unlimited students & staff\n• Prestige — up to 50 class arms, unlimited students & staff\n\nIf your school has more than 50 class arms, please contact us to discuss a custom arrangement. Upgrading to a higher plan is available at any time — you gain access to the higher tier\'s modules immediately and billing adjusts from the next cycle.',
+                a: 'Class-arm limits vary by plan and are designed to match different school sizes.\n\nBecause limits can change as plans evolve, please use the Pricing page as the source of truth for current allowances. If your school needs a higher threshold, contact the team for an enterprise arrangement.',
             },
             {
                 id: 'no-free-trial',
@@ -149,7 +149,7 @@ const categories = [
             {
                 id: 'data-security',
                 q: 'How secure is my school\'s data?',
-                a: 'Security is built into every layer of TutorsArk:\n\n• SSL/TLS encryption for all data in transit\n• AES-256 encryption for data at rest\n• Automated daily backups with point-in-time recovery\n• Role-based access controls with granular permissions per module\n• Full audit trails — every sensitive action is logged with timestamp and user attribution\n• Multi-tenant isolation — your data is never accessible to another school\n• UUID-based resource routing to prevent enumeration attacks\n• Regular security audits',
+                a: 'Security is built into TutorsArk architecture:\n\n• HTTPS/TLS for data in transit\n• Role-based access control and scoped permissions\n• Auditability of sensitive actions\n• Multi-tenant data isolation per school workspace\n• Scheduled backup and recovery workflows\n\nIf you need detailed security documentation for procurement or compliance review, contact our team.',
             },
             {
                 id: 'data-access-control',

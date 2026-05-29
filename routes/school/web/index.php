@@ -80,7 +80,7 @@ Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../modules/school/subject-management/web.php';
     require __DIR__.'/../../modules/school/student-management/web.php';
     require __DIR__.'/../../modules/school/admission-management/web.php';
-    require __DIR__.'/../../modules/universal/form-management/web.php';
+    require __DIR__.'/../../modules/school/form-management/web.php';
     require __DIR__.'/../../modules/school/document-management/web.php';
     require __DIR__.'/../../modules/school/result-management/web.php';
     require __DIR__.'/../../modules/school/attendance-management/web.php';

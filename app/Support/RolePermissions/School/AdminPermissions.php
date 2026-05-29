@@ -51,10 +51,10 @@ use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
 use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
 use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
-use App\Modules\Universal\FormManagement\Permissions\FormFieldPermissions;
-use App\Modules\Universal\FormManagement\Permissions\FormPermissions;
-use App\Modules\Universal\FormManagement\Permissions\FormResponsePermissions;
-use App\Modules\Universal\FormManagement\Permissions\FormSubmissionPermissions;
+use App\Modules\School\FormManagement\Permissions\FormFieldPermissions;
+use App\Modules\School\FormManagement\Permissions\FormPermissions;
+use App\Modules\School\FormManagement\Permissions\FormResponsePermissions;
+use App\Modules\School\FormManagement\Permissions\FormSubmissionPermissions;
 use App\Contracts\RolePermissionSet;
 
 class AdminPermissions implements RolePermissionSet

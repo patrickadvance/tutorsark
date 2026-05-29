@@ -2,13 +2,12 @@
 
 namespace App\Modules\School\FormManagement\Http\Controllers;
 
-use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
-use App\Modules\Universal\FormManagement\Actions\CreateForm;
-use App\Modules\Universal\FormManagement\Enums\FormStatus;
-use App\Modules\Universal\FormManagement\Https\Requests\StoreFormRequest;
-use App\Modules\Universal\FormManagement\Models\Form;
-use App\Modules\Universal\FormManagement\Models\InputType;
+use App\Modules\School\FormManagement\Actions\CreateForm;
+use App\Modules\School\FormManagement\Enums\FormStatus;
+use App\Modules\School\FormManagement\Https\Requests\StoreFormRequest;
+use App\Modules\School\FormManagement\Models\Form;
+use App\Modules\School\FormManagement\Models\InputType;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,8 +24,7 @@ class SchoolFormController extends Controller
 
         $tenant = tenant();
         $query = Form::with('creator')->withCount(['fields', 'submissions'])
-            ->where('formable_type', MorphAlias::School->value)
-            ->where('formable_id', $tenant->getKey());
+            ->where('school_id', $tenant->getKey());
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -58,7 +56,7 @@ class SchoolFormController extends Controller
         $this->authorize('create', Form::class);
 
         return Inertia::render('school/modules/form-management/forms/Form', [
-            'inputTypes'        => InputType::active()->get(),
+            'inputTypes'        => InputType::builderAllowed()->get(),
             'availableSettings' => Form::getAvailableSettings(),
         ]);
     }
