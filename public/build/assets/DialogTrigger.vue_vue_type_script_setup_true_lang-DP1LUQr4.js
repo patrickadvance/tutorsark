@@ -1,0 +1,1 @@
+import{D as r}from"./DialogTrigger-DiVIZ27-.js";import{d as s,i as t,u as n,Y as i,Z as p,w as l,C as c,o as u}from"./app-D2iKcvna.js";const _=s({__name:"DialogTrigger",props:{asChild:{type:Boolean},as:{}},setup(a){const e=a;return(o,d)=>(u(),t(n(r),i(p(e)),{default:l(()=>[c(o.$slots,"default")]),_:3},16))}});export{_};
