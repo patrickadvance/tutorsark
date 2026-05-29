@@ -28,6 +28,9 @@ export const usePushNotifications = () => {
     const { post } = useAxios();
     const page = usePage();
 
+    // Push is only usable when the server has VAPID keys configured
+    const isConfigured = isSupported && !!(page.props as any).vapidPublicKey;
+
     const permission = ref<PermissionState>(
         isSupported ? (Notification.permission as PermissionState) : 'unsupported',
     );
@@ -36,9 +39,10 @@ export const usePushNotifications = () => {
 
     /**
      * Get the VAPID public key from the Inertia shared props.
+     * Returns null if the key is not yet available (e.g. env not configured).
      */
-    const getVapidKey = (): string => {
-        return (page.props as any).vapidPublicKey as string;
+    const getVapidKey = (): string | null => {
+        return (page.props as any).vapidPublicKey ?? null;
     };
 
     /**
@@ -71,11 +75,17 @@ export const usePushNotifications = () => {
         if (!isSupported) return;
         isLoading.value = true;
         try {
+            const vapidKey = getVapidKey();
+            if (!vapidKey) {
+                console.warn('[PushNotifications] VAPID public key not available — push notifications not configured on server.');
+                return;
+            }
+
             const result = await Notification.requestPermission();
             permission.value = result as PermissionState;
             if (result !== 'granted') return;
 
-            const [reg, vapidKey] = await Promise.all([getSwRegistration(), Promise.resolve(getVapidKey())]);
+            const reg = await getSwRegistration();
 
             // Unsubscribe any stale subscription first
             const existing = await reg.pushManager.getSubscription();
@@ -126,6 +136,7 @@ export const usePushNotifications = () => {
 
     return {
         isSupported,
+        isConfigured,
         permission,
         isSubscribed,
         isLoading,

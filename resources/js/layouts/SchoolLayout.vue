@@ -66,7 +66,7 @@ onMounted(() => {
     sidebarOpen.value = !isMobile.value; // Open on desktop, closed on mobile
 
     // Auto-subscribe to push notifications if supported and user is authenticated
-    if (isSupported && page.props.auth?.user) {
+    if (pushConfigured && page.props.auth?.user) {
         checkSubscription().then(() => {
             // Only auto-subscribe when permission was already granted in a previous session;
             // never auto-prompt — the user must opt in via the notification settings UI.
@@ -85,7 +85,7 @@ onUnmounted(() => {
 useFlashToasts();
 
 // Auto-subscribe to push notifications for logged-in users
-const { isSupported, permission, checkSubscription, subscribe } = usePushNotifications();
+const { isConfigured: pushConfigured, permission, checkSubscription, subscribe } = usePushNotifications();
 const page = usePage();
 
 // Use Echo composable for private channels

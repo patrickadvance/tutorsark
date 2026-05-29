@@ -17,12 +17,14 @@ import NotificationDetailDialog from '@/components/notifications/NotificationDet
 import {
     Bell,
     BellOff,
+    BellPlus,
     CheckCheck,
     Inbox,
     Loader2,
     LayoutList,
     Trash2,
 } from 'lucide-vue-next';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Link } from '@inertiajs/vue3';
 import { computed, ref, watch, onUnmounted } from 'vue';
 import type { DatabaseNotification } from '@/types/notification';
@@ -36,6 +38,14 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 const {
     notifications,
@@ -51,7 +61,7 @@ const {
 } = useNotifications();
 
 const {
-    isSupported: pushSupported,
+    isConfigured: pushConfigured,
     permission: pushPermission,
     isSubscribed: pushSubscribed,
     isLoading: pushLoading,
@@ -63,6 +73,8 @@ const {
 const open = ref(false);
 const activeTab = ref('all');
 const showDeleteAllDialog = ref(false);
+const showPushDialog = ref(false);
+const showPushOffDialog = ref(false);
 const isLoadingMore = ref(false);
 const scrollContainerRef = ref<HTMLDivElement | null>(null);
 
@@ -179,71 +191,120 @@ onUnmounted(() => {
             side="right"
             class="flex w-full flex-col p-0 sm:w-[500px] sm:max-w-[500px]"
         >
-            <SheetHeader class="border-b px-6 py-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <SheetTitle class="text-xl">Notifications</SheetTitle>
-                        <SheetDescription class="mt-1">
-                            You have {{ unreadCount }} unread
-                            {{ unreadCount === 1 ? 'notification' : 'notifications' }}
-                        </SheetDescription>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex gap-2 pt-4">
-                    <Button
-                        v-if="hasUnreadNotifications"
-                        variant="outline"
-                        size="sm"
-                        class="flex-1"
-                        :disabled="isLoading"
-                        @click="handleMarkAllAsRead"
-                    >
-                        <CheckCheck class="mr-2 h-4 w-4" />
-                        Mark all read
-                    </Button>
-                    <Button
-                        v-if="hasNotifications"
-                        variant="outline"
-                        size="sm"
-                        class="flex-1"
-                        :disabled="isLoading"
-                        @click="showDeleteAllDialog = true"
-                    >
-                        <Trash2 class="mr-2 h-4 w-4" />
-                        Delete all
-                    </Button>
-                </div>
-
-                <!-- Push Notification Toggle -->
-                <div
-                    v-if="pushSupported && pushPermission !== 'denied'"
-                    class="flex items-center justify-between rounded-lg border px-3 py-2 mt-2"
-                >
+            <SheetHeader class="border-b px-6 pt-5 pb-0 gap-0">
+                <!-- Row 1: Title + badge  |  View all link -->
+                <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <component
-                            :is="pushSubscribed ? Bell : BellOff"
-                            class="h-4 w-4 text-muted-foreground"
-                        />
-                        <span class="text-sm">Push notifications</span>
+                        <SheetTitle class="text-xl leading-none">Notifications</SheetTitle>
+                        <span
+                            v-if="unreadCount > 0"
+                            class="inline-flex h-5 items-center justify-center rounded-full bg-primary px-2 text-[11px] font-semibold text-primary-foreground"
+                        >
+                            {{ unreadCount > 99 ? '99+' : unreadCount }}
+                        </span>
                     </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        :disabled="pushLoading"
-                        @click="pushSubscribed ? unsubscribePush() : subscribePush()"
-                    >
-                        <Loader2 v-if="pushLoading" class="mr-1 h-3 w-3 animate-spin" />
-                        {{ pushSubscribed ? 'Disable' : 'Enable' }}
-                    </Button>
                 </div>
+
+                <!-- Row 2: Description -->
+                <SheetDescription class="mt-1 text-sm">
+                    <template v-if="unreadCount > 0">
+                        You have {{ unreadCount }} unread
+                        {{ unreadCount === 1 ? 'notification' : 'notifications' }}
+                    </template>
+                    <template v-else>You're all caught up</template>
+                </SheetDescription>
+
+                <!-- Row 3: Action buttons — left group + push on right -->
+                <div class="mt-3 flex items-center justify-between gap-2">
+                    <!-- Left: mark read + delete all -->
+                    <div class="flex items-center gap-2">
+                        <TooltipProvider v-if="hasUnreadNotifications" :delay-duration="300">
+                            <Tooltip>
+                                <TooltipTrigger as-child>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        class="h-8 gap-1.5 text-xs"
+                                        :disabled="isLoading"
+                                        @click="handleMarkAllAsRead"
+                                    >
+                                        <CheckCheck class="h-3.5 w-3.5" />
+                                        Mark all read
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Mark all notifications as read</TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+
+                        <TooltipProvider v-if="hasNotifications" :delay-duration="300">
+                            <Tooltip>
+                                <TooltipTrigger as-child>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        class="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/50"
+                                        :disabled="isLoading"
+                                        @click="showDeleteAllDialog = true"
+                                    >
+                                        <Trash2 class="h-3.5 w-3.5" />
+                                        Delete all
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Delete all notifications</TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </div>
+
+                    <!-- Right: push toggle -->
+                    <TooltipProvider v-if="pushConfigured && pushPermission !== 'denied'" :delay-duration="300">
+                        <Tooltip>
+                            <TooltipTrigger as-child>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    class="h-8 gap-1.5 text-xs transition-colors"
+                                    :class="pushSubscribed ? 'border-primary/40 text-primary' : 'text-muted-foreground'"
+                                    :disabled="pushLoading"
+                                    @click="pushSubscribed ? (showPushOffDialog = true) : (showPushDialog = true)"
+                                >
+                                    <Loader2 v-if="pushLoading" class="h-3.5 w-3.5 animate-spin" />
+                                    <BellOff v-else-if="pushSubscribed" class="h-3.5 w-3.5" />
+                                    <BellPlus v-else class="h-3.5 w-3.5" />
+                                    {{ pushSubscribed ? 'Push on' : 'Push off' }}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">
+                                {{ pushSubscribed ? 'Disable push notifications' : 'Enable push notifications' }}
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </div>
+
+                <!-- Push blocked notice -->
                 <p
-                    v-else-if="pushSupported && pushPermission === 'denied'"
-                    class="mt-2 text-xs text-muted-foreground"
+                    v-if="pushConfigured && pushPermission === 'denied'"
+                    class="mt-2 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400"
                 >
+                    <BellOff class="h-3.5 w-3.5 shrink-0" />
                     Push notifications blocked — allow them in your browser settings.
                 </p>
+
+                <!-- Tabs -->
+                <Tabs v-model="activeTab" class="mt-4 w-full">
+                    <TabsList class="mx-auto grid w-full grid-cols-3">
+                        <TabsTrigger value="all">All</TabsTrigger>
+                        <TabsTrigger value="unread">
+                            Unread
+                            <span
+                                v-if="unreadCount > 0"
+                                class="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"
+                            >
+                                {{ unreadCount > 99 ? '99+' : unreadCount }}
+                            </span>
+                        </TabsTrigger>
+                        <TabsTrigger value="read">Read</TabsTrigger>
+                    </TabsList>
+                </Tabs>
             </SheetHeader>
 
             <!-- Loading State -->
@@ -275,24 +336,10 @@ onUnmounted(() => {
 
             <!-- Notifications Tabs -->
             <Tabs
-                v-else
+                v-if="hasNotifications && !isLoading"
                 v-model="activeTab"
                 class="flex flex-1 flex-col overflow-hidden"
             >
-                <TabsList class="mx-6 mt-4 grid w-auto grid-cols-3">
-                    <TabsTrigger value="all">All</TabsTrigger>
-                    <TabsTrigger value="unread">
-                        Unread
-                        <span
-                            v-if="unreadCount > 0"
-                            class="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"
-                        >
-                            {{ unreadCount }}
-                        </span>
-                    </TabsTrigger>
-                    <TabsTrigger value="read">Read</TabsTrigger>
-                </TabsList>
-
                 <!-- All Tab -->
                 <TabsContent
                     value="all"
@@ -444,6 +491,79 @@ onUnmounted(() => {
         :notification="selectedNotification"
         @navigate="open = false"
     />
+
+    <!-- Disable Push Notifications Dialog -->
+    <AlertDialog v-model:open="showPushOffDialog">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle class="flex items-center gap-2">
+                    <BellOff class="h-5 w-5 text-muted-foreground" />
+                    Disable Push Notifications?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                    You'll stop receiving push notifications on this device. You can re-enable them at any time from the notifications panel.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                    class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    @click="unsubscribePush()"
+                >
+                    <BellOff class="mr-2 h-4 w-4" />
+                    Disable
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+
+    <!-- Enable Push Notifications Dialog -->
+    <Dialog v-model:open="showPushDialog">
+        <DialogContent class="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle class="flex items-center gap-2">
+                    <BellPlus class="h-5 w-5 text-primary" />
+                    Enable Push Notifications
+                </DialogTitle>
+                <DialogDescription>
+                    Stay informed with instant alerts, even when you're not on the platform.
+                </DialogDescription>
+            </DialogHeader>
+
+            <div class="space-y-3 py-2">
+                <p class="text-sm font-medium text-foreground">You'll be notified about:</p>
+                <ul class="space-y-2 text-sm text-muted-foreground">
+                    <li class="flex items-start gap-2">
+                        <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        New assignments, grades, and academic updates
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        Announcements from your school and teachers
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        Messages, reminders, and important alerts
+                    </li>
+                </ul>
+                <p class="text-xs text-muted-foreground pt-1">
+                    Your browser will ask for permission. You can turn this off at any time.
+                </p>
+            </div>
+
+            <DialogFooter class="gap-2">
+                <Button variant="outline" @click="showPushDialog = false">Cancel</Button>
+                <Button
+                    :disabled="pushLoading"
+                    @click="showPushDialog = false; subscribePush()"
+                >
+                    <Loader2 v-if="pushLoading" class="mr-2 h-4 w-4 animate-spin" />
+                    <BellPlus v-else class="mr-2 h-4 w-4" />
+                    Enable Notifications
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
 
     <!-- Delete All Confirmation Dialog -->
     <AlertDialog v-model:open="showDeleteAllDialog">
