@@ -11,6 +11,6 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        return Inertia::render('school/dashboards/Dashboard');
+        return Inertia::render('school/Dashboard');
     }
 }

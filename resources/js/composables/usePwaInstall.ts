@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 
 const DISMISS_KEY = 'pwa_install_dismissed_at';
-const DISMISS_DAYS = 30;
+const DISMISS_DAYS = 1;
 
 export function usePwaInstall() {
     const isInstallable = ref(false);
