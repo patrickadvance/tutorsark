@@ -15,6 +15,7 @@ import SchoolHeader from '@/layouts/headers/SchoolHeader.vue';
 import AppScrollBar from '@/layouts/scrollbars/AppScrollBar.vue';
 import SchoolSidebar from '@/layouts/sidebars/SchoolSidebar.vue';
 import PwaInstallBanner from '@/components/PwaInstallBanner.vue';
+import NavigationLoader from '@/components/NavigationLoader.vue';
 import type { BreadcrumbItemType } from '@/types';
 import 'vue-sonner/style.css'; // vue-sonner v2 requires this import
 
@@ -220,5 +221,8 @@ const page = usePage();
 
         <!-- PWA install prompt -->
         <PwaInstallBanner />
+
+        <!-- Navigation loading overlay -->
+        <NavigationLoader />
     </div>
 </template>
