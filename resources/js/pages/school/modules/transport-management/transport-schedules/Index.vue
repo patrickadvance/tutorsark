@@ -98,7 +98,7 @@
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
-                                    <Link :href="`/transport-management/transport-schedules/${row.uuid}`">
+                                    <Link :href="scheduleShow.url({ transport_schedule: row.uuid })">
                                         <Button variant="ghost" size="sm" title="View">
                                             <Eye class="h-4 w-4" />
                                         </Button>
@@ -141,10 +141,11 @@ import {
 } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { index as schedulesIndex, show as scheduleShow } from '@/routes/school/transport-management/transport-schedules';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { Eye } from 'lucide-vue-next';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive} from 'vue';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -166,24 +167,6 @@ interface SessionRow {
     terms: TermRow[];
 }
 
-interface VehicleRow {
-    id: number;
-    name: string;
-    plate_number: string;
-}
-
-interface DriverRow {
-    id: number;
-    name: string;
-    email: string;
-    license_class?: string | null;
-}
-
-interface RouteRow {
-    id: number;
-    name: string;
-    code?: string | null;
-}
 
 interface PriceRow {
     schedule_type: string;
@@ -228,7 +211,7 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Transport Schedules', href: '/transport-management/transport-schedules' },
+    { title: 'Transport Schedules', href: schedulesIndex.url() },
 ];
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
@@ -246,7 +229,7 @@ const search = () => {
 };
 
 const applyFilters = () => {
-    router.get('/transport-management/transport-schedules', filters, { preserveState: true, replace: true });
+    router.get(schedulesIndex.url(), filters, { preserveState: true, replace: true });
 };
 
 const onSessionFilterChange = () => {
@@ -255,7 +238,7 @@ const onSessionFilterChange = () => {
 };
 
 const goToPage = (page: number) => {
-    router.get('/transport-management/transport-schedules', { ...filters, page }, { preserveState: true });
+    router.get(schedulesIndex.url(), { ...filters, page }, { preserveState: true });
 };
 
 const filteredTermsForFilter = computed<TermRow[]>(() => {

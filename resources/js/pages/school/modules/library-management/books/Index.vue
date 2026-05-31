@@ -65,7 +65,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="`/library-management/books/${book.uuid}`">
+                                <Link :href="bookShow.url({ book: book.uuid })">
                                     <Button variant="ghost" size="icon" title="View Book">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -221,6 +221,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { show as bookShow } from '@/routes/school/library-management/books';
+import { index as libraryBooksIndex, store as libraryBooksStore } from '@/routes/school/library-management/libraries/books';
+import { show as libraryShow } from '@/routes/school/library-management/libraries';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Eye, Loader2, Plus } from 'lucide-vue-next';
@@ -261,7 +264,7 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Library Management', href: '/library-management/libraries' },
-    { title: props.library.name, href: `/library-management/libraries/${props.library.uuid}` },
+    { title: props.library.name, href: libraryShow.url({ library: props.library.uuid }) },
     { title: 'Books', href: '#' },
 ];
 
@@ -290,7 +293,9 @@ const form = useForm({
     description: '',
 });
 
-const baseUrl = `/library-management/libraries/${props.library.uuid}/books`;
+function submit() {
+    form.post(libraryBooksStore.url({ library: props.library.uuid }), { onSuccess: () => { dialogOpen.value = false; form.reset(); } });
+}
 
 function openCreate() {
     form.reset();
@@ -298,21 +303,17 @@ function openCreate() {
     dialogOpen.value = true;
 }
 
-function submit() {
-    form.post(baseUrl, { onSuccess: () => { dialogOpen.value = false; form.reset(); } });
-}
-
 let searchTimer: ReturnType<typeof setTimeout>;
 function search() { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 400); }
 
 function applyFilters() {
-    router.get(baseUrl, {
+    router.get(libraryBooksIndex.url({ library: props.library.uuid }), {
         search: filters.search || undefined,
         category: filters.category !== 'all' ? filters.category : undefined,
     }, { preserveState: true, replace: true });
 }
 
 function goToPage(page: number) {
-    router.get(baseUrl, { ...filters, page }, { preserveState: true });
+    router.get(libraryBooksIndex.url({ library: props.library.uuid }), { ...filters, page }, { preserveState: true });
 }
 </script>

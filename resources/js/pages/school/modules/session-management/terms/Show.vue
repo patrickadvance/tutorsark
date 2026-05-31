@@ -10,7 +10,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <Link
-                        :href="`/session-management/sessions/${term.session?.uuid}`"
+                        :href="sessionShow.url({ session: term.session?.uuid ?? '' })"
                         class="hover:text-foreground hover:underline"
                     >
                         {{ term.session?.name }}
@@ -43,7 +43,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 
                 <!-- Fee Structures — class-specific, go to session page -->
-                <Link :href="`/session-management/sessions/${term.session?.uuid}`">
+                <Link :href="sessionShow.url({ session: term.session?.uuid ?? '' })">
                     <Card class="cursor-pointer transition-colors hover:bg-muted/40">
                         <CardContent class="flex items-center gap-3 pt-4">
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
@@ -94,6 +94,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { index as termTransportSchedulesIndex } from '@/routes/school/transport-management/terms/transport-schedules';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { type BreadcrumbItem } from '@/types';
 import { Link} from '@inertiajs/vue3';
 import { Banknote, Bus, ChevronRight } from 'lucide-vue-next';

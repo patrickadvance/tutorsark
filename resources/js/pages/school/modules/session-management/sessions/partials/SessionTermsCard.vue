@@ -52,7 +52,7 @@
                         </TableCell>
                         <TableCell class="text-right">
                             <div class="flex justify-end gap-1">
-                                <Link :href="`/session-management/terms/${term.uuid}`">
+                                <Link :href="show.url({ term: term.uuid })">
                                     <Button variant="ghost" size="sm" title="View">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -111,6 +111,7 @@
 
 <script setup lang="ts">
 import { destroy } from '@/routes/school/session-management/sessions/terms';
+import { show } from '@/routes/school/session-management/terms';
 import TermFormDialog from './TermFormDialog.vue';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';

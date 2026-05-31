@@ -69,7 +69,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="`/transport-management/transport-schedules/${row.uuid}`">
+                                <Link :href="scheduleShow.url({ transport_schedule: row.uuid })">
                                     <Button variant="ghost" size="sm" title="View">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -190,6 +190,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { show as termShow, index as termsIndex } from '@/routes/school/session-management/terms';
+import { index as termSchedulesIndex } from '@/routes/school/transport-management/terms/transport-schedules';
+import { show as scheduleShow, store as scheduleStore } from '@/routes/school/transport-management/transport-schedules';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Eye, Loader2, Plus } from 'lucide-vue-next';
@@ -238,13 +241,13 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Terms', href: '/session-management/terms' },
-    { title: props.term.name, href: `/session-management/terms/${props.term.uuid}` },
-    { title: 'Transport Schedules', href: `/transport-management/terms/${props.term.uuid}/transport-schedules` },
+    { title: 'Terms', href: termsIndex.url() },
+    { title: props.term.name, href: termShow.url({ term: props.term.uuid }) },
+    { title: 'Transport Schedules', href: termSchedulesIndex.url({ term: props.term.uuid }) },
 ];
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
-const baseUrl = `/transport-management/terms/${props.term.uuid}/transport-schedules`;
+const baseUrl = termSchedulesIndex.url({ term: props.term.uuid });
 const filters = reactive({ search: props.filters?.search ?? '' });
 
 let searchTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -284,7 +287,7 @@ const submit = () => {
             Object.entries(form.prices).map(([k, v]) => [k, v === '' ? null : Number(v)])
         ),
     };
-    form.transform(() => payload).post('/transport-management/transport-schedules', {
+    form.transform(() => payload).post(scheduleStore.url(), {
         preserveScroll: true,
         onSuccess: () => { dialogOpen.value = false; },
     });

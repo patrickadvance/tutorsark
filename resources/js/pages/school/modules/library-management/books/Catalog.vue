@@ -68,7 +68,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="`/library-management/books/${book.uuid}`">
+                                <Link :href="bookShow.url({ book: book.uuid })">
                                     <Button variant="ghost" size="icon" title="View Book">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -96,6 +96,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { catalog as booksIndex, show as bookShow } from '@/routes/school/library-management/books';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { Eye } from 'lucide-vue-next';
@@ -147,7 +148,7 @@ const filters = reactive({
     library:  props.filters.library  ?? 'all',
 });
 
-const baseUrl = '/library-management/books';
+const baseUrl = booksIndex.url();
 
 let searchTimer: ReturnType<typeof setTimeout>;
 function search() { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 400); }

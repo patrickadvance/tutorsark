@@ -71,7 +71,7 @@
                             </TableCell>
                             <TableCell class="text-right">
                                 <div class="flex justify-end gap-1">
-                                    <Link :href="`/library-management/members/${member.uuid}`">
+                                    <Link :href="memberShow.url({ member: member.uuid })">
                                         <Button variant="ghost" size="icon" title="View"><Eye class="h-4 w-4" /></Button>
                                     </Link>
                                 </div>
@@ -146,6 +146,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { show as memberShow, index as membersIndex } from '@/routes/school/library-management/members';
+import { index as libraryMembersIndex} from '@/routes/school/library-management/libraries/members';
+import { show as libraryShow, index as librariesIndex } from '@/routes/school/library-management/libraries';
 import type { BreadcrumbItem } from '@/types';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Eye, Loader2, Plus } from 'lucide-vue-next';
@@ -173,9 +176,9 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => {
-    const base: BreadcrumbItem[] = [{ title: 'Library Management', href: '/library-management/libraries' }];
+    const base: BreadcrumbItem[] = [{ title: 'Library Management', href: librariesIndex.url() }];
     if (props.library) {
-        base.push({ title: props.library.name, href: `/library-management/libraries/${props.library.uuid}` });
+        base.push({ title: props.library.name, href: libraryShow.url({ library: props.library.uuid }) });
         base.push({ title: 'Members', href: '#' });
     } else {
         base.push({ title: 'Members', href: '#' });
@@ -194,8 +197,8 @@ const form = useForm({ user_id: null as number | null, member_type: 'student', m
 
 const baseUrl = computed(() =>
     props.library
-        ? `/library-management/libraries/${props.library.uuid}/members`
-        : '/library-management/members'
+        ? libraryMembersIndex.url({ library: props.library.uuid })
+        : membersIndex.url()
 );
 
 function openCreate() { form.reset(); form.user_id = null; form.member_type = 'student'; dialogOpen.value = true; }

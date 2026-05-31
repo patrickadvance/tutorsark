@@ -142,7 +142,7 @@
 
     <ChangeStatusDialog
         v-model:open="statusDialogOpen"
-        :submit-url="statusRoute ? `/transport-management/transport-routes/${statusRoute.uuid}/status` : ''"
+        :submit-url="statusRoute ? changeStatus.url({ transport_route: statusRoute.uuid }) : ''"
         :current-status="statusRoute?.status ?? ''"
         :statuses="statuses"
         title="Change Route Status"
@@ -197,6 +197,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import InputError from '@/components/InputError.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { index, store, update, destroy, changeStatus } from '@/routes/school/transport-management/transport-routes';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
 import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-vue-next';
@@ -241,7 +242,7 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Transport Routes', href: '/transport-management/transport-routes' },
+    { title: 'Transport Routes', href: index.url() },
 ];
 
 const filters = reactive({
@@ -256,11 +257,11 @@ const search = () => {
 };
 
 const applyFilters = () => {
-    router.get('/transport-management/transport-routes', filters, { preserveState: true, replace: true });
+    router.get(index.url(), filters, { preserveState: true, replace: true });
 };
 
 const goToPage = (page: number) => {
-    router.get('/transport-management/transport-routes', { ...filters, page }, { preserveState: true });
+    router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
 const dialogOpen = ref(false);
@@ -317,11 +318,11 @@ const submit = () => {
     };
 
     if (editing.value) {
-        form.put(`/transport-management/transport-routes/${editing.value.uuid}`, options);
+        form.put(update.url({ transport_route: editing.value.uuid }), options);
         return;
     }
 
-    form.post('/transport-management/transport-routes', options);
+    form.post(store.url(), options);
 };
 
 const openStatus = (routeItem: TransportRouteRow) => {
@@ -340,7 +341,7 @@ const confirmDelete = (routeItem: TransportRouteRow) => {
 
 const executeDelete = () => {
     if (!deleteTarget.value) return;
-    router.delete(`/transport-management/transport-routes/${deleteTarget.value.uuid}`, {
+    router.delete(destroy.url({ transport_route: deleteTarget.value.uuid }), {
         preserveScroll: true,
         onFinish: () => { deleteDialogOpen.value = false; },
     });

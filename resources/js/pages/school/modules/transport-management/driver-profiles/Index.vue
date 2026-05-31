@@ -191,6 +191,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import InputError from '@/components/InputError.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { index, store, update, destroy, activate } from '@/routes/school/transport-management/driver-profiles';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
 import { Loader2, Pencil, Plus, Power } from 'lucide-vue-next';
@@ -226,7 +227,7 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Driver Profiles', href: '/transport-management/driver-profiles' },
+    { title: 'Driver Profiles', href: index.url() },
 ];
 
 const filters = reactive({
@@ -241,11 +242,11 @@ const search = () => {
 };
 
 const applyFilters = () => {
-    router.get('/transport-management/driver-profiles', filters, { preserveState: true, replace: true });
+    router.get(index.url(), filters, { preserveState: true, replace: true });
 };
 
 const goToPage = (page: number) => {
-    router.get('/transport-management/driver-profiles', { ...filters, page }, { preserveState: true });
+    router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
 const dialogOpen = ref(false);
@@ -297,11 +298,11 @@ const submit = () => {
     };
 
     if (editing.value) {
-        form.put(`/transport-management/driver-profiles/${editing.value.uuid}`, options);
+        form.put(update.url({ driver_profile: editing.value.uuid }), options);
         return;
     }
 
-    form.post('/transport-management/driver-profiles', options);
+    form.post(store.url(), options);
 };
 
 const deactivateDriver = (driver: DriverRow) => {
@@ -320,12 +321,12 @@ const executeConfirm = () => {
     if (!confirmTarget.value) return;
 
     if (confirmAction.value === 'deactivate') {
-        router.delete(`/transport-management/driver-profiles/${confirmTarget.value.uuid}`, {
+        router.delete(destroy.url({ driver_profile: confirmTarget.value.uuid }), {
             preserveScroll: true,
             onFinish: () => { confirmOpen.value = false; confirmTarget.value = null; },
         });
     } else {
-        router.patch(`/transport-management/driver-profiles/${confirmTarget.value.uuid}/activate`, {}, {
+        router.patch(activate.url({ driver_profile: confirmTarget.value.uuid }), {}, {
             preserveScroll: true,
             onFinish: () => { confirmOpen.value = false; confirmTarget.value = null; },
         });

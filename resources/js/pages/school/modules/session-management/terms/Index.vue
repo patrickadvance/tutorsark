@@ -67,7 +67,7 @@
                             <TableCell class="font-medium">{{ term.name }}</TableCell>
                             <TableCell>
                                 <Link
-                                    :href="`/session-management/sessions/${term.session?.uuid}`"
+                                    :href="sessionShow.url({ session: term.session?.uuid ?? '' })"
                                     class="text-sm text-primary hover:underline"
                                 >
                                     {{ term.session?.name ?? '—' }}
@@ -81,7 +81,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="`/session-management/terms/${term.uuid}`">
+                                <Link :href="show.url({ term: term.uuid })">
                                     <Button variant="ghost" size="sm" title="View">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -128,6 +128,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { index, show } from '@/routes/school/session-management/terms';
+import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { type BreadcrumbItem } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { Eye } from 'lucide-vue-next';
@@ -199,15 +201,15 @@ let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 const search = () => {
     if (searchTimeout) clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-        router.get('/session-management/terms', filters, { preserveState: true, replace: true });
+        router.get(index.url(), filters, { preserveState: true, replace: true });
     }, 300);
 };
 
 const filter = () => {
-    router.get('/session-management/terms', filters, { preserveState: true, replace: true });
+    router.get(index.url(), filters, { preserveState: true, replace: true });
 };
 
 const goToPage = (page: number) => {
-    router.get('/session-management/terms', { ...filters, page }, { preserveState: true });
+    router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 </script>

@@ -47,7 +47,7 @@
                                 </Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <Link :href="`/library-management/libraries/${lib.uuid}`">
+                                <Link :href="libraryShow.url({ library: lib.uuid })">
                                     <Button variant="ghost" size="icon" title="View Dashboard">
                                         <Eye class="h-4 w-4" />
                                     </Button>
@@ -140,6 +140,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+import { index, show as libraryShow, store } from '@/routes/school/library-management/libraries';
 import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
 import { Eye, Loader2, Plus } from 'lucide-vue-next';
@@ -195,7 +196,7 @@ function openCreate() {
 }
 
 function submit() {
-    form.post('/library-management/libraries', {
+    form.post(store.url(), {
         onSuccess: () => { dialogOpen.value = false; form.reset(); },
     });
 }
@@ -207,11 +208,11 @@ function search() {
 }
 
 function applyFilters() {
-    router.get('/library-management/libraries', { search: filters.search || undefined }, { preserveState: true, replace: true });
+    router.get(index.url(), { search: filters.search || undefined }, { preserveState: true, replace: true });
 }
 
 function goToPage(page: number) {
-    router.get('/library-management/libraries', { ...filters, page }, { preserveState: true });
+    router.get(index.url(), { ...filters, page }, { preserveState: true });
 }
 
 function formatCurrency(amount: number): string {

@@ -222,7 +222,7 @@ import type { BreadcrumbItem } from '@/types';
 import { router, useForm } from '@inertiajs/vue3';
 import { Eye, Loader2, Plus } from 'lucide-vue-next';
 import { Link } from '@inertiajs/vue3';
-import { show as vehicleShow } from '@/routes/school/transport-management/vehicles';
+import { index, show as vehicleShow, store } from '@/routes/school/transport-management/vehicles';
 import { reactive, ref } from 'vue';
 
 interface StatusOption {
@@ -270,7 +270,7 @@ const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Vehicles', href: '/transport-management/vehicles' },
+    { title: 'Vehicles', href: index.url() },
 ];
 
 const filters = reactive({
@@ -285,11 +285,11 @@ const search = () => {
 };
 
 const applyFilters = () => {
-    router.get('/transport-management/vehicles', filters, { preserveState: true, replace: true });
+    router.get(index.url(), filters, { preserveState: true, replace: true });
 };
 
 const goToPage = (page: number) => {
-    router.get('/transport-management/vehicles', { ...filters, page }, { preserveState: true });
+    router.get(index.url(), { ...filters, page }, { preserveState: true });
 };
 
 const dialogOpen = ref(false);
@@ -338,7 +338,7 @@ const normalizePayload = (data: Record<string, unknown>) => ({
 
 const submit = () => {
     form.transform((data) => normalizePayload(data));
-    form.post('/transport-management/vehicles', {
+    form.post(store.url(), {
         preserveScroll: true,
         onSuccess: () => {
             dialogOpen.value = false;
