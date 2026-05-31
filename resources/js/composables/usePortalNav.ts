@@ -20,7 +20,6 @@ import {
     FileText,
     FolderOpen,
     GraduationCap,
-    Home,
     Key,
     Landmark,
     Layers,
@@ -55,30 +54,73 @@ export interface NavItem {
 
 export interface NavGroup {
     title: string;
+    section: string;
+    /** When items is empty the group renders as a direct nav link; href is required in that case. */
+    href?: string;
     defaultOpen: boolean;
     icon?: any;
     items: NavItem[];
 }
 
+export interface NavSection {
+    heading: string;
+    groups: NavGroup[];
+}
+
 // ─── Admin portal ─────────────────────────────────────────────────────────────
 const adminNavGroups: NavGroup[] = [
     {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
-        items: [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }],
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
     },
     {
-        title: 'Session Management',
-        icon: CalendarDays,
+        title: 'Admission Management',
+        section: 'Administration',
+        icon: ClipboardList,
         defaultOpen: true,
         items: [
-            { title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange,  permission: 'academic-sessions.view' },
-            { title: 'Terms',             href: '/session-management/terms',    icon: CalendarDays,   permission: 'terms.view'             },
+            { title: 'Schedules',    href: '/admission-management/schedules',    icon: CalendarDays,  permission: 'admission-schedules.view'   },
+            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'admission-applications.view' },
+            { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
+        ],
+    },
+    {
+        title: 'Announcement Management',
+        section: 'Operations',
+        icon: Megaphone,
+        defaultOpen: true,
+        items: [
+            { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
+        ],
+    },
+    {
+        title: 'Attendance Management',
+        section: 'Operations',
+        icon: CalendarCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'Dashboard',       href: '/attendance-management/dashboard',       icon: ClipboardList, permission: 'attendance.view'        },
+            { title: 'Card Reader',     href: '/attendance-management/scanner',         icon: CreditCard,    permission: 'attendance.create'      },
+            { title: 'Calendar Events', href: '/attendance-management/calendar-events', icon: CalendarDays,  permission: 'calendar-events.view'   },
+        ],
+    },
+    {
+        title: 'Authorization Management',
+        section: 'People',
+        icon: Shield,
+        defaultOpen: true,
+        items: [
+            { title: 'Roles',       href: '/authorization-management/roles',       icon: Shield, permission: 'roles.view'       },
+            { title: 'Permissions', href: '/authorization-management/permissions', icon: Key,    permission: 'permissions.view' },
         ],
     },
     {
         title: 'Class Management',
+        section: 'Academics',
         icon: Building2,
         defaultOpen: true,
         items: [
@@ -89,52 +131,17 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Subject Management',
-        icon: BookMarked,
+        title: 'Document Management',
+        section: 'Administration',
+        icon: FolderOpen,
         defaultOpen: true,
         items: [
-            { title: 'Subjects',   href: '/subject-management/subjects',   icon: BookOpen, permission: 'subjects.view'   },
-        ],
-    },
-    {
-        title: 'Admission Management',
-        icon: ClipboardList,
-        defaultOpen: true,
-        items: [
-            { title: 'Schedules',    href: '/admission-management/schedules',    icon: CalendarDays,  permission: 'admission-schedules.view'   },
-            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'admission-applications.view' },
-            { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
-        ],
-    },
-    {
-        title: 'Student Management',
-        icon: GraduationCap,
-        defaultOpen: true,
-        items: [
-            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
-        ],
-    },
-    {
-        title: 'Staff Management',
-        icon: UserCheck,
-        defaultOpen: true,
-        items: [
-            { title: 'Departments',    href: '/staff-management/departments', icon: Building2, permission: 'departments.view'     },
-            { title: 'Staff Profiles', href: '/staff-management/staff',       icon: Users,     permission: 'staff-profiles.view'  },
-        ],
-    },
-    {
-        title: 'Attendance Management',
-        icon: CalendarCheck,
-        defaultOpen: true,
-        items: [
-            { title: 'Dashboard',       href: '/attendance-management/dashboard',       icon: ClipboardList, permission: 'attendance.view'        },
-            { title: 'Card Reader',     href: '/attendance-management/scanner',         icon: CreditCard,    permission: 'attendance.create'      },
-            { title: 'Calendar Events', href: '/attendance-management/calendar-events', icon: CalendarDays,  permission: 'calendar-events.view'   },
+            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
         ],
     },
     {
         title: 'Fees Management',
+        section: 'Finance',
         icon: Receipt,
         defaultOpen: true,
         items: [
@@ -144,6 +151,7 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Finance Management',
+        section: 'Finance',
         icon: Wallet,
         defaultOpen: true,
         items: [
@@ -154,7 +162,109 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
+        title: 'Form Management',
+        section: 'Administration',
+        icon: FileSpreadsheet,
+        defaultOpen: true,
+        items: [
+            { title: 'Forms', href: '/form-management/forms', icon: FileText, permission: 'forms.view' },
+        ],
+    },
+    {
+        title: 'ID Card Management',
+        section: 'Administration',
+        icon: CreditCard,
+        defaultOpen: true,
+        items: [
+            { title: 'Issued Cards', href: '/id-card-management/cards', icon: CreditCard, permission: 'id-cards.view' },
+        ],
+    },
+    {
+        title: 'Library Management',
+        section: 'Operations',
+        icon: BookCopy,
+        defaultOpen: true,
+        items: [
+            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
+            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
+            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
+            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'             },
+            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view'      },
+        ],
+    },
+    {
+        title: 'Result Management',
+        section: 'Academics',
+        icon: ClipboardCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
+            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks, permission: 'student-traits.view' },
+        ],
+    },
+    {
+        title: 'Session Management',
+        section: 'Academics',
+        icon: CalendarDays,
+        defaultOpen: true,
+        items: [
+            { title: 'Academic Sessions', href: '/session-management/sessions', icon: CalendarRange,  permission: 'academic-sessions.view' },
+            { title: 'Terms',             href: '/session-management/terms',    icon: CalendarDays,   permission: 'terms.view'             },
+        ],
+    },
+    {
+        title: 'Staff Management',
+        section: 'People',
+        icon: UserCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'Departments',    href: '/staff-management/departments', icon: Building2, permission: 'departments.view'     },
+            { title: 'Staff Profiles', href: '/staff-management/staff',       icon: Users,     permission: 'staff-profiles.view'  },
+        ],
+    },
+    {
+        title: 'Student Management',
+        section: 'People',
+        icon: GraduationCap,
+        defaultOpen: true,
+        items: [
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
+        ],
+    },
+    {
+        title: 'Subject Management',
+        section: 'Academics',
+        icon: BookMarked,
+        defaultOpen: true,
+        items: [
+            { title: 'Subjects',   href: '/subject-management/subjects',   icon: BookOpen, permission: 'subjects.view'   },
+        ],
+    },
+    {
+        title: 'Subscription Management',
+        section: 'Finance',
+        icon: Banknote,
+        defaultOpen: true,
+        items: [
+            { title: 'Subscriptions', href: '/subscription-management/subscriptions', icon: CreditCard },
+            { title: 'Plans',         href: '/subscription-management/plans', icon: Layers },
+            { title: 'Invoices',      href: '/subscription-management/invoices', icon: Receipt },
+        ],
+    },
+    {
+        title: 'System Settings',
+        section: 'Administration',
+        icon: Settings,
+        defaultOpen: true,
+        items: [
+            { title: 'Configurations',    href: '/system-settings/configurations', icon: Settings  },
+            { title: 'School Information', href: '/system-settings/school-info',   icon: Building2 },
+            { title: 'Weather',           href: '/system-settings/weather',        icon: Cloud     },
+        ],
+    },
+    {
         title: 'Timetable Management',
+        section: 'Academics',
         icon: Clock,
         defaultOpen: true,
         items: [
@@ -163,6 +273,7 @@ const adminNavGroups: NavGroup[] = [
     },
     {
         title: 'Transport Management',
+        section: 'Operations',
         icon: Bus,
         defaultOpen: true,
         items: [
@@ -176,60 +287,8 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Library Management',
-        icon: BookCopy,
-        defaultOpen: true,
-        items: [
-            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
-            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
-            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
-            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'             },
-            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view'      },
-        ],
-    },
-    {
-        title: 'Announcement Management',
-        icon: Megaphone,
-        defaultOpen: true,
-        items: [
-            { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
-        ],
-    },
-    {
-        title: 'Result Management',
-        icon: ClipboardCheck,
-        defaultOpen: true,
-        items: [
-            { title: 'Grading Systems', href: '/result-management/grading-systems', icon: ClipboardCheck, permission: 'grading-systems.view' },
-            { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks, permission: 'student-traits.view' },
-        ],
-    },
-    {
-        title: 'Document Management',
-        icon: FolderOpen,
-        defaultOpen: true,
-        items: [
-            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
-        ],
-    },
-    {
-        title: 'Form Management',
-        icon: FileSpreadsheet,
-        defaultOpen: true,
-        items: [
-            { title: 'Forms', href: '/form-management/forms', icon: FileText, permission: 'forms.view' },
-        ],
-    },
-    {
-        title: 'ID Card Management',
-        icon: CreditCard,
-        defaultOpen: true,
-        items: [
-            { title: 'Issued Cards', href: '/id-card-management/cards', icon: CreditCard, permission: 'id-cards.view' },
-        ],
-    },
-    {
         title: 'User Management',
+        section: 'People',
         icon: UsersRound,
         defaultOpen: true,
         items: [
@@ -237,63 +296,21 @@ const adminNavGroups: NavGroup[] = [
             { title: 'Users',       href: '/user-management/users',            icon: Users, permission: 'users.view'            },
         ],
     },
-    {
-        title: 'Authorization Management',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            { title: 'Roles',       href: '/authorization-management/roles',       icon: Shield, permission: 'roles.view'       },
-            { title: 'Permissions', href: '/authorization-management/permissions', icon: Key,    permission: 'permissions.view' },
-        ],
-    },
-    {
-        title: 'Subscription Management',
-        icon: Banknote,
-        defaultOpen: true,
-        items: [
-            { title: 'Subscriptions', href: '/subscription-management/subscriptions', icon: CreditCard },
-            { title: 'Plans',         href: '/subscription-management/plans', icon: Layers },
-            { title: 'Invoices',      href: '/subscription-management/invoices', icon: Receipt },
-        ],
-    },
-    {
-        title: 'System Settings',
-        icon: Settings,
-        defaultOpen: true,
-        items: [
-            { title: 'Configurations',    href: '/system-settings/configurations', icon: Settings  },
-            { title: 'School Information', href: '/system-settings/school-info',   icon: Building2 },
-            { title: 'Weather',           href: '/system-settings/weather',        icon: Cloud     },
-        ],
-    },
 ];
 
 // ─── Teacher portal ───────────────────────────────────────────────────────────
 const teacherNavGroups: NavGroup[] = [
     {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
-        items: [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }],
-    },
-    {
-        title: 'My Classes',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
-        ],
-    },
-    {
-        title: 'Subjects',
-        icon: BookMarked,
-        defaultOpen: true,
-        items: [
-            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
-        ],
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
     },
     {
         title: 'Attendance',
+        section: 'Operations',
         icon: CalendarCheck,
         defaultOpen: true,
         items: [
@@ -302,15 +319,17 @@ const teacherNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Timetable',
-        icon: CalendarRange,
+        title: 'My Classes',
+        section: 'Academics',
+        icon: Building2,
         defaultOpen: true,
         items: [
-            { title: 'My Timetable', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
+            { title: 'Academic Classes', href: '/class-management/academic-classes', icon: GraduationCap, permission: 'academic-classes.view' },
         ],
     },
     {
         title: 'Results',
+        section: 'Academics',
         icon: ClipboardCheck,
         defaultOpen: true,
         items: [
@@ -318,18 +337,9 @@ const teacherNavGroups: NavGroup[] = [
             { title: 'Student Traits',  href: '/result-management/student-traits',  icon: ListChecks },
         ],
     },
-];
-
-// ─── Student portal ───────────────────────────────────────────────────────────
-const studentNavGroups: NavGroup[] = [
     {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
-        items: [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }],
-    },
-    {
-        title: 'Academics',
+        title: 'Subjects',
+        section: 'Academics',
         icon: BookMarked,
         defaultOpen: true,
         items: [
@@ -337,19 +347,51 @@ const studentNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Results',
-        icon: ClipboardCheck,
+        title: 'Timetable',
+        section: 'Academics',
+        icon: CalendarRange,
         defaultOpen: true,
         items: [
-            { title: 'My Results', href: '/result-management/grading-systems', icon: ClipboardCheck },
+            { title: 'My Timetable', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
+        ],
+    },
+];
+
+// ─── Student portal ───────────────────────────────────────────────────────────
+const studentNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
+    {
+        title: 'Academics',
+        section: 'Academics',
+        icon: BookMarked,
+        defaultOpen: true,
+        items: [
+            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
         ],
     },
     {
         title: 'Fees',
+        section: 'Finance',
         icon: Receipt,
         defaultOpen: true,
         items: [
             { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
+        ],
+    },
+    {
+        title: 'Results',
+        section: 'Academics',
+        icon: ClipboardCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'My Results', href: '/result-management/grading-systems', icon: ClipboardCheck },
         ],
     },
 ];
@@ -357,25 +399,29 @@ const studentNavGroups: NavGroup[] = [
 // ─── Guardian portal ──────────────────────────────────────────────────────────
 const guardianNavGroups: NavGroup[] = [
     {
-        title: 'Main',
-        icon: Home,
-        defaultOpen: true,
-        items: [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }],
-    },
-    {
-        title: 'My Ward',
-        icon: GraduationCap,
-        defaultOpen: true,
-        items: [
-            { title: 'Students', href: '/student-management/students', icon: GraduationCap },
-        ],
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
     },
     {
         title: 'Fees',
+        section: 'Finance',
         icon: Receipt,
         defaultOpen: true,
         items: [
             { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
+        ],
+    },
+    {
+        title: 'My Ward',
+        section: 'Ward',
+        icon: GraduationCap,
+        defaultOpen: true,
+        items: [
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap },
         ],
     },
 ];
@@ -405,8 +451,24 @@ export const usePortalNav = () => {
                     (item) => ! item.permission || can(item.permission),
                 ),
             }))
-            .filter((group) => group.items.length > 0);
+            .filter((group) => group.href !== undefined || group.items.length > 0);
     });
 
-    return { navGroups };
+    const navSections = computed<NavSection[]>(() => {
+        const order = ['Overview', 'Academics', 'Administration', 'Finance', 'Operations', 'People', 'Ward'];
+        const map = new Map<string, NavGroup[]>();
+
+        for (const group of navGroups.value) {
+            if (!map.has(group.section)) {
+                map.set(group.section, []);
+            }
+            map.get(group.section)!.push(group);
+        }
+
+        return order
+            .filter((s) => map.has(s))
+            .map((s) => ({ heading: s, groups: map.get(s)! }));
+    });
+
+    return { navGroups, navSections };
 };

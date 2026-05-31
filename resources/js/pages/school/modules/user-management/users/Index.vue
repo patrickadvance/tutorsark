@@ -6,12 +6,77 @@
                 <p class="text-muted-foreground">Manage system users and their access levels</p>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <Link :href="'/user-management/user-invitations'">
-                    <Button>
-                        <Mail class="mr-2 h-4 w-4" />
-                        Invite User
-                    </Button>
-                </Link>
+                <Dialog v-model:open="showInviteDialog">
+                    <DialogTrigger asChild>
+                        <Button>
+                            <Mail class="mr-2 h-4 w-4" />
+                            Invite User
+                        </Button>
+                    </DialogTrigger>
+                    <DialogScrollContent class="sm:max-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Invite a User</DialogTitle>
+                            <DialogDescription>
+                                An invitation email will be sent. The link expires in 7 days.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form @submit.prevent="sendInvitation" class="space-y-4">
+                            <div class="space-y-2">
+                                <Label for="inv-email">
+                                    Email <span class="text-destructive">*</span>
+                                </Label>
+                                <Input
+                                    id="inv-email"
+                                    v-model="inviteForm.email"
+                                    type="email"
+                                    placeholder="user@example.com"
+                                    :class="{ 'border-destructive': inviteForm.errors.email }"
+                                    required
+                                />
+                                <p v-if="inviteForm.errors.email" class="text-sm text-destructive">
+                                    {{ inviteForm.errors.email }}
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <Label for="inv-name">Name <span class="text-muted-foreground text-xs">(optional)</span></Label>
+                                <Input
+                                    id="inv-name"
+                                    v-model="inviteForm.name"
+                                    type="text"
+                                    placeholder="Jane Doe"
+                                    :class="{ 'border-destructive': inviteForm.errors.name }"
+                                />
+                                <p v-if="inviteForm.errors.name" class="text-sm text-destructive">
+                                    {{ inviteForm.errors.name }}
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <Label for="inv-message">Personal Message <span class="text-muted-foreground text-xs">(optional)</span></Label>
+                                <Textarea
+                                    id="inv-message"
+                                    v-model="inviteForm.message"
+                                    placeholder="Write a short message to include in the invitation email..."
+                                    rows="3"
+                                    :class="{ 'border-destructive': inviteForm.errors.message }"
+                                />
+                                <p v-if="inviteForm.errors.message" class="text-sm text-destructive">
+                                    {{ inviteForm.errors.message }}
+                                </p>
+                            </div>
+                            <DialogFooter>
+                                <Button type="button" variant="outline" @click="showInviteDialog = false" :disabled="inviteForm.processing">
+                                    Cancel
+                                </Button>
+                                <Button type="submit" :disabled="inviteForm.processing">
+                                    <span v-if="inviteForm.processing" class="mr-2">
+                                        <div class="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
+                                    </span>
+                                    Send Invitation
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogScrollContent>
+                </Dialog>
             </div>
         </div>
 
@@ -170,17 +235,21 @@
 
 <script setup lang="ts">
 import { index, show, toggleActive, impersonate } from '@/routes/school/user-management/users';
+import { store as storeInvitation } from '@/routes/school/user-management/user-invitations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowUpDown, CheckCircle, Eye, Mail, MoreHorizontal, UserCheck, UserX, XCircle } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface Role {
@@ -233,6 +302,22 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Users', href: '/user-management/users' },
 ];
 
+const showInviteDialog = ref(false);
+
+const inviteForm = useForm({
+    email: '',
+    name: '',
+    message: '',
+});
+
+const sendInvitation = (): void => {
+    inviteForm.post(storeInvitation.url(), {
+        onSuccess: () => {
+            showInviteDialog.value = false;
+            inviteForm.reset();
+        },
+    });
+};
 const filters = reactive({
     search: props.filters?.search || '',
     role: props.filters?.role || 'all',

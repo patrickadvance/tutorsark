@@ -5,77 +5,6 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Invitations</h2>
                 <p class="text-muted-foreground">Invite users to join this school by email</p>
             </div>
-            <Dialog v-model:open="showDialog">
-                <DialogTrigger asChild>
-                    <Button>
-                        <Mail class="mr-2 h-4 w-4" />
-                        Invite User
-                    </Button>
-                </DialogTrigger>
-                <DialogScrollContent class="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Invite a User</DialogTitle>
-                        <DialogDescription>
-                            An invitation email will be sent. The link expires in 7 days.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form @submit.prevent="sendInvitation" class="space-y-4">
-                        <div class="space-y-2">
-                            <Label for="inv-email">
-                                Email <span class="text-destructive">*</span>
-                            </Label>
-                            <Input
-                                id="inv-email"
-                                v-model="form.email"
-                                type="email"
-                                placeholder="user@example.com"
-                                :class="{ 'border-destructive': form.errors.email }"
-                                required
-                            />
-                            <p v-if="form.errors.email" class="text-sm text-destructive">
-                                {{ form.errors.email }}
-                            </p>
-                        </div>
-                        <div class="space-y-2">
-                            <Label for="inv-name">Name <span class="text-muted-foreground text-xs">(optional)</span></Label>
-                            <Input
-                                id="inv-name"
-                                v-model="form.name"
-                                type="text"
-                                placeholder="Jane Doe"
-                                :class="{ 'border-destructive': form.errors.name }"
-                            />
-                            <p v-if="form.errors.name" class="text-sm text-destructive">
-                                {{ form.errors.name }}
-                            </p>
-                        </div>
-                        <div class="space-y-2">
-                            <Label for="inv-message">Personal Message <span class="text-muted-foreground text-xs">(optional)</span></Label>
-                            <Textarea
-                                id="inv-message"
-                                v-model="form.message"
-                                placeholder="Write a short message to include in the invitation email..."
-                                rows="3"
-                                :class="{ 'border-destructive': form.errors.message }"
-                            />
-                            <p v-if="form.errors.message" class="text-sm text-destructive">
-                                {{ form.errors.message }}
-                            </p>
-                        </div>
-                        <DialogFooter>
-                            <Button type="button" variant="outline" @click="showDialog = false" :disabled="form.processing">
-                                Cancel
-                            </Button>
-                            <Button type="submit" :disabled="form.processing">
-                                <span v-if="form.processing" class="mr-2">
-                                    <div class="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
-                                </span>
-                                Send Invitation
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogScrollContent>
-            </Dialog>
         </div>
 
         <!-- Filters -->
@@ -188,22 +117,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { reactive } from 'vue';
 import { type BreadcrumbItem } from '@/types';
-import { index, store, destroy, resend } from '@/routes/school/user-management/user-invitations';
+import { index, destroy, resend } from '@/routes/school/user-management/user-invitations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogScrollContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { router, useForm } from '@inertiajs/vue3';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Ban, Mail, MoreHorizontal, RefreshCw } from 'lucide-vue-next';
+import { Ban, MoreHorizontal, RefreshCw } from 'lucide-vue-next';
 
 interface Inviter {
     id: number;
@@ -249,28 +175,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Invitations', href: '/user-management/user-invitations' },
 ];
 
-const showDialog = ref(false);
-
 const filters = reactive({
     search: props.filters?.search || '',
     status: props.filters?.status || 'all',
 });
-
-const form = useForm({
-    email: '',
-    name: '',
-    message: '',
-});
-
-const sendInvitation = (): void => {
-    form.post(store.url(), {
-        onSuccess: () => {
-            showDialog.value = false;
-            form.reset();
-        },
-    });
-};
-
 const resendInvitation = (invitation: Invitation): void => {
     if (confirm(`Resend invitation to ${invitation.email}?`)) {
         router.post(resend.url({ userInvitation: invitation.id }), {}, { preserveState: false });

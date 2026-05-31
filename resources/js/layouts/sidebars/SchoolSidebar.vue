@@ -25,7 +25,7 @@ const emit = defineEmits<{
 const page = usePage();
 
 // Navigation groups driven by the active portal
-const { navGroups } = usePortalNav();
+const { navGroups, navSections } = usePortalNav();
 
 const socialLinkMeta: Record<string, { label: string; icon: any }> = {
     facebook:  { label: 'Facebook',    icon: Facebook  },
@@ -49,15 +49,23 @@ const isActive = (href: string) => {
 };
 
 const isGroupActive = (group: NavGroup) =>
-    group.items.some(item => isActive(item.href));
+    group.items.length === 0
+        ? isActive(group.href!)
+        : group.items.some(item => isActive(item.href));
 
 const findActiveGroupTitle = (url: string) =>
-    navGroups.value.find(g => g.items.some(i => url === i.href || url.startsWith(i.href + '/')))?.title;
+    navGroups.value.find(g =>
+        g.items.length === 0
+            ? url === g.href || url.startsWith(g.href! + '/')
+            : g.items.some(i => url === i.href || url.startsWith(i.href + '/'))
+    )?.title;
 
 // Controlled open state — only the active group is open by default
 const openGroups = ref<Record<string, boolean>>(
     Object.fromEntries(
-        navGroups.value.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
+        navGroups.value
+            .filter(g => g.items.length > 0)
+            .map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
     )
 );
 
@@ -66,7 +74,9 @@ const navRef = ref<HTMLElement | null>(null);
 // Rebuild open state when the portal changes (navGroups change)
 watch(navGroups, (groups) => {
     openGroups.value = Object.fromEntries(
-        groups.map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
+        groups
+            .filter(g => g.items.length > 0)
+            .map(g => [g.title, g.title === findActiveGroupTitle(page.url)])
     );
 });
 
@@ -98,60 +108,88 @@ watch(() => page.url, (url) => {
 
         <!-- Navigation -->
         <nav ref="navRef" class="flex-1 overflow-y-auto py-4 px-2">
-            <div class="space-y-3">
-                <div v-for="group in navGroups" :key="group.title" class="space-y-2">
-                    <!-- Collapsible Group -->
-                    <Collapsible :open="openGroups[group.title]" @update:open="val => openGroups[group.title] = val" class="group/collapsible">
-                        <!-- Group Header -->
-                        <CollapsibleTrigger :class="[
-                            'text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 group border',
-                            isGroupActive(group)
-                                ? 'text-primary bg-primary/8 border-primary/20'
-                                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent hover:border-border/30'
-                        ]">
-                            <div class="flex items-center space-x-2.5">
-                                <component 
-                                    :is="group.icon" 
-                                    :class="[
-                                        'h-4 w-4 shrink-0 transition-all duration-200 group-hover:scale-110',
-                                        isGroupActive(group) ? 'text-primary' : 'text-primary/70 group-hover:text-primary'
-                                    ]"
-                                />
-                                <span class="font-medium">{{ group.title }}</span>
-                            </div>
-                            <ChevronRight class="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-90 text-muted-foreground/70" />
-                        </CollapsibleTrigger>
+            <div class="space-y-1">
+                <div v-for="(section, sectionIndex) in navSections" :key="section.heading" :class="sectionIndex > 0 ? 'mt-4' : ''">
+                    <p class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40 select-none">
+                        {{ section.heading }}
+                    </p>
+                    <div v-for="group in section.groups" :key="group.title">
+                        <!-- Direct link (no items) -->
+                        <Link
+                            v-if="group.items.length === 0"
+                            :href="group.href!"
+                            :data-active="isGroupActive(group) ? 'true' : undefined"
+                            @click="$emit('navigate')"
+                            :class="[
+                                'flex w-full items-center space-x-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 border',
+                                isGroupActive(group)
+                                    ? 'text-primary bg-primary/8 border-primary/20'
+                                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent hover:border-border/30'
+                            ]"
+                        >
+                            <component
+                                :is="group.icon"
+                                :class="[
+                                    'h-4 w-4 shrink-0 transition-all duration-200',
+                                    isGroupActive(group) ? 'text-primary' : 'text-primary/70'
+                                ]"
+                            />
+                            <span class="font-medium">{{ group.title }}</span>
+                        </Link>
 
-                        <!-- Group Items -->
-                        <CollapsibleContent class="space-y-1 mt-2">
-                            <div class="ml-6 space-y-1">
-                                <Link
-                                    v-for="item in group.items"
-                                    :key="item.title"
-                                    :href="item.href"
-                                    :data-active="isActive(item.href) ? 'true' : undefined"
-                                    @click="$emit('navigate')"
-                                    :class="[
-                                        'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
-                                        isActive(item.href)
-                                            ? 'text-primary border-l-4 border-primary'
-                                            : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border border-transparent hover:border-border/30'
-                                    ]"
-                                >
+                        <!-- Accordion (type === 'accordion' or default) -->
+                        <Collapsible v-else :open="openGroups[group.title]" @update:open="val => openGroups[group.title] = val" class="group/collapsible">
+                            <!-- Group Header -->
+                            <CollapsibleTrigger :class="[
+                                'text-start flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-200 group border',
+                                isGroupActive(group)
+                                    ? 'text-primary bg-primary/8 border-primary/20'
+                                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent hover:border-border/30'
+                            ]">
+                                <div class="flex items-center space-x-2.5">
                                     <component 
-                                        :is="item.icon" 
+                                        :is="group.icon" 
                                         :class="[
-                                            'h-4 w-4 shrink-0 transition-all duration-200',
-                                            isActive(item.href) 
-                                                ? 'text-primary' 
-                                                : 'text-muted-foreground/80 group-hover:text-foreground group-hover:scale-110'
-                                        ]" 
+                                            'h-4 w-4 shrink-0 transition-all duration-200 group-hover:scale-110',
+                                            isGroupActive(group) ? 'text-primary' : 'text-primary/70 group-hover:text-primary'
+                                        ]"
                                     />
-                                    <span class="truncate">{{ item.title }}</span>
-                                </Link>
-                            </div>
-                        </CollapsibleContent>
-                    </Collapsible>
+                                    <span class="font-medium">{{ group.title }}</span>
+                                </div>
+                                <ChevronRight class="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-90 text-muted-foreground/70" />
+                            </CollapsibleTrigger>
+
+                            <!-- Group Items -->
+                            <CollapsibleContent class="space-y-1 mt-2">
+                                <div class="ml-6 space-y-1">
+                                    <Link
+                                        v-for="item in group.items"
+                                        :key="item.title"
+                                        :href="item.href"
+                                        :data-active="isActive(item.href) ? 'true' : undefined"
+                                        @click="$emit('navigate')"
+                                        :class="[
+                                            'flex items-center space-x-3 px-3 py-2.5 text-sm font-medium transition-all duration-200 group relative',
+                                            isActive(item.href)
+                                                ? 'text-primary border-l-4 border-primary'
+                                                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border border-transparent hover:border-border/30'
+                                        ]"
+                                    >
+                                        <component 
+                                            :is="item.icon" 
+                                            :class="[
+                                                'h-4 w-4 shrink-0 transition-all duration-200',
+                                                isActive(item.href) 
+                                                    ? 'text-primary' 
+                                                    : 'text-muted-foreground/80 group-hover:text-foreground group-hover:scale-110'
+                                            ]" 
+                                        />
+                                        <span class="truncate">{{ item.title }}</span>
+                                    </Link>
+                                </div>
+                            </CollapsibleContent>
+                        </Collapsible>
+                    </div>
                 </div>
             </div>
         </nav>
