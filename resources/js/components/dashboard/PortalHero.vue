@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { usePortalContext } from '@/composables/usePortalContext';
 import {
+    Banknote,
+    BookCopy,
     BookOpen,
+    Briefcase,
+    Bus,
     GraduationCap,
     LayoutDashboard,
+    UserX,
     Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
@@ -28,10 +33,15 @@ const today = computed(() =>
 
 const portalMeta = computed(() => {
     switch (portal.value) {
-        case 'teacher':  return { label: 'Teacher Portal',  icon: GraduationCap };
-        case 'student':  return { label: 'Student Portal',  icon: BookOpen      };
-        case 'guardian': return { label: 'Guardian Portal', icon: Users         };
-        default:         return { label: 'Admin Portal',    icon: LayoutDashboard };
+        case 'teacher':   return { label: 'Teacher Portal',   icon: GraduationCap  };
+        case 'student':   return { label: 'Student Portal',   icon: BookOpen       };
+        case 'guardian':  return { label: 'Guardian Portal',  icon: Users          };
+        case 'staff':     return { label: 'Staff Portal',     icon: Briefcase      };
+        case 'finance':   return { label: 'Finance Portal',   icon: Banknote       };
+        case 'transport': return { label: 'Transport Portal', icon: Bus            };
+        case 'library':   return { label: 'Library Portal', icon: BookCopy       };
+        case 'general':   return { label: 'General',       icon: UserX          };
+        default:          return { label: 'Admin Portal',   icon: LayoutDashboard };
     }
 });
 </script>

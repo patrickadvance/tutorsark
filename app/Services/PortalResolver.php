@@ -27,7 +27,7 @@ class PortalResolver
      */
     public function resolve(User $user): PortalEnum
     {
-        $available  = $this->getAvailablePortals($user);
+        $available = $this->getAvailablePortals($user);
         $sessionKey = $this->sessionKey();
 
         // 1. Session cache hit — validate it's still available for this user
@@ -40,17 +40,19 @@ class PortalResolver
         }
 
         // 2. DB record
-        $record = UserPortal::where('user_id', $user->id)
-            ->where('school_id', tenant('id'))
+        $record = UserPortal::query()
+            ->where('user_id', '=', $user->id)
+            ->where('school_id', '=', tenant('id'))
             ->first();
 
         if ($record && in_array($record->portal, $available, true)) {
             $this->setSession($record->portal->value);
+
             return $record->portal;
         }
 
         // 3. Derive from roles and persist
-        $portal = $available[0] ?? PortalEnum::ADMIN;
+        $portal = $available[0] ?? PortalEnum::GENERAL;
         $this->persist($user, $portal);
 
         return $portal;
@@ -82,9 +84,9 @@ class PortalResolver
     public function getAvailablePortals(User $user): array
     {
         $roleNames = $user->roles->pluck('name')->toArray();
-        $portals   = PortalRoleMap::portalsForRoles($roleNames);
+        $portals = PortalRoleMap::portalsForRoles($roleNames);
 
-        return empty($portals) ? [PortalEnum::ADMIN] : $portals;
+        return empty($portals) ? [PortalEnum::GENERAL] : $portals;
     }
 
     // ─── Private helpers ──────────────────────────────────────────────────────
@@ -93,7 +95,7 @@ class PortalResolver
     {
         UserPortal::updateOrCreate(
             [
-                'user_id'   => $user->id,
+                'user_id' => $user->id,
                 'school_id' => tenant('id'),
             ],
             ['portal' => $portal->value]
@@ -113,6 +115,6 @@ class PortalResolver
      */
     private function sessionKey(): string
     {
-        return 'portal.' . tenant('id');
+        return 'portal.'.tenant('id');
     }
 }

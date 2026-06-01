@@ -28,10 +28,15 @@ export const usePortalContext = () => {
     const { can, canAny, canAll, cannot } = usePermission();
     const { hasRole, hasAnyRole }         = useRole();
 
-    const isAdmin    = computed(() => portal.value === 'admin');
-    const isTeacher  = computed(() => portal.value === 'teacher');
-    const isStudent  = computed(() => portal.value === 'student');
-    const isGuardian = computed(() => portal.value === 'guardian');
+    const isAdmin     = computed(() => portal.value === 'admin');
+    const isTeacher   = computed(() => portal.value === 'teacher');
+    const isStudent   = computed(() => portal.value === 'student');
+    const isGuardian  = computed(() => portal.value === 'guardian');
+    const isStaff     = computed(() => portal.value === 'staff');
+    const isFinance   = computed(() => portal.value === 'finance');
+    const isTransport = computed(() => portal.value === 'transport');
+    const isLibrary   = computed(() => portal.value === 'library');
+    const isGuest     = computed(() => portal.value === 'general');
 
     return {
         portal,
@@ -47,5 +52,10 @@ export const usePortalContext = () => {
         isTeacher,
         isStudent,
         isGuardian,
+        isStaff,
+        isFinance,
+        isTransport,
+        isLibrary,
+        isGuest,
     };
 };

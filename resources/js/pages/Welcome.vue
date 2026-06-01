@@ -12,8 +12,12 @@ import { Head} from '@inertiajs/vue3';
 import { useEchoPublic } from '@laravel/echo-vue';
 import { toast } from 'vue-sonner';
 import {
+    Banknote,
     BarChart3,
+    BookCopy,
     BookOpen,
+    Briefcase,
+    Bus,
     Calendar,
     CheckCircle2,
     ClipboardList,
@@ -258,19 +262,39 @@ const portals = [
         description: 'Manage school configuration, users, sessions, fees, results, and reports from a single dashboard.',
     },
     {
-        icon: Users,
+        icon: Banknote,
+        title: 'Finance Portal',
+        description: 'Bursars manage fee structures, generate invoices, record payments, and monitor financial operations.',
+    },
+    {
+        icon: Briefcase,
+        title: 'Staff Portal',
+        description: 'Operational staff handle attendance, documents, announcements, and daily administrative tasks.',
+    },
+    {
+        icon: GraduationCap,
         title: 'Teacher Portal',
         description: 'Teachers manage their class lists, record results, mark attendance, and view their assigned timetables.',
     },
     {
-        icon: GraduationCap,
-        title: 'Student Portal',
-        description: 'Students can view their results, fee status, attendance record, and school notices from their own dashboard.',
+        icon: Bus,
+        title: 'Transport Portal',
+        description: 'Drivers manage routes, vehicles, schedules, and trip records for school transportation.',
     },
     {
-        icon: MessageSquare,
-        title: 'Support Portal',
-        description: 'Schools can raise and track support requests directly inside the platform when operational help is needed.',
+        icon: BookCopy,
+        title: 'Library Portal',
+        description: 'Librarians manage books, member registrations, loan tracking, and reservation queues.',
+    },
+    {
+        icon: BookOpen,
+        title: 'Student Portal',
+        description: 'Students can view their results, fee status, attendance record, timetable, and school notices.',
+    },
+    {
+        icon: Users,
+        title: 'Guardian Portal',
+        description: 'Parents and guardians monitor their ward\'s academic progress, attendance, fees, and transport.',
     },
 ];
 

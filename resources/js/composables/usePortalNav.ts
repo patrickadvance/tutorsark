@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import {
     Banknote,
+    BookCopy,
     BookMarked,
     BookOpen,
     BookOpenCheck,
@@ -26,6 +27,7 @@ import {
     LayoutGrid,
     ListChecks,
     Mail,
+    Map as MapIcon,
     Megaphone,
     Paperclip,
     Receipt,
@@ -39,7 +41,6 @@ import {
     Users,
     UsersRound,
     Wallet,
-    BookCopy,
 } from 'lucide-vue-next';
 import type { AppPageProps } from '@/types';
 import { usePermission } from '@/composables/usePermission';
@@ -373,7 +374,26 @@ const studentNavGroups: NavGroup[] = [
         icon: BookMarked,
         defaultOpen: true,
         items: [
-            { title: 'Subjects',  href: '/subject-management/subjects',  icon: BookOpen, permission: 'subjects.view'  },
+            { title: 'Subjects',   href: '/subject-management/subjects',             icon: BookOpen,      permission: 'subjects.view'  },
+            { title: 'My Results', href: '/result-management/grading-systems',        icon: ClipboardCheck                             },
+        ],
+    },
+    {
+        title: 'Attendance',
+        section: 'Operations',
+        icon: CalendarCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'My Attendance', href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view' },
+        ],
+    },
+    {
+        title: 'Timetable',
+        section: 'Academics',
+        icon: CalendarRange,
+        defaultOpen: true,
+        items: [
+            { title: 'My Timetable', href: '/timetable-management/staff', icon: CalendarDays, permission: 'timetables.view' },
         ],
     },
     {
@@ -386,12 +406,23 @@ const studentNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Results',
-        section: 'Academics',
-        icon: ClipboardCheck,
+        title: 'Library',
+        section: 'Operations',
+        icon: BookCopy,
         defaultOpen: true,
         items: [
-            { title: 'My Results', href: '/result-management/grading-systems', icon: ClipboardCheck },
+            { title: 'Books',         href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
+            { title: 'My Loans',      href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'        },
+            { title: 'Reservations',  href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view' },
+        ],
+    },
+    {
+        title: 'Transport',
+        section: 'Operations',
+        icon: Bus,
+        defaultOpen: true,
+        items: [
+            { title: 'My Transport', href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
         ],
     },
 ];
@@ -407,15 +438,6 @@ const guardianNavGroups: NavGroup[] = [
         items: [],
     },
     {
-        title: 'Fees',
-        section: 'Finance',
-        icon: Receipt,
-        defaultOpen: true,
-        items: [
-            { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
-        ],
-    },
-    {
         title: 'My Ward',
         section: 'Ward',
         icon: GraduationCap,
@@ -424,16 +446,230 @@ const guardianNavGroups: NavGroup[] = [
             { title: 'Students', href: '/student-management/students', icon: GraduationCap },
         ],
     },
+    {
+        title: 'Academics',
+        section: 'Academics',
+        icon: BookMarked,
+        defaultOpen: true,
+        items: [
+            { title: "Ward's Results",   href: '/result-management/grading-systems', icon: ClipboardCheck },
+        ],
+    },
+    {
+        title: 'Attendance',
+        section: 'Operations',
+        icon: CalendarCheck,
+        defaultOpen: true,
+        items: [
+            { title: "Ward's Attendance", href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view' },
+        ],
+    },
+    {
+        title: 'Fees',
+        section: 'Finance',
+        icon: Receipt,
+        defaultOpen: true,
+        items: [
+            { title: 'Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
+        ],
+    },
+    {
+        title: 'Transport',
+        section: 'Operations',
+        icon: Bus,
+        defaultOpen: true,
+        items: [
+            { title: "Ward's Transport", href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
+        ],
+    },
+    {
+        title: 'Announcements',
+        section: 'Operations',
+        icon: Megaphone,
+        defaultOpen: true,
+        items: [
+            { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
+        ],
+    },
+];
+
+// ─── Staff portal ─────────────────────────────────────────────────────────────
+const staffNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
+    {
+        title: 'Attendance',
+        section: 'Operations',
+        icon: CalendarCheck,
+        defaultOpen: true,
+        items: [
+            { title: 'Dashboard',   href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view'   },
+            { title: 'Card Reader', href: '/attendance-management/scanner',   icon: CreditCard,    permission: 'attendance.create' },
+        ],
+    },
+    {
+        title: 'Announcements',
+        section: 'Operations',
+        icon: Megaphone,
+        defaultOpen: true,
+        items: [
+            { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
+        ],
+    },
+    {
+        title: 'Documents',
+        section: 'Administration',
+        icon: FolderOpen,
+        defaultOpen: true,
+        items: [
+            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
+        ],
+    },
+    {
+        title: 'Students',
+        section: 'People',
+        icon: GraduationCap,
+        defaultOpen: true,
+        items: [
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
+        ],
+    },
+];
+
+// ─── Finance portal ───────────────────────────────────────────────────────────
+const financeNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
+    {
+        title: 'Fees Management',
+        section: 'Finance',
+        icon: Receipt,
+        defaultOpen: true,
+        items: [
+            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
+            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
+        ],
+    },
+    {
+        title: 'Finance Management',
+        section: 'Finance',
+        icon: Wallet,
+        defaultOpen: true,
+        items: [
+            { title: 'Dashboard',     href: '/finance-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
+            { title: 'Invoices',      href: '/finance-management/invoices',      icon: Receipt,    permission: 'invoices.view'       },
+            { title: 'Payments',      href: '/finance-management/payments',      icon: CreditCard, permission: 'payments.view'       },
+            { title: 'Bank Accounts', href: '/finance-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view'  },
+        ],
+    },
+    {
+        title: 'Students',
+        section: 'People',
+        icon: GraduationCap,
+        defaultOpen: true,
+        items: [
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
+        ],
+    },
+];
+
+// ─── Transport portal ─────────────────────────────────────────────────────────
+const transportNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
+    {
+        title: 'Transport Management',
+        section: 'Operations',
+        icon: Bus,
+        defaultOpen: true,
+        items: [
+            { title: 'Dashboard',           href: '/transport-management/dashboard',              icon: LayoutGrid,  permission: 'vehicles.view'              },
+            { title: 'Vehicles',            href: '/transport-management/vehicles',               icon: Truck,       permission: 'vehicles.view'              },
+            { title: 'Routes',              href: '/transport-management/transport-routes',       icon: MapIcon,     permission: 'transport-routes.view'      },
+            { title: 'Schedules',           href: '/transport-management/transport-schedules',    icon: CalendarDays, permission: 'transport-schedules.view'   },
+            { title: 'Trips',               href: '/transport-management/trips',                  icon: Bus,         permission: 'transport-trips.view'       },
+            { title: 'Enrollments',         href: '/transport-management/transport-enrollments',  icon: UsersRound,  permission: 'transport-enrollments.view' },
+        ],
+    },
+];
+
+// ─── Library portal ───────────────────────────────────────────────────────────
+const libraryNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
+    {
+        title: 'Library Management',
+        section: 'Operations',
+        icon: BookCopy,
+        defaultOpen: true,
+        items: [
+            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
+            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
+            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
+            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'        },
+            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view' },
+        ],
+    },
+    {
+        title: 'Students',
+        section: 'People',
+        icon: GraduationCap,
+        defaultOpen: true,
+        items: [
+            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
+        ],
+    },
+];
+
+// ─── Guest portal ─────────────────────────────────────────────────────────────
+const guestNavGroups: NavGroup[] = [
+    {
+        title: 'Dashboard',
+        section: 'Overview',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        defaultOpen: false,
+        items: [],
+    },
 ];
 
 // ─── Composable ───────────────────────────────────────────────────────────────
 
 function getNavGroupsForPortal(portal: string | null): NavGroup[] {
     switch (portal) {
-        case 'teacher':  return teacherNavGroups;
-        case 'student':  return studentNavGroups;
-        case 'guardian': return guardianNavGroups;
-        default:         return adminNavGroups;
+        case 'teacher':   return teacherNavGroups;
+        case 'student':   return studentNavGroups;
+        case 'guardian':  return guardianNavGroups;
+        case 'staff':     return staffNavGroups;
+        case 'finance':   return financeNavGroups;
+        case 'transport': return transportNavGroups;
+        case 'library':   return libraryNavGroups;
+        case 'general':   return guestNavGroups;
+        default:          return adminNavGroups;
     }
 }
 

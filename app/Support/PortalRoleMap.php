@@ -23,21 +23,29 @@ class PortalRoleMap
         return [
             // ── Admin portal ──────────────────────────────────────
             SchoolRole::SCHOOL_ADMIN->value => PortalEnum::ADMIN,
-            SchoolRole::ADMIN->value        => PortalEnum::ADMIN,
-            SchoolRole::BURSAR->value       => PortalEnum::ADMIN,
-            SchoolRole::SECRETARY->value    => PortalEnum::ADMIN,
+            SchoolRole::ADMIN->value => PortalEnum::ADMIN,
+
+            // ── Finance portal ────────────────────────────────────
+            SchoolRole::BURSAR->value => PortalEnum::FINANCE,
+
+            // ── Staff portal ──────────────────────────────────────
+            SchoolRole::SECRETARY->value => PortalEnum::STAFF,
+            SchoolRole::COUNSELOR->value => PortalEnum::STAFF,
+            SchoolRole::STAFF->value => PortalEnum::STAFF,
 
             // ── Teacher portal ────────────────────────────────────
-            SchoolRole::HOD->value                     => PortalEnum::TEACHER,
-            SchoolRole::DIVISION_HEAD->value           => PortalEnum::TEACHER,
-            SchoolRole::CLASS_TEACHER->value           => PortalEnum::TEACHER,
-            SchoolRole::SUBJECT_HEAD->value            => PortalEnum::TEACHER,
-            SchoolRole::SUBJECT_TEACHER->value         => PortalEnum::TEACHER,
+            SchoolRole::HOD->value => PortalEnum::TEACHER,
+            SchoolRole::DIVISION_HEAD->value => PortalEnum::TEACHER,
+            SchoolRole::CLASS_TEACHER->value => PortalEnum::TEACHER,
+            SchoolRole::SUBJECT_HEAD->value => PortalEnum::TEACHER,
+            SchoolRole::SUBJECT_TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::ASSISTANT_CLASS_TEACHER->value => PortalEnum::TEACHER,
-            SchoolRole::COUNSELOR->value               => PortalEnum::TEACHER,
-            SchoolRole::LIBRARIAN->value               => PortalEnum::TEACHER,
-            SchoolRole::DRIVER->value                  => PortalEnum::TEACHER,
-            SchoolRole::STAFF->value                   => PortalEnum::TEACHER,
+
+            // ── Transport portal ──────────────────────────────────
+            SchoolRole::DRIVER->value => PortalEnum::TRANSPORT,
+
+            // ── Library portal ────────────────────────────────────
+            SchoolRole::LIBRARIAN->value => PortalEnum::LIBRARY,
 
             // ── Student portal ────────────────────────────────────
             SchoolRole::STUDENT->value => PortalEnum::STUDENT,
@@ -65,14 +73,14 @@ class PortalRoleMap
      */
     public static function portalsForRoles(array $roleNames): array
     {
-        $seen    = [];
+        $seen = [];
         $portals = [];
 
         foreach ($roleNames as $roleName) {
             $portal = static::portalForRole($roleName);
 
             if ($portal && ! in_array($portal->value, $seen, true)) {
-                $seen[]    = $portal->value;
+                $seen[] = $portal->value;
                 $portals[] = $portal;
             }
         }
@@ -80,13 +88,17 @@ class PortalRoleMap
         // Sort by defined display priority
         $order = [
             PortalEnum::ADMIN->value,
+            PortalEnum::FINANCE->value,
+            PortalEnum::STAFF->value,
             PortalEnum::TEACHER->value,
+            PortalEnum::TRANSPORT->value,
+            PortalEnum::LIBRARY->value,
             PortalEnum::STUDENT->value,
             PortalEnum::GUARDIAN->value,
+            PortalEnum::GENERAL->value,
         ];
 
-        usort($portals, fn ($a, $b) =>
-            array_search($a->value, $order) - array_search($b->value, $order)
+        usort($portals, fn ($a, $b) => array_search($a->value, $order) - array_search($b->value, $order)
         );
 
         return $portals;

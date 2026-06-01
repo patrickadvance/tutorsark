@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 
-export type PortalKey = 'admin' | 'teacher' | 'student' | 'guardian';
+export type PortalKey = 'admin' | 'teacher' | 'student' | 'guardian' | 'staff' | 'finance' | 'transport' | 'library' | 'general';
 
 export type WidgetSize = 'sm' | 'md' | 'lg';
 
