@@ -79,13 +79,6 @@
                             <span class="text-sm text-muted-foreground">Staff Members</span>
                             <Badge variant="secondary">{{ department.staff_count ?? 0 }}</Badge>
                         </li>
-                        <li class="flex items-center justify-between px-6 py-3">
-                            <span class="text-sm text-muted-foreground">Roles</span>
-                            <Button variant="ghost" size="sm" class="h-auto p-0 text-primary" @click="roleDialogOpen = true">
-                                <Shield class="mr-1 h-3.5 w-3.5" />
-                                {{ activeRoleIds.length }} role{{ activeRoleIds.length !== 1 ? 's' : '' }}
-                            </Button>
-                        </li>
                     </ul>
                 </CardContent>
             </Card>
@@ -158,31 +151,20 @@
         title="Change Department Status"
         :description="`Update the status for <strong>${department.name}</strong>.`"
     />
-
-    <!-- Role selector dialog -->
-    <RoleSelectorDialog
-        v-model:open="roleDialogOpen"
-        :submit-url="updateDeptRoles.url({ department: department.uuid })"
-        :active-role-ids="activeRoleIds"
-        :title="`Manage Roles — ${department.name}`"
-        description="Select the roles available for assignment within this department."
-    />
 </template>
 
 <script setup lang="ts">
-import { update as updateDeptRoles } from '@/routes/school/staff-management/departments/roles';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
 import { index as deptAttendanceIndex } from '@/routes/school/attendance-management/departments/attendance';
 import { changeStatus } from '@/routes/school/staff-management/departments';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
-import RoleSelectorDialog from '@/components/RoleSelectorDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Building2, CalendarCheck, ChevronRight, Edit, RefreshCw, Shield, Users } from 'lucide-vue-next';
+import { Building2, CalendarCheck, ChevronRight, Edit, RefreshCw, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -207,7 +189,6 @@ interface StatusOption {
 interface Props {
     department: Department;
     statuses: StatusOption[];
-    activeRoleIds: number[];
 }
 
 const props = defineProps<Props>();
@@ -219,7 +200,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 ]);
 
 const dialogOpen = ref(false);
-const roleDialogOpen = ref(false);
 const statusDialogOpen = ref(false);
 
 const openEdit = () => {

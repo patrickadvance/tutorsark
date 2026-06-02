@@ -34,8 +34,8 @@ class DepartmentController extends Controller
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
                 $q->where('name', 'like', '%'.$request->search.'%')
-                  ->orWhere('code', 'like', '%'.$request->search.'%')
-                  ->orWhere('description', 'like', '%'.$request->search.'%');
+                    ->orWhere('code', 'like', '%'.$request->search.'%')
+                    ->orWhere('description', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -82,7 +82,6 @@ class DepartmentController extends Controller
         return Inertia::render('school/modules/staff-management/departments/Show', [
             'department' => $department,
             'statuses' => DepartmentStatus::options(),
-            'activeRoleIds' => $department->roles->pluck('id')->values(),
         ]);
     }
 

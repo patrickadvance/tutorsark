@@ -7,23 +7,24 @@ namespace App\Models;
 use App\Concerns\Auth\Passport\HasPassportGrant;
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
-use App\Concerns\HasProfiles;
-use App\Concerns\HasScopedRoles;
 use App\Concerns\HasPermissions;
+use App\Concerns\HasProfiles;
 use App\Concerns\HasReviews;
 use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
-use App\Enums\SchoolRole;
 use App\Concerns\SchoolAwareNotifiable;
-use NotificationChannels\WebPush\HasPushSubscriptions;
+use App\Enums\SchoolRole;
+use App\Models\Auth\Passport\Client;
 use App\Models\Scopes\SchoolScope;
+use App\Modules\School\StaffManagement\Models\Department;
 use App\Observers\UserObserver;
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Modules\School\StaffManagement\Models\Department;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -32,27 +33,27 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Pennant\Concerns\HasFeatures;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 #[ScopedBy([SchoolScope::class])]
 #[ObservedBy(UserObserver::class)]
-class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use CanBeImpersonated,
         HasApiTokens,
         HasFactory,
-        HasProfiles,
-        HasScopedRoles,
+        HasFeatures,
         HasPassportGrant,
         HasPermissions,
+        HasProfiles,
         HasPushSubscriptions,
+        HasReviews,
         HasRoles,
         HasSchools,
         HasSocialAccounts,
         SchoolAwareNotifiable,
-        TwoFactorAuthenticatable,
-        HasFeatures,
-        HasReviews;
+        TwoFactorAuthenticatable;
 
     /**
      * The attributes that are not mass assignable.
@@ -81,10 +82,10 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'email_verified_at'    => 'datetime',
-            'password'             => 'hashed',
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
-            'is_platform_staff'    => 'boolean',
+            'is_platform_staff' => 'boolean',
         ];
     }
 
@@ -135,8 +136,6 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
 
     /**
      * Get the avatar URL attribute or return a default if not set.
-     * 
-     * @return Attribute
      */
     public function avatar(): Attribute
     {
@@ -150,14 +149,14 @@ class User extends Authenticatable implements OAuthenticatable, MustVerifyEmail
     /**
      * Get the OAuth client applications owned by the user.
      */
-    public function addresses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
     }
 
     public function oauthApps(): MorphMany
     {
-        return $this->morphMany(\App\Models\Auth\Passport\Client::class, 'owner');
+        return $this->morphMany(Client::class, 'owner');
     }
 
     /**

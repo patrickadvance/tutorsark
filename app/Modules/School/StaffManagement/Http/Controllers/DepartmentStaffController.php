@@ -2,10 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
-use App\Enums\MorphAlias;
-use App\Enums\ScopedRoleStatus;
 use App\Http\Controllers\Controller;
-use App\Models\ScopedRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\EmploymentType;
 use App\Modules\School\StaffManagement\Enums\StaffProfileStatus;
@@ -32,13 +29,7 @@ class DepartmentStaffController extends Controller
         $this->authorize('view', $department);
         $this->authorize('viewAny', StaffProfile::class);
 
-        $query = StaffProfile::with([
-                'user',
-                'user.scopedRoleEntries' => fn ($q) => $q
-                    ->where('roleable_type', MorphAlias::Department->value)
-                    ->where('roleable_id', $department->getKey())
-                    ->with('role:id,name'),
-            ])
+        $query = StaffProfile::with(['user'])
             ->whereIn('user_id', $department->staff()->select('users.id'));
 
         // Search
@@ -46,9 +37,9 @@ class DepartmentStaffController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('staff_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn ($uq) => $uq
-                      ->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%"));
+                    ->orWhereHas('user', fn ($uq) => $uq
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%"));
             });
         }
 
@@ -71,37 +62,12 @@ class DepartmentStaffController extends Controller
 
         $staffProfiles = $query->paginate(15)->withQueryString();
 
-        // Extract model-scoped role data from eager-loaded relationships
-        $scopedRolesByUser = $staffProfiles->getCollection()
-            ->filter(fn ($sp) => $sp->user)
-            ->mapWithKeys(fn ($sp) => [
-                $sp->user->id => $sp->user->scopedRoleEntries->map(fn (ScopedRole $mr) => [
-                    'id' => $mr->id,
-                    'role_id' => $mr->role_id,
-                    'status' => $mr->status->value,
-                    'role' => $mr->role ? ['id' => $mr->role->id, 'name' => $mr->role->name] : null,
-                ])->values(),
-            ])
-            ->filter(fn ($entries) => $entries->isNotEmpty());
-
-        // Active role IDs for filtering in the assign dialog
-        $activeRolesByUser = $scopedRolesByUser->map(
-            fn ($entries) => $entries->where('status', 'active')->pluck('role_id')->values(),
-        );
-
-        // Only the department's own Spatie roles are assignable
-        $roles = $department->roles()->select('roles.id', 'roles.name')->orderBy('roles.name')->get();
-
         return Inertia::render('school/modules/staff-management/departments/staff/Index', [
             'department' => $department,
             'staffProfiles' => $staffProfiles,
             'statuses' => StaffProfileStatus::options(),
             'employmentTypes' => EmploymentType::options(),
-            'scopedRoleStatuses' => ScopedRoleStatus::options(),
             'filters' => $request->only(['search', 'status', 'employment_type', 'sort', 'direction']),
-            'roles' => $roles,
-            'activeRolesByUser' => $activeRolesByUser,
-            'scopedRolesByUser' => $scopedRolesByUser,
         ]);
     }
 

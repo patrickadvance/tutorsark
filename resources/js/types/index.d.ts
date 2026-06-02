@@ -2,12 +2,6 @@ import { InertiaLinkProps } from '@inertiajs/vue3';
 import type { LucideIcon } from 'lucide-vue-next';
 import type { WeatherData } from './weather';
 
-export interface SharedScopedRole {
-    roleableType: string;
-    roleableId: number;
-    role: string;
-}
-
 export interface AvailablePortal {
     value: string;
     label: string;
@@ -43,7 +37,6 @@ export interface Auth {
     user: User;
     permissions: string[];
     roles: string[];
-    scopedRoles: SharedScopedRole[];
 }
 
 export interface BreadcrumbItem {

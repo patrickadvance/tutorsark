@@ -66,7 +66,6 @@
                             <TableHead>Email</TableHead>
                             <TableHead>Employment</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Roles</TableHead>
                             <TableHead>
                                 <Button variant="ghost" @click="sort('date_employed')" class="h-auto p-0 font-semibold">
                                     Date Employed
@@ -78,7 +77,7 @@
                     </TableHeader>
                     <TableBody>
                         <TableRow v-if="staffProfiles.data.length === 0">
-                            <TableCell colspan="8" class="py-12 text-center text-muted-foreground">
+                            <TableCell colspan="7" class="py-12 text-center text-muted-foreground">
                                 No staff members found in this department.
                             </TableCell>
                         </TableRow>
@@ -96,21 +95,6 @@
                                     {{ statusLabel(sp.status) }}
                                 </Badge>
                             </TableCell>
-                            <TableCell>
-                                <div class="flex flex-wrap gap-1">
-                                    <Badge
-                                        v-for="entry in getUserScopedRoles(sp.user?.id)"
-                                        :key="entry.id"
-                                        :variant="roleStatusBadgeVariant(entry.status)"
-                                        class="cursor-pointer text-xs"
-                                        :title="`${entry.role?.name ?? entry.role_id} — ${entry.status} (click to change)`"
-                                        @click="sp.user && openRoleStatusDialog(entry, sp.user)"
-                                    >
-                                        {{ entry.role?.name ?? entry.role_id }}
-                                    </Badge>
-                                    <span v-if="getUserScopedRoles(sp.user?.id).length === 0" class="text-xs text-muted-foreground">—</span>
-                                </div>
-                            </TableCell>
                             <TableCell class="text-sm text-muted-foreground">
                                 {{ sp.date_employed ? new Date(sp.date_employed).toLocaleDateString() : '—' }}
                             </TableCell>
@@ -121,14 +105,6 @@
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </Link>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        title="Manage roles"
-                                        @click="openRoleDialog(sp)"
-                                    >
-                                        <Shield class="h-4 w-4" />
-                                    </Button>
                                     <Button
                                         variant="ghost"
                                         size="sm"
@@ -163,26 +139,6 @@
         <!-- Attach Staff Dialog -->
         <AttachStaffDialog v-model:open="attachDialogOpen" :department="department" />
 
-        <!-- Model Role Assign Dialog -->
-        <AssignScopedRoleDialog
-            v-model:open="roleDialogOpen"
-            :submit-url="roleSubmitUrl"
-            :roles="roles"
-            :assigned-role-ids="roleTargetAssignedIds"
-            :title="`Assign Role — ${roleTarget?.user?.name ?? 'Staff'}`"
-            :description="`Assign a role to this staff member in ${department.name}.`"
-        />
-
-        <!-- Model Role Status Dialog -->
-        <ChangeStatusDialog
-            v-model:open="roleStatusDialogOpen"
-            :submit-url="roleStatusSubmitUrl"
-            :current-status="roleStatusTarget?.scopedRole?.status ?? ''"
-            :statuses="scopedRoleStatuses"
-            title="Change Role Status"
-            :description="`Update the status of <strong>${roleStatusTarget?.scopedRole?.role?.name ?? 'this role'}</strong> for <strong>${roleStatusTarget?.user?.name ?? 'this user'}</strong>.`"
-        />
-
         <!-- Staff Profile Status Dialog -->
         <ChangeStatusDialog
             v-model:open="statusDialogOpen"
@@ -198,12 +154,9 @@
 <script setup lang="ts">
 import { index as deptIndex, show as deptShow } from '@/routes/school/staff-management/departments';
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
-import { update as updateStaffRoles } from '@/routes/school/staff-management/departments/staff/roles';
-import { update as updateRoleStatus } from '@/routes/school/staff-management/departments/staff/roles/status';
 import { show as staffShow } from '@/routes/school/staff-management/staff';
 import { changeStatus } from '@/routes/school/staff-management/staff';
 import AttachStaffDialog from './partials/AttachStaffDialog.vue';
-import AssignScopedRoleDialog from '@/components/AssignScopedRoleDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -213,7 +166,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { ArrowUpDown, Eye, RefreshCw, Shield, UserPlus } from 'lucide-vue-next';
+import { ArrowUpDown, Eye, RefreshCw, UserPlus } from 'lucide-vue-next';
 import { reactive, ref, computed } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -253,18 +206,6 @@ interface SelectOption {
     label: string;
 }
 
-interface RoleOption {
-    id: number;
-    name: string;
-}
-
-interface ScopedRoleEntry {
-    id: number;
-    role_id: number;
-    status: string;
-    role?: { id: number; name: string } | null;
-}
-
 interface Filters {
     search?: string;
     status?: string;
@@ -278,11 +219,7 @@ interface Props {
     staffProfiles: PaginatedStaffProfiles;
     statuses: SelectOption[];
     employmentTypes: SelectOption[];
-    scopedRoleStatuses: SelectOption[];
     filters: Filters;
-    roles: RoleOption[];
-    activeRolesByUser: Record<number, number[]>;
-    scopedRolesByUser: Record<number, ScopedRoleEntry[]>;
 }
 
 const props = defineProps<Props>();
@@ -298,51 +235,11 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 const attachDialogOpen = ref(false);
 const statusDialogOpen = ref(false);
 const statusTarget = ref<StaffProfile | null>(null);
-const roleDialogOpen = ref(false);
-const roleTarget = ref<StaffProfile | null>(null);
-const roleStatusDialogOpen = ref(false);
-const roleStatusTarget = ref<{ scopedRole: { id: number; status: string; role?: { id: number; name: string }; user?: { id: number; name: string } }; user: User } | null>(null);
-
-const roleTargetAssignedIds = computed(() => {
-    const userId = roleTarget.value?.user?.id;
-    if (!userId) return [];
-    return props.activeRolesByUser[userId] ?? [];
-});
-
-const roleSubmitUrl = computed(() => {
-    const user = roleTarget.value?.user;
-    if (!user) return '';
-    return updateStaffRoles.url({ department: props.department.uuid, user: user.id });
-});
 
 const openStatusDialog = (sp: StaffProfile) => {
     statusTarget.value = sp;
     statusDialogOpen.value = true;
 };
-
-const openRoleDialog = (sp: StaffProfile) => {
-    roleTarget.value = sp;
-    roleDialogOpen.value = true;
-};
-
-const openRoleStatusDialog = (entry: ScopedRoleEntry, user: User) => {
-    roleStatusTarget.value = {
-        scopedRole: {
-            id: entry.id,
-            status: entry.status,
-            role: entry.role ?? undefined,
-            user: { id: user.id, name: user.name }
-        },
-        user
-    };
-    roleStatusDialogOpen.value = true;
-};
-
-const roleStatusSubmitUrl = computed(() => {
-    const t = roleStatusTarget.value;
-    if (!t) return '';
-    return updateRoleStatus.url({ department: props.department.uuid, user: t.user.id, scopedRole: t.scopedRole.id });
-});
 
 const staffStatusSubmitUrl = computed(() => {
     const sp = statusTarget.value;
@@ -403,18 +300,4 @@ const employmentLabel = (type: string) => {
     return t?.label ?? type;
 };
 
-// ─── Role helpers ─────────────────────────────────────────────
-const getUserScopedRoles = (userId?: number): ScopedRoleEntry[] => {
-    if (!userId) return [];
-    return props.scopedRolesByUser[userId] ?? [];
-};
-
-const roleStatusBadgeVariant = (status: string): 'default' | 'outline' | 'destructive' | 'secondary' => {
-    const map: Record<string, 'default' | 'outline' | 'destructive' | 'secondary'> = {
-        active: 'secondary',
-        revoked: 'outline',
-        suspended: 'destructive'
-    };
-    return map[status] ?? 'outline';
-};
 </script>

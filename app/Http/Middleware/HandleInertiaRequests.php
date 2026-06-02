@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PlatformRole;
 use App\Models\School;
-use App\Models\ScopedRole;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use Illuminate\Foundation\Inspiring;
@@ -57,51 +57,38 @@ class HandleInertiaRequests extends Middleware
                 'roles' => $request->user()
                     ? $request->user()->roles->pluck('name')
                     : [],
-                'scopedRoles' => $request->user()
-                    ? ScopedRole::query()->where('user_id', $request->user()->id)
-                        ->active()
-                        ->with('role:id,name')
-                        ->get(['id', 'role_id', 'roleable_type', 'roleable_id'])
-                        ->filter(fn ($sr) => $sr->role !== null)
-                        ->map(fn ($sr) => [
-                            'roleableType' => $sr->roleable_type,
-                            'roleableId'   => $sr->roleable_id,
-                            'role'         => $sr->role->name,
-                        ])
-                        ->values()
-                    : [],
             ],
             'app' => [
                 'domain' => config('app.domain', 'localhost'),
             ],
             'school_url' => $this->resolveSchoolUrl($request),
-            'staff_url'  => $this->resolveStaffUrl($request),
+            'staff_url' => $this->resolveStaffUrl($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'csrfToken' => csrf_token(),
             'school' => tenant(),
             'school_social_links' => [
-                'facebook'  => config('school.social_media_links.facebook'),
-                'twitter'   => config('school.social_media_links.twitter'),
+                'facebook' => config('school.social_media_links.facebook'),
+                'twitter' => config('school.social_media_links.twitter'),
                 'instagram' => config('school.social_media_links.instagram'),
-                'linkedin'  => config('school.social_media_links.linkedin'),
-                'youtube'   => config('school.social_media_links.youtube'),
+                'linkedin' => config('school.social_media_links.linkedin'),
+                'youtube' => config('school.social_media_links.youtube'),
             ],
             'features' => Feature::all(),
             'flash' => [
-                'success'        => $request->session()->get('success'),
-                'error'          => $request->session()->get('error'),
-                'message'        => $request->session()->get('message'),
-                'status'         => $request->session()->get('status'),
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'message' => $request->session()->get('message'),
+                'status' => $request->session()->get('status'),
                 'reference_code' => $request->session()->get('reference_code'),
             ],
-            'activePortal'     => $request->attributes->get('active_portal')?->value,
+            'activePortal' => $request->attributes->get('active_portal')?->value,
             'availablePortals' => collect($request->attributes->get('available_portals', []))
                 ->map(fn ($portal) => [
-                    'value'       => $portal->value,
-                    'label'       => $portal->label(),
+                    'value' => $portal->value,
+                    'label' => $portal->label(),
                     'description' => $portal->description(),
-                    'icon'        => $portal->icon(),
-                    'color'       => $portal->color(),
+                    'icon' => $portal->icon(),
+                    'color' => $portal->color(),
                 ])
                 ->values(),
             // ── Widget filter data ─────────────────────────────────────────
@@ -123,13 +110,13 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $platformRoles = collect(\App\Enums\PlatformRole::cases())->map(fn ($r) => $r->value)->toArray();
+        $platformRoles = collect(PlatformRole::cases())->map(fn ($r) => $r->value)->toArray();
 
         if (! $user->hasAnyRole($platformRoles)) {
             return null;
         }
 
-        return (config('app.secure') ? 'https' : 'http') . '://' . config('app.staff_domain') . '/dashboard';
+        return (config('app.secure') ? 'https' : 'http').'://'.config('app.staff_domain').'/dashboard';
     }
 
     private function resolveSchoolUrl(Request $request): ?string
@@ -137,7 +124,8 @@ class HandleInertiaRequests extends Middleware
         // On a tenant (school) domain, use the current tenant's domain.
         if (tenancy()->initialized) {
             $domain = tenant()->domains()->first();
-            return $domain ? (config('app.secure') ? 'https' : 'http') . '://' . $domain->domain . '/dashboard' : null;
+
+            return $domain ? (config('app.secure') ? 'https' : 'http').'://'.$domain->domain.'/dashboard' : null;
         }
 
         // On the central domain, resolve from the authenticated user's current_school_id.
@@ -149,7 +137,7 @@ class HandleInertiaRequests extends Middleware
         $school = School::query()->find($user->current_school_id);
         $domain = $school?->domains()->first();
 
-        return $domain ? (config('app.secure') ? 'https' : 'http') . '://' . $domain->domain . '/dashboard' : null;
+        return $domain ? (config('app.secure') ? 'https' : 'http').'://'.$domain->domain.'/dashboard' : null;
     }
 
     private function widgetFilters(): array
@@ -160,14 +148,14 @@ class HandleInertiaRequests extends Middleware
             ->take(10)
             ->get()
             ->map(fn ($s) => [
-                'id'     => $s->id,
-                'uuid'   => $s->uuid,
-                'name'   => $s->name,
+                'id' => $s->id,
+                'uuid' => $s->uuid,
+                'name' => $s->name,
                 'status' => $s->status?->value,
-                'terms'  => $s->terms->map(fn ($t) => [
-                    'id'     => $t->id,
-                    'uuid'   => $t->uuid,
-                    'name'   => $t->name,
+                'terms' => $s->terms->map(fn ($t) => [
+                    'id' => $t->id,
+                    'uuid' => $t->uuid,
+                    'name' => $t->name,
                     'status' => $t->status?->value,
                 ])->values(),
             ])
@@ -184,11 +172,11 @@ class HandleInertiaRequests extends Middleware
         }
 
         return [
-            'sessions'             => $sessions,
-            'defaultSessionId'     => $activeSession['id']   ?? null,
-            'defaultSessionUuid'   => $activeSession['uuid'] ?? null,
-            'defaultTermId'        => $activeTerm['id']      ?? null,
-            'defaultTermUuid'      => $activeTerm['uuid']    ?? null,
+            'sessions' => $sessions,
+            'defaultSessionId' => $activeSession['id'] ?? null,
+            'defaultSessionUuid' => $activeSession['uuid'] ?? null,
+            'defaultTermId' => $activeTerm['id'] ?? null,
+            'defaultTermUuid' => $activeTerm['uuid'] ?? null,
         ];
     }
 }
