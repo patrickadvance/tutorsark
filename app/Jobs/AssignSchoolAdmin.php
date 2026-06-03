@@ -6,6 +6,7 @@ use App\Enums\SchoolRole;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Queue\Queueable;
 
 class AssignSchoolAdmin implements ShouldQueue
@@ -39,12 +40,12 @@ class AssignSchoolAdmin implements ShouldQueue
 
             try {
                 // Find the school-admin user
-                /** @var \App\Models\User|null $admin */
+                /** @var User|null $admin */
                 $admin = User::query()->find($this->school->school_admin_id);
 
                 if ($admin) {
                     // Remove any existing school-admin role from other users
-                    /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $existingAdmins */
+                    /** @var Collection<int, User> $existingAdmins */
                     $existingAdmins = User::role(SchoolRole::SCHOOL_ADMIN->value)->get();
 
                     // Revoke role from all other users except the designated admin

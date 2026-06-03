@@ -15,10 +15,10 @@ class AcademicClassObserver
 
         foreach ($defaults as $scoreType) {
             $academicClass->scoreTypes()->create([
-                'name'      => $scoreType['name'],
-                'code'      => $scoreType['code'],
+                'name' => $scoreType['name'],
+                'code' => $scoreType['code'],
                 'max_score' => $scoreType['max_score'],
-                'position'  => $scoreType['position'],
+                'position' => $scoreType['position'],
                 'is_active' => true,
             ]);
         }
@@ -43,7 +43,7 @@ class AcademicClassObserver
 
             if ($newTeacherId) {
                 /** @var User|null $newTeacher */
-                $newTeacher = User::find($newTeacherId);
+                $newTeacher = User::query()->find($newTeacherId);
                 $newTeacher?->assignRole(SchoolRole::CLASS_TEACHER->value);
             }
 
@@ -54,7 +54,7 @@ class AcademicClassObserver
 
                 if (! $stillAssigned) {
                     /** @var User|null $oldTeacher */
-                    $oldTeacher = User::find($oldTeacherId);
+                    $oldTeacher = User::query()->find($oldTeacherId);
                     $oldTeacher?->removeRole(SchoolRole::CLASS_TEACHER->value);
                 }
             }
@@ -67,7 +67,7 @@ class AcademicClassObserver
 
             if ($newAssistantId) {
                 /** @var User|null $newAssistant */
-                $newAssistant = User::find($newAssistantId);
+                $newAssistant = User::query()->find($newAssistantId);
                 $newAssistant?->assignRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
             }
 
@@ -78,7 +78,7 @@ class AcademicClassObserver
 
                 if (! $stillAssigned) {
                     /** @var User|null $oldAssistant */
-                    $oldAssistant = User::find($oldAssistantId);
+                    $oldAssistant = User::query()->find($oldAssistantId);
                     $oldAssistant?->removeRole(SchoolRole::ASSISTANT_CLASS_TEACHER->value);
                 }
             }

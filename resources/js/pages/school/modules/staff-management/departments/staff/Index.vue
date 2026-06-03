@@ -184,6 +184,7 @@ interface Department {
 
 interface StaffProfile {
     uuid: string;
+    user_id: number;
     staff_number?: string;
     employment_type: string;
     status: string;
@@ -233,9 +234,9 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
 
 // ─── Dialog state ─────────────────────────────────────────────
 const attachDialogOpen = ref(false);
+
 const statusDialogOpen = ref(false);
 const statusTarget = ref<StaffProfile | null>(null);
-
 const openStatusDialog = (sp: StaffProfile) => {
     statusTarget.value = sp;
     statusDialogOpen.value = true;

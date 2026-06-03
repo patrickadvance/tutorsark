@@ -25,7 +25,7 @@ class DivisionHeadObserver
         // Assign role to the newly assigned head
         if ($newUserId) {
             /** @var User|null $newHead */
-            $newHead = User::find($newUserId);
+            $newHead = User::query()->find($newUserId);
             $newHead?->assignRole(SchoolRole::DIVISION_HEAD->value);
         }
 
@@ -37,7 +37,7 @@ class DivisionHeadObserver
 
             if (! $stillAssigned) {
                 /** @var User|null $oldHead */
-                $oldHead = User::find($oldUserId);
+                $oldHead = User::query()->find($oldUserId);
                 $oldHead?->removeRole(SchoolRole::DIVISION_HEAD->value);
             }
         }

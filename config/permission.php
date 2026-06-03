@@ -123,7 +123,7 @@ return [
      *
      * To enable, set to true, and then create listeners to watch these events.
      */
-    'events_enabled' => true, // default false
+    'events_enabled' => false,
 
     /*
      * Teams Feature.

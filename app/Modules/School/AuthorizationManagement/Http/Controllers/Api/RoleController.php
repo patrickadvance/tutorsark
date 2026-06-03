@@ -2,10 +2,10 @@
 
 namespace App\Modules\School\AuthorizationManagement\Http\Controllers\Api;
 
-use App\Models\Role;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Role;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
@@ -15,7 +15,8 @@ class RoleController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $roles = Role::select('id', 'name', 'description')
-            ->orderBy('name')
+            ->where('school_id', getPermissionsTeamId())
+            ->orderBy('name', 'asc')
             ->get();
 
         return response()->json($roles);

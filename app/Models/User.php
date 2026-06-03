@@ -18,7 +18,6 @@ use App\Models\Auth\Passport\Client;
 use App\Models\Scopes\SchoolScope;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Observers\UserObserver;
-use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -39,7 +38,6 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
 #[ObservedBy(UserObserver::class)]
 class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use CanBeImpersonated,
         HasApiTokens,
         HasFactory,

@@ -6,8 +6,10 @@ use App\Enums\PlatformRole;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -28,8 +30,8 @@ class StaffMemberController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('name',  'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -38,19 +40,19 @@ class StaffMemberController extends Controller
             $query->whereHas('roles', fn ($q) => $q->where('name', $roleName)->whereNull('roles.school_id'));
         }
 
-        $sortField     = $request->get('sort', 'created_at');
+        $sortField = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
 
         $members = $query->paginate(20)->withQueryString()
             ->through(fn (User $user) => [
-                'id'           => $user->id,
-                'name'         => $user->name,
-                'email'        => $user->email,
-                'verified'     => ! is_null($user->email_verified_at),
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'verified' => ! is_null($user->email_verified_at),
                 'schools_count' => $user->schools_count,
-                'roles'        => $user->roles->pluck('name')->values(),
-                'created_at'   => $user->created_at->toISOString(),
+                'roles' => $user->roles->pluck('name')->values(),
+                'created_at' => $user->created_at->toISOString(),
             ]);
 
         $platformRoles = Role::withoutTenancy()
@@ -59,9 +61,9 @@ class StaffMemberController extends Controller
             ->pluck('name');
 
         return Inertia::render('staff/staff-members/Index', [
-            'members'       => $members,
+            'members' => $members,
             'platformRoles' => $platformRoles,
-            'filters'       => $request->only(['search', 'role', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'role', 'sort', 'direction']),
         ]);
     }
 
@@ -76,15 +78,15 @@ class StaffMemberController extends Controller
             ->get(['id', 'name']);
 
         $availableRoles = collect(PlatformRole::cases())->map(fn ($r) => [
-            'value'       => $r->value,
-            'label'       => $r->label(),
+            'value' => $r->value,
+            'label' => $r->label(),
             'description' => $r->description(),
         ]);
 
         return Inertia::render('staff/staff-members/Form', [
-            'platformRoles'  => $platformRoles,
+            'platformRoles' => $platformRoles,
             'availableRoles' => $availableRoles,
-            'member'         => null,
+            'member' => null,
         ]);
     }
 
@@ -94,19 +96,19 @@ class StaffMemberController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', Password::defaults()],
-            'roles'    => ['required', 'array', 'min:1'],
-            'roles.*'  => ['string', 'exists:roles,name'],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['string', 'exists:roles,name'],
         ]);
 
         $user = User::withoutSchoolScope()->create([
-            'name'               => $validated['name'],
-            'email'              => $validated['email'],
-            'password'           => Hash::make($validated['password']),
-            'is_platform_staff'  => true,
-            'email_verified_at'  => now(),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'is_platform_staff' => true,
+            'email_verified_at' => now(),
         ]);
 
         $roles = Role::withoutTenancy()
@@ -135,7 +137,7 @@ class StaffMemberController extends Controller
             ->findOrFail($staffMember->id);
 
         // Recent sessions
-        $sessions = \Illuminate\Support\Facades\DB::table('sessions')
+        $sessions = DB::table('sessions')
             ->where('user_id', $staffMember->id)
             ->orderByDesc('last_activity')
             ->limit(5)
@@ -148,28 +150,28 @@ class StaffMemberController extends Controller
 
         return Inertia::render('staff/staff-members/Show', [
             'member' => [
-                'id'           => $staffMember->id,
-                'name'         => $staffMember->name,
-                'email'        => $staffMember->email,
-                'verified'     => ! is_null($staffMember->email_verified_at),
-                'verified_at'  => $staffMember->email_verified_at?->toISOString(),
-                'two_factor'   => ! is_null($staffMember->two_factor_confirmed_at),
+                'id' => $staffMember->id,
+                'name' => $staffMember->name,
+                'email' => $staffMember->email,
+                'verified' => ! is_null($staffMember->email_verified_at),
+                'verified_at' => $staffMember->email_verified_at?->toISOString(),
+                'two_factor' => ! is_null($staffMember->two_factor_confirmed_at),
                 'schools_count' => $staffMember->schools_count,
-                'roles'        => $staffMember->roles->pluck('name')->values(),
-                'created_at'   => $staffMember->created_at->toISOString(),
-                'updated_at'   => $staffMember->updated_at->toISOString(),
+                'roles' => $staffMember->roles->pluck('name')->values(),
+                'created_at' => $staffMember->created_at->toISOString(),
+                'updated_at' => $staffMember->updated_at->toISOString(),
                 'social_accounts' => $staffMember->socialAccounts->map(fn ($sa) => [
-                    'id'       => $sa->id,
+                    'id' => $sa->id,
                     'provider' => $sa->provider,
-                    'name'     => $sa->name,
-                    'email'    => $sa->email,
-                    'avatar'   => $sa->avatar,
+                    'name' => $sa->name,
+                    'email' => $sa->email,
+                    'avatar' => $sa->avatar,
                     'linked_at' => $sa->created_at->toISOString(),
                 ])->values(),
                 'sessions' => $sessions->map(fn ($s) => [
-                    'ip_address'    => $s->ip_address,
-                    'user_agent'    => $s->user_agent,
-                    'last_activity' => \Carbon\Carbon::createFromTimestamp($s->last_activity)->toISOString(),
+                    'ip_address' => $s->ip_address,
+                    'user_agent' => $s->user_agent,
+                    'last_activity' => Carbon::createFromTimestamp($s->last_activity)->toISOString(),
                 ])->values(),
             ],
             'availableRoles' => $availableRoles,
@@ -186,7 +188,7 @@ class StaffMemberController extends Controller
             ->findOrFail($staffMember->id);
 
         $validated = $request->validate([
-            'roles'   => ['required', 'array', 'min:1'],
+            'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', 'exists:roles,name'],
         ]);
 
@@ -216,6 +218,7 @@ class StaffMemberController extends Controller
             ->get();
 
         $staffMember->removeRole($platformRoles);
+
         $staffMember->update(['is_platform_staff' => false]);
 
         return redirect()->route('staff.staff-members.index')

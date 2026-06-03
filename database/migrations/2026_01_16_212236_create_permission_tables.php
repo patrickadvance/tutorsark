@@ -44,6 +44,8 @@ return new class extends Migration
             $table->string('guard_name'); // For MyISAM use string('guard_name', 25);
             $table->string('description')->nullable(); // Optional description for the role
             $table->boolean('is_system')->default(false); // Indicates if this role is a system role that cannot be renamed or deleted by school admins
+            $table->string('grant_mode')->default('direct'); // Indicates how this role may be granted to a user
+
             $table->timestamps();
             if ($teams || config('permission.testing')) {
                 $table->unique([$columnNames['team_foreign_key'], 'name', 'guard_name']);

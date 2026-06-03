@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Role>
+ * @extends Factory<Role>
  */
 class RoleFactory extends Factory
 {
@@ -20,7 +21,7 @@ class RoleFactory extends Factory
             'name' => $this->faker->word(),
             'guard_name' => 'web',
             'description' => $this->faker->sentence(),
-            'school_id' => null, // Assuming roles can be global or specific to a school
+            'school_id' => null,
         ];
     }
 }

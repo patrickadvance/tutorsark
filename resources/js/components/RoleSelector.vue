@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-col gap-y-4 pt-4">
+  <div class="flex flex-col gap-y-4">
     <div v-if="title || description" class="space-y-1">
       <Label v-if="title" class="text-base font-semibold">{{ title }}</Label>
       <p v-if="description" class="text-sm text-muted-foreground">{{ description }}</p>
     </div>
-    
+
     <!-- Search Input -->
     <div class="relative">
       <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -18,7 +18,7 @@
       <button
         v-if="searchQuery && !loading"
         @click="searchQuery = ''"
-        class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
         type="button"
         title="Clear search"
       >
@@ -26,65 +26,62 @@
       </button>
     </div>
 
+    <!-- Status line: search result count + selection count -->
+    <div v-if="!loading && !fetchError" class="flex items-center justify-between text-xs text-muted-foreground">
+      <span v-if="searchQuery">
+        {{ filteredRoles.length }} result{{ filteredRoles.length === 1 ? '' : 's' }}
+      </span>
+      <span v-else />
+      <span v-if="selectedRoles.length > 0" class="font-medium text-foreground">
+        {{ selectedRoles.length }} selected
+      </span>
+    </div>
+
     <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      <span class="ml-2 text-muted-foreground">Loading roles...</span>
+    <div v-if="loading" class="flex items-center justify-center gap-2 py-10 text-muted-foreground">
+      <Loader2 class="h-5 w-5 animate-spin" />
+      <span class="text-sm">Loading roles…</span>
     </div>
 
     <!-- Error State -->
-    <div v-else-if="fetchError" class="text-center py-8">
-      <p class="text-destructive mb-2">{{ fetchError }}</p>
-      <button 
-        @click="fetchRoles" 
-        class="text-primary hover:underline text-sm"
-      >
-        Try again
-      </button>
+    <div v-else-if="fetchError" class="flex flex-col items-center gap-2 py-10 text-center">
+      <p class="text-sm text-destructive">{{ fetchError }}</p>
+      <button @click="fetchRoles" class="text-sm text-primary hover:underline" type="button">Try again</button>
     </div>
 
     <!-- Roles Grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-      <div 
-        v-for="role in filteredRoles" 
-        :key="role.id" 
-        class="flex items-start space-x-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/50 dark:hover:bg-accent"
+    <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <button
+        v-for="role in filteredRoles"
+        :key="role.id"
+        type="button"
+        @click="toggleRole(role.id, !selectedRoles.includes(role.id))"
+        :class="[
+          'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
+          selectedRoles.includes(role.id)
+            ? 'border-primary/40 bg-primary/5 dark:bg-primary/10'
+            : 'border-border bg-card hover:bg-accent/50 dark:hover:bg-accent',
+        ]"
       >
-        <Checkbox 
+        <Checkbox
           :id="`role-${role.id}`"
           :model-value="selectedRoles.includes(role.id)"
-          @update:model-value="(checked: boolean | 'indeterminate') => toggleRole(role.id, checked)"
+          class="pointer-events-none mt-0.5 shrink-0"
+          tabindex="-1"
         />
-         <div class="min-w-0 flex-1">
-            <Label :for="`role-${role.id}`" class="cursor-pointer text-sm font-medium">
-                <span v-html="highlightMatch(role.name)"></span>
-            </Label>
-            <p v-if="role.description"  class="mt-1 text-xs text-muted-foreground">
-                <span v-html="highlightMatch(role.description)"></span>
-            </p>
-         </div>
-      </div>
+        <div class="min-w-0 flex-1">
+          <span class="block text-sm font-medium capitalize leading-tight" v-html="highlightMatch(formatName(role.name))" />
+        </div>
+      </button>
     </div>
 
-    <!-- No Results Message -->
-    <div v-if="filteredRoles.length === 0 && searchQuery" class="text-center py-4 text-muted-foreground">
+    <!-- No Results -->
+    <p v-if="!loading && !fetchError && filteredRoles.length === 0 && searchQuery" class="py-4 text-center text-sm text-muted-foreground">
       No roles found matching "{{ searchQuery }}"
-    </div>
-
-    <!-- Search Results Count -->
-    <div v-if="searchQuery && filteredRoles.length > 0" class="text-sm text-muted-foreground">
-      {{ filteredRoles.length }} role{{ filteredRoles.length === 1 ? '' : 's' }} found
-    </div>
-
-    <!-- Selection Summary -->
-    <div v-if="selectedRoles.length > 0" class="text-sm text-muted-foreground">
-      {{ selectedRoles.length }} role{{ selectedRoles.length === 1 ? '' : 's' }} selected
-    </div>
-
-    <!-- Error Message -->
-    <p v-if="error" class="text-sm text-destructive">
-      {{ error }}
     </p>
+
+    <!-- Validation Error -->
+    <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
   </div>
 </template>
 
@@ -93,7 +90,7 @@ import { computed, ref, onMounted } from 'vue'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { Search, X } from 'lucide-vue-next'
+import { Loader2, Search, X } from 'lucide-vue-next'
 import { useAxios } from '@/composables/useAxios'
 
 interface Role {
@@ -113,27 +110,21 @@ interface Emits {
   (e: 'update:modelValue', value: number[]): void
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: 'Roles',
-})
+const props = withDefaults(defineProps<Props>(), {})
 
 const emit = defineEmits<Emits>()
 
-// API composable
 const { get } = useAxios()
 
-// State
 const searchQuery = ref('')
 const roles = ref<Role[]>([])
 const loading = ref(true)
 const fetchError = ref<string | null>(null)
 
-// Fetch roles from server
 const fetchRoles = async (): Promise<void> => {
   try {
     loading.value = true
     fetchError.value = null
-    
     roles.value = await get<Role[]>('/api/authorization-management/roles')
   } catch (error) {
     console.error('Error fetching roles:', error)
@@ -144,21 +135,17 @@ const fetchRoles = async (): Promise<void> => {
   }
 }
 
-// Initialize component
 onMounted(() => {
   fetchRoles()
 })
 
-// Search functionality
 const filteredRoles = computed(() => {
-  if (!searchQuery.value.trim()) {
-    return roles.value
-  }
-  
+  if (!searchQuery.value.trim()) return roles.value
   const query = searchQuery.value.toLowerCase().trim()
-  return roles.value.filter(role => 
-    role.name.toLowerCase().includes(query) ||
-    (role.description && role.description.toLowerCase().includes(query))
+  return roles.value.filter(
+    (role) =>
+      role.name.toLowerCase().includes(query) ||
+      (role.description && role.description.toLowerCase().includes(query)),
   )
 })
 
@@ -170,23 +157,23 @@ const selectedRoles = computed({
 const toggleRole = (roleId: number, checked: boolean | 'indeterminate') => {
   const current = [...selectedRoles.value]
   const index = current.indexOf(roleId)
-  
   if (checked === true && index === -1) {
     current.push(roleId)
   } else if (checked !== true && index > -1) {
     current.splice(index, 1)
   }
-  
   selectedRoles.value = current
 }
 
+const formatName = (name: string): string => name.replace(/-/g, ' ')
+
 const highlightMatch = (text: string): string => {
-  if (!searchQuery.value.trim()) {
-    return text
-  }
-  
+  if (!searchQuery.value.trim()) return text
   const query = searchQuery.value.trim()
   const regex = new RegExp(`(${query})`, 'gi')
-  return text.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-500/30 text-yellow-900 dark:text-yellow-300 px-1 rounded">$1</mark>')
+  return text.replace(
+    regex,
+    '<mark class="bg-yellow-200 dark:bg-yellow-500/30 text-yellow-900 dark:text-yellow-300 rounded px-0.5">$1</mark>',
+  )
 }
 </script>
