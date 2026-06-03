@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoleGrantMode;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,6 +23,21 @@ class RoleFactory extends Factory
             'guard_name' => 'web',
             'description' => $this->faker->sentence(),
             'school_id' => null,
+            'grant_mode' => RoleGrantMode::Direct,
         ];
+    }
+
+    public function appointment(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'grant_mode' => RoleGrantMode::Appointment,
+        ]);
+    }
+
+    public function hybrid(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'grant_mode' => RoleGrantMode::Hybrid,
+        ]);
     }
 }

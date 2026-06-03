@@ -11,22 +11,22 @@ use App\Contracts\SystemRole;
  */
 enum SchoolRole: string implements SystemRole
 {
-    case SCHOOL_ADMIN            = 'school-admin';
-    case ADMIN                   = 'admin';
-    case BURSAR                  = 'bursar';
-    case HOD                     = 'hod';
-    case DIVISION_HEAD           = 'division-head';
-    case CLASS_TEACHER           = 'class-teacher';
-    case SUBJECT_HEAD            = 'subject-head';
-    case SUBJECT_TEACHER         = 'subject-teacher';
+    case SCHOOL_ADMIN = 'school-admin';
+    case ADMIN = 'admin';
+    case BURSAR = 'bursar';
+    case HOD = 'hod';
+    case DIVISION_HEAD = 'division-head';
+    case CLASS_TEACHER = 'class-teacher';
+    case SUBJECT_HEAD = 'subject-head';
+    case SUBJECT_TEACHER = 'subject-teacher';
     case ASSISTANT_CLASS_TEACHER = 'assistant-class-teacher';
-    case LIBRARIAN               = 'librarian';
-    case COUNSELOR               = 'counselor';
-    case SECRETARY               = 'secretary';
-    case DRIVER                  = 'driver';
-    case STUDENT                 = 'student';
-    case GUARDIAN                = 'guardian';
-    case STAFF                   = 'staff';
+    case LIBRARIAN = 'librarian';
+    case COUNSELOR = 'counselor';
+    case SECRETARY = 'secretary';
+    case DRIVER = 'driver';
+    case STUDENT = 'student';
+    case GUARDIAN = 'guardian';
+    case STAFF = 'staff';
 
     /**
      * Get the display label for the role.
@@ -34,22 +34,22 @@ enum SchoolRole: string implements SystemRole
     public function label(): string
     {
         return match ($this) {
-            self::SCHOOL_ADMIN            => 'School Admin',
-            self::ADMIN                   => 'Admin',
-            self::BURSAR                  => 'Bursar',
-            self::HOD                     => 'Head of Department',
-            self::DIVISION_HEAD           => 'Division Head',
-            self::CLASS_TEACHER           => 'Class Teacher',
-            self::SUBJECT_HEAD            => 'Subject Head',
-            self::SUBJECT_TEACHER         => 'Subject Teacher',
+            self::SCHOOL_ADMIN => 'School Admin',
+            self::ADMIN => 'Admin',
+            self::BURSAR => 'Bursar',
+            self::HOD => 'Head of Department',
+            self::DIVISION_HEAD => 'Division Head',
+            self::CLASS_TEACHER => 'Class Teacher',
+            self::SUBJECT_HEAD => 'Subject Head',
+            self::SUBJECT_TEACHER => 'Subject Teacher',
             self::ASSISTANT_CLASS_TEACHER => 'Assistant Class Teacher',
-            self::LIBRARIAN               => 'Librarian',
-            self::COUNSELOR               => 'Counselor',
-            self::SECRETARY               => 'Secretary',
-            self::DRIVER                  => 'Driver',
-            self::STUDENT                 => 'Student',
-            self::GUARDIAN                => 'Guardian',
-            self::STAFF                   => 'Staff',
+            self::LIBRARIAN => 'Librarian',
+            self::COUNSELOR => 'Counselor',
+            self::SECRETARY => 'Secretary',
+            self::DRIVER => 'Driver',
+            self::STUDENT => 'Student',
+            self::GUARDIAN => 'Guardian',
+            self::STAFF => 'Staff',
         };
     }
 
@@ -59,22 +59,22 @@ enum SchoolRole: string implements SystemRole
     public function description(): string
     {
         return match ($this) {
-            self::SCHOOL_ADMIN            => 'Full access to all school features, settings, and data',
-            self::ADMIN                   => 'Administrative access to manage school operations and settings',
-            self::BURSAR                  => 'Manages all school fees, invoices, payments, refunds and fee structures',
-            self::HOD                     => 'Heads a school department, manages department staff and marks staff attendance',
-            self::DIVISION_HEAD           => 'Oversees a division, supervises class teachers and monitors academic progress',
-            self::CLASS_TEACHER           => 'Manages a class, takes attendance, communicates with guardians, and maintains class records',
-            self::SUBJECT_HEAD            => 'Leads a subject department, coordinates subject teachers and manages subject-level curriculum',
-            self::SUBJECT_TEACHER         => 'Teaches assigned subjects, enters grades and manages subject content',
+            self::SCHOOL_ADMIN => 'Full access to all school features, settings, and data',
+            self::ADMIN => 'Administrative access to manage school operations and settings',
+            self::BURSAR => 'Manages all school fees, invoices, payments, refunds and fee structures',
+            self::HOD => 'Heads a school department, manages department staff and marks staff attendance',
+            self::DIVISION_HEAD => 'Oversees a division, supervises class teachers and monitors academic progress',
+            self::CLASS_TEACHER => 'Manages a class, takes attendance, communicates with guardians, and maintains class records',
+            self::SUBJECT_HEAD => 'Leads a subject department, coordinates subject teachers and manages subject-level curriculum',
+            self::SUBJECT_TEACHER => 'Teaches assigned subjects, enters grades and manages subject content',
             self::ASSISTANT_CLASS_TEACHER => 'Assists the class teacher with class management, attendance and student welfare',
-            self::LIBRARIAN               => 'Manages the school textbook library — creates, edits and removes textbook records',
-            self::COUNSELOR               => 'Provides student guidance and communicates with parents via the communication book',
-            self::SECRETARY               => 'Manages school documents, forms and official correspondence',
-            self::DRIVER                  => 'Operates school transport vehicles and supports route-based student transportation',
-            self::STUDENT                 => 'Enrolled student with access to learning materials and activities',
-            self::GUARDIAN                => 'Parent or guardian with access to student information and updates',
-            self::STAFF                   => 'General staff member with various responsibilities',
+            self::LIBRARIAN => 'Manages the school textbook library — creates, edits and removes textbook records',
+            self::COUNSELOR => 'Provides student guidance and communicates with parents via the communication book',
+            self::SECRETARY => 'Manages school documents, forms and official correspondence',
+            self::DRIVER => 'Operates school transport vehicles and supports route-based student transportation',
+            self::STUDENT => 'Enrolled student with access to learning materials and activities',
+            self::GUARDIAN => 'Parent or guardian with access to student information and updates',
+            self::STAFF => 'General staff member with various responsibilities',
         };
     }
 
@@ -90,6 +90,26 @@ enum SchoolRole: string implements SystemRole
             fn ($carry, $case) => $carry + [$case->value => $case->label()],
             []
         );
+    }
+
+    /**
+     * The mode by which this role may be granted to a user.
+     */
+    public function grantMode(): RoleGrantMode
+    {
+        return match ($this) {
+            self::HOD,
+            self::DIVISION_HEAD,
+            self::CLASS_TEACHER,
+            self::SUBJECT_HEAD,
+            self::SUBJECT_TEACHER,
+            self::ASSISTANT_CLASS_TEACHER,
+            self::BURSAR,
+            self::LIBRARIAN,
+            self::COUNSELOR,
+            self::SECRETARY => RoleGrantMode::Appointment,
+            default => RoleGrantMode::Direct,
+        };
     }
 
     /**

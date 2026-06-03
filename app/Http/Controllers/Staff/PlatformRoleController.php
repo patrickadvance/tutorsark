@@ -32,9 +32,10 @@ class PlatformRoleController extends Controller
                 $roleEnum = $enumMap->get($role->name);
 
                 return [
-                    'value'             => $role->name,
-                    'label'             => $roleEnum?->label() ?? $role->name,
-                    'description'       => $roleEnum?->description() ?? '',
+                    'value' => $role->name,
+                    'label' => $roleEnum?->label() ?? $role->name,
+                    'description' => $roleEnum?->description() ?? '',
+                    'grant_mode' => $roleEnum?->grantMode()->value ?? 'direct',
                     'permissions_count' => $role->permissions_count,
                 ];
             })
@@ -59,10 +60,10 @@ class PlatformRoleController extends Controller
         // Build registry lookup: permission value => [group, description]
         $registryLookup = [];
         foreach (PermissionRegistry::platformCases() as $perm) {
-            $shortName  = (new \ReflectionClass($perm))->getShortName();
+            $shortName = (new \ReflectionClass($perm))->getShortName();
             $groupLabel = trim(preg_replace('/([A-Z])/', ' $1', preg_replace('/Permissions$/', '', $shortName)));
             $registryLookup[$perm->value] = [
-                'group'       => $groupLabel,
+                'group' => $groupLabel,
                 'description' => $perm->description(),
             ];
         }
@@ -76,23 +77,23 @@ class PlatformRoleController extends Controller
         // Group DB permissions using registry metadata for labels/descriptions
         $groups = [];
         foreach ($dbPermissions as $name) {
-            $meta             = $registryLookup[$name] ?? ['group' => 'Other', 'description' => $name];
+            $meta = $registryLookup[$name] ?? ['group' => 'Other', 'description' => $name];
             $groups[$meta['group']][] = [
-                'value'       => $name,
+                'value' => $name,
                 'description' => $meta['description'],
             ];
         }
 
         $permissionGroups = collect($groups)
             ->map(fn ($permissions, $group) => [
-                'group'       => $group,
+                'group' => $group,
                 'permissions' => $permissions,
             ])
             ->values()
             ->all();
 
         // Only surface defaults that are actually seeded
-        $dbPermissionSet    = array_flip($dbPermissions);
+        $dbPermissionSet = array_flip($dbPermissions);
         $defaultPermissions = array_values(array_filter(
             PlatformRolePermissionMap::for($roleEnum),
             fn (string $v) => isset($dbPermissionSet[$v]),
@@ -100,13 +101,14 @@ class PlatformRoleController extends Controller
 
         return Inertia::render('staff/platform-roles/Show', [
             'role' => [
-                'value'       => $roleEnum->value,
-                'label'       => $roleEnum->label(),
+                'value' => $roleEnum->value,
+                'label' => $roleEnum->label(),
                 'description' => $roleEnum->description(),
+                'grant_mode' => $roleEnum->grantMode()->value,
             ],
-            'permissionGroups'    => $permissionGroups,
+            'permissionGroups' => $permissionGroups,
             'assignedPermissions' => $assignedPermissions,
-            'defaultPermissions'  => $defaultPermissions,
+            'defaultPermissions' => $defaultPermissions,
         ]);
     }
 
@@ -123,7 +125,7 @@ class PlatformRoleController extends Controller
         $validValues = Permission::query()->where('is_platform', true)->pluck('name')->all();
 
         $validated = $request->validate([
-            'permissions'   => ['present', 'array'],
+            'permissions' => ['present', 'array'],
             'permissions.*' => ['string', Rule::in($validValues)],
         ]);
 

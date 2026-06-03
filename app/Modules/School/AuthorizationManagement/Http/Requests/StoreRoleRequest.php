@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AuthorizationManagement\Http\Requests;
 
+use App\Enums\RoleGrantMode;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,8 +26,7 @@ class StoreRoleRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', tenant()->unique('roles', 'name')],
             'description' => ['nullable', 'string', 'max:500'],
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['integer', Rule::exists('permissions', 'id')->where('is_platform', false)],
+            'grant_mode' => ['required', Rule::enum(RoleGrantMode::class)],
         ];
     }
 
@@ -38,7 +38,6 @@ class StoreRoleRequest extends FormRequest
         return [
             'name.required' => 'The role name is required.',
             'name.unique' => 'A role with this name already exists.',
-            'permissions.*.exists' => 'One or more selected permissions are invalid.',
         ];
     }
 }

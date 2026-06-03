@@ -39,6 +39,7 @@ interface Role {
     value: string;
     label: string;
     description: string;
+    grant_mode: 'direct' | 'appointment' | 'hybrid';
 }
 
 const props = defineProps<{
@@ -188,6 +189,9 @@ const totalAssigned = computed(() => form.permissions.length);
                                     <h1 class="text-2xl font-bold tracking-tight">{{ role.label }}</h1>
                                     <Badge variant="outline" class="border-primary/30 bg-primary/5 font-mono text-xs text-primary">
                                         {{ role.value }}
+                                    </Badge>
+                                    <Badge :variant="role.grant_mode === 'appointment' ? 'secondary' : role.grant_mode === 'hybrid' ? 'outline' : 'default'" class="capitalize text-xs">
+                                        {{ role.grant_mode }}
                                     </Badge>
                                 </div>
                                 <p class="mt-1 text-sm text-muted-foreground">{{ role.description }}</p>

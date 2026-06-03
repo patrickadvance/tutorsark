@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AuthorizationManagement\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,16 +19,16 @@ class UpdateRoleRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string,ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'name' => [
-                'required', 
-                'string', 
-                'max:255', 
-                 tenant()->unique('roles', 'name')->ignore($this->role->id ?? null)
+                'required',
+                'string',
+                'max:255',
+                tenant()->unique('roles', 'name')->ignore($this->role->id ?? null),
             ],
             'description' => ['nullable', 'string', 'max:500'],
             'permissions' => ['nullable', 'array'],

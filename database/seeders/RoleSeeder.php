@@ -31,6 +31,7 @@ class RoleSeeder extends Seeder
                 ],
                 [
                     'description' => $roleEnum->description(),
+                    'grant_mode' => $roleEnum->grantMode(),
                     'is_system' => true,
                 ],
             );

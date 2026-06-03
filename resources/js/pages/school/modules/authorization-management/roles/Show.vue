@@ -11,18 +11,19 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-2xl font-bold tracking-tight">{{ role.name }}</h1>
                         <Badge v-if="role.is_system" variant="secondary" class="text-xs">System</Badge>
+                        <Badge v-if="role.grant_mode" :variant="role.grant_mode === 'appointment' ? 'secondary' : role.grant_mode === 'hybrid' ? 'outline' : 'default'" class="text-xs capitalize">
+                            {{ role.grant_mode }}
+                        </Badge>
                     </div>
                     <p class="mt-0.5 text-sm text-muted-foreground">
                         {{ role.description || 'No description provided' }}
                     </p>
                 </div>
             </div>
-            <div class="flex shrink-0 gap-2">
-                <Link :href="edit.url({ role: role.id })">
-                    <Button size="sm">
-                        <Pencil class="mr-1.5 h-4 w-4" /> Edit Role
-                    </Button>
-                </Link>
+            <div v-if="!role.is_system" class="flex shrink-0 gap-2">
+                <Button size="sm" @click="editDialogOpen = true">
+                    <Pencil class="mr-1.5 h-4 w-4" /> Edit Role
+                </Button>
             </div>
         </div>
 
@@ -37,15 +38,13 @@
                 <p class="mt-1 text-3xl font-bold">{{ groupCount }}</p>
             </Card>
             <Card class="p-4">
+                <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Grant Mode</p>
+                <p class="mt-1 text-sm font-semibold capitalize leading-snug">{{ role.grant_mode ?? '—' }}</p>
+            </Card>
+            <Card class="p-4">
                 <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Created</p>
                 <p class="mt-1 text-sm font-semibold leading-snug">
                     <DateTime :date="role.created_at" format="detail" />
-                </p>
-            </Card>
-            <Card class="p-4">
-                <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Last Updated</p>
-                <p class="mt-1 text-sm font-semibold leading-snug">
-                    <DateTime :date="role.updated_at" format="detail" />
                 </p>
             </Card>
         </div>
@@ -60,25 +59,49 @@
                         {{ groupCount }} group{{ groupCount !== 1 ? 's' : '' }}
                     </CardDescription>
                 </div>
-                <div class="relative w-full sm:max-w-xs">
-                    <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input v-model="search" placeholder="Search permissions…" class="h-9 pl-8 text-sm" />
+                <div class="flex items-center gap-2">
+                    <template v-if="!editingPermissions">
+                        <div class="relative w-full sm:max-w-xs">
+                            <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input v-model="search" placeholder="Search permissions…" class="h-9 pl-8 text-sm" />
+                        </div>
+                        <Button size="sm" variant="outline" @click="startEditingPermissions">
+                            <Pencil class="mr-1.5 h-4 w-4" /> Edit Permissions
+                        </Button>
+                    </template>
+                    <template v-else>
+                        <Button size="sm" variant="outline" :disabled="permissionsForm.processing" @click="cancelEditingPermissions">
+                            Cancel
+                        </Button>
+                        <Button size="sm" :disabled="permissionsForm.processing" @click="savePermissions">
+                            <Loader2 v-if="permissionsForm.processing" class="mr-1.5 h-4 w-4 animate-spin" />
+                            Save Permissions
+                        </Button>
+                    </template>
                 </div>
             </CardHeader>
 
-            <CardContent class="max-h-[60vh] overflow-y-auto py-6">
+            <!-- Edit mode: selector -->
+            <CardContent v-if="editingPermissions" class="py-6">
+                <ModuleItemsSelector
+                    v-model="permissionsForm.permissions"
+                    relationship="permissions"
+                />
+                <p v-if="permissionsForm.errors.permissions" class="mt-2 text-sm text-destructive">{{ permissionsForm.errors.permissions }}</p>
+            </CardContent>
+
+            <!-- View mode: chips -->
+            <CardContent v-else class="max-h-[60vh] overflow-y-auto py-6">
                 <!-- Empty: no permissions assigned -->
                 <div v-if="role.permissions.length === 0" class="flex flex-col items-center py-12 text-center">
                     <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                         <ShieldOff class="h-6 w-6 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-sm font-medium">No permissions assigned</p>
-                    <p class="mt-1 text-xs text-muted-foreground">Edit this role to add permissions.</p>
-                    <Link :href="edit.url({ role: role.id })" class="mt-4">
-                        <Button size="sm" variant="outline">
-                            <Pencil class="mr-1.5 h-3.5 w-3.5" /> Add Permissions
-                        </Button>
-                    </Link>
+                    <p class="mt-1 text-xs text-muted-foreground">Click "Edit Permissions" to add permissions.</p>
+                    <Button size="sm" variant="outline" class="mt-4" @click="startEditingPermissions">
+                        <Pencil class="mr-1.5 h-3.5 w-3.5" /> Add Permissions
+                    </Button>
                 </div>
 
                 <!-- Empty: search returned nothing -->
@@ -103,7 +126,7 @@
                             <div
                                 v-for="perm in perms"
                                 :key="perm.id"
-                                class="group flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
+                                class="group flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium transition-colors hover:border-primary/40 hover:bg-primary/5"
                             >
                                 <Check class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                                 <span class="font-medium">{{ permLabel(perm.name) }}</span>
@@ -122,14 +145,19 @@
             </CardContent>
         </Card>
 
+        <!-- Edit Role Dialog -->
+        <RoleFormDialog v-model:open="editDialogOpen" :role="dialogRole" :grant-modes="grantModes" />
+
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { index, edit } from '@/routes/school/authorization-management/roles';
+import { index, syncPermissions } from '@/routes/school/authorization-management/roles';
 
+import ModuleItemsSelector from '@/components/ModuleItemsSelector.vue';
+import RoleFormDialog from '@/components/roles/RoleFormDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -138,7 +166,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import DateTime from '@/components/DateTime.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Check, Info, Pencil, Search, Shield, ShieldOff } from 'lucide-vue-next';
+import { Check, Info, Loader2, Pencil, Search, Shield, ShieldOff } from 'lucide-vue-next';
 
 interface Permission {
     id: number;
@@ -151,18 +179,60 @@ interface Role {
     name: string;
     description: string | null;
     is_system?: boolean;
+    grant_mode?: 'direct' | 'appointment' | 'hybrid';
     created_at: string;
     updated_at: string;
     permissions: Permission[];
 }
 
-const props = defineProps<{ role: Role }>();
+interface GrantModeOption {
+    value: 'direct' | 'appointment' | 'hybrid';
+    label: string;
+    description: string;
+}
+
+const props = defineProps<{ role: Role; grantModes: GrantModeOption[] }>();
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Roles', href: index.url() },
     { title: props.role.name, href: '#' },
 ]);
+
+// ── Edit Role dialog ─────────────────────────────────────────────────────────
+const editDialogOpen = ref(false);
+const dialogRole = computed(() => ({
+    id: props.role.id,
+    name: props.role.name,
+    description: props.role.description,
+    is_system: props.role.is_system ?? false,
+    grant_mode: props.role.grant_mode ?? 'direct',
+}));
+
+// ── Permission editing ───────────────────────────────────────────────────────
+const editingPermissions = ref(false);
+const permissionsForm = useForm({
+    permissions: props.role.permissions.map((p) => p.id),
+});
+
+const startEditingPermissions = () => {
+    permissionsForm.permissions = props.role.permissions.map((p) => p.id);
+    editingPermissions.value = true;
+};
+
+const cancelEditingPermissions = () => {
+    permissionsForm.reset();
+    permissionsForm.clearErrors();
+    editingPermissions.value = false;
+};
+
+const savePermissions = () => {
+    permissionsForm.put(syncPermissions.url({ role: props.role.id }), {
+        onSuccess: () => {
+            editingPermissions.value = false;
+        },
+    });
+};
 
 // ── Permission search ────────────────────────────────────────────────────────
 const search = ref('');

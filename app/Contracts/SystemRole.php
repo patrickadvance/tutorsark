@@ -2,6 +2,8 @@
 
 namespace App\Contracts;
 
+use App\Enums\RoleGrantMode;
+
 interface SystemRole extends \BackedEnum
 {
     /**
@@ -13,6 +15,11 @@ interface SystemRole extends \BackedEnum
      * A short description of what this role can do.
      */
     public function description(): string;
+
+    /**
+     * The mode by which this role may be granted to a user.
+     */
+    public function grantMode(): RoleGrantMode;
 
     /**
      * Whether this role belongs to the platform (TutorsArk staff).

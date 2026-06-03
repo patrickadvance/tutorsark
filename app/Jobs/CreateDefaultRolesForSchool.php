@@ -46,9 +46,8 @@ class CreateDefaultRolesForSchool implements ShouldQueue
                             'guard_name' => 'web',
                         ],
                         [
-                            'name' => $roleEnum->value,
-                            'guard_name' => 'web',
                             'description' => $roleEnum->description(),
+                            'grant_mode' => $roleEnum->grantMode(),
                             'is_system' => true,
                         ]
                     );

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RoleGrantMode;
 use Database\Factories\RoleFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,7 @@ class Role extends SpatieRole
      */
     protected $casts = [
         'is_system' => 'boolean',
+        'grant_mode' => RoleGrantMode::class,
     ];
 
     /**

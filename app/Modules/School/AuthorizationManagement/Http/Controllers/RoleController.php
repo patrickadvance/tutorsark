@@ -2,14 +2,16 @@
 
 namespace App\Modules\School\AuthorizationManagement\Http\Controllers;
 
+use App\Enums\RoleGrantMode;
+use App\Http\Controllers\Controller;
+use App\Models\Module;
 use App\Models\Role;
+use App\Modules\School\AuthorizationManagement\Http\Requests\StoreRoleRequest;
+use App\Modules\School\AuthorizationManagement\Http\Requests\SyncRolePermissionsRequest;
+use App\Modules\School\AuthorizationManagement\Http\Requests\UpdateRoleRequest;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\Module;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Modules\School\AuthorizationManagement\Http\Requests\StoreRoleRequest;
-use App\Modules\School\AuthorizationManagement\Http\Requests\UpdateRoleRequest;
 
 class RoleController extends Controller
 {
@@ -22,8 +24,13 @@ class RoleController extends Controller
 
         // Search functionality
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                ->orWhere('description', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%')
+                ->orWhere('description', 'like', '%'.$request->search.'%');
+        }
+
+        // Filter by grant mode
+        if ($request->filled('grant_mode_filter') && $request->grant_mode_filter !== 'all') {
+            $query->where('grant_mode', $request->grant_mode_filter);
         }
 
         // Filter by permissions (has permissions or not)
@@ -58,19 +65,14 @@ class RoleController extends Controller
 
         return Inertia::render('school/modules/authorization-management/roles/Index', [
             'roles' => $roles,
-            'filters' => $request->only(['search', 'sort', 'direction', 'permissions_filter', 'module_filter']),
-            'modules' => Module::active()
-                ->orderBy('name')
-                ->get(),
+            'filters' => $request->only(['search', 'sort', 'direction', 'permissions_filter', 'module_filter', 'grant_mode_filter']),
+            'modules' => Module::active()->orderBy('name', 'asc')->get(),
+            'grantModes' => collect(RoleGrantMode::cases())->map(fn ($m) => [
+                'value' => $m->value,
+                'label' => $m->label(),
+                'description' => $m->description(),
+            ])->values(),
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): Response
-    {
-        return Inertia::render('school/modules/authorization-management/roles/Form');
     }
 
     /**
@@ -80,12 +82,8 @@ class RoleController extends Controller
     {
         $role = Role::create($request->validated());
 
-        if ($request->validated()['permissions'] ?? null) {
-            $role->givePermissionTo($request->validated()['permissions']);
-        }
-
         return redirect()
-            ->route('school.authorization-management.roles.index')
+            ->route('school.authorization-management.roles.show', $role)
             ->with('success', 'Role created successfully.');
     }
 
@@ -98,24 +96,11 @@ class RoleController extends Controller
 
         return Inertia::render('school/modules/authorization-management/roles/Show', [
             'role' => $role,
-        ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Role $role): Response
-    {
-        $role->load('permissions');
-
-        return Inertia::render('school/modules/authorization-management/roles/Form', [
-            'role' => [
-                'id' => $role->id,
-                'name' => $role->name,
-                'description' => $role->description,
-                'is_system' => $role->is_system,
-                'permissions' => $role->permissions,
-            ],
+            'grantModes' => collect(RoleGrantMode::cases())->map(fn ($m) => [
+                'value' => $m->value,
+                'label' => $m->label(),
+                'description' => $m->description(),
+            ])->values(),
         ]);
     }
 
@@ -126,17 +111,25 @@ class RoleController extends Controller
     {
         // System roles cannot be renamed or have their description changed
         if (! $role->is_system) {
-            // Check for policy to update non system role details
             $this->authorize('update', $role);
             $role->update($request->safe()->only(['name', 'description']));
         }
 
-        // Sync permissions for all roles, including system roles
+        return redirect()
+            ->route('school.authorization-management.roles.show', $role)
+            ->with('success', 'Role updated successfully.');
+    }
+
+    /**
+     * Sync the permissions for the specified role.
+     */
+    public function syncPermissions(SyncRolePermissionsRequest $request, Role $role)
+    {
         $role->syncPermissions($request->validated()['permissions'] ?? []);
 
         return redirect()
-            ->route('school.authorization-management.roles.index')
-            ->with('success', 'Role updated successfully.');
+            ->route('school.authorization-management.roles.show', $role)
+            ->with('success', 'Permissions updated successfully.');
     }
 
     /**
@@ -151,7 +144,7 @@ class RoleController extends Controller
             return back()->with('error', 'Cannot delete role that is assigned to users.');
         }
 
-        $role->delete();
+        $role->delete($role->id);
 
         return back()->with('success', 'Role deleted successfully.');
     }

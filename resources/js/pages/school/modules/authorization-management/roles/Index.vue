@@ -5,12 +5,10 @@
                 <h2 class="text-xl font-bold tracking-tight sm:text-3xl">Roles Management</h2>
                 <p class="text-muted-foreground">Manage user roles and their permissions</p>
             </div>
-            <Link :href="create.url()">
-                <Button>
-                    <Plus class="mr-2 h-4 w-4" />
-                    Create Role
-                </Button>
-            </Link>
+            <Button @click="createDialogOpen = true">
+                <Plus class="mr-2 h-4 w-4" />
+                Create Role
+            </Button>
         </div>
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
@@ -39,6 +37,17 @@
                     </SelectItem>
                 </SelectContent>
             </Select>
+            <Select v-model="filters.grant_mode_filter" @update:model-value="filter">
+                <SelectTrigger class="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filter by grant mode" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Grant Modes</SelectItem>
+                    <SelectItem v-for="gm in grantModes" :key="gm.value" :value="gm.value">
+                        {{ gm.label }}
+                    </SelectItem>
+                </SelectContent>
+            </Select>
             <Button variant="outline" @click="clearFilters" v-if="hasActiveFilters" title="Clear Filters">
                 <X class="h-4 w-4" />
             </Button>
@@ -56,6 +65,7 @@
                                 </Button>
                             </TableHead>
                             <TableHead>Description</TableHead>
+                            <TableHead>Grant Mode</TableHead>
                             <TableHead>
                                 <Button variant="ghost" @click="sort('permissions_count')" class="h-auto p-0 font-semibold">
                                     Permissions
@@ -84,27 +94,22 @@
                                 </span>
                             </TableCell>
                             <TableCell>
+                                <Badge :variant="grantModeVariant(role.grant_mode)" class="capitalize">
+                                    {{ role.grant_mode }}
+                                </Badge>
+                            </TableCell>
+                            <TableCell>
                                 <Badge variant="secondary"> {{ role.permissions_count }} permissions </Badge>
                             </TableCell>
                             <TableCell>
                                 <DateTime :date="role.created_at" format="datetime" class="text-sm text-muted-foreground"/>
                             </TableCell>
                             <TableCell class="text-right">
-                                <div class="flex justify-end space-x-2">
-                                    <Link :href="show.url({ role: role.id })">
-                                        <Button variant="ghost" size="sm">
-                                            <Eye class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Link :href="edit.url({ role: role.id })">
-                                        <Button variant="ghost" size="sm">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                    <Button variant="ghost" size="sm" @click="deleteRole(role)" :disabled="role.name === 'super-admin'">
-                                        <Trash2 class="h-4 w-4" />
+                                <Link :href="show.url({ role: role.id })">
+                                    <Button variant="ghost" size="sm">
+                                        <Eye class="h-4 w-4" />
                                     </Button>
-                                </div>
+                                </Link>
                             </TableCell>
                         </TableRow>
                     </TableBody>
@@ -121,40 +126,18 @@
             </div>
         </div>
 
-        <!-- Delete Confirmation Dialog -->
-        <AlertDialog v-model:open="deleteDialog.show">
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Delete Role</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Are you sure you want to delete the role "{{ deleteDialog.role?.name }}"? This action cannot be undone.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction @click="confirmDelete">Delete</AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <!-- Create Role Dialog -->
+        <RoleFormDialog v-model:open="createDialogOpen" :grant-modes="grantModes" />
     </SchoolLayout>
 </template>
 
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
-import { index, create, show, edit, destroy } from '@/routes/school/authorization-management/roles';
+import { computed, reactive, ref } from 'vue';
+import { index, show } from '@/routes/school/authorization-management/roles';
 import DateTime from '@/components/DateTime.vue';
+import RoleFormDialog from '@/components/roles/RoleFormDialog.vue';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -163,12 +146,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { ArrowUpDown, Edit, Eye, Plus, Trash2, X } from 'lucide-vue-next';
+import { ArrowUpDown, Eye, Plus, X } from 'lucide-vue-next';
 
 interface Role {
     id: number;
     name: string;
     description: string | null;
+    grant_mode: 'direct' | 'appointment' | 'hybrid';
     permissions_count: number;
     created_at: string;
     updated_at: string;
@@ -177,6 +161,12 @@ interface Role {
 interface Module {
     id: number;
     name: string;
+}
+
+interface GrantModeOption {
+    value: 'direct' | 'appointment' | 'hybrid';
+    label: string;
+    description: string;
 }
 
 interface Props {
@@ -196,8 +186,10 @@ interface Props {
         direction?: string;
         permissions_filter?: string;
         module_filter?: string;
+        grant_mode_filter?: string;
     };
     modules: Module[];
+    grantModes: GrantModeOption[];
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -207,17 +199,15 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const props = defineProps<Props>();
 
+const createDialogOpen = ref(false);
+
 const filters = reactive({
     search: props.filters.search || '',
     sort: props.filters.sort || 'name',
     direction: props.filters.direction || 'asc',
     permissions_filter: props.filters.permissions_filter || 'all',
     module_filter: props.filters.module_filter || 'all',
-});
-
-const deleteDialog = reactive({
-    show: false,
-    role: null as Role | null,
+    grant_mode_filter: props.filters.grant_mode_filter || 'all',
 });
 
 let searchTimeout: number | undefined;
@@ -233,6 +223,7 @@ const search = () => {
                 direction: filters.direction,
                 permissions_filter: filters.permissions_filter !== 'all' ? filters.permissions_filter : undefined,
                 module_filter: filters.module_filter !== 'all' ? filters.module_filter : undefined,
+                grant_mode_filter: filters.grant_mode_filter !== 'all' ? filters.grant_mode_filter : undefined,
             },
             {
                 preserveState: true,
@@ -258,6 +249,7 @@ const sort = (field: string) => {
             direction: filters.direction,
             permissions_filter: filters.permissions_filter !== 'all' ? filters.permissions_filter : undefined,
             module_filter: filters.module_filter !== 'all' ? filters.module_filter : undefined,
+            grant_mode_filter: filters.grant_mode_filter !== 'all' ? filters.grant_mode_filter : undefined,
         },
         {
             preserveState: true,
@@ -275,6 +267,7 @@ const goToPage = (page: number) => {
             direction: filters.direction,
             permissions_filter: filters.permissions_filter !== 'all' ? filters.permissions_filter : undefined,
             module_filter: filters.module_filter !== 'all' ? filters.module_filter : undefined,
+            grant_mode_filter: filters.grant_mode_filter !== 'all' ? filters.grant_mode_filter : undefined,
             page,
         },
         {
@@ -293,6 +286,7 @@ const filter = () => {
             direction: filters.direction,
             permissions_filter: filters.permissions_filter !== 'all' ? filters.permissions_filter : undefined,
             module_filter: filters.module_filter !== 'all' ? filters.module_filter : undefined,
+            grant_mode_filter: filters.grant_mode_filter !== 'all' ? filters.grant_mode_filter : undefined,
         },
         {
             preserveState: true,
@@ -304,27 +298,18 @@ const filter = () => {
 const clearFilters = () => {
     filters.permissions_filter = 'all';
     filters.module_filter = 'all';
+    filters.grant_mode_filter = 'all';
     filter();
 };
 
 const hasActiveFilters = computed(() => {
-    return filters.permissions_filter !== 'all' || filters.module_filter !== 'all';
+    return filters.permissions_filter !== 'all' || filters.module_filter !== 'all' || filters.grant_mode_filter !== 'all';
 });
 
-const deleteRole = (role: Role) => {
-    deleteDialog.role = role;
-    deleteDialog.show = true;
+const grantModeVariant = (mode: Role['grant_mode']) => {
+    if (mode === 'appointment') return 'secondary';
+    if (mode === 'hybrid') return 'outline';
+    return 'default';
 };
 
-const confirmDelete = () => {
-    if (deleteDialog.role) {
-        router.delete(destroy.url({ role: deleteDialog.role.id }), {
-            preserveScroll: true,
-            onSuccess: () => {
-                deleteDialog.show = false;
-                deleteDialog.role = null;
-            },
-        });
-    }
-};
 </script>

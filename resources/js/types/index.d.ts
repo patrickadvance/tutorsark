@@ -2,6 +2,14 @@ import { InertiaLinkProps } from '@inertiajs/vue3';
 import type { LucideIcon } from 'lucide-vue-next';
 import type { WeatherData } from './weather';
 
+export type RoleGrantMode = 'direct' | 'appointment' | 'hybrid';
+
+export interface RoleGrantModeOption {
+    value: RoleGrantMode;
+    label: string;
+    description: string;
+}
+
 export interface AvailablePortal {
     value: string;
     label: string;

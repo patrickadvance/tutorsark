@@ -10,6 +10,7 @@ import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { ExternalLink, KeyRound, Search, X } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
 import { dashboard } from '@/routes/staff';
 import * as platformRolesRoute from '@/routes/staff/platform-roles';
 
@@ -17,6 +18,7 @@ interface Role {
     value: string;
     label: string;
     description: string;
+    grant_mode: 'direct' | 'appointment' | 'hybrid';
     permissions_count: number;
 }
 
@@ -79,6 +81,7 @@ const filtered = computed(() =>
                             <TableRow>
                                 <TableHead>Role</TableHead>
                                 <TableHead class="hidden md:table-cell">Description</TableHead>
+                                <TableHead class="hidden lg:table-cell">Grant Mode</TableHead>
                                 <TableHead class="text-right">Permissions</TableHead>
                                 <TableHead class="w-12"></TableHead>
                             </TableRow>
@@ -98,6 +101,11 @@ const filtered = computed(() =>
                                 </TableCell>
                                 <TableCell class="hidden max-w-sm text-sm text-muted-foreground md:table-cell">
                                     {{ role.description }}
+                                </TableCell>
+                                <TableCell class="hidden lg:table-cell">
+                                    <Badge :variant="role.grant_mode === 'appointment' ? 'secondary' : role.grant_mode === 'hybrid' ? 'outline' : 'default'" class="capitalize text-xs">
+                                        {{ role.grant_mode }}
+                                    </Badge>
                                 </TableCell>
                                 <TableCell class="text-right">
                                     <Badge variant="secondary" class="text-xs">
