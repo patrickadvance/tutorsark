@@ -50,7 +50,7 @@ trait HasContextRoles
         Model $context,
         ?User $assignedBy = null,
     ): RoleAssignment {
-        $resolvedRole = $role instanceof Role ? $role : Role::findById($role);
+        $resolvedRole = $this->resolveRole($role);
         $actorId = $assignedBy?->id ?? Auth::id();
 
         /** @var RoleAssignment $assignment */
@@ -88,7 +88,7 @@ trait HasContextRoles
         ?User $terminatedBy = null,
         \DateTimeInterface|string|null $endAt = null,
     ): void {
-        $resolvedRole = $role instanceof Role ? $role : Role::findById($role);
+        $resolvedRole = $this->resolveRole($role);
         $actorId = $terminatedBy?->id ?? Auth::id();
 
         $assignments = $this->activeContextRoles()
@@ -119,85 +119,69 @@ trait HasContextRoles
 
     /**
      * Determine whether the model has an active context role.
-     *
-     * @param  Model|null  $context  Optionally scope the check to a specific context.
      */
-    public function hasContextRole(Role|int|string $role, ?Model $context = null): bool
+    public function hasContextRole(Role|int|string $role, Model $context): bool
     {
-        $resolvedRole = $role instanceof Role ? $role : Role::findById($role);
+        $resolvedRole = $this->resolveRole($role);
 
-        $query = $this->activeContextRoles()
-            ->where('role_id', $resolvedRole->id);
-
-        if ($context !== null) {
-            $query->where('context_type', $context->getMorphClass())
-                ->where('context_id', $context->getKey());
-        }
-
-        return $query->exists();
+        return $this->activeContextRoles()
+            ->where('role_id', $resolvedRole->id)
+            ->where('context_type', $context->getMorphClass())
+            ->where('context_id', $context->getKey())
+            ->exists();
     }
 
     /**
      * Determine whether the model has at least one of the given active context roles.
      *
      * @param  array<Role|int|string>  $roles
-     * @param  Model|null  $context  Optionally scope the check to a specific context.
      */
-    public function hasAnyContextRole(array $roles, ?Model $context = null): bool
+    public function hasAnyContextRole(array $roles, Model $context): bool
     {
         $roleIds = $this->resolveContextRoleIds($roles);
 
-        $query = $this->activeContextRoles()
-            ->whereIn('role_id', $roleIds);
-
-        if ($context !== null) {
-            $query->where('context_type', $context->getMorphClass())
-                ->where('context_id', $context->getKey());
-        }
-
-        return $query->exists();
+        return $this->activeContextRoles()
+            ->whereIn('role_id', $roleIds)
+            ->where('context_type', $context->getMorphClass())
+            ->where('context_id', $context->getKey())
+            ->exists();
     }
 
     /**
      * Determine whether the model has all of the given active context roles.
      *
      * @param  array<Role|int|string>  $roles
-     * @param  Model|null  $context  Optionally scope the check to a specific context.
      */
-    public function hasAllContextRoles(array $roles, ?Model $context = null): bool
+    public function hasAllContextRoles(array $roles, Model $context): bool
     {
         $roleIds = $this->resolveContextRoleIds($roles);
 
-        $query = $this->activeContextRoles()
-            ->whereIn('role_id', $roleIds);
-
-        if ($context !== null) {
-            $query->where('context_type', $context->getMorphClass())
-                ->where('context_id', $context->getKey());
-        }
-
-        return $query->distinct('role_id')->count('role_id') === count($roleIds);
+        return $this->activeContextRoles()
+            ->whereIn('role_id', $roleIds)
+            ->where('context_type', $context->getMorphClass())
+            ->where('context_id', $context->getKey())
+            ->distinct('role_id')
+            ->count('role_id') === count($roleIds);
     }
 
     /**
      * Determine whether the model's active context roles exactly match the given
-     * roles — no more and no less.
+     * roles — no more and no less — within a given context.
      *
      * @param  array<Role|int|string>  $roles
-     * @param  Model|null  $context  Optionally scope the check to a specific context.
      */
-    public function hasExactContextRoles(array $roles, ?Model $context = null): bool
+    public function hasExactContextRoles(array $roles, Model $context): bool
     {
         $roleIds = $this->resolveContextRoleIds($roles);
 
-        $query = $this->activeContextRoles();
+        $activeRoleIds = $this->activeContextRoles()
+            ->where('context_type', $context->getMorphClass())
+            ->where('context_id', $context->getKey())
+            ->distinct('role_id')
+            ->pluck('role_id')
+            ->sort()
+            ->values();
 
-        if ($context !== null) {
-            $query->where('context_type', $context->getMorphClass())
-                ->where('context_id', $context->getKey());
-        }
-
-        $activeRoleIds = $query->distinct('role_id')->pluck('role_id')->sort()->values();
         $givenRoleIds = collect($roleIds)->sort()->values();
 
         return $activeRoleIds->toArray() === $givenRoleIds->toArray();
@@ -212,10 +196,17 @@ trait HasContextRoles
     private function resolveContextRoleIds(array $roles): array
     {
         return array_map(
-            static fn (Role|int|string $role): int => $role instanceof Role
-                ? $role->id
-                : Role::findById($role)->id,
+            fn (Role|int|string $role): int => $this->resolveRole($role)->id,
             $roles,
         );
+    }
+
+    private function resolveRole(Role|int|string $role): Role
+    {
+        if ($role instanceof Role) {
+            return $role;
+        }
+
+        return is_int($role) ? Role::findById($role) : Role::findByName($role);
     }
 }
