@@ -13,25 +13,26 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(BookLoanPolicy::class)]
 #[ObservedBy(BookLoanObserver::class)]
 class BookLoan extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'status'       => LoanStatus::class,
-            'issued_at'    => 'datetime',
-            'due_date'     => 'date',
-            'returned_at'  => 'datetime',
-            'fine_amount'  => 'decimal:2',
-            'fine_waived'  => 'boolean',
-            'fine_paid'    => 'boolean',
+            'status' => LoanStatus::class,
+            'issued_at' => 'datetime',
+            'due_date' => 'date',
+            'returned_at' => 'datetime',
+            'fine_amount' => 'decimal:2',
+            'fine_waived' => 'boolean',
+            'fine_paid' => 'boolean',
             'fine_paid_at' => 'datetime',
         ];
     }

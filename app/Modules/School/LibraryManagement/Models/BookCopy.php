@@ -2,8 +2,8 @@
 
 namespace App\Modules\School\LibraryManagement\Models;
 
-use App\Concerns\HasUuids;
 use App\Concerns\HasStatusTracking;
+use App\Concerns\HasUuids;
 use App\Modules\School\LibraryManagement\Enums\BookCondition;
 use App\Modules\School\LibraryManagement\Enums\BookCopyStatus;
 use App\Modules\School\LibraryManagement\Policies\BookCopyPolicy;
@@ -13,22 +13,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(BookCopyPolicy::class)]
 class BookCopy extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, HasStatusTracking;
+    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'condition'        => BookCondition::class,
-            'status'           => BookCopyStatus::class,
+            'condition' => BookCondition::class,
+            'status' => BookCopyStatus::class,
             'acquisition_date' => 'date',
-            'cost'             => 'decimal:2',
-            'status_at'        => 'datetime',
+            'cost' => 'decimal:2',
+            'status_at' => 'datetime',
         ];
     }
 

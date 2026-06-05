@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Concerns\Auth\Passport\HasPassportGrant;
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
+use App\Concerns\HasContextRoles;
 use App\Concerns\HasPermissions;
 use App\Concerns\HasProfiles;
 use App\Concerns\HasReviews;
@@ -40,6 +41,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
     use CanBeImpersonated,
         HasApiTokens,
+        HasContextRoles,
         HasFactory,
         HasFeatures,
         HasPassportGrant,

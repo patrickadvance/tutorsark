@@ -2,6 +2,7 @@
 
 use App\Features\AuthorizationManagement;
 use App\Modules\School\AuthorizationManagement\Http\Controllers\PermissionController;
+use App\Modules\School\AuthorizationManagement\Http\Controllers\RoleAssignmentController;
 use App\Modules\School\AuthorizationManagement\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -17,4 +18,8 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Authorizat
 
         // Permissions Management
         Route::resource('permissions', PermissionController::class)->only(['index', 'show']);
+
+        // Role Assignments (history log)
+        Route::get('role-assignments', [RoleAssignmentController::class, 'index'])
+            ->name('role-assignments.index');
     });

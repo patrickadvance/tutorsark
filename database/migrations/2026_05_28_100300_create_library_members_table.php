@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('library_id')
                 ->nullable()

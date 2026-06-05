@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('book_loans', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
+            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+
             $table->foreignId('library_id')->constrained('libraries')->cascadeOnDelete();
             $table->foreignId('book_copy_id')->constrained('book_copies')->cascadeOnDelete();
             $table->foreignId('member_id')->constrained('library_members')->cascadeOnDelete();

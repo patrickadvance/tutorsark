@@ -24,6 +24,7 @@ use App\Models\PlanPrice;
 use App\Models\Profile;
 use App\Models\Review;
 use App\Models\Role;
+use App\Models\RoleAssignment;
 use App\Models\School;
 use App\Models\StatusChange;
 use App\Models\Subscription;
@@ -125,6 +126,7 @@ enum MorphAlias: string
     case Profile = 'profile';
     case Review = 'review';
     case Role = 'role';
+    case RoleAssignment = 'role_assignment';
     case School = 'school';
     case StatusChange = 'status_change';
     case Subscription = 'subscription';
@@ -245,6 +247,7 @@ enum MorphAlias: string
             self::Profile => Profile::class,
             self::Review => Review::class,
             self::Role => Role::class,
+            self::RoleAssignment => RoleAssignment::class,
             self::School => School::class,
             self::StatusChange => StatusChange::class,
             self::Subscription => Subscription::class,
