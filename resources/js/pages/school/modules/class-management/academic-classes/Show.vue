@@ -205,7 +205,6 @@
         :arms="arms"
         :rooms="rooms"
         :grading-systems="gradingSystems"
-        :teachers="teachers"
         :used-arm-ids="usedArmIds"
         :used-room-ids="usedRoomIds"
     />
@@ -247,7 +246,6 @@ interface AcademicClass {
 interface Arm { id: number; label: string }
 interface ClassRoom { id: number; name: string }
 interface GradingSystem { uuid: string; name: string }
-interface Teacher { id: number; name: string }
 
 interface Props {
     academicClass: AcademicClass;
@@ -257,7 +255,6 @@ interface Props {
     arms: Arm[];
     rooms: ClassRoom[];
     gradingSystems: GradingSystem[];
-    teachers: Teacher[];
     usedArmIds: number[];
     usedRoomIds: number[];
     terms: { uuid: string; name: string }[];
@@ -269,13 +266,11 @@ const editDialogOpen = ref(false);
 
 // Shape academicClass into the form the dialog expects
 const academicClassForDialog = computed(() => ({
-    uuid:             props.academicClass.uuid,
-    name:             props.academicClass.name,
-    arm:              props.academicClass.arm,
-    classRoom:        props.academicClass.classRoom,
-    gradingSystem:    props.academicClass.gradingSystem,
-    teacher:          props.academicClass.teacher,
-    assistantTeacher: props.academicClass.assistantTeacher,
+    uuid:          props.academicClass.uuid,
+    name:          props.academicClass.name,
+    arm:           props.academicClass.arm,
+    classRoom:     props.academicClass.classRoom,
+    gradingSystem: props.academicClass.gradingSystem,
 }));
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [

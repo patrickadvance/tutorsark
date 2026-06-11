@@ -16,9 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('location')->nullable();
             $table->text('description')->nullable();
-            $table->foreignId('manager_id')->nullable()->constrained('staff_profiles')->nullOnDelete();
             $table->unsignedSmallInteger('pickup_window_days')->default(2);
-            
+
             // Fine configuration
             $table->decimal('fine_per_day', 10, 2)->default(0);
             $table->unsignedTinyInteger('grace_period_days')->default(0);

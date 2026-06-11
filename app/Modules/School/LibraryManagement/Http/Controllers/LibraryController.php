@@ -32,14 +32,14 @@ class LibraryController extends Controller
             });
         }
 
-        $libraries = $query->with('manager:id,user_id')
+        $libraries = $query->with('librarian:id,name')
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
 
         return Inertia::render('school/modules/library-management/libraries/Index', [
             'libraries' => $libraries,
-            'filters'   => $request->only(['search']),
+            'filters' => $request->only(['search']),
         ]);
     }
 
@@ -56,7 +56,7 @@ class LibraryController extends Controller
     {
         $this->authorize('view', $library);
 
-        $library->load('manager:id,user_id');
+        $library->load('librarian:id,name');
 
         return Inertia::render('school/modules/library-management/libraries/Show', [
             'library' => $library,

@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\RoleAssignment;
+use App\Modules\School\StaffManagement\Models\Appointment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<RoleAssignment>
+ * @extends Factory<Appointment>
  */
-class RoleAssignmentFactory extends Factory
+class AppointmentFactory extends Factory
 {
     /**
      * Define the model's default state.

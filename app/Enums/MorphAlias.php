@@ -24,7 +24,6 @@ use App\Models\PlanPrice;
 use App\Models\Profile;
 use App\Models\Review;
 use App\Models\Role;
-use App\Models\RoleAssignment;
 use App\Models\School;
 use App\Models\StatusChange;
 use App\Models\Subscription;
@@ -48,7 +47,6 @@ use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\Division;
-use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 // Fees Management
 use App\Modules\School\FeesManagement\Models\FeeStructure;
@@ -68,6 +66,8 @@ use App\Modules\School\FormManagement\Models\FormResponse;
 use App\Modules\School\FormManagement\Models\FormSubmission;
 use App\Modules\School\FormManagement\Models\InputType;
 use App\Modules\School\IdCardManagement\Models\IdCard;
+// Library Management
+use App\Modules\School\LibraryManagement\Models\Library;
 use App\Modules\School\ResultManagement\Models\GradingScale;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\Score;
@@ -81,6 +81,7 @@ use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 // Student Management
 use App\Modules\School\SessionManagement\Models\Term;
+use App\Modules\School\StaffManagement\Models\Appointment;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
@@ -126,7 +127,7 @@ enum MorphAlias: string
     case Profile = 'profile';
     case Review = 'review';
     case Role = 'role';
-    case RoleAssignment = 'role_assignment';
+    case Appointment = 'appointment';
     case School = 'school';
     case StatusChange = 'status_change';
     case Subscription = 'subscription';
@@ -154,7 +155,6 @@ enum MorphAlias: string
     case ClassArm = 'class_arm';
     case ClassRoom = 'class_room';
     case Division = 'division';
-    case DivisionHead = 'division_head';
     case SchoolClass = 'school_class';
 
     // ── Fees Management ───────────────────────────────────────────────────────
@@ -163,6 +163,9 @@ enum MorphAlias: string
 
     // ── ID Card Management ────────────────────────────────────────────────────
     case IdCard = 'id_card';
+
+    // ── Library Management ────────────────────────────────────────────────────
+    case Library = 'library';
 
     // ── Finance Management ─────────────────────────────────────────────────────
     case Invoice = 'invoice';
@@ -247,7 +250,7 @@ enum MorphAlias: string
             self::Profile => Profile::class,
             self::Review => Review::class,
             self::Role => Role::class,
-            self::RoleAssignment => RoleAssignment::class,
+            self::Appointment => Appointment::class,
             self::School => School::class,
             self::StatusChange => StatusChange::class,
             self::Subscription => Subscription::class,
@@ -271,13 +274,14 @@ enum MorphAlias: string
             self::ClassArm => ClassArm::class,
             self::ClassRoom => ClassRoom::class,
             self::Division => Division::class,
-            self::DivisionHead => DivisionHead::class,
             self::SchoolClass => SchoolClass::class,
             // Fees Management
             self::FeeStructure => FeeStructure::class,
             self::FeeType => FeeType::class,
             // ID Card Management
             self::IdCard => IdCard::class,
+            // Library Management
+            self::Library => Library::class,
             // Finance Management
             self::Invoice => Invoice::class,
             self::InvoiceItem => InvoiceItem::class,

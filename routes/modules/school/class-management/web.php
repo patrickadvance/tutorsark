@@ -3,21 +3,20 @@
 use App\Features\ClassManagement;
 use App\Features\TimetableManagement;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassController;
-use App\Modules\School\TimetableManagement\Http\Controllers\TimetableController;
-use App\Modules\School\TimetableManagement\Http\Controllers\PeriodController;
 use App\Modules\School\ClassManagement\Http\Controllers\AcademicClassStudentsController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassArmController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassRoomController;
 use App\Modules\School\ClassManagement\Http\Controllers\DivisionController;
-use App\Modules\School\ClassManagement\Http\Controllers\DivisionHeadController;
 use App\Modules\School\ClassManagement\Http\Controllers\SchoolClassController;
-use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationController;
 use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationBookController;
+use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreTypeController;
 use App\Modules\School\ResultManagement\Http\Controllers\StudentResultController;
 use App\Modules\School\ResultManagement\Http\Controllers\StudentTraitRatingController;
 use App\Modules\School\ResultManagement\Http\Controllers\SubjectResultController;
+use App\Modules\School\TimetableManagement\Http\Controllers\PeriodController;
+use App\Modules\School\TimetableManagement\Http\Controllers\TimetableController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
@@ -32,10 +31,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
 
         Route::get('divisions/{division}/classes', [DivisionController::class, 'classes'])
             ->name('divisions.classes.index');
-
-        // ── Division Heads (per session) ───────────────────────────────────────
-        Route::post('divisions/{division}/heads', [DivisionHeadController::class, 'store'])
-            ->name('divisions.heads.store');
 
         // ── Division Periods (bell schedule) ──────────────────────────────────
         Route::get('divisions/{division}/periods', [PeriodController::class, 'index'])

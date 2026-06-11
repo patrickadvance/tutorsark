@@ -51,14 +51,12 @@ class AssignSchoolAdmin implements ShouldQueue
                     // Revoke role from all other users except the designated admin
                     foreach ($existingAdmins as $existingAdmin) {
                         if ($existingAdmin->id !== $admin->id) {
-                            $existingAdmin->removeRole(SchoolRole::SCHOOL_ADMIN->value);
+                            $existingAdmin->removeContextRole(SchoolRole::SCHOOL_ADMIN->value, $this->school);
                         }
                     }
 
                     // Assign the school-admin role to the owner for full access
-                    if (! $admin->hasRole(SchoolRole::SCHOOL_ADMIN->value)) {
-                        $admin->assignRole(SchoolRole::SCHOOL_ADMIN->value);
-                    }
+                    $admin->assignContextRole(SchoolRole::SCHOOL_ADMIN->value, $this->school);
                 }
             } finally {
                 // Always restore the original session team_id

@@ -2,15 +2,13 @@
 
 namespace App\Modules\School\ClassManagement\Models;
 
+use App\Concerns\HasRoleHolders;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
-use App\Models\User;
+use App\Enums\SchoolRole;
 use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
-use App\Modules\School\ClassManagement\Models\ClassArm;
-use App\Modules\School\ClassManagement\Models\ClassRoom;
-use App\Modules\School\ClassManagement\Models\SchoolClass;
-use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
+use App\Modules\School\FeesManagement\Models\FeeStructure;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
@@ -20,11 +18,13 @@ use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use App\Observers\AcademicClassObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -32,14 +32,14 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AcademicClassPolicy::class)]
 class AcademicClass extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids, HasStatusTracking;
+    use BelongsToTenant, HasFactory, HasRoleHolders, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected $casts = [
-        'status'     => AcademicClassStatus::class,
-        'is_active'  => 'boolean',
-        'status_at'  => 'datetime',
+        'status' => AcademicClassStatus::class,
+        'is_active' => 'boolean',
+        'status_at' => 'datetime',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
@@ -51,6 +51,7 @@ class AcademicClass extends Model
 
     /**
      * The class arm this academic class is based on.
+     *
      * @return BelongsTo<ClassArm, AcademicClass>
      */
     public function arm(): BelongsTo
@@ -60,6 +61,7 @@ class AcademicClass extends Model
 
     /**
      * The academic session this class belongs to.
+     *
      * @return BelongsTo<AcademicSession, AcademicClass>
      */
     public function session(): BelongsTo
@@ -69,6 +71,7 @@ class AcademicClass extends Model
 
     /**
      * The classroom assigned to this academic class.
+     *
      * @return BelongsTo<ClassRoom, AcademicClass>
      */
     public function classRoom(): BelongsTo
@@ -77,7 +80,24 @@ class AcademicClass extends Model
     }
 
     /**
+     * The current active Class Teacher.
+     */
+    public function classTeacher(): HasOneThrough
+    {
+        return $this->contextRoleHolder(SchoolRole::CLASS_TEACHER);
+    }
+
+    /**
+     * The current active Assistant Class Teacher.
+     */
+    public function assistantClassTeacher(): HasOneThrough
+    {
+        return $this->contextRoleHolder(SchoolRole::ASSISTANT_CLASS_TEACHER);
+    }
+
+    /**
      * Subjects assigned to this academic class via the subject_allocations pivot.
+     *
      * @return BelongsToMany<Subject>
      */
     public function gradingSystem(): BelongsTo
@@ -102,16 +122,6 @@ class AcademicClass extends Model
         return $this->hasMany(ScoreType::class)->orderBy('position');
     }
 
-    public function teacher(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'teacher_id');
-    }
-
-    public function assistantTeacher(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assistant_teacher_id');
-    }
-
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class);
@@ -122,7 +132,7 @@ class AcademicClass extends Model
         return $this->hasMany(FeeStructure::class, 'school_class_id', 'school_class_id');
     }
 
-    public function applicableFeeStructures(): \Illuminate\Database\Eloquent\Builder
+    public function applicableFeeStructures(): Builder
     {
         return FeeStructure::applicableToAcademicClass($this);
     }

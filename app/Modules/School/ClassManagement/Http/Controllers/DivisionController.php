@@ -8,7 +8,6 @@ use App\Modules\School\ClassManagement\Actions\UpdateDivision;
 use App\Modules\School\ClassManagement\Http\Requests\StoreDivisionRequest;
 use App\Modules\School\ClassManagement\Http\Requests\UpdateDivisionRequest;
 use App\Modules\School\ClassManagement\Models\Division;
-use App\Modules\School\ClassManagement\Models\DivisionHead;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,13 +27,13 @@ class DivisionController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('code', 'like', '%' . $request->search . '%');
+                $q->where('name', 'like', '%'.$request->search.'%')
+                    ->orWhere('code', 'like', '%'.$request->search.'%');
             });
         }
 
-        $allowedSort   = ['name', 'code', 'order', 'created_at'];
-        $sortField     = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'order';
+        $allowedSort = ['name', 'code', 'order', 'created_at'];
+        $sortField = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'order';
         $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
@@ -42,7 +41,7 @@ class DivisionController extends Controller
 
         return Inertia::render('school/modules/class-management/divisions/Index', [
             'divisions' => $divisions,
-            'filters'   => $request->only(['search', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'sort', 'direction']),
         ]);
     }
 
@@ -55,6 +54,7 @@ class DivisionController extends Controller
                 return false;
             }
             $action->handle($request->validated());
+
             return true;
         });
 
@@ -70,32 +70,21 @@ class DivisionController extends Controller
     {
         $this->authorize('view', $division);
 
-        $division->loadCount(['classes', 'arms']);
-
-        $heads = DivisionHead::where('division_id', $division->id)
-            ->with('user', 'session')
-            ->get()
-            ->map(fn (DivisionHead $h) => [
-                'id'         => $h->id,
-                'session_id' => $h->academic_session_id,
-                'session'    => ['id' => $h->session?->id, 'name' => $h->session?->name],
-                'user_id'    => $h->user_id,
-                'user'       => ['id' => $h->user?->id, 'name' => $h->user?->name],
-            ]);
+        $division->loadCount(['classes', 'arms'])->load('divisionHead');
 
         return Inertia::render('school/modules/class-management/divisions/Show', [
             'division' => [
-                'id'          => $division->id,
-                'uuid'        => $division->uuid,
-                'name'        => $division->name,
-                'code'        => $division->code,
+                'id' => $division->id,
+                'uuid' => $division->uuid,
+                'name' => $division->name,
+                'code' => $division->code,
                 'description' => $division->description,
-                'head_title'  => $division->head_title,
-                'order'       => $division->order,
+                'head_title' => $division->head_title,
+                'order' => $division->order,
                 'classes_count' => $division->classes_count,
-                'arms_count'    => $division->arms_count,
+                'arms_count' => $division->arms_count,
+                'head' => $division->divisionHead ? ['id' => $division->divisionHead->id, 'name' => $division->divisionHead->name] : null,
             ],
-            'heads' => $heads,
         ]);
     }
 
@@ -108,16 +97,16 @@ class DivisionController extends Controller
 
         return Inertia::render('school/modules/class-management/divisions/Classes', [
             'division' => [
-                'id'   => $division->id,
+                'id' => $division->id,
                 'uuid' => $division->uuid,
                 'name' => $division->name,
                 'code' => $division->code,
                 'classes' => $division->classes->map(fn ($cls) => [
-                    'uuid'  => $cls->uuid,
-                    'name'  => $cls->name,
-                    'code'  => $cls->code,
+                    'uuid' => $cls->uuid,
+                    'name' => $cls->name,
+                    'code' => $cls->code,
                     'level' => $cls->level,
-                    'arms'  => $cls->arms->map(fn ($a) => ['uuid' => $a->uuid, 'name' => $a->name]),
+                    'arms' => $cls->arms->map(fn ($a) => ['uuid' => $a->uuid, 'name' => $a->name]),
                 ]),
             ],
         ]);
@@ -125,8 +114,8 @@ class DivisionController extends Controller
 
     public function update(
         UpdateDivisionRequest $request,
-        Division              $division,
-        UpdateDivision        $action
+        Division $division,
+        UpdateDivision $action
     ): RedirectResponse {
         $this->authorize('update', $division);
 

@@ -3,10 +3,10 @@
 namespace App\Concerns;
 
 use App\Models\Role;
-use App\Models\RoleAssignment;
 use App\Models\User;
+use App\Modules\School\StaffManagement\Models\Appointment;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -15,31 +15,31 @@ use Illuminate\Support\Facades\Auth;
  * Usage: add `use HasContextRoles;` to User (or any assignable model).
  *
  * This trait wraps Spatie's role methods to maintain a full assignment history
- * via the RoleAssignment model.
+ * via the Appointment model.
  */
 trait HasContextRoles
 {
     /**
      * All context role assignment history records for this model.
      */
-    public function contextRoles(): MorphMany
+    public function contextRoles(): HasMany
     {
-        return $this->morphMany(RoleAssignment::class, 'assignable');
+        return $this->hasMany(Appointment::class, 'user_id');
     }
 
     /**
      * Currently active context role assignments.
      */
-    public function activeContextRoles(): MorphMany
+    public function activeContextRoles(): HasMany
     {
-        return $this->morphMany(RoleAssignment::class, 'assignable')
+        return $this->hasMany(Appointment::class, 'user_id')
             ->where('is_active', true);
     }
 
     /**
      * Assign a role to this model within a given context.
      *
-     * Creates a RoleAssignment history record and grants the Spatie role.
+     * Creates an Appointment history record and grants the Spatie role.
      *
      * @param  Role|int|string  $role  The role to grant.
      * @param  Model  $context  The contextual model (e.g. Department, ClassArm).
@@ -49,11 +49,11 @@ trait HasContextRoles
         Role|int|string $role,
         Model $context,
         ?User $assignedBy = null,
-    ): RoleAssignment {
+    ): Appointment {
         $resolvedRole = $this->resolveRole($role);
         $actorId = $assignedBy?->id ?? Auth::id();
 
-        /** @var RoleAssignment $assignment */
+        /** @var Appointment $assignment */
         $assignment = $this->contextRoles()->create([
             'role_id' => $resolvedRole->id,
             'context_type' => $context->getMorphClass(),

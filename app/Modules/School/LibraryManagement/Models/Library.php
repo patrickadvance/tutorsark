@@ -2,36 +2,34 @@
 
 namespace App\Modules\School\LibraryManagement\Models;
 
+use App\Concerns\HasRoleHolders;
 use App\Concerns\HasUuids;
-use App\Modules\School\LibraryManagement\Models\Book;
-use App\Modules\School\LibraryManagement\Models\BookCopy;
-use App\Modules\School\LibraryManagement\Models\BookLoan;
-use App\Modules\School\LibraryManagement\Models\BookReservation;
+use App\Enums\SchoolRole;
 use App\Modules\School\LibraryManagement\Policies\LibraryPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(LibraryPolicy::class)]
 class Library extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use BelongsToTenant, HasFactory, HasRoleHolders, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'fine_per_day'        => 'decimal:2',
-            'grace_period_days'   => 'integer',
-            'pickup_window_days'  => 'integer',
-            'max_books_student'   => 'integer',
-            'max_books_staff'     => 'integer',
-            'is_active'           => 'boolean',
+            'fine_per_day' => 'decimal:2',
+            'grace_period_days' => 'integer',
+            'pickup_window_days' => 'integer',
+            'max_books_student' => 'integer',
+            'max_books_staff' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -40,9 +38,12 @@ class Library extends Model
         return 'uuid';
     }
 
-    public function manager(): BelongsTo
+    /**
+     * The current active Librarian.
+     */
+    public function librarian(): HasOneThrough
     {
-        return $this->belongsTo(\App\Modules\School\StaffManagement\Models\StaffProfile::class, 'manager_id');
+        return $this->contextRoleHolder(SchoolRole::LIBRARIAN);
     }
 
     public function books(): HasMany

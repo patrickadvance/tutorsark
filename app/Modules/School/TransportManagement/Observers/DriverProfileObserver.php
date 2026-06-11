@@ -13,6 +13,6 @@ class DriverProfileObserver
      */
     public function created(DriverProfile $driverProfile): void
     {
-        $driverProfile->user->assignRole('driver');
+        $driverProfile->user->assignContextRole('driver', tenant());
     }
 }

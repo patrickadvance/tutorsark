@@ -1,8 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\School\StaffManagement\Models;
 
 use App\Concerns\HasUuids;
+use App\Models\Role;
+use App\Models\User;
+use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
-class RoleAssignment extends Model
+class Appointment extends Model
 {
-    /** @use HasFactory<\Database\Factories\RoleAssignmentFactory> */
+    /** @use HasFactory<AppointmentFactory> */
     use BelongsToTenant, HasFactory, HasUuids;
 
     /**
@@ -31,8 +34,9 @@ class RoleAssignment extends Model
     {
         return [
             'is_active' => 'boolean',
-            'start_at' => 'datetime',
-            'end_at' => 'datetime',
+            'start_at' => 'datetime:Y-m-d H:i:s',
+            'end_at' => 'datetime:Y-m-d H:i:s',
+            'created_at' => 'datetime:Y-m-d H:i:s',
         ];
     }
 
@@ -47,11 +51,11 @@ class RoleAssignment extends Model
     // ── Relations ─────────────────────────────────────────────────────────────
 
     /**
-     * The entity assigned the role (e.g. User).
+     * The user assigned the role.
      */
-    public function assignable(): MorphTo
+    public function user(): BelongsTo
     {
-        return $this->morphTo();
+        return $this->belongsTo(User::class);
     }
 
     /**

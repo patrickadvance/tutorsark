@@ -113,10 +113,40 @@ enum SchoolRole: string implements SystemRole
     }
 
     /**
+     * The context model type this role is scoped to when appointed.
+     * 'school' means the current tenant is the context (no picker needed).
+     */
+    public function contextType(): string
+    {
+        return match ($this) {
+            self::HOD => 'department',
+            self::DIVISION_HEAD => 'division',
+            self::CLASS_TEACHER,
+            self::ASSISTANT_CLASS_TEACHER => 'academic_class',
+            self::SUBJECT_HEAD,
+            self::SUBJECT_TEACHER => 'subject',
+            self::LIBRARIAN => 'library',
+            default => 'school',
+        };
+    }
+
+    /**
      * School roles are never platform roles.
      */
     public function isPlatform(): bool
     {
         return false;
+    }
+
+    /**
+     * Whether only one user may actively hold this role within a given context at a time.
+     * Appointing a new holder replaces (terminates) any existing one.
+     */
+    public function isSingleHolder(): bool
+    {
+        return match ($this) {
+            self::ASSISTANT_CLASS_TEACHER, self::SUBJECT_TEACHER => false,
+            default => true,
+        };
     }
 }

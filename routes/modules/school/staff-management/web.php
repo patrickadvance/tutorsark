@@ -1,6 +1,7 @@
 <?php
 
 use App\Features\StaffManagement;
+use App\Modules\School\StaffManagement\Http\Controllers\AppointmentController;
 use App\Modules\School\StaffManagement\Http\Controllers\DepartmentController;
 use App\Modules\School\StaffManagement\Http\Controllers\DepartmentStaffController;
 use App\Modules\School\StaffManagement\Http\Controllers\StaffProfileController;
@@ -32,4 +33,18 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(StaffManag
 
         Route::patch('staff/{staff}/status', [StaffProfileController::class, 'changeStatus'])
             ->name('staff.change-status');
+
+        // Appointments
+        Route::get('appointments', [AppointmentController::class, 'overview'])
+            ->name('appointments.overview');
+        Route::get('appointments/{context_type}', [AppointmentController::class, 'index'])
+            ->name('appointments.index')
+            ->where('context_type', 'department|division|academic_class|subject|library|school|history');
+        Route::get('appointments/{context_type}/{item}', [AppointmentController::class, 'show'])
+            ->name('appointments.show')
+            ->where('context_type', 'department|division|academic_class|subject|library');
+        Route::post('appointments', [AppointmentController::class, 'store'])
+            ->name('appointments.store');
+        Route::delete('appointments/{appointment}', [AppointmentController::class, 'destroy'])
+            ->name('appointments.destroy');
     });

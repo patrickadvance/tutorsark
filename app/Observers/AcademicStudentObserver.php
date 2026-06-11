@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Enums\SchoolRole;
 use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\IdCardManagement\Actions\IssueIdCard;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
@@ -13,24 +14,24 @@ class AcademicStudentObserver
 {
     public function created(AcademicStudent $academicStudent): void
     {
+        $academicStudent->load('academicClass');
+
+        $academicStudent->user->assignContextRole(SchoolRole::STUDENT->value, $academicStudent->academicClass);
+
         // ── ID card ───────────────────────────────────────────────────────────
         try {
-            $academicStudent->load('academicClass');
-
             app(IssueIdCard::class)->handle($academicStudent, [
-                'issued_at'           => now()->toDateString(),
+                'issued_at' => now()->toDateString(),
                 'academic_session_id' => $academicStudent->academicClass?->academic_session_id,
             ]);
         } catch (Throwable $e) {
-            logger()->error('Auto ID card issuance failed for AcademicStudent ' . $academicStudent->uuid . ': ' . $e->getMessage());
+            logger()->error('Auto ID card issuance failed for AcademicStudent '.$academicStudent->uuid.': '.$e->getMessage());
         }
 
         // ── Fees ──────────────────────────────────────────────────────────────
         // Auto-generate fees for any term that is already ACTIVE in this session.
         try {
-            $academicClass = $academicStudent->relationLoaded('academicClass')
-                ? $academicStudent->academicClass
-                : $academicStudent->load('academicClass')->academicClass;
+            $academicClass = $academicStudent->academicClass;
 
             if (! $academicClass) {
                 return;
@@ -46,7 +47,7 @@ class AcademicStudentObserver
                 $action->handle($academicClass, $term->id);
             }
         } catch (Throwable $e) {
-            logger()->error('Auto fee generation failed for AcademicStudent ' . $academicStudent->uuid . ': ' . $e->getMessage());
+            logger()->error('Auto fee generation failed for AcademicStudent '.$academicStudent->uuid.': '.$e->getMessage());
         }
     }
 }

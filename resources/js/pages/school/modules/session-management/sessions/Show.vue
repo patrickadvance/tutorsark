@@ -40,7 +40,7 @@
                 <Tabs default-value="terms" class="space-y-0">
                     <Card class="overflow-hidden">
                         <CardHeader class="overflow-x-auto border-b px-1 py-0">
-                            <TabsList class="h-11 w-max min-w-full gap-0 bg-transparent p-0">
+                            <TabsList class="justify-start h-11 w-max min-w-full gap-0 bg-transparent p-0">
                                 <TabsTrigger
                                     value="terms"
                                     class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
@@ -54,13 +54,6 @@
                                 >
                                     <GraduationCap class="mr-1.5 inline h-3.5 w-3.5" />
                                     Academic Classes
-                                </TabsTrigger>
-                                <TabsTrigger
-                                    value="heads"
-                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
-                                >
-                                    <Users class="mr-1.5 inline h-3.5 w-3.5" />
-                                    Division Heads
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="fees"
@@ -94,17 +87,8 @@
                                 :arms="arms"
                                 :rooms="rooms"
                                 :grading-systems="gradingSystems"
-                                :teachers="teachers"
                                 :used-arm-ids="usedArmIds"
                                 :used-room-ids="usedRoomIds"
-                            />
-                        </TabsContent>
-
-                        <TabsContent value="heads" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
-                            <DivisionHeadsCard
-                                :session-id="session.id"
-                                :divisions="divisions"
-                                :heads="heads"
                             />
                         </TabsContent>
 
@@ -290,12 +274,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import SessionFormDialog from './partials/SessionFormDialog.vue';
-import DivisionHeadsCard from './partials/DivisionHeadsCard.vue';
 import SessionTermsCard from './partials/SessionTermsCard.vue';
 import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck2, CalendarDays, CalendarRange, Edit, Eye, FileText, GraduationCap, Plus, Trash2, Users } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck2, CalendarDays, CalendarRange, Edit, Eye, FileText, GraduationCap, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -315,19 +298,6 @@ interface AcademicSession {
     academic_classes_count: number;
 }
 
-interface Division {
-    id: number;
-    uuid: string;
-    name: string;
-    head_title: string;
-}
-
-interface HeadEntry {
-    id: number;
-    user_id: number;
-    user: { id: number; name: string };
-}
-
 interface Term {
     uuid: string;
     name: string;
@@ -344,13 +314,11 @@ interface AcademicClass {
     name: string;
     status: string;
     classRoom: { name: string } | null;
-    teacher: { name: string } | null;
 }
 
 interface Arm { id: number; label: string }
 interface ClassRoom { id: number; name: string }
 interface GradingSystem { uuid: string; name: string }
-interface Teacher { id: number; name: string }
 
 interface AdmissionSchedule {
     uuid: string;
@@ -365,15 +333,12 @@ interface AdmissionSchedule {
 
 interface Props {
     session:                     AcademicSession;
-    divisions:                   Division[];
-    heads:                       Record<number, HeadEntry>;
     terms:                       Term[];
     termNames:                   string[];
     academicClasses:             AcademicClass[];
     arms:                        Arm[];
     rooms:                       ClassRoom[];
     gradingSystems:              GradingSystem[];
-    teachers:                    Teacher[];
     usedArmIds:                  number[];
     usedRoomIds:                 number[];
     multiple_academic_sessions:  boolean;

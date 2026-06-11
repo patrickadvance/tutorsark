@@ -5,7 +5,6 @@ namespace App\Modules\School\ResultManagement\Concerns;
 use App\Enums\MorphAlias;
 use App\Modules\School\AttendanceManagement\Enums\AttendanceStatus;
 use App\Modules\School\AttendanceManagement\Models\Attendance;
-use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ResultManagement\Enums\TraitCategory;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\ScoreType;
@@ -18,23 +17,24 @@ use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * @property AcademicStudent|null                        $academicStudent
- * @property Term|null                                   $term
- * @property string|float                                $total_score
- * @property string|float                                $average_score
- * @property string|float|null                           $grade_point_average
- * @property int|null                                    $class_position
- * @property int|null                                    $class_size
- * @property int|null                                    $total_subjects
- * @property int|null                                    $subjects_passed
- * @property string|null                                 $teacher_remarks
- * @property string|null                                 $division_head_remarks
- * @property bool                                        $is_published
- * @property \Illuminate\Support\Carbon|null             $published_at
- * @property bool                                        $is_promoted
+ * @property AcademicStudent|null $academicStudent
+ * @property Term|null $term
+ * @property string|float $total_score
+ * @property string|float $average_score
+ * @property string|float|null $grade_point_average
+ * @property int|null $class_position
+ * @property int|null $class_size
+ * @property int|null $total_subjects
+ * @property int|null $subjects_passed
+ * @property string|null $teacher_remarks
+ * @property string|null $division_head_remarks
+ * @property bool $is_published
+ * @property Carbon|null $published_at
+ * @property bool $is_promoted
  */
 trait HasReportCard
 {
@@ -45,7 +45,7 @@ trait HasReportCard
     {
         $html = view('school.report-card-pdf', $this->buildViewData())->render();
 
-        $options = new Options();
+        $options = new Options;
         $options->set('isHtml5ParserEnabled', true);
         $options->set('isRemoteEnabled', false);
 
@@ -71,16 +71,17 @@ trait HasReportCard
             // The stored URL contains a tenant subdomain (e.g. https://tenant.app.test/storage/avatars/file.jpg)
             // asset('storage/') would use the base URL, so str_replace never matches.
             // Instead, extract the path segment after /storage/ and resolve against the public storage root.
-            $urlPath      = parse_url($url, PHP_URL_PATH) ?? '';
+            $urlPath = parse_url($url, PHP_URL_PATH) ?? '';
             $storageSuffix = ltrim(preg_replace('#^/storage/#', '', $urlPath), '/');
-            $storagePath  = storage_path('app/public/' . $storageSuffix);
+            $storagePath = storage_path('app/public/'.$storageSuffix);
 
             if (! file_exists($storagePath)) {
                 return null;
             }
             $data = file_get_contents($storagePath);
             $mime = mime_content_type($storagePath) ?: 'image/jpeg';
-            return 'data:' . $mime . ';base64,' . base64_encode($data);
+
+            return 'data:'.$mime.';base64,'.base64_encode($data);
         } catch (\Throwable) {
             return null;
         }
@@ -94,9 +95,9 @@ trait HasReportCard
         $this->loadMissing(['academicStudent.user', 'term']);
 
         $studentName = $this->academicStudent?->user?->name ?? 'student';
-        $termName    = $this->term?->name ?? 'term';
+        $termName = $this->term?->name ?? 'term';
 
-        return Str::slug($studentName . '-' . $termName . '-report-card') . '.pdf';
+        return Str::slug($studentName.'-'.$termName.'-report-card').'.pdf';
     }
 
     /**
@@ -115,9 +116,9 @@ trait HasReportCard
         ]);
 
         $academicStudent = $this->academicStudent;
-        $academicClass   = $academicStudent->academicClass;
-        $term            = $this->term;
-        $school          = tenant();
+        $academicClass = $academicStudent->academicClass;
+        $term = $this->term;
+        $school = tenant();
 
         $terms = Term::where('academic_session_id', $academicClass->academic_session_id)
             ->orderBy('position')
@@ -178,34 +179,29 @@ trait HasReportCard
         $totalSessions = $totalSessionsQuery->distinct('date')->count('date');
 
         $daysPresent = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT)->count();
-        $daysLate    = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT && $a->is_late)->count();
-        $daysAbsent  = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT)->count();
+        $daysLate = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::PRESENT && $a->is_late)->count();
+        $daysAbsent = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT)->count();
         $daysExcused = $attendanceRecords->filter(fn ($a) => $a->status === AttendanceStatus::ABSENT && $a->is_excused)->count();
 
         $attendance = [
             'total_sessions' => $totalSessions,
-            'present'        => $daysPresent,
-            'absent'         => $daysAbsent,
-            'late'           => $daysLate,
-            'excused'        => $daysExcused,
-            'percentage'     => $totalSessions > 0
+            'present' => $daysPresent,
+            'absent' => $daysAbsent,
+            'late' => $daysLate,
+            'excused' => $daysExcused,
+            'percentage' => $totalSessions > 0
                 ? round(($daysPresent / $totalSessions) * 100, 1)
                 : null,
-            'term_start'     => $term->start_date?->format('d M Y'),
-            'term_end'       => $term->end_date?->format('d M Y'),
+            'term_start' => $term->start_date?->format('d M Y'),
+            'term_end' => $term->end_date?->format('d M Y'),
         ];
 
-        $divisionHead = $division
-            ? DivisionHead::where('division_id', $division->id)
-                ->where('academic_session_id', $academicClass->academic_session_id)
-                ->with('user')
-                ->first()
-            : null;
+        $divisionHead = $division ? $division->load('head') : null;
 
         $gradingSystem = $academicClass->gradingSystem?->load('scales');
 
         $subjectBreakdown = $subjects->map(function (Subject $subject) use ($subjectResults, $scores, $scoreTypes) {
-            $sr            = $subjectResults->get($subject->id);
+            $sr = $subjectResults->get($subject->id);
             $subjectScores = $scores->get($subject->id, collect());
 
             $scoreBreakdown = $scoreTypes->mapWithKeys(function (ScoreType $st) use ($subjectScores) {
@@ -215,84 +211,84 @@ trait HasReportCard
             });
 
             return [
-                'subject'        => ['id' => $subject->id, 'name' => $subject->name, 'code' => $subject->code],
-                'scores'         => $scoreBreakdown,
-                'total_score'    => $sr ? (string) $sr->total_score : null,
-                'grade'          => $sr?->grade,
-                'grade_point'    => $sr?->grade_point !== null ? (string) $sr->grade_point : null,
-                'remark'         => $sr?->remark,
+                'subject' => ['id' => $subject->id, 'name' => $subject->name, 'code' => $subject->code],
+                'scores' => $scoreBreakdown,
+                'total_score' => $sr ? (string) $sr->total_score : null,
+                'grade' => $sr?->grade,
+                'grade_point' => $sr?->grade_point !== null ? (string) $sr->grade_point : null,
+                'remark' => $sr?->remark,
                 'class_position' => $sr?->class_position,
-                'class_size'     => $sr?->class_size,
+                'class_size' => $sr?->class_size,
             ];
         })->values();
 
         return [
             'school' => [
-                'name'       => $school?->name,
-                'address'    => $school?->address,
-                'phone'      => $school?->phone,
-                'email'      => $school?->email,
+                'name' => $school?->name,
+                'address' => $school?->address,
+                'phone' => $school?->phone,
+                'email' => $school?->email,
                 'logo_base64' => $this->avatarToBase64($school?->logo),
             ],
             'academicClass' => [
-                'uuid'    => $academicClass->uuid,
-                'name'    => $academicClass->name,
+                'uuid' => $academicClass->uuid,
+                'name' => $academicClass->name,
                 'session' => $academicClass->session ? [
                     'uuid' => $academicClass->session->uuid,
                     'name' => $academicClass->session->name,
                 ] : null,
             ],
-            'student'    => [
-                'uuid'             => $academicStudent->uuid,
-                'name'             => $academicStudent->user?->name ?? '—',
-                'avatar_base64'    => $this->avatarToBase64($academicStudent->user?->profile?->avatar),
+            'student' => [
+                'uuid' => $academicStudent->uuid,
+                'name' => $academicStudent->user?->name ?? '—',
+                'avatar_base64' => $this->avatarToBase64($academicStudent->user?->profile?->avatar),
                 'admission_number' => $academicStudent->studentProfile?->admission_number ?? null,
-                'gender'           => $academicStudent->user?->profile?->gender ?? null,
-                'date_of_birth'    => $academicStudent->user?->profile?->date_of_birth
+                'gender' => $academicStudent->user?->profile?->gender ?? null,
+                'date_of_birth' => $academicStudent->user?->profile?->date_of_birth
                                         ? $academicStudent->user->profile->date_of_birth->format('d M Y')
                                         : null,
             ],
             'activeTerm' => ['uuid' => $term->uuid, 'name' => $term->name],
-            'terms'      => $terms->map(fn (Term $t) => ['uuid' => $t->uuid, 'name' => $t->name]),
+            'terms' => $terms->map(fn (Term $t) => ['uuid' => $t->uuid, 'name' => $t->name]),
             'scoreTypes' => $scoreTypes->map(fn (ScoreType $st) => [
-                'id'        => $st->id,
-                'code'      => $st->code,
-                'name'      => $st->name,
+                'id' => $st->id,
+                'code' => $st->code,
+                'name' => $st->name,
                 'max_score' => (string) $st->max_score,
             ]),
             'subjectBreakdown' => $subjectBreakdown,
-            'studentResult'    => [
-                'total_score'           => (string) $this->total_score,
-                'average_score'         => (string) $this->average_score,
-                'gpa'                   => $this->grade_point_average !== null ? (string) $this->grade_point_average : null,
-                'class_position'        => $this->class_position,
-                'class_size'            => $this->class_size,
-                'total_subjects'        => $this->total_subjects,
-                'subjects_passed'       => $this->subjects_passed,
-                'teacher_remarks'       => $this->teacher_remarks,
+            'studentResult' => [
+                'total_score' => (string) $this->total_score,
+                'average_score' => (string) $this->average_score,
+                'gpa' => $this->grade_point_average !== null ? (string) $this->grade_point_average : null,
+                'class_position' => $this->class_position,
+                'class_size' => $this->class_size,
+                'total_subjects' => $this->total_subjects,
+                'subjects_passed' => $this->subjects_passed,
+                'teacher_remarks' => $this->teacher_remarks,
                 'division_head_remarks' => $this->division_head_remarks,
-                'is_published'          => $this->is_published,
-                'published_at'          => $this->published_at?->toDateString(),
+                'is_published' => $this->is_published,
+                'published_at' => $this->published_at?->toDateString(),
             ],
-            'headTitle'        => $division?->head_title ?? 'Head Teacher',
-            'divisionHeadName' => $divisionHead?->user?->name,
-            'teacherName'      => $academicClass->teacher?->name,
-            'gradingSystem'    => $gradingSystem ? [
-                'name'   => $gradingSystem->name,
+            'headTitle' => $division?->head_title ?? 'Head Teacher',
+            'divisionHeadName' => $divisionHead?->head?->name,
+            'teacherName' => $academicClass->teacher?->name,
+            'gradingSystem' => $gradingSystem ? [
+                'name' => $gradingSystem->name,
                 'scales' => $gradingSystem->scales->map(fn ($s) => [
-                    'grade'       => $s->grade,
-                    'min_score'   => (string) $s->min_score,
-                    'max_score'   => (string) $s->max_score,
+                    'grade' => $s->grade,
+                    'min_score' => (string) $s->min_score,
+                    'max_score' => (string) $s->max_score,
                     'grade_point' => $s->grade_point !== null ? (string) $s->grade_point : null,
-                    'remark'      => $s->remark,
+                    'remark' => $s->remark,
                 ])->values(),
             ] : null,
-            'attendance'       => $attendance,
-            'isLastTerm'      => $terms->last()?->id === $term->id,
-            'isPromoted'      => (bool) $this->is_promoted,
-            'nextResumption'  => $terms->firstWhere('position', $term->position + 1)
-                                    ?->start_date?->format('d M Y'),
-            'traits'           => (function () use ($academicStudent, $term): array {
+            'attendance' => $attendance,
+            'isLastTerm' => $terms->last()?->id === $term->id,
+            'isPromoted' => (bool) $this->is_promoted,
+            'nextResumption' => $terms->firstWhere('position', $term->position + 1)
+                ?->start_date?->format('d M Y'),
+            'traits' => (function () use ($academicStudent, $term): array {
                 $traits = StudentTrait::where('is_active', true)
                     ->orderBy('category')
                     ->orderBy('position')
@@ -313,8 +309,8 @@ trait HasReportCard
                     ->groupBy(fn ($t) => $t->category->value)
                     ->map(function ($groupTraits, $catValue) use ($ratings, $ratingLabels) {
                         return $groupTraits->map(fn ($t) => [
-                            'name'         => $t->name,
-                            'rating'       => $ratings->get($t->id)?->rating,
+                            'name' => $t->name,
+                            'rating' => $ratings->get($t->id)?->rating,
                             'rating_label' => isset($ratings->get($t->id)?->rating)
                                 ? ($ratingLabels[$ratings->get($t->id)->rating] ?? '—')
                                 : null,

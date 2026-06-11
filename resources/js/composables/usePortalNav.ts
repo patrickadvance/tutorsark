@@ -219,8 +219,9 @@ const adminNavGroups: NavGroup[] = [
         icon: UserCheck,
         defaultOpen: true,
         items: [
-            { title: 'Departments',    href: '/staff-management/departments', icon: Building2, permission: 'departments.view'     },
-            { title: 'Staff Profiles', href: '/staff-management/staff',       icon: Users,     permission: 'staff-profiles.view'  },
+            { title: 'Departments',    href: '/staff-management/departments',  icon: Building2,     permission: 'departments.view'     },
+            { title: 'Staff Profiles', href: '/staff-management/staff',        icon: Users,         permission: 'staff-profiles.view'  },
+            { title: 'Appointments',   href: '/staff-management/appointments', icon: ClipboardList, permission: 'roles.view'           },
         ],
     },
     {

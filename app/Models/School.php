@@ -4,11 +4,15 @@ namespace App\Models;
 
 use App\Concerns\HasConfigurations;
 use App\Concerns\HasReviews;
-use App\Concerns\Subscribable;
+use App\Concerns\HasRoleHolders;
 use App\Concerns\HasUuids;
+use App\Concerns\Subscribable;
+use App\Enums\SchoolRole;
 use App\Modules\School\FormManagement\Concerns\HasForms;
 use App\Modules\School\SystemSettings\Concerns\HasWeatherReports;
+use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Pennant\Concerns\HasFeatures;
@@ -21,20 +25,21 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 
 class School extends BaseTenant implements TenantWithDatabase
 {
-    /** @use HasFactory<\Database\Factories\SchoolFactory> */
-    use HasDatabase, 
-    HasDomains, 
-    HasFactory, 
-    HasScopedValidationRules, 
-    Subscribable,
-    HasUuids, 
-    MaintenanceMode, 
-    SoftDeletes,
-    HasConfigurations,
-    HasFeatures,
-    HasForms,
-    HasWeatherReports,
-    HasReviews;
+    /** @use HasFactory<SchoolFactory> */
+    use HasConfigurations,
+        HasDatabase,
+        HasDomains,
+        HasFactory,
+        HasFeatures,
+        HasForms,
+        HasReviews,
+        HasRoleHolders,
+        HasScopedValidationRules,
+        HasUuids,
+        HasWeatherReports,
+        MaintenanceMode,
+        SoftDeletes,
+        Subscribable;
 
     /**
      * The table associated with the model.
@@ -99,6 +104,30 @@ class School extends BaseTenant implements TenantWithDatabase
     public function users(): MorphToMany
     {
         return $this->morphedByMany(User::class, 'schoolable')->withTimestamps();
+    }
+
+    /**
+     * The current active Bursar.
+     */
+    public function bursar(): HasOneThrough
+    {
+        return $this->contextRoleHolder(SchoolRole::BURSAR);
+    }
+
+    /**
+     * The current active Counselor.
+     */
+    public function counselor(): HasOneThrough
+    {
+        return $this->contextRoleHolder(SchoolRole::COUNSELOR);
+    }
+
+    /**
+     * The current active Secretary.
+     */
+    public function secretary(): HasOneThrough
+    {
+        return $this->contextRoleHolder(SchoolRole::SECRETARY);
     }
 
     /**

@@ -19,7 +19,6 @@
                     <TableRow>
                         <TableHead>Class</TableHead>
                         <TableHead>Classroom</TableHead>
-                        <TableHead>Class Teacher</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead class="text-right">Actions</TableHead>
                     </TableRow>
@@ -33,7 +32,6 @@
                     <TableRow v-for="cls in academicClasses" :key="cls.uuid">
                         <TableCell class="font-medium">{{ cls.name }}</TableCell>
                         <TableCell class="text-muted-foreground">{{ cls.classRoom?.name ?? '—' }}</TableCell>
-                        <TableCell class="text-muted-foreground">{{ cls.teacher?.name ?? '—' }}</TableCell>
                         <TableCell>
                             <Badge :variant="classStatusVariant(cls.status)">{{ classStatusLabel(cls.status) }}</Badge>
                         </TableCell>
@@ -56,7 +54,6 @@
         :arms="arms"
         :rooms="rooms"
         :grading-systems="gradingSystems"
-        :teachers="teachers"
         :used-arm-ids="usedArmIds"
         :used-room-ids="usedRoomIds"
     />
@@ -75,14 +72,12 @@ import { ref } from 'vue';
 interface Arm { id: number; label: string }
 interface ClassRoom { id: number; name: string }
 interface GradingSystem { uuid: string; name: string }
-interface Teacher { id: number; name: string }
 
 interface AcademicClass {
     uuid: string;
     name: string;
     status: string;
     classRoom: { name: string } | null;
-    teacher: { name: string } | null;
 }
 
 defineProps<{
@@ -91,7 +86,6 @@ defineProps<{
     arms: Arm[];
     rooms: ClassRoom[];
     gradingSystems: GradingSystem[];
-    teachers: Teacher[];
     usedArmIds: number[];
     usedRoomIds: number[];
 }>();

@@ -77,10 +77,12 @@ class DepartmentController extends Controller
     {
         $this->authorize('view', $department);
 
-        $department->loadCount('staff');
+        $department->loadCount('staff')->load('hod');
 
         return Inertia::render('school/modules/staff-management/departments/Show', [
-            'department' => $department,
+            'department' => array_merge($department->toArray(), [
+                'hod' => $department->hod ? ['id' => $department->hod->id, 'name' => $department->hod->name] : null,
+            ]),
             'statuses' => DepartmentStatus::options(),
         ]);
     }

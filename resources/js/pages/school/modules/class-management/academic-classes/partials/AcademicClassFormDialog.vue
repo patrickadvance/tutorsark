@@ -75,46 +75,6 @@
                     </p>
                 </div>
 
-                <!-- Class Teacher -->
-                <div class="space-y-2">
-                    <Label>Class Teacher <span class="text-destructive">*</span></Label>
-                    <Select v-model="form.teacher_id">
-                        <SelectTrigger :class="{ 'border-destructive': form.errors.teacher_id }">
-                            <SelectValue placeholder="Select a class teacher…" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem v-for="teacher in teachers" :key="teacher.id" :value="String(teacher.id)">
-                                {{ teacher.name }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="form.errors.teacher_id" class="text-sm text-destructive">
-                        {{ form.errors.teacher_id }}
-                    </p>
-                </div>
-
-                <!-- Assistant Class Teacher -->
-                <div class="space-y-2">
-                    <Label>Assistant Class Teacher</Label>
-                    <Select v-model="form.assistant_teacher_id">
-                        <SelectTrigger :class="{ 'border-destructive': form.errors.assistant_teacher_id }">
-                            <SelectValue placeholder="Select an assistant teacher… (optional)" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="__none__">None</SelectItem>
-                            <SelectItem
-                                v-for="teacher in availableAssistants"
-                                :key="teacher.id"
-                                :value="String(teacher.id)"
-                            >
-                                {{ teacher.name }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <p v-if="form.errors.assistant_teacher_id" class="text-sm text-destructive">
-                        {{ form.errors.assistant_teacher_id }}
-                    </p>
-                </div>
             </form>
 
             <DialogFooter>
@@ -154,19 +114,12 @@ interface GradingSystem {
     name: string;
 }
 
-interface Teacher {
-    id: number;
-    name: string;
-}
-
 interface AcademicClass {
     uuid: string;
     name: string;
     arm: Arm;
     classRoom: ClassRoom | null;
     gradingSystem: GradingSystem | null;
-    teacher: Teacher | null;
-    assistantTeacher: Teacher | null;
 }
 
 interface Props {
@@ -176,7 +129,6 @@ interface Props {
     arms: Arm[];
     rooms: ClassRoom[];
     gradingSystems: GradingSystem[];
-    teachers: Teacher[];
     usedArmIds: number[];
     usedRoomIds: number[];
 }
@@ -185,10 +137,8 @@ const props = defineProps<Props>();
 const emit  = defineEmits<{ 'update:open': [value: boolean] }>();
 
 const NONE = '__none__';
-const form = useForm({ class_arm_id: '', class_room_id: '', grading_system_uuid: NONE, teacher_id: '', assistant_teacher_id: NONE });
+const form = useForm({ class_arm_id: '', class_room_id: '', grading_system_uuid: NONE });
 
-// Exclude arms/rooms already used in this session.
-// When editing, keep the current class's own arm/room in the list.
 const availableArms = computed(() => {
     const editingArmId = props.academicClass?.arm.id;
     return props.arms.filter(a => !props.usedArmIds.includes(a.id) || a.id === editingArmId);
@@ -199,29 +149,21 @@ const availableRooms = computed(() => {
     return props.rooms.filter(r => !props.usedRoomIds.includes(r.id) || r.id === editingRoomId);
 });
 
-// Exclude the currently selected class teacher from the assistant options
-const availableAssistants = computed(() =>
-    props.teachers.filter(t => String(t.id) !== form.teacher_id),
-);
-
 watch(
     () => props.open,
     (isOpen) => {
         if (!isOpen) return;
         form.clearErrors();
-        form.class_arm_id           = props.academicClass ? String(props.academicClass.arm.id) : '';
-        form.class_room_id          = props.academicClass?.classRoom ? String(props.academicClass.classRoom.id) : '';
-        form.grading_system_uuid    = props.academicClass?.gradingSystem?.uuid ?? NONE;
-        form.teacher_id             = props.academicClass?.teacher ? String(props.academicClass.teacher.id) : '';
-        form.assistant_teacher_id   = props.academicClass?.assistantTeacher ? String(props.academicClass.assistantTeacher.id) : NONE;
+        form.class_arm_id        = props.academicClass ? String(props.academicClass.arm.id) : '';
+        form.class_room_id       = props.academicClass?.classRoom ? String(props.academicClass.classRoom.id) : '';
+        form.grading_system_uuid = props.academicClass?.gradingSystem?.uuid ?? NONE;
     },
 );
 
 const submit = () => {
     const payload = {
         ...form.data(),
-        grading_system_uuid:  form.grading_system_uuid === NONE ? '' : form.grading_system_uuid,
-        assistant_teacher_id: form.assistant_teacher_id === NONE ? '' : form.assistant_teacher_id,
+        grading_system_uuid: form.grading_system_uuid === NONE ? '' : form.grading_system_uuid,
     };
     if (props.academicClass) {
         form.transform(() => payload).put(update.url({ academic_class: props.academicClass!.uuid }), {
