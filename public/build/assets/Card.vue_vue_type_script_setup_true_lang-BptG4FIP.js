@@ -1,0 +1,1 @@
+import{c as o}from"./index-ClWyo0-b.js";import{d as a,c as n,q as c,u as t,C as d,o as l}from"./app-B_2iP8xz.js";const f=a({__name:"Card",props:{class:{}},setup(s){const r=s;return(e,m)=>(l(),n("div",{class:c(t(o)("rounded-lg border bg-card text-card-foreground shadow-sm",r.class))},[d(e.$slots,"default")],2))}});export{f as _};

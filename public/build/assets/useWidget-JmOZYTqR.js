@@ -1,0 +1,1 @@
+import{a as l}from"./useAxios-BnWpRWFP.js";import{a as s,A as u}from"./app-B_2iP8xz.js";const i=r=>{const o=s(null),a=s(!0),e=s(null),n=async()=>{a.value=!0,e.value=null;try{const t=await l.get(r());o.value=t.data}catch(t){e.value=t?.response?.data?.message??"Failed to load widget data."}finally{a.value=!1}};return u(n),{data:o,loading:a,error:e,refresh:n}};export{i as u};
