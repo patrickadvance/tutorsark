@@ -1,1 +1,0 @@
-import{d as e,c as o,q as a,o as n}from"./app-B_2iP8xz.js";const l=e({inheritAttrs:!1,__name:"AppLogoIcon",props:{className:{}},setup(s){return(c,r)=>(n(),o("img",{src:"/icon.png",alt:"TutorsArk Logo",class:a(s.className)},null,2))}});export{l as _};
