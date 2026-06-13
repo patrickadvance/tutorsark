@@ -2,10 +2,12 @@
 
 namespace App\Modules\School\StaffManagement\Models;
 
+use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\Role;
 use App\Models\User;
-use Database\Factories\AppointmentFactory;
+use App\Modules\School\StaffManagement\Enums\RoleAssignmentStatus;
+use Database\Factories\RoleAssignmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,10 +15,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
-class Appointment extends Model
+class RoleAssignment extends Model
 {
-    /** @use HasFactory<AppointmentFactory> */
-    use BelongsToTenant, HasFactory, HasUuids;
+    /** @use HasFactory<RoleAssignmentFactory> */
+    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids;
 
     /**
      * The attributes that aren't mass assignable.
@@ -34,6 +36,8 @@ class Appointment extends Model
     {
         return [
             'is_active' => 'boolean',
+            'status' => RoleAssignmentStatus::class,
+            'status_at' => 'datetime',
             'start_at' => 'datetime:Y-m-d H:i:s',
             'end_at' => 'datetime:Y-m-d H:i:s',
             'created_at' => 'datetime:Y-m-d H:i:s',

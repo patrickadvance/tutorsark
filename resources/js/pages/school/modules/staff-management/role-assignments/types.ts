@@ -1,5 +1,5 @@
 export interface Holder {
-    appointment_uuid: string;
+    assignment_uuid: string;
     user: { id: number; name: string };
 }
 
@@ -23,6 +23,8 @@ export interface Role {
     name: string;
 }
 
+export type RoleAssignmentStatus = 'active' | 'revoked' | 'expired';
+
 export interface Assignment {
     uuid: string;
     user?: { id: number; name?: string };
@@ -31,10 +33,23 @@ export interface Assignment {
     assigned_by?: { id: number; name: string };
     terminated_by?: { id: number; name: string };
     is_active: boolean;
+    status: RoleAssignmentStatus;
     start_at?: string;
     end_at?: string;
     created_at: string;
 }
+
+export const ROLE_ASSIGNMENT_STATUS_LABELS: Record<RoleAssignmentStatus, string> = {
+    active: 'Active',
+    revoked: 'Revoked',
+    expired: 'Expired',
+};
+
+export const ROLE_ASSIGNMENT_STATUS_VARIANTS: Record<RoleAssignmentStatus, 'success' | 'destructive' | 'outline'> = {
+    active: 'success',
+    revoked: 'destructive',
+    expired: 'outline',
+};
 
 export interface PaginatedAssignments {
     data: Assignment[];

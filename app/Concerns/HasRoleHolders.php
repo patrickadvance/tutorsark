@@ -5,7 +5,7 @@ namespace App\Concerns;
 use App\Enums\SchoolRole;
 use App\Models\Role;
 use App\Models\User;
-use App\Modules\School\StaffManagement\Models\Appointment;
+use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 /**
@@ -17,14 +17,14 @@ trait HasRoleHolders
     /**
      * Build a HasOneThrough to the active User holding the given role in this model's context.
      *
-     * @return HasOneThrough<User, Appointment, self>
+     * @return HasOneThrough<User, RoleAssignment, self>
      */
     protected function contextRoleHolder(SchoolRole $role): HasOneThrough
     {
-        return $this->hasOneThrough(User::class, Appointment::class, 'context_id', 'id', 'id', 'user_id')
-            ->where('appointments.context_type', $role->contextType())
-            ->where('appointments.is_active', true)
-            ->whereIn('appointments.role_id', Role::where('name', $role->value)->select('id'))
-            ->latest('appointments.start_at');
+        return $this->hasOneThrough(User::class, RoleAssignment::class, 'context_id', 'id', 'id', 'user_id')
+            ->where('role_assignments.context_type', $role->contextType())
+            ->where('role_assignments.is_active', true)
+            ->whereIn('role_assignments.role_id', Role::where('name', $role->value)->select('id'))
+            ->latest('role_assignments.start_at');
     }
 }

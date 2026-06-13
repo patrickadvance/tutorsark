@@ -221,7 +221,7 @@ const adminNavGroups: NavGroup[] = [
         items: [
             { title: 'Departments',    href: '/staff-management/departments',  icon: Building2,     permission: 'departments.view'     },
             { title: 'Staff Profiles', href: '/staff-management/staff',        icon: Users,         permission: 'staff-profiles.view'  },
-            { title: 'Appointments',   href: '/staff-management/appointments', icon: ClipboardList, permission: 'roles.view'           },
+            { title: 'Role Assignments', href: '/staff-management/role-assignments', icon: ClipboardList, permission: 'roles.view'      },
         ],
     },
     {

@@ -3,7 +3,7 @@
 namespace App\Observers;
 
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\StaffManagement\Models\Appointment;
+use App\Modules\School\StaffManagement\Models\RoleAssignment;
 
 class AcademicClassObserver
 {
@@ -24,7 +24,7 @@ class AcademicClassObserver
 
     public function deleted(AcademicClass $academicClass): void
     {
-        Appointment::where('context_type', 'academic_class')
+        RoleAssignment::where('context_type', 'academic_class')
             ->where('context_id', $academicClass->id)
             ->where('is_active', true)
             ->update(['is_active' => false, 'end_at' => now()]);

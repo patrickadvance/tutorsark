@@ -126,7 +126,7 @@
 import DivisionFormDialog from './partials/DivisionFormDialog.vue';
 import { index as classesIndex } from '@/routes/school/class-management/divisions/classes';
 import { index as periodsIndex } from '@/routes/school/class-management/divisions/periods';
-import { show as roleAssignmentsShow } from '@/routes/school/staff-management/appointments';
+import { show as roleAssignmentsShow } from '@/routes/school/staff-management/role-assignments';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

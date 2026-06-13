@@ -4,7 +4,8 @@ namespace App\Concerns;
 
 use App\Models\Role;
 use App\Models\User;
-use App\Modules\School\StaffManagement\Models\Appointment;
+use App\Modules\School\StaffManagement\Enums\RoleAssignmentStatus;
+use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
  * Usage: add `use HasContextRoles;` to User (or any assignable model).
  *
  * This trait wraps Spatie's role methods to maintain a full assignment history
- * via the Appointment model.
+ * via the RoleAssignment model.
  */
 trait HasContextRoles
 {
@@ -24,7 +25,7 @@ trait HasContextRoles
      */
     public function contextRoles(): HasMany
     {
-        return $this->hasMany(Appointment::class, 'user_id');
+        return $this->hasMany(RoleAssignment::class, 'user_id');
     }
 
     /**
@@ -32,14 +33,14 @@ trait HasContextRoles
      */
     public function activeContextRoles(): HasMany
     {
-        return $this->hasMany(Appointment::class, 'user_id')
+        return $this->hasMany(RoleAssignment::class, 'user_id')
             ->where('is_active', true);
     }
 
     /**
      * Assign a role to this model within a given context.
      *
-     * Creates an Appointment history record and grants the Spatie role.
+     * Creates a RoleAssignment history record and grants the Spatie role.
      *
      * @param  Role|int|string  $role  The role to grant.
      * @param  Model  $context  The contextual model (e.g. Department, ClassArm).
@@ -49,11 +50,11 @@ trait HasContextRoles
         Role|int|string $role,
         Model $context,
         ?User $assignedBy = null,
-    ): Appointment {
+    ): RoleAssignment {
         $resolvedRole = $this->resolveRole($role);
         $actorId = $assignedBy?->id ?? Auth::id();
 
-        /** @var Appointment $assignment */
+        /** @var RoleAssignment $assignment */
         $assignment = $this->contextRoles()->create([
             'role_id' => $resolvedRole->id,
             'context_type' => $context->getMorphClass(),
@@ -62,6 +63,8 @@ trait HasContextRoles
             'assigned_by' => $actorId,
             'start_at' => now(),
         ]);
+
+        $assignment->changeStatus(RoleAssignmentStatus::ACTIVE, $assignedBy);
 
         // Grant the Spatie role on the model if it supports it
         if (method_exists($this, 'assignRole')) {
@@ -87,6 +90,7 @@ trait HasContextRoles
         Model $context,
         ?User $terminatedBy = null,
         \DateTimeInterface|string|null $endAt = null,
+        ?string $reason = null,
     ): void {
         $resolvedRole = $this->resolveRole($role);
         $actorId = $terminatedBy?->id ?? Auth::id();
@@ -103,6 +107,8 @@ trait HasContextRoles
                 'terminated_by' => $actorId,
                 'end_at' => $endAt ?? $assignment->end_at ?? now(),
             ]);
+
+            $assignment->changeStatus(RoleAssignmentStatus::REVOKED, $terminatedBy, $reason);
         }
 
         // Revoke the Spatie role only if no active assignments for this role remain

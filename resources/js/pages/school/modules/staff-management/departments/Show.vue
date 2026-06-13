@@ -169,7 +169,7 @@
 import { index as deptStaffIndex } from '@/routes/school/staff-management/departments/staff';
 import { index as deptAttendanceIndex } from '@/routes/school/attendance-management/departments/attendance';
 import { changeStatus } from '@/routes/school/staff-management/departments';
-import { show as roleAssignmentsShow } from '@/routes/school/staff-management/appointments';
+import { show as roleAssignmentsShow } from '@/routes/school/staff-management/role-assignments';
 import DepartmentFormDialog from './partials/DepartmentFormDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';

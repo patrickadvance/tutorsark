@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('appointments', function (Blueprint $table) {
+        Schema::create('role_assignments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('school_id')->nullable()->constrained()->cascadeOnDelete();
@@ -24,6 +24,10 @@ return new class extends Migration
 
             // Assignment state
             $table->boolean('is_active')->default(true)->index();
+            $table->string('status')->default('active');
+            $table->foreignId('status_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('status_at')->nullable();
+
             $table->foreignId('assigned_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('terminated_by')->nullable()->constrained('users')->nullOnDelete();
 
@@ -32,6 +36,9 @@ return new class extends Migration
             $table->dateTime('end_at')->nullable();
 
             $table->timestamps();
+
+
+            $table->index(['context_type', 'context_id', 'role_id', 'is_active'], 'role_assignments_context_role_active_index');
         });
     }
 

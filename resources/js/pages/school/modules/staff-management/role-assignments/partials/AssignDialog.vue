@@ -2,10 +2,10 @@
     <Dialog :open="open" @update:open="$emit('update:open', $event)">
         <DialogScrollContent>
             <DialogHeader>
-                <DialogTitle>{{ holder ? 'Change' : 'Appoint' }} {{ roleLabel }}</DialogTitle>
+                <DialogTitle>{{ holder ? 'Change' : 'Assign' }} {{ roleLabel }}</DialogTitle>
                 <DialogDescription>
                     {{ holder
-                        ? `This will replace ${holder.user.name} as ${roleLabel} for ${itemName}.`
+                        ? `This will reassign ${roleLabel} from ${holder.user.name} for ${itemName}.`
                         : `Assign a staff member as ${roleLabel} for ${itemName}.` }}
                 </DialogDescription>
             </DialogHeader>
@@ -22,7 +22,7 @@
                     <Button type="button" variant="ghost" @click="$emit('update:open', false)">Cancel</Button>
                     <Button type="submit" :disabled="!userId || processing">
                         <Loader2 v-if="processing" class="mr-2 h-4 w-4 animate-spin" />
-                        {{ holder ? 'Replace' : 'Appoint' }}
+                        {{ holder ? 'Reassign' : 'Assign' }}
                     </Button>
                 </DialogFooter>
             </form>

@@ -10,8 +10,8 @@ use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\Division;
 use App\Modules\School\LibraryManagement\Models\Library;
-use App\Modules\School\StaffManagement\Models\Appointment;
 use App\Modules\School\StaffManagement\Models\Department;
+use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AppointmentController extends Controller
+class RoleAssignmentController extends Controller
 {
     /**
      * Context types and the appointable roles applicable to each.
@@ -70,30 +70,27 @@ class AppointmentController extends Controller
         $cards = [];
 
         foreach (self::CONTEXT_TYPES as $contextType => $config) {
+            if ($contextType === 'school') {
+                continue;
+            }
+
             $roles = $config['roles'];
             $roleIds = Role::whereIn('name', array_map(fn (SchoolRole $r) => $r->value, $roles))->pluck('id');
             $singleRoleIds = Role::whereIn('name', array_map(fn (SchoolRole $r) => $r->value, array_filter($roles, fn (SchoolRole $r) => $r->isSingleHolder())))->pluck('id');
 
-            if ($contextType === 'school') {
-                $tenant = tenant();
-                $itemCount = 1;
-                $morphClass = $tenant->getMorphClass();
-                $contextIds = collect([$tenant->getKey()]);
-            } else {
-                $modelClass = $config['model'];
-                $itemCount = $modelClass::count();
-                $morphClass = (new $modelClass)->getMorphClass();
-                $contextIds = $modelClass::query()->pluck('id');
-            }
+            $modelClass = $config['model'];
+            $itemCount = $modelClass::count();
+            $morphClass = (new $modelClass)->getMorphClass();
+            $contextIds = $modelClass::query()->pluck('id');
 
-            $activeCount = Appointment::query()
+            $activeCount = RoleAssignment::query()
                 ->where('context_type', $morphClass)
                 ->whereIn('context_id', $contextIds)
                 ->active()
                 ->whereIn('role_id', $roleIds)
                 ->count();
 
-            $filledSingleSlots = Appointment::query()
+            $filledSingleSlots = RoleAssignment::query()
                 ->where('context_type', $morphClass)
                 ->whereIn('context_id', $contextIds)
                 ->active()
@@ -109,19 +106,33 @@ class AppointmentController extends Controller
                 'value' => $contextType,
                 'label' => $config['label'],
                 'item_count' => $itemCount,
-                'active_appointments' => $activeCount,
+                'active_assignments' => $activeCount,
                 'vacant_roles' => max(0, $totalSingleSlots - $filledSingleSlots),
             ];
         }
 
-        return Inertia::render('school/modules/staff-management/appointments/Overview', [
+        $schoolConfig = self::CONTEXT_TYPES['school'];
+        $schoolRoles = $schoolConfig['roles'];
+        $schoolRoleIds = Role::whereIn('name', array_map(fn (SchoolRole $r) => $r->value, $schoolRoles))->pluck('id', 'name');
+        $tenant = tenant();
+
+        $schoolAssignments = RoleAssignment::query()
+            ->where('context_type', $tenant->getMorphClass())
+            ->where('context_id', $tenant->getKey())
+            ->active()
+            ->whereIn('role_id', $schoolRoleIds)
+            ->with('user:id,name')
+            ->get();
+
+        return Inertia::render('school/modules/staff-management/role-assignments/Overview', [
             'contextTypes' => $cards,
-            'historyTab' => ['value' => 'history', 'label' => 'History'],
+            'historyTab' => ['value' => 'history', 'label' => 'History', 'count' => RoleAssignment::count()],
+            'schoolRoles' => $this->buildRoleData($schoolRoles, $schoolRoleIds, $schoolAssignments),
         ]);
     }
 
     /**
-     * Display appointments grouped by context, or the flat history log.
+     * Display role assignments grouped by context, or the flat history log.
      */
     public function index(Request $request, string $contextType): Response
     {
@@ -133,42 +144,32 @@ class AppointmentController extends Controller
         $roles = $config['roles'];
         $roleIds = Role::whereIn('name', array_map(fn (SchoolRole $r) => $r->value, $roles))->pluck('id', 'name');
 
-        if ($contextType === 'school') {
-            $tenant = tenant();
-
-            $appointments = Appointment::query()
-                ->where('context_type', $tenant->getMorphClass())
-                ->where('context_id', $tenant->getKey())
-                ->active()
-                ->whereIn('role_id', $roleIds)
-                ->with('user:id,name')
-                ->get();
-
-            $items = [[
-                'id' => $tenant->getKey(),
-                'uuid' => null,
-                'name' => 'School',
-                'roles' => $this->buildRoleData($roles, $roleIds, $appointments),
-            ]];
-
-            return Inertia::render('school/modules/staff-management/appointments/Index', [
-                'contextType' => $contextType,
-                'contextTypes' => $this->contextTypeTabs(),
-                'items' => $items,
-                'roleColumns' => $this->roleColumns($roles),
-            ]);
-        }
-
         $modelClass = $config['model'];
+        $search = $request->input('search');
 
-        $paginator = $contextType === 'academic_class'
-            ? AcademicClass::with(['arm.schoolClass', 'session:id,name'])->orderBy('id')->paginate(15)->withQueryString()
-            : $modelClass::query()->select(['id', 'uuid', 'name'])->orderBy('name')->paginate(15)->withQueryString();
+        if ($contextType === 'academic_class') {
+            $query = AcademicClass::with(['arm.schoolClass', 'session:id,name'])->orderBy('id');
+
+            if ($search) {
+                $query->whereHas('arm', fn ($q) => $q->where('name', 'like', "%{$search}%")
+                    ->orWhereHas('schoolClass', fn ($sq) => $sq->where('name', 'like', "%{$search}%")));
+            }
+
+            $paginator = $query->paginate(15)->withQueryString();
+        } else {
+            $query = $modelClass::query()->select(['id', 'uuid', 'name'])->orderBy('name');
+
+            if ($search) {
+                $query->where('name', 'like', "%{$search}%");
+            }
+
+            $paginator = $query->paginate(15)->withQueryString();
+        }
 
         $itemIds = $paginator->pluck('id');
         $morphClass = (new $modelClass)->getMorphClass();
 
-        $appointments = Appointment::query()
+        $assignments = RoleAssignment::query()
             ->where('context_type', $morphClass)
             ->whereIn('context_id', $itemIds)
             ->active()
@@ -177,25 +178,26 @@ class AppointmentController extends Controller
             ->get()
             ->groupBy('context_id');
 
-        $items = $paginator->through(function (Model $model) use ($roles, $roleIds, $appointments, $contextType) {
+        $items = $paginator->through(function (Model $model) use ($roles, $roleIds, $assignments, $contextType) {
             return [
                 'id' => $model->id,
                 'uuid' => $model->uuid,
                 'name' => $this->itemName($contextType, $model),
-                'roles' => $this->buildRoleData($roles, $roleIds, $appointments->get($model->id, collect())),
+                'roles' => $this->buildRoleData($roles, $roleIds, $assignments->get($model->id, collect())),
             ];
         });
 
-        return Inertia::render('school/modules/staff-management/appointments/Index', [
+        return Inertia::render('school/modules/staff-management/role-assignments/Index', [
             'contextType' => $contextType,
             'contextTypes' => $this->contextTypeTabs(),
             'items' => $items,
             'roleColumns' => $this->roleColumns($roles),
+            'filters' => $request->only(['search']),
         ]);
     }
 
     /**
-     * Display the appointments for a single context item.
+     * Display the role assignments for a single context item.
      */
     public function show(string $contextType, string $item): Response
     {
@@ -210,7 +212,7 @@ class AppointmentController extends Controller
 
         $morphClass = $model->getMorphClass();
 
-        $appointments = Appointment::query()
+        $assignments = RoleAssignment::query()
             ->where('context_type', $morphClass)
             ->where('context_id', $model->id)
             ->active()
@@ -218,7 +220,7 @@ class AppointmentController extends Controller
             ->with('user:id,name')
             ->get();
 
-        $history = Appointment::query()
+        $history = RoleAssignment::query()
             ->where('context_type', $morphClass)
             ->where('context_id', $model->id)
             ->with(['user:id,name', 'role:id,name', 'assignedBy:id,name', 'terminatedBy:id,name'])
@@ -226,14 +228,14 @@ class AppointmentController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return Inertia::render('school/modules/staff-management/appointments/Show', [
+        return Inertia::render('school/modules/staff-management/role-assignments/Show', [
             'contextType' => $contextType,
             'contextLabel' => $config['label'],
             'item' => [
                 'id' => $model->id,
                 'uuid' => $model->uuid,
                 'name' => $this->itemName($contextType, $model),
-                'roles' => $this->buildRoleData($roles, $roleIds, $appointments),
+                'roles' => $this->buildRoleData($roles, $roleIds, $assignments),
             ],
             'history' => $history,
         ]);
@@ -269,11 +271,11 @@ class AppointmentController extends Controller
     }
 
     /**
-     * The flat appointment history/audit log (formerly the only view).
+     * The flat role assignment history/audit log (formerly the only view).
      */
     private function history(Request $request): Response
     {
-        $query = Appointment::with([
+        $query = RoleAssignment::with([
             'user:id,name',
             'role:id,name',
             'context',
@@ -289,8 +291,8 @@ class AppointmentController extends Controller
             });
         }
 
-        if ($request->filled('is_active') && $request->input('is_active') !== 'all') {
-            $query->where('is_active', filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN));
+        if ($request->filled('status') && $request->input('status') !== 'all') {
+            $query->where('status', $request->input('status'));
         }
 
         if ($request->filled('role') && $request->input('role') !== 'all') {
@@ -303,12 +305,12 @@ class AppointmentController extends Controller
 
         $assignments = $query->paginate(15)->withQueryString();
 
-        return Inertia::render('school/modules/staff-management/appointments/Index', [
+        return Inertia::render('school/modules/staff-management/role-assignments/Index', [
             'contextType' => 'history',
             'contextTypes' => $this->contextTypeTabs(),
             'assignments' => $assignments,
             'roles' => Role::orderBy('name')->get(['id', 'name']),
-            'filters' => $request->only(['search', 'is_active', 'role', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'status', 'role', 'sort', 'direction']),
         ]);
     }
 
@@ -317,25 +319,25 @@ class AppointmentController extends Controller
      *
      * @param  array<int, SchoolRole>  $roles
      * @param  Collection<string, int>  $roleIds
-     * @param  Collection<int, Appointment>  $appointments
+     * @param  Collection<int, RoleAssignment>  $assignments
      * @return array<int, array<string, mixed>>
      */
-    private function buildRoleData(array $roles, Collection $roleIds, Collection $appointments): array
+    private function buildRoleData(array $roles, Collection $roleIds, Collection $assignments): array
     {
-        return array_values(array_map(function (SchoolRole $role) use ($roleIds, $appointments) {
+        return array_values(array_map(function (SchoolRole $role) use ($roleIds, $assignments) {
             $roleId = $roleIds->get($role->value);
-            $roleAppointments = $appointments->where('role_id', $roleId);
+            $roleAssignments = $assignments->where('role_id', $roleId);
 
             if ($role->isSingleHolder()) {
-                $appointment = $roleAppointments->sortByDesc('start_at')->first();
+                $assignment = $roleAssignments->sortByDesc('start_at')->first();
 
                 return [
                     'role' => $role->value,
                     'label' => $role->label(),
                     'single' => true,
-                    'holder' => $appointment ? [
-                        'appointment_uuid' => $appointment->uuid,
-                        'user' => ['id' => $appointment->user->id, 'name' => $appointment->user->name],
+                    'holder' => $assignment ? [
+                        'assignment_uuid' => $assignment->uuid,
+                        'user' => ['id' => $assignment->user->id, 'name' => $assignment->user->name],
                     ] : null,
                 ];
             }
@@ -344,8 +346,8 @@ class AppointmentController extends Controller
                 'role' => $role->value,
                 'label' => $role->label(),
                 'single' => false,
-                'holders' => $roleAppointments->map(fn (Appointment $a) => [
-                    'appointment_uuid' => $a->uuid,
+                'holders' => $roleAssignments->map(fn (RoleAssignment $a) => [
+                    'assignment_uuid' => $a->uuid,
                     'user' => ['id' => $a->user->id, 'name' => $a->user->name],
                 ])->values()->all(),
             ];
@@ -360,6 +362,10 @@ class AppointmentController extends Controller
         $tabs = [];
 
         foreach (self::CONTEXT_TYPES as $value => $config) {
+            if ($value === 'school') {
+                continue;
+            }
+
             $tabs[] = ['value' => $value, 'label' => $config['label']];
         }
 
@@ -369,7 +375,7 @@ class AppointmentController extends Controller
     }
 
     /**
-     * Appoint a user to a role within its natural context.
+     * Assign a user to a role within its natural context.
      *
      * Single-holder roles automatically replace any existing active holder.
      */
@@ -395,12 +401,12 @@ class AppointmentController extends Controller
         $user = User::findOrFail($validated['user_id']);
         $context = $this->resolveContext($schoolRole, $validated['context_id'] ?? null);
 
-        $message = $schoolRole->label().' appointed successfully.';
+        $message = $schoolRole->label().' assigned successfully.';
 
         DB::transaction(function () use ($schoolRole, $user, $context, &$message) {
             $resolvedRole = Role::findByName($schoolRole->value);
 
-            $existing = Appointment::active()
+            $existing = RoleAssignment::active()
                 ->forContext($context)
                 ->where('role_id', $resolvedRole->id)
                 ->with('user')
@@ -413,8 +419,8 @@ class AppointmentController extends Controller
             }
 
             if ($schoolRole->isSingleHolder()) {
-                foreach ($existing as $appointment) {
-                    $appointment->user->removeContextRole($schoolRole->value, $context);
+                foreach ($existing as $assignment) {
+                    $assignment->user->removeContextRole($schoolRole->value, $context);
                 }
 
                 if ($existing->isNotEmpty()) {
@@ -429,20 +435,20 @@ class AppointmentController extends Controller
     }
 
     /**
-     * Revoke an appointment.
+     * Revoke a role assignment.
      */
-    public function destroy(Appointment $appointment): RedirectResponse
+    public function destroy(Request $request, RoleAssignment $roleAssignment): RedirectResponse
     {
-        if (! $appointment->is_active) {
+        if (! $roleAssignment->is_active) {
             return back()->withErrors(['assignment' => 'This assignment is already terminated.']);
         }
 
         /** @var User $user */
-        $user = $appointment->user;
-        $role = $appointment->role;
-        $context = $appointment->context;
+        $user = $roleAssignment->user;
+        $role = $roleAssignment->role;
+        $context = $roleAssignment->context;
 
-        $user->removeContextRole($role, $context);
+        $user->removeContextRole($role, $context, reason: $request->input('reason'));
 
         return back()->with('success', 'Role revoked successfully.');
     }

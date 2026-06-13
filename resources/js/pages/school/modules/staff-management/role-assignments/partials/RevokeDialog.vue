@@ -7,7 +7,7 @@
                     <span class="font-medium text-foreground">{{ target?.userName }}</span>
                     will lose the
                     <span class="font-medium text-foreground">{{ target?.roleLabel }}</span>
-                    role. You can re-appoint them at any time.
+                    role. You can reassign them at any time.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -37,7 +37,7 @@ import {
 
 defineProps<{
     open: boolean;
-    target: { appointmentUuid: string; roleLabel: string; userName: string } | null;
+    target: { assignmentUuid: string; roleLabel: string; userName: string } | null;
 }>();
 
 defineEmits<{

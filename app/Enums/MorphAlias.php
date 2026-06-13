@@ -81,8 +81,8 @@ use App\Modules\School\ResultManagement\Models\SubjectResult;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 // Student Management
 use App\Modules\School\SessionManagement\Models\Term;
-use App\Modules\School\StaffManagement\Models\Appointment;
 use App\Modules\School\StaffManagement\Models\Department;
+use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use App\Modules\School\StaffManagement\Models\StaffProfile;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 // Subject Management
@@ -127,7 +127,7 @@ enum MorphAlias: string
     case Profile = 'profile';
     case Review = 'review';
     case Role = 'role';
-    case Appointment = 'appointment';
+    case RoleAssignment = 'role_assignment';
     case School = 'school';
     case StatusChange = 'status_change';
     case Subscription = 'subscription';
@@ -250,7 +250,7 @@ enum MorphAlias: string
             self::Profile => Profile::class,
             self::Review => Review::class,
             self::Role => Role::class,
-            self::Appointment => Appointment::class,
+            self::RoleAssignment => RoleAssignment::class,
             self::School => School::class,
             self::StatusChange => StatusChange::class,
             self::Subscription => Subscription::class,
