@@ -2,12 +2,11 @@
 import { useAppearance } from '@/composables/useAppearance';
 import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+} from '@/components/ui/carousel';
+import Autoplay from 'embla-carousel-autoplay';
 import { Head} from '@inertiajs/vue3';
 import { useEchoPublic } from '@laravel/echo-vue';
 import { toast } from 'vue-sonner';
@@ -59,6 +58,7 @@ interface PlatformFeature {
     title: string;
     description: string;
     tier: PlanTier;
+    highlights: string[];
 }
 
 const features = [
@@ -68,6 +68,11 @@ const features = [
         title: 'Student Management',
         description:
             'Keep complete profiles for every student, covering enrollment records, class assignments, parent contacts, and academic history across sessions.',
+        highlights: [
+            'Enrollment records & academic history',
+            'Parent and guardian contact details',
+            'Class and arm assignment tracking',
+        ],
     },
     {
         tier: 'Basic',
@@ -75,6 +80,11 @@ const features = [
         title: 'Staff Management',
         description:
             'Track staff records, roles, and assigned subjects. Every teacher gets a dedicated portal to manage their classes and record assessments.',
+        highlights: [
+            'Staff profiles & employment records',
+            'Role and subject assignments',
+            'Dedicated teacher portals',
+        ],
     },
     {
         tier: 'Basic',
@@ -82,6 +92,11 @@ const features = [
         title: 'Fees Management',
         description:
             'Configure session and term fees, generate invoices, record payments, and issue receipts. Real-time dashboards show collection status at a glance.',
+        highlights: [
+            'Session and term fee configuration',
+            'Invoice generation & receipts',
+            'Real-time collection dashboards',
+        ],
     },
     {
         tier: 'Basic',
@@ -89,6 +104,11 @@ const features = [
         title: 'Finance Management',
         description:
             'Track payment records, transaction history, and finance-side confirmations tied to your school billing operations.',
+        highlights: [
+            'Full transaction history',
+            'Finance-side payment confirmations',
+            'Billing reports & summaries',
+        ],
     },
     {
         tier: 'Basic',
@@ -96,6 +116,11 @@ const features = [
         title: 'Results & Broadsheet',
         description:
             'Score continuous assessments and exams, then produce broadsheets showing grade remarks, class positions, and cumulative averages for each student.',
+        highlights: [
+            'CA and exam score entry',
+            'Auto-generated broadsheets',
+            'Class positions & cumulative averages',
+        ],
     },
     {
         tier: 'Basic',
@@ -103,6 +128,11 @@ const features = [
         title: 'Attendance Tracking',
         description:
             'Record daily student and staff attendance by class. Absence summaries and term-level reports are always a click away.',
+        highlights: [
+            'Daily student & staff attendance',
+            'Absence summaries by class',
+            'Term-level attendance reports',
+        ],
     },
     {
         tier: 'Basic',
@@ -110,6 +140,11 @@ const features = [
         title: 'Class Management',
         description:
             'Organise your school into arms and streams. Assign class teachers, group students by arm, and manage promotions and roll-overs between academic sessions.',
+        highlights: [
+            'Arms and streams organisation',
+            'Class teacher assignment',
+            'Promotion & roll-over workflows',
+        ],
     },
     {
         tier: 'Basic',
@@ -117,6 +152,11 @@ const features = [
         title: 'Subject Management',
         description:
             'Define subjects across all levels and map them to the appropriate classes. Assign subject teachers and track curriculum delivery per class arm.',
+        highlights: [
+            'Subject-to-class mapping',
+            'Subject teacher assignment',
+            'Curriculum delivery tracking',
+        ],
     },
     {
         tier: 'Basic',
@@ -124,6 +164,11 @@ const features = [
         title: 'Session & Term Management',
         description:
             'Create academic sessions and terms, configure term dates, and control the active session across the platform. Student promotion workflows are built in.',
+        highlights: [
+            'Session and term creation',
+            'Active session control',
+            'Built-in promotion workflows',
+        ],
     },
     {
         tier: 'Basic',
@@ -131,6 +176,11 @@ const features = [
         title: 'User Management',
         description:
             'Create and manage platform accounts for admins, teachers, students, and parents. Covers account activation, profile updates, and password resets.',
+        highlights: [
+            'Accounts for every user type',
+            'Account activation & profile updates',
+            'Password reset handling',
+        ],
     },
     {
         tier: 'Basic',
@@ -138,6 +188,11 @@ const features = [
         title: 'Authorization Management',
         description:
             'Define roles and control what each user type can access. Grant or restrict permissions at a granular level across every module in the platform.',
+        highlights: [
+            'Custom roles & permissions',
+            'Granular module-level access',
+            'Per-user-type restrictions',
+        ],
     },
     {
         tier: 'Basic',
@@ -145,6 +200,11 @@ const features = [
         title: 'School Configuration',
         description:
             'Configure the school profile, branding, academic preferences, and system-wide settings. Every option is adjustable to suit how your institution runs.',
+        highlights: [
+            'School profile & branding',
+            'Academic preferences',
+            'System-wide settings',
+        ],
     },
     {
         tier: 'Basic',
@@ -152,6 +212,11 @@ const features = [
         title: 'Announcement Management',
         description:
             'Publish school-wide announcements and push updates to the right audience through in-app and email notifications.',
+        highlights: [
+            'School-wide announcements',
+            'Targeted audiences',
+            'In-app and email delivery',
+        ],
     },
     {
         tier: 'Basic',
@@ -159,6 +224,11 @@ const features = [
         title: 'ID Card Generation',
         description:
             'Design branded student and staff ID cards with school logos and photos, then generate print-ready exports directly from the platform.',
+        highlights: [
+            'Branded card designs',
+            'Student & staff photos',
+            'Print-ready exports',
+        ],
     },
     {
         tier: 'Scholar',
@@ -166,6 +236,11 @@ const features = [
         title: 'Timetable Management',
         description:
             'Build weekly class timetables, assign periods to subjects and teachers, and catch scheduling conflicts before anything goes live.',
+        highlights: [
+            'Weekly class timetables',
+            'Period, subject & teacher assignment',
+            'Automatic conflict detection',
+        ],
     },
     {
         tier: 'Scholar',
@@ -173,6 +248,11 @@ const features = [
         title: 'Admission Management',
         description:
             'Manage the full admission pipeline from application to enrolment, with status tracking, applicant communication, and shortlisting tools.',
+        highlights: [
+            'Application-to-enrolment pipeline',
+            'Applicant status tracking',
+            'Communication & shortlisting tools',
+        ],
     },
     {
         tier: 'Scholar',
@@ -180,6 +260,11 @@ const features = [
         title: 'Form Builder',
         description:
             'Build custom forms for surveys, applications, and school processes. Just add your fields, set the rules, and publish.',
+        highlights: [
+            'Drag-and-drop field builder',
+            'Surveys & application forms',
+            'Validation rules & instant publishing',
+        ],
     },
     {
         tier: 'Prestige',
@@ -187,6 +272,11 @@ const features = [
         title: 'Document Management',
         description:
             'Upload, organise, and share school documents such as policies, circulars, and certificates, with access controlled by user role.',
+        highlights: [
+            'Policy, circular & certificate uploads',
+            'Role-based access control',
+            'Organised, searchable document library',
+        ],
     },
     {
         tier: 'Prestige',
@@ -194,6 +284,11 @@ const features = [
         title: 'Transport Management',
         description:
             'Manage routes, vehicles, driver profiles, trip schedules, and transport enrollments from one workflow.',
+        highlights: [
+            'Routes & vehicle management',
+            'Driver profiles & trip schedules',
+            'Student transport enrollments',
+        ],
     },
     {
         tier: 'Prestige',
@@ -201,8 +296,24 @@ const features = [
         title: 'Library Management',
         description:
             'Track books, copies, members, reservations, and loan returns with complete lending visibility.',
+        highlights: [
+            'Book & copy inventory tracking',
+            'Member registrations',
+            'Loan, reservation & return management',
+        ],
     },
 ] as PlatformFeature[];
+
+const tierOrder: PlanTier[] = ['Basic', 'Scholar', 'Prestige'];
+
+const groupedFeatures = computed(() =>
+    tierOrder.map((tier) => ({
+        tier,
+        items: features.filter((feature) => feature.tier === tier),
+    })),
+);
+
+const selectedFeature = ref<PlatformFeature>(features[0]);
 
 const tierPillClass: Record<PlanTier, string> = {
     Basic: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
@@ -210,22 +321,22 @@ const tierPillClass: Record<PlanTier, string> = {
     Prestige: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
 };
 
-const tierCardClass: Record<PlanTier, string> = {
-    Basic: 'border border-transparent hover:border-slate-300 dark:hover:border-slate-700',
-    Scholar: 'border-2 border-transparent hover:border-emerald-500 dark:hover:border-emerald-500',
-    Prestige: 'border border-transparent hover:border-violet-300 dark:hover:border-violet-700',
+const tierAccentClass: Record<PlanTier, string> = {
+    Basic: 'bg-slate-600 dark:bg-slate-600',
+    Scholar: 'bg-emerald-600 dark:bg-emerald-600',
+    Prestige: 'bg-violet-600 dark:bg-violet-600',
 };
 
-const tierIconWrapClass: Record<PlanTier, string> = {
-    Basic: 'bg-slate-100 group-hover:bg-slate-600 dark:bg-slate-900/50 dark:group-hover:bg-slate-600',
-    Scholar: 'bg-emerald-100 group-hover:bg-emerald-600 dark:bg-emerald-900/40 dark:group-hover:bg-emerald-600',
-    Prestige: 'bg-violet-100 group-hover:bg-violet-600 dark:bg-violet-900/40 dark:group-hover:bg-violet-600',
+const tierActiveRowClass: Record<PlanTier, string> = {
+    Basic: 'bg-slate-100 dark:bg-slate-800/60',
+    Scholar: 'bg-emerald-50 dark:bg-emerald-900/30',
+    Prestige: 'bg-violet-50 dark:bg-violet-900/30',
 };
 
-const tierIconClass: Record<PlanTier, string> = {
-    Basic: 'text-slate-600 group-hover:text-white dark:text-slate-300 dark:group-hover:text-white',
-    Scholar: 'text-emerald-600 group-hover:text-white dark:text-emerald-300 dark:group-hover:text-white',
-    Prestige: 'text-violet-600 group-hover:text-white dark:text-violet-300 dark:group-hover:text-white',
+const tierTextClass: Record<PlanTier, string> = {
+    Basic: 'text-slate-600 dark:text-slate-300',
+    Scholar: 'text-emerald-600 dark:text-emerald-400',
+    Prestige: 'text-violet-600 dark:text-violet-400',
 };
 
 const securityPoints = [
@@ -260,41 +371,49 @@ const portals = [
         icon: Monitor,
         title: 'Admin Portal',
         description: 'Manage school configuration, users, sessions, fees, results, and reports from a single dashboard.',
+        accent: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
     },
     {
         icon: Banknote,
         title: 'Finance Portal',
         description: 'Bursars manage fee structures, generate invoices, record payments, and monitor financial operations.',
+        accent: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
     },
     {
         icon: Briefcase,
         title: 'Staff Portal',
         description: 'Operational staff handle attendance, documents, announcements, and daily administrative tasks.',
+        accent: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
     },
     {
         icon: GraduationCap,
         title: 'Teacher Portal',
         description: 'Teachers manage their class lists, record results, mark attendance, and view their assigned timetables.',
+        accent: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
     },
     {
         icon: Bus,
         title: 'Transport Portal',
         description: 'Drivers manage routes, vehicles, schedules, and trip records for school transportation.',
+        accent: 'bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
     },
     {
         icon: BookCopy,
         title: 'Library Portal',
         description: 'Librarians manage books, member registrations, loan tracking, and reservation queues.',
+        accent: 'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400',
     },
     {
         icon: BookOpen,
         title: 'Student Portal',
         description: 'Students can view their results, fee status, attendance record, timetable, and school notices.',
+        accent: 'bg-teal-100 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400',
     },
     {
         icon: Users,
         title: 'Guardian Portal',
         description: 'Parents and guardians monitor their ward\'s academic progress, attendance, fees, and transport.',
+        accent: 'bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
     },
 ];
 
@@ -476,7 +595,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
         <!-- Features -->
         <section id="features" class="scroll-mt-16 py-20 md:py-28">
             <div class="container mx-auto px-4">
-                <div class="mb-14 text-center">
+                <div class="mb-10 text-center">
                     <div class="mb-4 inline-block rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
                         Platform Modules
                     </div>
@@ -484,44 +603,102 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                         Built For Every Part of Your School
                     </h2>
                     <p class="mx-auto max-w-3xl text-lg text-muted-foreground">
-                        The module list below mirrors the current platform plan mapping from live configuration. Each card shows the minimum plan tier required.
+                        Pick a plan tier to see what's included. Higher tiers build on the one before, adding more modules to run your school.
                     </p>
-                    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
-                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Basic">Basic</span>
-                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Scholar">Scholar</span>
-                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Prestige">Prestige</span>
-                    </div>
                 </div>
 
-                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    <Card
-                        v-for="feature in features"
-                        :key="feature.title"
-                        class="group relative border bg-white/90 transition-all hover:-translate-y-0.5 hover:shadow-lg dark:bg-neutral-900/70"
-                        :class="tierCardClass[feature.tier]"
-                    >
-                        <span
-                            class="absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                            :class="tierPillClass[feature.tier]"
-                        >
-                            {{ feature.tier }}
-                        </span>
-                        <CardHeader class="pb-3">
-                            <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors" :class="tierIconWrapClass[feature.tier]">
+                <div class="mb-8 flex flex-wrap items-center justify-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Basic">
+                        <span class="h-1.5 w-1.5 rounded-full" :class="tierAccentClass.Basic" />Basic
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Scholar">
+                        <span class="h-1.5 w-1.5 rounded-full" :class="tierAccentClass.Scholar" />Scholar
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass.Prestige">
+                        <span class="h-1.5 w-1.5 rounded-full" :class="tierAccentClass.Prestige" />Prestige
+                    </span>
+                </div>
+
+                <div class="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/90 shadow-sm md:grid-cols-[300px_1fr] dark:border-neutral-800 dark:bg-neutral-900/70">
+                    <!-- Module list -->
+                    <nav class="min-w-0 border-b border-neutral-200 md:max-h-136 md:overflow-y-auto md:border-b-0 md:border-r dark:border-neutral-800">
+                        <!-- Mobile: horizontal scrolling chips -->
+                        <div class="flex gap-2 overflow-x-auto p-3 [&::-webkit-scrollbar]:hidden md:hidden">
+                            <button
+                                v-for="feature in features"
+                                :key="feature.title"
+                                type="button"
+                                class="relative flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2.5 text-center transition-colors"
+                                :class="selectedFeature.title === feature.title
+                                    ? [tierActiveRowClass[feature.tier], 'font-semibold']
+                                    : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'"
+                                @click="selectedFeature = feature"
+                            >
+                                <span class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full" :class="tierAccentClass[feature.tier]" />
                                 <component
                                     :is="feature.icon"
-                                    class="h-5 w-5 transition-colors"
-                                    :class="tierIconClass[feature.tier]"
+                                    class="h-5 w-5 shrink-0"
+                                    :class="selectedFeature.title === feature.title ? tierTextClass[feature.tier] : 'text-neutral-400 dark:text-neutral-500'"
                                 />
+                                <span class="w-20 truncate text-[11px] leading-tight">{{ feature.title }}</span>
+                            </button>
+                        </div>
+
+                        <!-- Desktop: grouped vertical list -->
+                        <div class="hidden space-y-4 p-3 md:block">
+                            <div v-for="group in groupedFeatures" :key="group.tier">
+                                <div class="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
+                                    {{ group.tier }}
+                                </div>
+                                <button
+                                    v-for="feature in group.items"
+                                    :key="feature.title"
+                                    type="button"
+                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors"
+                                    :class="selectedFeature.title === feature.title
+                                        ? [tierActiveRowClass[feature.tier], 'font-semibold']
+                                        : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'"
+                                    @click="selectedFeature = feature"
+                                >
+                                    <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="tierAccentClass[feature.tier]" />
+                                    <component
+                                        :is="feature.icon"
+                                        class="h-4 w-4 shrink-0"
+                                        :class="selectedFeature.title === feature.title ? tierTextClass[feature.tier] : 'text-neutral-400 dark:text-neutral-500'"
+                                    />
+                                    <span class="truncate">{{ feature.title }}</span>
+                                </button>
                             </div>
-                            <CardTitle class="text-base font-semibold">{{ feature.title }}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <CardDescription class="text-sm leading-relaxed">
-                                {{ feature.description }}
-                            </CardDescription>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </nav>
+
+                    <!-- Module detail -->
+                    <div class="flex flex-col justify-center p-6 sm:p-8 md:p-12">
+                        <Transition mode="out-in" enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0">
+                            <div :key="selectedFeature.title">
+                                <div class="mb-5 flex items-center gap-4">
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white sm:h-14 sm:w-14" :class="tierAccentClass[selectedFeature.tier]">
+                                        <component :is="selectedFeature.icon" class="h-5 w-5 sm:h-6 sm:w-6" />
+                                    </div>
+                                    <span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider" :class="tierPillClass[selectedFeature.tier]">
+                                        {{ selectedFeature.tier }} Plan
+                                    </span>
+                                </div>
+                                <h3 class="mb-3 text-xl font-bold sm:text-2xl md:text-3xl">{{ selectedFeature.title }}</h3>
+                                <p class="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">{{ selectedFeature.description }}</p>
+                                <ul class="mt-5 space-y-2.5">
+                                    <li
+                                        v-for="point in selectedFeature.highlights"
+                                        :key="point"
+                                        class="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300"
+                                    >
+                                        <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0" :class="tierTextClass[selectedFeature.tier]" />
+                                        {{ point }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </Transition>
+                    </div>
                 </div>
             </div>
         </section>
@@ -595,21 +772,29 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             <div class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                                 Built-in Portals
                             </div>
-                            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-300">Portal access is controlled by your school's roles and enabled modules</p>
+                            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-300">One platform, with a dedicated portal for every role in your school</p>
                         </div>
-                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <div
-                                v-for="portal in portals"
-                                :key="portal.title"
-                                class="group flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-4 text-center shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-white/10 dark:bg-white/5 dark:hover:border-emerald-500/30 dark:hover:bg-white/8"
-                            >
-                                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 transition-colors group-hover:bg-emerald-200 dark:bg-emerald-500/15 dark:group-hover:bg-emerald-500/25">
-                                    <component :is="portal.icon" class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                                </div>
-                                <div class="mb-1 text-sm font-semibold text-neutral-900 dark:text-white">{{ portal.title }}</div>
-                                <div class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">{{ portal.description }}</div>
-                            </div>
-                        </div>
+                        <Carousel
+                            :opts="{ align: 'start', loop: true }"
+                            :plugins="[Autoplay({ delay: 4000, stopOnMouseEnter: true, stopOnInteraction: false })]"
+                            class="px-4 sm:px-8"
+                        >
+                            <CarouselContent class="-ml-4 items-stretch">
+                                <CarouselItem
+                                    v-for="portal in portals"
+                                    :key="portal.title"
+                                    class="pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
+                                >
+                                    <div class="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5">
+                                        <div class="mb-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full" :class="portal.accent">
+                                            <component :is="portal.icon" class="h-6 w-6" />
+                                        </div>
+                                        <div class="mb-2 text-base font-semibold text-neutral-900 dark:text-white">{{ portal.title }}</div>
+                                        <p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{{ portal.description }}</p>
+                                    </div>
+                                </CarouselItem>
+                            </CarouselContent>
+                        </Carousel>
                     </div>
                 </div>
             </div>
