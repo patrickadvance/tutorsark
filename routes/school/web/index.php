@@ -28,7 +28,7 @@ Route::get('/', function () {
 
 Route::middleware(['guest'])->group(function () {});
 
-Route::middleware(['auth','verified'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // Subscription required landing page (must stay outside subscribed middleware)
     Route::get('subscription-required', function () {
         return Inertia::render('school/SubscriptionRequired');
@@ -42,7 +42,7 @@ Route::middleware(['auth','verified'])->group(function () {
         Route::get('dashboard', DashboardController::class)
             ->middleware(['auth', 'verified'])
             ->name('dashboard');
-        
+
         // User Impersonation
         Route::get('/impersonate/{token}', ImpersonationController::class)
             ->name('impersonate');
@@ -91,4 +91,5 @@ Route::middleware(['subscribed'])->group(function () {
     require __DIR__.'/../../modules/school/announcement-management/web.php';
     require __DIR__.'/../../modules/school/transport-management/web.php';
     require __DIR__.'/../../modules/school/library-management/web.php';
+    require __DIR__.'/../../modules/school/hostel-management/web.php';
 });

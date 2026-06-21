@@ -26,6 +26,7 @@ enum ModuleEnum: string
     case ANNOUNCEMENT_MANAGEMENT = 'announcement-management';
     case TRANSPORT_MANAGEMENT = 'transport-management';
     case LIBRARY_MANAGEMENT = 'library-management';
+    case HOSTEL_MANAGEMENT = 'hostel-management';
 
     public function label(): string
     {
@@ -51,6 +52,7 @@ enum ModuleEnum: string
             self::ANNOUNCEMENT_MANAGEMENT => 'Announcement Management',
             self::TRANSPORT_MANAGEMENT => 'Transport Management',
             self::LIBRARY_MANAGEMENT => 'Library Management',
+            self::HOSTEL_MANAGEMENT => 'Hostel Management',
         };
     }
 
@@ -78,6 +80,7 @@ enum ModuleEnum: string
             self::ANNOUNCEMENT_MANAGEMENT => 'Post and deliver announcements to staff, students, and parents',
             self::TRANSPORT_MANAGEMENT => 'Drivers, vehicles, and route operations management',
             self::LIBRARY_MANAGEMENT => 'Books, copies, members, loans, and reservations management',
+            self::HOSTEL_MANAGEMENT => 'Hostels, rooms, and boarding allocation management',
         };
     }
 

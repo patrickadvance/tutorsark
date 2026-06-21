@@ -4,20 +4,10 @@ namespace App\Support;
 
 use App\Contracts\ModelPermission;
 use App\Enums\ModuleEnum;
-use App\Permissions\DomainPermissions;
-use App\Permissions\ModulePermissions;
-use App\Permissions\ReviewPermissions;
-use App\Permissions\SchoolPermissions;
-use App\Permissions\DeveloperAccessApplicationPermissions;
-use App\Permissions\PlanPermissions;
-use App\Permissions\SubscriptionInvoicePermissions;
-use App\Permissions\SubscriptionPermissions;
-use App\Permissions\TicketCategoryPermissions;
-use App\Permissions\SupportTicketPermissions;
-use App\Permissions\TicketReplyPermissions;
-use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
+use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AdmissionManagement\Permissions\AdmissionSchedulePermissions;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
 use App\Modules\School\AuthorizationManagement\Permissions\PermissionPermissions;
@@ -29,14 +19,27 @@ use App\Modules\School\ClassManagement\Permissions\DivisionPermissions;
 use App\Modules\School\ClassManagement\Permissions\SchoolClassPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
 use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
-use App\Modules\School\FinanceManagement\Permissions\BankAccountPermissions;
-use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
-use App\Modules\School\FinanceManagement\Permissions\InvoiceItemPermissions;
-use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
-use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
 use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
+use App\Modules\School\FinanceManagement\Permissions\BankAccountPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceItemPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
+use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
+use App\Modules\School\FormManagement\Permissions\FormFieldPermissions;
+use App\Modules\School\FormManagement\Permissions\FormPermissions;
+use App\Modules\School\FormManagement\Permissions\FormResponsePermissions;
+use App\Modules\School\FormManagement\Permissions\FormSubmissionPermissions;
+use App\Modules\School\HostelManagement\Permissions\HostelAllocationPermissions;
+use App\Modules\School\HostelManagement\Permissions\HostelPermissions;
+use App\Modules\School\HostelManagement\Permissions\HostelRoomPermissions;
 use App\Modules\School\IdCardManagement\Permissions\IdCardPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookCopyPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookLoanPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
+use App\Modules\School\LibraryManagement\Permissions\BookReservationPermissions;
+use App\Modules\School\LibraryManagement\Permissions\LibraryMemberPermissions;
+use App\Modules\School\LibraryManagement\Permissions\LibraryPermissions;
 use App\Modules\School\ResultManagement\Permissions\GradingScalePermissions;
 use App\Modules\School\ResultManagement\Permissions\GradingSystemPermissions;
 use App\Modules\School\ResultManagement\Permissions\ScorePermissions;
@@ -46,42 +49,40 @@ use App\Modules\School\SessionManagement\Permissions\AcademicSessionPermissions;
 use App\Modules\School\SessionManagement\Permissions\TermPermissions;
 use App\Modules\School\StaffManagement\Permissions\DepartmentPermissions;
 use App\Modules\School\StaffManagement\Permissions\StaffProfilePermissions;
-use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
-use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
-use App\Modules\School\TransportManagement\Permissions\TransportTripPermissions;
-use App\Modules\School\TransportManagement\Permissions\VehicleFuelLogPermissions;
-use App\Modules\School\TransportManagement\Permissions\VehicleMaintenancePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentCommunicationPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
-
-
 use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
 use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
 use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
 use App\Modules\School\TimetableManagement\Permissions\PeriodPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetableEntryPermissions;
 use App\Modules\School\TimetableManagement\Permissions\TimetablePermissions;
+use App\Modules\School\TransportManagement\Permissions\DriverProfilePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportEnrollmentPermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportRoutePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
+use App\Modules\School\TransportManagement\Permissions\TransportTripPermissions;
+use App\Modules\School\TransportManagement\Permissions\VehicleFuelLogPermissions;
+use App\Modules\School\TransportManagement\Permissions\VehicleMaintenancePermissions;
+use App\Modules\School\TransportManagement\Permissions\VehiclePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
-use App\Modules\School\FormManagement\Permissions\FormFieldPermissions;
-use App\Modules\School\FormManagement\Permissions\FormPermissions;
-use App\Modules\School\FormManagement\Permissions\FormResponsePermissions;
-use App\Modules\School\FormManagement\Permissions\FormSubmissionPermissions;
-use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
-use App\Modules\School\LibraryManagement\Permissions\LibraryPermissions;
-use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
-use App\Modules\School\LibraryManagement\Permissions\BookCopyPermissions;
-use App\Modules\School\LibraryManagement\Permissions\LibraryMemberPermissions;
-use App\Modules\School\LibraryManagement\Permissions\BookLoanPermissions;
-use App\Modules\School\LibraryManagement\Permissions\BookReservationPermissions;
+use App\Permissions\DeveloperAccessApplicationPermissions;
+use App\Permissions\DomainPermissions;
+use App\Permissions\ModulePermissions;
+use App\Permissions\PlanPermissions;
+use App\Permissions\ReviewPermissions;
+use App\Permissions\SchoolPermissions;
+use App\Permissions\SubscriptionInvoicePermissions;
+use App\Permissions\SubscriptionPermissions;
+use App\Permissions\SupportTicketPermissions;
+use App\Permissions\TicketCategoryPermissions;
+use App\Permissions\TicketReplyPermissions;
 
 class PermissionRegistry
 {
@@ -190,6 +191,10 @@ class PermissionRegistry
         LibraryMemberPermissions::class,
         BookLoanPermissions::class,
         BookReservationPermissions::class,
+        // Hostel management
+        HostelPermissions::class,
+        HostelRoomPermissions::class,
+        HostelAllocationPermissions::class,
     ];
 
     /**

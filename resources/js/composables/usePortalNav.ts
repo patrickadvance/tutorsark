@@ -289,6 +289,16 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
+        title: 'Hostel Management',
+        section: 'Operations',
+        icon: Building2,
+        defaultOpen: true,
+        items: [
+            { title: 'Hostels',     href: '/hostel-management/hostels',           icon: Building2, permission: 'hostels.view'            },
+            { title: 'Allocations', href: '/hostel-management/hostel-allocations', icon: UsersRound, permission: 'hostel-allocations.view' },
+        ],
+    },
+    {
         title: 'User Management',
         section: 'People',
         icon: UsersRound,
@@ -426,6 +436,15 @@ const studentNavGroups: NavGroup[] = [
             { title: 'My Transport', href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
         ],
     },
+    {
+        title: 'Hostel',
+        section: 'Operations',
+        icon: Building2,
+        defaultOpen: true,
+        items: [
+            { title: 'My Hostel', href: '/hostel-management/hostel-allocations', icon: Building2, permission: 'hostel-allocations.view' },
+        ],
+    },
 ];
 
 // ─── Guardian portal ──────────────────────────────────────────────────────────
@@ -481,6 +500,15 @@ const guardianNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: "Ward's Transport", href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
+        ],
+    },
+    {
+        title: 'Hostel',
+        section: 'Operations',
+        icon: Building2,
+        defaultOpen: true,
+        items: [
+            { title: "Ward's Hostel", href: '/hostel-management/hostel-allocations', icon: Building2, permission: 'hostel-allocations.view' },
         ],
     },
     {

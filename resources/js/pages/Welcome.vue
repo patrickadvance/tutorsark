@@ -39,7 +39,7 @@ import {
     Truck,
     Users,
 } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import MarketingLayout from '@/layouts/MarketingLayout.vue';
 import PlanCards from '@/components/PlanCards.vue';
 import type { Plan } from '@/types';
@@ -315,6 +315,43 @@ const groupedFeatures = computed(() =>
 
 const selectedFeature = ref<PlatformFeature>(features[0]);
 
+let featureAutoplayTimer: ReturnType<typeof setInterval> | undefined;
+
+function startFeatureAutoplay() {
+    clearInterval(featureAutoplayTimer);
+    featureAutoplayTimer = setInterval(() => {
+        const currentIndex = features.findIndex((feature) => feature.title === selectedFeature.value.title);
+        selectedFeature.value = features[(currentIndex + 1) % features.length];
+    }, 10000);
+}
+
+function selectFeature(feature: PlatformFeature) {
+    selectedFeature.value = feature;
+    startFeatureAutoplay();
+}
+
+const mobileFeatureButtonRefs = new Map<string, HTMLElement>();
+const desktopFeatureButtonRefs = new Map<string, HTMLElement>();
+
+function makeFeatureButtonRefSetter(refs: Map<string, HTMLElement>) {
+    return (title: string, el: unknown) => {
+        const element = (el as { $el?: HTMLElement })?.$el ?? (el as HTMLElement | null);
+        if (element) {
+            refs.set(title, element);
+        } else {
+            refs.delete(title);
+        }
+    };
+}
+
+const setMobileFeatureButtonRef = makeFeatureButtonRefSetter(mobileFeatureButtonRefs);
+const setDesktopFeatureButtonRef = makeFeatureButtonRefSetter(desktopFeatureButtonRefs);
+
+watch(selectedFeature, (feature) => {
+    mobileFeatureButtonRefs.get(feature.title)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    desktopFeatureButtonRefs.get(feature.title)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+});
+
 const tierPillClass: Record<PlanTier, string> = {
     Basic: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
     Scholar: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
@@ -450,6 +487,11 @@ onMounted(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     systemPrefersDark.value = mq.matches;
     mq.addEventListener('change', (e) => { systemPrefersDark.value = e.matches; });
+    startFeatureAutoplay();
+});
+
+onUnmounted(() => {
+    clearInterval(featureAutoplayTimer);
 });
 
 useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
@@ -627,12 +669,13 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                             <button
                                 v-for="feature in features"
                                 :key="feature.title"
+                                :ref="(el) => setMobileFeatureButtonRef(feature.title, el)"
                                 type="button"
                                 class="relative flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2.5 text-center transition-colors"
                                 :class="selectedFeature.title === feature.title
                                     ? [tierActiveRowClass[feature.tier], 'font-semibold']
                                     : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'"
-                                @click="selectedFeature = feature"
+                                @click="selectFeature(feature)"
                             >
                                 <span class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full" :class="tierAccentClass[feature.tier]" />
                                 <component
@@ -653,12 +696,13 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
                                 <button
                                     v-for="feature in group.items"
                                     :key="feature.title"
+                                    :ref="(el) => setDesktopFeatureButtonRef(feature.title, el)"
                                     type="button"
                                     class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors"
                                     :class="selectedFeature.title === feature.title
                                         ? [tierActiveRowClass[feature.tier], 'font-semibold']
                                         : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'"
-                                    @click="selectedFeature = feature"
+                                    @click="selectFeature(feature)"
                                 >
                                     <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="tierAccentClass[feature.tier]" />
                                     <component
