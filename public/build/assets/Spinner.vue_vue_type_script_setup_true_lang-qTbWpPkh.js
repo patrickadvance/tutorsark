@@ -1,1 +1,0 @@
-import{c as o}from"./index--xv5-cJA.js";import{L as r}from"./loader-circle-BSrwqpqs.js";import{d as n,i as c,u as s,q as t,o as i}from"./app-Bf3QAu4G.js";const f=n({__name:"Spinner",props:{class:{}},setup(a){const e=a;return(l,p)=>(i(),c(s(r),{role:"status","aria-label":"Loading",class:t(s(o)("size-4 animate-spin",e.class))},null,8,["class"]))}});export{f as _};
