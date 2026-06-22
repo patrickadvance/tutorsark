@@ -1,0 +1,1 @@
+import{m as l,n as t}from"./app-DPOPHVGQ.js";const c=()=>{const a=l(),e=t(()=>new Set(a.props.auth?.roles??[]));return{hasRole:s=>e.value.has(s),hasAnyRole:s=>s.some(o=>e.value.has(o)),hasAllRoles:s=>s.every(o=>e.value.has(o))}};export{c as u};
