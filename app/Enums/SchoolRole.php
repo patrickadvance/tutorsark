@@ -149,4 +149,21 @@ enum SchoolRole: string implements SystemRole
             default => true,
         };
     }
+
+    /**
+     * The denormalized FK column on the context model that mirrors the current
+     * holder of this role, kept in sync by HasContextRoles. Null for roles that
+     * are not single-holder, since a single column can't track multiple holders.
+     */
+    public function holderColumn(): ?string
+    {
+        return match ($this) {
+            self::HOD => 'hod_id',
+            self::DIVISION_HEAD => 'division_head_id',
+            self::CLASS_TEACHER => 'class_teacher_id',
+            self::SUBJECT_HEAD => 'subject_head_id',
+            self::LIBRARIAN => 'librarian_id',
+            default => null,
+        };
+    }
 }

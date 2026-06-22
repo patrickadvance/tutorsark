@@ -2,11 +2,9 @@
 
 namespace App\Modules\School\StaffManagement\Models;
 
-use App\Concerns\HasRoleHolders;
 use App\Concerns\HasRoles;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
-use App\Enums\SchoolRole;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\DepartmentStatus;
 use App\Modules\School\StaffManagement\Policies\DepartmentPolicy;
@@ -16,7 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
@@ -25,7 +23,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[ObservedBy(DepartmentObserver::class)]
 class Department extends Model
 {
-    use BelongsToTenant, HasFactory, HasRoleHolders, HasRoles, HasStatusTracking, HasUuids, SoftDeletes;
+    use BelongsToTenant, HasFactory, HasRoles, HasStatusTracking, HasUuids, SoftDeletes;
 
     /**
      * Default guard for Spatie roles/permissions on this model.
@@ -67,9 +65,9 @@ class Department extends Model
     /**
      * The current active Head of Department.
      */
-    public function hod(): HasOneThrough
+    public function hod(): BelongsTo
     {
-        return $this->contextRoleHolder(SchoolRole::HOD);
+        return $this->belongsTo(User::class, 'hod_id');
     }
 
     /**

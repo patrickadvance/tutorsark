@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('name');
             $table->char('code', 3)->nullable();
             $table->text('description')->nullable();
+            $table->foreignId('hod_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status')->default('active');
             $table->boolean('is_active')->default(true);
             $table->foreignId('status_by')

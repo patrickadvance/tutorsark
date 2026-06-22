@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('code');
             $table->text('description')->nullable();
             $table->string('head_title')->default('Head Teacher');
+            $table->foreignId('division_head_id')->nullable()->constrained('users')->nullOnDelete();
             $table->integer('order')->default(1);
             $table->timestamps();
             $table->softDeletes();

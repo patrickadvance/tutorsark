@@ -2,22 +2,21 @@
 
 namespace App\Modules\School\LibraryManagement\Models;
 
-use App\Concerns\HasRoleHolders;
 use App\Concerns\HasUuids;
-use App\Enums\SchoolRole;
+use App\Models\User;
 use App\Modules\School\LibraryManagement\Policies\LibraryPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 #[UsePolicy(LibraryPolicy::class)]
 class Library extends Model
 {
-    use BelongsToTenant, HasFactory, HasRoleHolders, HasUuids, SoftDeletes;
+    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
@@ -41,9 +40,9 @@ class Library extends Model
     /**
      * The current active Librarian.
      */
-    public function librarian(): HasOneThrough
+    public function librarian(): BelongsTo
     {
-        return $this->contextRoleHolder(SchoolRole::LIBRARIAN);
+        return $this->belongsTo(User::class, 'librarian_id');
     }
 
     public function books(): HasMany

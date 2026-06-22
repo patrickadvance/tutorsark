@@ -13,6 +13,7 @@ import { toast } from 'vue-sonner';
 import {
     Banknote,
     BarChart3,
+    BedDouble,
     BookCopy,
     BookOpen,
     Briefcase,
@@ -302,6 +303,18 @@ const features = [
             'Loan, reservation & return management',
         ],
     },
+    {
+        tier: 'Prestige',
+        icon: BedDouble,
+        title: 'Hostel Management',
+        description:
+            'Manage hostels and rooms, allocate boarders by session and term, and track bed capacity and check-in/check-out history.',
+        highlights: [
+            'Hostel & room capacity tracking',
+            'Session and term-based allocations',
+            'Check-in & check-out history',
+        ],
+    },
 ] as PlatformFeature[];
 
 const tierOrder: PlanTier[] = ['Basic', 'Scholar', 'Prestige'];
@@ -347,7 +360,15 @@ function makeFeatureButtonRefSetter(refs: Map<string, HTMLElement>) {
 const setMobileFeatureButtonRef = makeFeatureButtonRefSetter(mobileFeatureButtonRefs);
 const setDesktopFeatureButtonRef = makeFeatureButtonRefSetter(desktopFeatureButtonRefs);
 
+const featuresSectionRef = ref<HTMLElement | null>(null);
+const isFeaturesSectionVisible = ref(false);
+let featuresSectionObserver: IntersectionObserver | undefined;
+
 watch(selectedFeature, (feature) => {
+    // Only steer the active button into view while the modules section is on screen,
+    // otherwise autoplay/clicks would yank the whole page back to this section.
+    if (!isFeaturesSectionVisible.value) return;
+
     mobileFeatureButtonRefs.get(feature.title)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     desktopFeatureButtonRefs.get(feature.title)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 });
@@ -488,10 +509,19 @@ onMounted(() => {
     systemPrefersDark.value = mq.matches;
     mq.addEventListener('change', (e) => { systemPrefersDark.value = e.matches; });
     startFeatureAutoplay();
+
+    if (featuresSectionRef.value) {
+        featuresSectionObserver = new IntersectionObserver(
+            ([entry]) => { isFeaturesSectionVisible.value = entry.isIntersecting; },
+            { threshold: 0.4 },
+        );
+        featuresSectionObserver.observe(featuresSectionRef.value);
+    }
 });
 
 onUnmounted(() => {
     clearInterval(featureAutoplayTimer);
+    featuresSectionObserver?.disconnect();
 });
 
 useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
@@ -635,7 +665,7 @@ useEchoPublic('tutorsark', 'SchoolRegistered', (event: any) => {
         </section>
 
         <!-- Features -->
-        <section id="features" class="scroll-mt-16 py-20 md:py-28">
+        <section id="features" ref="featuresSectionRef" class="scroll-mt-16 py-20 md:py-28">
             <div class="container mx-auto px-4">
                 <div class="mb-10 text-center">
                     <div class="mb-4 inline-block rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">

@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Enums\SchoolRole;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\RoleAssignmentStatus;
@@ -9,6 +10,7 @@ use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Provides context-scoped role management for models that can be assigned roles.
@@ -71,6 +73,8 @@ trait HasContextRoles
             $this->assignRole($resolvedRole);
         }
 
+        $this->syncHolderColumn($resolvedRole, $context, $this->getKey());
+
         return $assignment;
     }
 
@@ -121,6 +125,25 @@ trait HasContextRoles
                 $this->removeRole($resolvedRole);
             }
         }
+
+        if ($assignments->isNotEmpty()) {
+            $this->syncHolderColumn($resolvedRole, $context, null);
+        }
+    }
+
+    /**
+     * Mirror the current holder onto the context model's denormalized FK column,
+     * if the role defines one and the context model has that column.
+     */
+    private function syncHolderColumn(Role $role, Model $context, ?int $userId): void
+    {
+        $column = SchoolRole::tryFrom($role->name)?->holderColumn();
+
+        if ($column === null || ! Schema::hasColumn($context->getTable(), $column)) {
+            return;
+        }
+
+        $context->forceFill([$column => $userId])->save();
     }
 
     /**

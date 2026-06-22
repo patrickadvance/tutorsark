@@ -6,6 +6,7 @@ use App\Concerns\HasRoleHolders;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Enums\SchoolRole;
+use App\Models\User;
 use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
 use App\Modules\School\FeesManagement\Models\FeeStructure;
@@ -82,9 +83,9 @@ class AcademicClass extends Model
     /**
      * The current active Class Teacher.
      */
-    public function classTeacher(): HasOneThrough
+    public function classTeacher(): BelongsTo
     {
-        return $this->contextRoleHolder(SchoolRole::CLASS_TEACHER);
+        return $this->belongsTo(User::class, 'class_teacher_id');
     }
 
     /**

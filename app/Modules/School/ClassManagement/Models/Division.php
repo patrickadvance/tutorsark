@@ -2,18 +2,17 @@
 
 namespace App\Modules\School\ClassManagement\Models;
 
-use App\Concerns\HasRoleHolders;
 use App\Concerns\HasUuids;
-use App\Enums\SchoolRole;
+use App\Models\User;
 use App\Modules\School\ClassManagement\Policies\DivisionPolicy;
 use App\Observers\DivisionObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -21,7 +20,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[ObservedBy(DivisionObserver::class)]
 class Division extends Model
 {
-    use BelongsToTenant, HasFactory, HasRoleHolders, HasUuids, SoftDeletes;
+    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -52,9 +51,9 @@ class Division extends Model
     /**
      * The current active Division Head.
      */
-    public function divisionHead(): HasOneThrough
+    public function divisionHead(): BelongsTo
     {
-        return $this->contextRoleHolder(SchoolRole::DIVISION_HEAD);
+        return $this->belongsTo(User::class, 'division_head_id');
     }
 
     /**

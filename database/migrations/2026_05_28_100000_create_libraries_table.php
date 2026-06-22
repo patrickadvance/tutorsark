@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('location')->nullable();
             $table->text('description')->nullable();
+            $table->foreignId('librarian_id')->nullable()->constrained('users')->nullOnDelete();
             $table->unsignedSmallInteger('pickup_window_days')->default(2);
 
             // Fine configuration

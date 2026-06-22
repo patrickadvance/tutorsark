@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->char('code', 10);
             $table->text('description')->nullable();
+            $table->foreignId('subject_head_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('type')->default('core'); // core, elective, optional
             $table->boolean('is_active')->default(true);
             $table->string('status')->default('active'); // active, archived

@@ -4,6 +4,7 @@ namespace App\Modules\School\SubjectManagement\Models;
 
 use App\Concerns\HasUuids;
 use App\Models\Scopes\HybridTenantScope;
+use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SubjectManagement\Policies\SubjectPolicy;
 use App\Observers\SubjectObserver;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -21,13 +23,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[ObservedBy(SubjectObserver::class)]
 class Subject extends Model
 {
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected $casts = [
-        'is_active'  => 'boolean',
-        'is_system'  => 'boolean',
+        'is_active' => 'boolean',
+        'is_system' => 'boolean',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
@@ -48,7 +50,16 @@ class Subject extends Model
     }
 
     /**
+     * The current active Subject Head.
+     */
+    public function subjectHead(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'subject_head_id');
+    }
+
+    /**
      * The allocations for this subject across academic classes.
+     *
      * @return HasMany<SubjectAllocation>
      */
     public function allocations(): HasMany
@@ -59,6 +70,7 @@ class Subject extends Model
     /**
      * Academic classes this subject is taught in, via the subject_allocations pivot.
      * Each class carries a SubjectAllocation pivot with teacher() and term().
+     *
      * @return BelongsToMany<AcademicClass>
      */
     public function academicClasses(): BelongsToMany
