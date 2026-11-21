@@ -46,10 +46,12 @@ class FinanceManagementDashboardController extends Controller
 
         // -- Reusable query scopes ---------------------------------------------
 
+        // Built on the Invoice model so the tenant (school) scope and soft deletes
+        // always apply. Columns are qualified because some queries join invoice_items.
         $invoiceScope = fn () => Invoice::query()
-            ->when($invoiceType, fn ($q) => $q->where('type', $invoiceType->value))
-            ->when($termId, fn ($q) => $q->where('term_id', $termId))
-            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId));
+            ->when($invoiceType, fn ($q) => $q->where('invoices.type', $invoiceType->value))
+            ->when($termId, fn ($q) => $q->where('invoices.term_id', $termId))
+            ->when($sessionId, fn ($q) => $q->where('invoices.academic_session_id', $sessionId));
 
         $paymentScope = fn () => Payment::query()
             ->where('payable_type', 'invoice')
@@ -78,43 +80,35 @@ class FinanceManagementDashboardController extends Controller
             ->where('status', PaymentStatus::Confirmed->value)
             ->sum('amount');
 
-        $totalExpected = (float) DB::table('invoice_items')
-            ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
-            ->when($invoiceType, fn ($q) => $q->where('invoices.type', $invoiceType->value))
-            ->when($termId, fn ($q) => $q->where('invoices.term_id', $termId))
-            ->when($sessionId, fn ($q) => $q->where('invoices.academic_session_id', $sessionId))
+        $totalExpected = (float) ($invoiceScope()
+            ->join('invoice_items', 'invoice_items.invoice_id', '=', 'invoices.id')
             ->where('invoice_items.is_waived', false)
-            ->whereNull('invoices.deleted_at')
             ->whereNull('invoice_items.deleted_at')
-            ->selectRaw('SUM(invoice_items.total_amount - invoice_items.discount_amount) as total')
-            ->value('total') ?? 0.0;
+            ->sum(DB::raw('invoice_items.total_amount - invoice_items.discount_amount')) ?? 0.0);
 
         $collectionRate = $totalExpected > 0
             ? round(($totalCollected / $totalExpected) * 100, 1)
             : 0.0;
 
-        $totalOverpaid = (float) DB::table('invoices as i')
-            ->when($invoiceType, fn ($q) => $q->where('i.type', $invoiceType->value))
-            ->when($termId, fn ($q) => $q->where('i.term_id', $termId))
-            ->when($sessionId, fn ($q) => $q->where('i.academic_session_id', $sessionId))
-            ->whereNull('i.deleted_at')
-            ->selectRaw("
-                COALESCE(SUM(
-                    GREATEST(0,
-                        COALESCE((
-                            SELECT SUM(p.amount) FROM payments p
-                            WHERE p.payable_type = 'invoice' AND p.payable_id = i.id
-                              AND p.status = 'confirmed' AND p.deleted_at IS NULL
-                        ), 0) -
-                        COALESCE((
-                            SELECT SUM(ii.total_amount - ii.discount_amount)
-                            FROM invoice_items ii
-                            WHERE ii.invoice_id = i.id AND ii.is_waived = false AND ii.deleted_at IS NULL
-                        ), 0)
-                    )
-                ), 0) as total_overpaid
-            ")
-            ->value('total_overpaid') ?? 0.0;
+        // Per-invoice balance (confirmed payments minus billable items); only the
+        // positive balances are overpayments.
+        $invoiceBalances = $invoiceScope()->selectRaw("
+            COALESCE((
+                SELECT SUM(p.amount) FROM payments p
+                WHERE p.payable_type = 'invoice' AND p.payable_id = invoices.id
+                  AND p.status = 'confirmed' AND p.deleted_at IS NULL
+            ), 0) -
+            COALESCE((
+                SELECT SUM(ii.total_amount - ii.discount_amount)
+                FROM invoice_items ii
+                WHERE ii.invoice_id = invoices.id AND ii.is_waived = false AND ii.deleted_at IS NULL
+            ), 0) as balance
+        ");
+
+        $totalOverpaid = (float) (DB::query()
+            ->fromSub($invoiceBalances, 'invoice_balances')
+            ->where('balance', '>', 0)
+            ->sum('balance') ?? 0.0);
 
         // -- Payments by method ------------------------------------------------
 

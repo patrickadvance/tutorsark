@@ -36,8 +36,10 @@ class SubscriptionController extends Controller
         }
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('school', fn ($q) => $q->whereLike('name', "%{$search}%"))
-                ->orWhereHas('plan', fn ($q) => $q->whereLike('name', "%{$search}%"));
+            $query->where(fn ($q) => $q
+                ->whereHas('school', fn ($q) => $q->whereLike('name', "%{$search}%"))
+                ->orWhereHas('plan', fn ($q) => $q->whereLike('name', "%{$search}%"))
+            );
         }
 
         $subscriptions = $query->paginate(25)->withQueryString()

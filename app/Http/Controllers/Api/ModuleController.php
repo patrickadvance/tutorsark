@@ -29,9 +29,9 @@ class ModuleController extends Controller
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'LIKE', '%'.$searchTerm.'%')
-                    ->orWhere('description', 'LIKE', '%'.$searchTerm.'%')
-                    ->orWhere('slug', 'LIKE', '%'.$searchTerm.'%');
+                $q->whereLike('name', '%'.$searchTerm.'%')
+                    ->orWhereLike('description', '%'.$searchTerm.'%')
+                    ->orWhereLike('slug', '%'.$searchTerm.'%');
             });
         }
 

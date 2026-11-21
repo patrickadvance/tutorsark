@@ -33,11 +33,13 @@ class AdmissionController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('admissionApplication', function ($q) use ($search) {
-                $q->whereLike('first_name', "%{$search}%")
-                    ->orWhereLike('last_name', "%{$search}%")
-                    ->orWhereLike('reference_code', "%{$search}%");
-            })->orWhereLike('admission_number', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('admissionApplication', function ($q) use ($search) {
+                    $q->whereLike('first_name', "%{$search}%")
+                        ->orWhereLike('last_name', "%{$search}%")
+                        ->orWhereLike('reference_code', "%{$search}%");
+                })->orWhereLike('admission_number', "%{$search}%");
+            });
         }
 
         if ($request->filled('session') && $request->input('session') !== 'all') {
