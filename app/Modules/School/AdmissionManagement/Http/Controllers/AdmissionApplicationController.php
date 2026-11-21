@@ -2,12 +2,14 @@
 
 namespace App\Modules\School\AdmissionManagement\Http\Controllers;
 
+use App\Actions\Documents\UploadDocument;
+use App\Enums\DocumentCategory;
+use App\Enums\DocumentVisibility;
+use App\Enums\Gender;
+use App\Enums\GuardianRelationship;
 use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
-use App\Actions\Documents\UploadDocument;
-use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Models\DocumentRequirement;
-use App\Modules\School\FinanceManagement\Models\Payment;
 use App\Modules\School\AdmissionManagement\Actions\CreateAdmissionApplication;
 use App\Modules\School\AdmissionManagement\Enums\ApplicationStatus;
 use App\Modules\School\AdmissionManagement\Http\Requests\StoreAdmissionApplicationRequest;
@@ -16,12 +18,14 @@ use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
+use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
+use App\Modules\School\FinanceManagement\Models\Payment;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
-use App\Enums\Gender;
-use App\Enums\GuardianRelationship;
+use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -40,10 +44,10 @@ class AdmissionApplicationController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                  ->orWhere('last_name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('reference_code', 'like', "%{$search}%");
+                $q->whereLike('first_name', "%{$search}%")
+                    ->orWhereLike('last_name', "%{$search}%")
+                    ->orWhereLike('email', "%{$search}%")
+                    ->orWhereLike('reference_code', "%{$search}%");
             });
         }
 
@@ -59,18 +63,18 @@ class AdmissionApplicationController extends Controller
             $query->where('academic_session_id', $request->input('session'));
         }
 
-        $sortField     = $request->get('sort', 'created_at');
+        $sortField = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
 
         $applications = $query->paginate(15)->withQueryString();
 
         return Inertia::render('school/modules/admission-management/applications/Index', [
-            'applications'        => $applications,
-            'statuses'            => ApplicationStatus::options(),
-            'genders'             => Gender::options(),
-            'sessions'            => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
-            'filters'             => $request->only(['search', 'status', 'gender', 'session', 'sort', 'direction']),
+            'applications' => $applications,
+            'statuses' => ApplicationStatus::options(),
+            'genders' => Gender::options(),
+            'sessions' => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
+            'filters' => $request->only(['search', 'status', 'gender', 'session', 'sort', 'direction']),
         ]);
     }
 
@@ -80,10 +84,10 @@ class AdmissionApplicationController extends Controller
      */
     public function store(StoreAdmissionApplicationRequest $request, CreateAdmissionApplication $action, UploadDocument $uploadDocument): RedirectResponse
     {
-        $validated               = $request->validated();
-        $validated['status']     = ApplicationStatus::PENDING->value;
-        $validated['status_by']  = null;
-        $validated['status_at']  = now();
+        $validated = $request->validated();
+        $validated['status'] = ApplicationStatus::PENDING->value;
+        $validated['status_by'] = null;
+        $validated['status_at'] = now();
         $validated['submitted_by'] = null;
         $validated['submitted_at'] = now();
 
@@ -95,13 +99,13 @@ class AdmissionApplicationController extends Controller
         if ($documentFiles) {
             foreach ($documentFiles as $requirementUuid => $files) {
                 $requirement = DocumentRequirement::whereUuid($requirementUuid)->first();
-                $fileArray   = is_array($files) ? $files : [$files];
+                $fileArray = is_array($files) ? $files : [$files];
                 foreach ($fileArray as $file) {
-                    if ($file instanceof \Illuminate\Http\UploadedFile && $file->isValid()) {
+                    if ($file instanceof UploadedFile && $file->isValid()) {
                         $uploadDocument->handle($application, $file, [
                             'document_requirement_id' => $requirement?->id,
-                            'category'   => $requirement?->category?->value ?? \App\Enums\DocumentCategory::GENERAL->value,
-                            'visibility' => \App\Enums\DocumentVisibility::PRIVATE->value,
+                            'category' => $requirement?->category?->value ?? DocumentCategory::GENERAL->value,
+                            'visibility' => DocumentVisibility::PRIVATE->value,
                         ]);
                     }
                 }
@@ -128,24 +132,24 @@ class AdmissionApplicationController extends Controller
             ->whereHas('arm', fn ($q) => $q->where('school_class_id', $application->class_id))
             ->orderBy('name')->get()
             ->map(fn (AcademicClass $cls) => [
-                'id'             => $cls->id,
-                'name'           => $cls->name,
-                'capacity'       => $cls->classRoom?->capacity ?? 0,
-                'enrolled_count' => \App\Modules\School\StudentManagement\Models\AcademicStudent::where('academic_class_id', $cls->id)
+                'id' => $cls->id,
+                'name' => $cls->name,
+                'capacity' => $cls->classRoom?->capacity ?? 0,
+                'enrolled_count' => AcademicStudent::where('academic_class_id', $cls->id)
                     ->where('status', 'enrolled')
                     ->count(),
             ]);
 
         return Inertia::render('school/modules/admission-management/applications/Show', [
-            'application'           => $application,
-            'statuses'              => ApplicationStatus::options(),
-            'genders'               => Gender::options(),
+            'application' => $application,
+            'statuses' => ApplicationStatus::options(),
+            'genders' => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
-            'academicClasses'       => $academicClasses,
-            'requirements'          => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
+            'academicClasses' => $academicClasses,
+            'requirements' => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
                 ->active()->orderBy('sort_order', 'asc')->orderBy('name', 'asc')
                 ->get(['id', 'uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
-            'documentableType'      => MorphAlias::AdmissionApplication->value,
+            'documentableType' => MorphAlias::AdmissionApplication->value,
         ]);
     }
 
@@ -172,13 +176,13 @@ class AdmissionApplicationController extends Controller
         $this->authorize('review', $application);
 
         $request->validate([
-            'rating'  => ['required', 'integer', 'min:1', 'max:5'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
         $application->reviews()->create([
-            'rating'      => $request->rating,
-            'message'     => $request->message,
+            'rating' => $request->rating,
+            'message' => $request->message,
             'reviewer_id' => Auth::id(),
         ]);
 
@@ -201,18 +205,18 @@ class AdmissionApplicationController extends Controller
             ->orderBy('opens_at')
             ->get()
             ->map(fn (AdmissionSchedule $s) => [
-                'uuid'            => $s->uuid,
-                'name'            => $s->name,
-                'slug'            => $s->slug,
-                'description'     => $s->description,
-                'session'         => $s->academicSession?->name,
-                'opens_at'        => $s->opens_at,
-                'closes_at'       => $s->closes_at,
-                'capacity'        => $s->capacity,
+                'uuid' => $s->uuid,
+                'name' => $s->name,
+                'slug' => $s->slug,
+                'description' => $s->description,
+                'session' => $s->academicSession?->name,
+                'opens_at' => $s->opens_at,
+                'closes_at' => $s->closes_at,
+                'capacity' => $s->capacity,
                 'application_fee' => $s->application_fee,
-                'is_open'         => $s->isOpen(),
-                'remaining'       => $s->remainingCapacity(),
-                'apply_url'       => route('school.admission-management.schedules.apply', $s->slug),
+                'is_open' => $s->isOpen(),
+                'remaining' => $s->remainingCapacity(),
+                'apply_url' => route('school.admission-management.schedules.apply', $s->slug),
             ]);
 
         return Inertia::render('school/modules/admission-management/applications/Directory', [
@@ -246,29 +250,29 @@ class AdmissionApplicationController extends Controller
         $schedule->load('academicSession', 'bankAccount');
 
         return Inertia::render('school/modules/admission-management/applications/Apply', [
-            'schedule'              => [
-                'uuid'                    => $schedule->uuid,
-                'name'                    => $schedule->name,
-                'slug'                    => $schedule->slug,
-                'description'             => $schedule->description,
-                'session'                 => $schedule->academicSession?->name,
-                'academic_session_id'     => $schedule->academic_session_id,
-                'opens_at'                => $schedule->opens_at,
-                'closes_at'               => $schedule->closes_at,
-                'application_fee'         => $schedule->application_fee,
+            'schedule' => [
+                'uuid' => $schedule->uuid,
+                'name' => $schedule->name,
+                'slug' => $schedule->slug,
+                'description' => $schedule->description,
+                'session' => $schedule->academicSession?->name,
+                'academic_session_id' => $schedule->academic_session_id,
+                'opens_at' => $schedule->opens_at,
+                'closes_at' => $schedule->closes_at,
+                'application_fee' => $schedule->application_fee,
                 'fee_payment_instructions' => $schedule->fee_payment_instructions,
-                'bank_account'            => $schedule->bankAccount ? [
-                    'bank_name'      => $schedule->bankAccount->bank_name,
-                    'account_name'   => $schedule->bankAccount->account_name,
+                'bank_account' => $schedule->bankAccount ? [
+                    'bank_name' => $schedule->bankAccount->bank_name,
+                    'account_name' => $schedule->bankAccount->account_name,
                     'account_number' => $schedule->bankAccount->account_number,
                 ] : null,
             ],
-            'submitUrl'             => route('school.admission-management.schedules.submit', $slug),
-            'genders'               => Gender::options(),
+            'submitUrl' => route('school.admission-management.schedules.submit', $slug),
+            'genders' => Gender::options(),
             'guardianRelationships' => GuardianRelationship::options(),
-            'academicSessions'      => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
-            'schoolClasses'         => SchoolClass::orderBy('level')->get(['id', 'name', 'code']),
-            'requirements'          => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
+            'academicSessions' => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
+            'schoolClasses' => SchoolClass::orderBy('level')->get(['id', 'name', 'code']),
+            'requirements' => DocumentRequirement::forModel(MorphAlias::AdmissionApplication->value)
                 ->active()->orderBy('sort_order', 'asc')->orderBy('name', 'asc')
                 ->get(['uuid', 'name', 'description', 'category', 'is_required', 'allow_multiple', 'accepted_types', 'max_size_kb']),
         ]);
@@ -290,14 +294,14 @@ class AdmissionApplicationController extends Controller
 
         $validated = $request->validated();
         $validated['admission_schedule_id'] = $schedule->id;
-        $validated['academic_session_id']   = $validated['academic_session_id'] ?? $schedule->academic_session_id;
-        $validated['status']                = $schedule->hasApplicationFee()
+        $validated['academic_session_id'] = $validated['academic_session_id'] ?? $schedule->academic_session_id;
+        $validated['status'] = $schedule->hasApplicationFee()
             ? ApplicationStatus::AWAITING_PAYMENT->value
             : ApplicationStatus::PENDING->value;
-        $validated['status_by']             = null;
-        $validated['status_at']             = now();
-        $validated['submitted_by']          = null;
-        $validated['submitted_at']          = now();
+        $validated['status_by'] = null;
+        $validated['status_at'] = now();
+        $validated['submitted_by'] = null;
+        $validated['submitted_at'] = now();
 
         $documentFiles = $validated['document_files'] ?? null;
         unset($validated['document_files']);
@@ -307,13 +311,13 @@ class AdmissionApplicationController extends Controller
         if ($documentFiles) {
             foreach ($documentFiles as $requirementUuid => $files) {
                 $requirement = DocumentRequirement::whereUuid($requirementUuid)->first();
-                $fileArray   = is_array($files) ? $files : [$files];
+                $fileArray = is_array($files) ? $files : [$files];
                 foreach ($fileArray as $file) {
-                    if ($file instanceof \Illuminate\Http\UploadedFile && $file->isValid()) {
+                    if ($file instanceof UploadedFile && $file->isValid()) {
                         $uploadDocument->handle($application, $file, [
                             'document_requirement_id' => $requirement?->id,
-                            'category'   => $requirement?->category?->value ?? \App\Enums\DocumentCategory::GENERAL->value,
-                            'visibility' => \App\Enums\DocumentVisibility::PRIVATE->value,
+                            'category' => $requirement?->category?->value ?? DocumentCategory::GENERAL->value,
+                            'visibility' => DocumentVisibility::PRIVATE->value,
                         ]);
                     }
                 }
@@ -352,22 +356,22 @@ class AdmissionApplicationController extends Controller
 
         return Inertia::render('school/modules/admission-management/applications/Pay', [
             'application' => [
-                'reference_code'  => $application->reference_code,
-                'first_name'      => $application->first_name,
-                'last_name'       => $application->last_name,
-                'status'          => $application->status->value,
+                'reference_code' => $application->reference_code,
+                'first_name' => $application->first_name,
+                'last_name' => $application->last_name,
+                'status' => $application->status->value,
             ],
             'schedule' => $schedule ? [
-                'name'                     => $schedule->name,
-                'application_fee'          => $schedule->application_fee,
+                'name' => $schedule->name,
+                'application_fee' => $schedule->application_fee,
                 'fee_payment_instructions' => $schedule->fee_payment_instructions,
-                'bank_account'             => $schedule->bankAccount ? [
-                    'bank_name'      => $schedule->bankAccount->bank_name,
-                    'account_name'   => $schedule->bankAccount->account_name,
+                'bank_account' => $schedule->bankAccount ? [
+                    'bank_name' => $schedule->bankAccount->bank_name,
+                    'account_name' => $schedule->bankAccount->account_name,
                     'account_number' => $schedule->bankAccount->account_number,
                 ] : null,
             ] : null,
-            'submitUrl'      => route('school.admission-management.applications.pay.store', $reference),
+            'submitUrl' => route('school.admission-management.applications.pay.store', $reference),
             'paymentMethods' => PaymentMethod::options(),
         ]);
     }
@@ -391,22 +395,22 @@ class AdmissionApplicationController extends Controller
 
         $validated = $request->validate([
             'reference_number' => ['required', 'string', 'max:100'],
-            'channel'          => ['required', Rule::in(PaymentMethod::values())],
-            'notes'            => ['nullable', 'string', 'max:500'],
+            'channel' => ['required', Rule::in(PaymentMethod::values())],
+            'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         Payment::create([
-            'school_id'        => tenancy()->tenant->getKey(),
-            'payable_type'     => MorphAlias::AdmissionApplication->value,
-            'payable_id'       => $application->id,
-            'amount'           => $application->admissionSchedule?->application_fee ?? 0,
-            'channel'          => $validated['channel'],
-            'paid_at'          => now(),
+            'school_id' => tenancy()->tenant->getKey(),
+            'payable_type' => MorphAlias::AdmissionApplication->value,
+            'payable_id' => $application->id,
+            'amount' => $application->admissionSchedule?->application_fee ?? 0,
+            'channel' => $validated['channel'],
+            'paid_at' => now(),
             'reference_number' => $validated['reference_number'],
-            'bank_account_id'  => $application->admissionSchedule?->bank_account_id,
-            'notes'            => $validated['notes'] ?? null,
-            'status'           => PaymentStatus::Pending->value,
-            'status_at'        => now(),
+            'bank_account_id' => $application->admissionSchedule?->bank_account_id,
+            'notes' => $validated['notes'] ?? null,
+            'status' => PaymentStatus::Pending->value,
+            'status_at' => now(),
         ]);
 
         return redirect()
@@ -417,9 +421,9 @@ class AdmissionApplicationController extends Controller
 
     public function trackIndex(Request $request): Response
     {
-        $application   = null;
+        $application = null;
         $statusChanges = null;
-        $notFound      = false;
+        $notFound = false;
 
         if ($request->filled('reference_code')) {
             $found = AdmissionApplication::where('reference_code', $request->input('reference_code'))
@@ -431,20 +435,20 @@ class AdmissionApplicationController extends Controller
                     'from_status' => $change->from_status
                         ? ApplicationStatus::tryFrom($change->from_status)?->label() ?? $change->from_status
                         : null,
-                    'to_status'   => ApplicationStatus::tryFrom($change->to_status)?->label() ?? $change->to_status,
-                    'reason'      => $change->reason,
-                    'changed_at'  => $change->changed_at,
+                    'to_status' => ApplicationStatus::tryFrom($change->to_status)?->label() ?? $change->to_status,
+                    'reason' => $change->reason,
+                    'changed_at' => $change->changed_at,
                 ]);
 
-                $status      = ApplicationStatus::tryFrom($found->status->value ?? $found->status);
+                $status = ApplicationStatus::tryFrom($found->status->value ?? $found->status);
                 $application = [
-                    'reference_code'  => $found->reference_code,
-                    'status'          => $found->status->value,
-                    'status_label'    => $status?->label() ?? $found->status->value,
-                    'status_variant'  => $status?->badgeVariant() ?? 'secondary',
-                    'first_name'      => $found->first_name,
-                    'last_name'       => $found->last_name,
-                    'submitted_at'    => $found->submitted_at,
+                    'reference_code' => $found->reference_code,
+                    'status' => $found->status->value,
+                    'status_label' => $status?->label() ?? $found->status->value,
+                    'status_variant' => $status?->badgeVariant() ?? 'secondary',
+                    'first_name' => $found->first_name,
+                    'last_name' => $found->last_name,
+                    'submitted_at' => $found->submitted_at,
                 ];
             } else {
                 $notFound = true;
@@ -452,10 +456,10 @@ class AdmissionApplicationController extends Controller
         }
 
         return Inertia::render('school/modules/admission-management/applications/Track', [
-            'application'   => $application,
+            'application' => $application,
             'statusChanges' => $statusChanges,
-            'notFound'      => $notFound,
-            'queriedCode'   => $request->input('reference_code', ''),
+            'notFound' => $notFound,
+            'queriedCode' => $request->input('reference_code', ''),
         ]);
     }
 }

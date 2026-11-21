@@ -29,10 +29,10 @@ class DriverProfileController extends Controller
             $search = (string) $request->string('search');
 
             $query->where(function ($q) use ($search) {
-                $q->where('license_number', 'like', "%{$search}%")
+                $q->whereLike('license_number', "%{$search}%")
                     ->orWhereHas('user', function ($userQuery) use ($search) {
-                        $userQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
+                        $userQuery->whereLike('name', "%{$search}%")
+                            ->orWhereLike('email', "%{$search}%");
                     });
             });
         }

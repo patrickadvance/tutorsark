@@ -151,8 +151,8 @@ class RoleAssignmentController extends Controller
             $query = AcademicClass::with(['arm.schoolClass', 'session:id,name'])->orderBy('id');
 
             if ($search) {
-                $query->whereHas('arm', fn ($q) => $q->where('name', 'like', "%{$search}%")
-                    ->orWhereHas('schoolClass', fn ($sq) => $sq->where('name', 'like', "%{$search}%")));
+                $query->whereHas('arm', fn ($q) => $q->whereLike('name', "%{$search}%")
+                    ->orWhereHas('schoolClass', fn ($sq) => $sq->whereLike('name', "%{$search}%")));
             }
 
             $paginator = $query->paginate(15)->withQueryString();
@@ -160,7 +160,7 @@ class RoleAssignmentController extends Controller
             $query = $modelClass::query()->select(['id', 'uuid', 'name'])->orderBy('name');
 
             if ($search) {
-                $query->where('name', 'like', "%{$search}%");
+                $query->whereLike('name', "%{$search}%");
             }
 
             $paginator = $query->paginate(15)->withQueryString();
@@ -286,8 +286,8 @@ class RoleAssignmentController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->whereHas('user', fn ($aq) => $aq->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('role', fn ($rq) => $rq->where('name', 'like', "%{$search}%"));
+                $q->whereHas('user', fn ($aq) => $aq->whereLike('name', "%{$search}%"))
+                    ->orWhereHas('role', fn ($rq) => $rq->whereLike('name', "%{$search}%"));
             });
         }
 

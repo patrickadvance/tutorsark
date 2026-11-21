@@ -32,7 +32,7 @@ class AcademicClassController extends Controller
         $sessionUuid = $request->input('session');
 
         $classes = AcademicClass::with(['arm.schoolClass', 'classRoom', 'session'])
-            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($q) => $q->whereLike('name', "%{$search}%"))
             ->when($status && $status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($sessionUuid, fn ($q) => $q->whereHas('session', fn ($sq) => $sq->where('uuid', $sessionUuid)))
             ->orderBy('name')

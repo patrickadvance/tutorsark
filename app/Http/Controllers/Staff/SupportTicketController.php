@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Enums\SupportTicketPriority;
+use App\Enums\SupportTicketStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\AssignTicketRequest;
 use App\Http\Requests\Staff\ChangeTicketPriorityRequest;
 use App\Http\Requests\Staff\ChangeTicketStatusRequest;
-use App\Models\User;
-use App\Enums\SupportTicketPriority;
-use App\Enums\SupportTicketStatus;
 use App\Models\SupportTicket;
+use App\Models\User;
 use App\Notifications\TicketAssignedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -23,17 +23,17 @@ class SupportTicketController extends Controller
         $this->authorize('viewAny', SupportTicket::class);
 
         $tickets = SupportTicket::with(['submitter', 'assignedAgent', 'category'])->withCount('replies')
-            ->when(request('status'),   fn ($q, $v) => $q->where('status', $v))
+            ->when(request('status'), fn ($q, $v) => $q->where('status', $v))
             ->when(request('priority'), fn ($q, $v) => $q->where('priority', $v))
-            ->when(request('search'),   fn ($q, $v) => $q->where('title', 'like', "%{$v}%"))
+            ->when(request('search'), fn ($q, $v) => $q->whereLike('title', "%{$v}%"))
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
         return Inertia::render('staff/support/tickets/Index', [
-            'tickets'    => $tickets,
-            'filters'    => request()->only('status', 'priority', 'search'),
-            'statuses'   => SupportTicketStatus::options(),
+            'tickets' => $tickets,
+            'filters' => request()->only('status', 'priority', 'search'),
+            'statuses' => SupportTicketStatus::options(),
             'priorities' => SupportTicketPriority::options(),
         ]);
     }
@@ -51,11 +51,11 @@ class SupportTicketController extends Controller
         ]);
 
         return Inertia::render('staff/support/tickets/Show', [
-            'ticket'             => $ticket,
-            'statuses'           => SupportTicketStatus::options(),
-            'priorities'         => SupportTicketPriority::options(),
-            'agents'             => User::withoutSchoolScope()->where('is_platform_staff', true)->orderBy('name')->get(['id', 'name']),
-            'isStaff'                => true,
+            'ticket' => $ticket,
+            'statuses' => SupportTicketStatus::options(),
+            'priorities' => SupportTicketPriority::options(),
+            'agents' => User::withoutSchoolScope()->where('is_platform_staff', true)->orderBy('name')->get(['id', 'name']),
+            'isStaff' => true,
             'attachmentDownloadBase' => url('/support/tickets/attachments'),
         ]);
     }
@@ -86,7 +86,7 @@ class SupportTicketController extends Controller
     {
         $this->authorize('update', $ticket);
 
-        $newAssignedTo   = $request->validated('assigned_to');
+        $newAssignedTo = $request->validated('assigned_to');
         $previousAgentId = $ticket->assigned_to;
 
         $ticket->update(['assigned_to' => $newAssignedTo]);

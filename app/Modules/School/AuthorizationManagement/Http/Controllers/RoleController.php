@@ -24,8 +24,8 @@ class RoleController extends Controller
 
         // Search functionality
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%'.$request->search.'%')
-                ->orWhere('description', 'like', '%'.$request->search.'%');
+            $query->whereLike('name', '%'.$request->search.'%')
+                ->orWhereLike('description', '%'.$request->search.'%');
         }
 
         // Filter by grant mode

@@ -30,26 +30,26 @@ class VehicleFuelLogController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('fuel_station', 'like', "%{$search}%")
-                    ->orWhere('fuel_type', 'like', "%{$search}%")
-                    ->orWhere('reference_number', 'like', "%{$search}%")
-                    ->orWhere('notes', 'like', "%{$search}%");
+                $q->whereLike('fuel_station', "%{$search}%")
+                    ->orWhereLike('fuel_type', "%{$search}%")
+                    ->orWhereLike('reference_number', "%{$search}%")
+                    ->orWhereLike('notes', "%{$search}%");
             });
         }
 
         $logs = $query->latest('fueled_at')->latest('id')->paginate(20)->withQueryString();
 
         $stats = [
-            'total_cost'     => (float) $vehicle->fuelLogs()->sum('total_cost'),
-            'total_liters'   => (float) $vehicle->fuelLogs()->sum('quantity'),
+            'total_cost' => (float) $vehicle->fuelLogs()->sum('total_cost'),
+            'total_liters' => (float) $vehicle->fuelLogs()->sum('quantity'),
             'avg_cost_liter' => $vehicle->fuelLogs()->whereNotNull('unit_price')->avg('unit_price'),
             'last_logged_at' => $vehicle->fuelLogs()->latest('fueled_at')->value('fueled_at'),
         ];
 
         return Inertia::render('school/modules/transport-management/vehicles/fuel-logs/Index', [
             'vehicle' => $vehicle,
-            'logs'    => $logs,
-            'stats'   => $stats,
+            'logs' => $logs,
+            'stats' => $stats,
             'filters' => $request->only(['search']),
         ]);
     }

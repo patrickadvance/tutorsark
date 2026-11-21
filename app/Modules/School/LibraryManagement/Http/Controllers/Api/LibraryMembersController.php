@@ -19,20 +19,20 @@ class LibraryMembersController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('membership_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%"));
+                $q->whereLike('membership_number', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
 
         $members = $query->orderBy('id')->limit(30)->get(['id', 'membership_number', 'member_type', 'user_id']);
 
         return response()->json($members->map(fn ($m) => [
-            'id'                => $m->id,
+            'id' => $m->id,
             'membership_number' => $m->membership_number,
-            'member_type'       => $m->member_type,
-            'user'              => $m->user ? [
-                'name'  => $m->user->name,
+            'member_type' => $m->member_type,
+            'user' => $m->user ? [
+                'name' => $m->user->name,
                 'email' => $m->user->email,
             ] : null,
         ]));

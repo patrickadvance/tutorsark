@@ -34,9 +34,9 @@ class HostelRoomController extends Controller
             $search = (string) $request->string('search');
 
             $query->where(function ($q) use ($search) {
-                $q->where('room_number', 'like', "%{$search}%")
-                    ->orWhere('floor', 'like', "%{$search}%")
-                    ->orWhere('room_type', 'like', "%{$search}%");
+                $q->whereLike('room_number', "%{$search}%")
+                    ->orWhereLike('floor', "%{$search}%")
+                    ->orWhereLike('room_type', "%{$search}%");
             });
         }
 

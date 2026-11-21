@@ -19,20 +19,20 @@ class AvailableCopiesController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('barcode', 'like', "%{$search}%")
-                  ->orWhereHas('book', fn ($b) => $b->where('title', 'like', "%{$search}%")
-                      ->orWhere('author', 'like', "%{$search}%"));
+                $q->whereLike('barcode', "%{$search}%")
+                    ->orWhereHas('book', fn ($b) => $b->whereLike('title', "%{$search}%")
+                        ->orWhereLike('author', "%{$search}%"));
             });
         }
 
         $copies = $query->orderBy('barcode')->limit(30)->get(['id', 'barcode', 'status', 'book_id']);
 
         return response()->json($copies->map(fn ($copy) => [
-            'id'      => $copy->id,
+            'id' => $copy->id,
             'barcode' => $copy->barcode,
-            'status'  => $copy->status->value,
-            'book'    => $copy->book ? [
-                'title'  => $copy->book->title,
+            'status' => $copy->status->value,
+            'book' => $copy->book ? [
+                'title' => $copy->book->title,
                 'author' => $copy->book->author,
             ] : null,
         ]));

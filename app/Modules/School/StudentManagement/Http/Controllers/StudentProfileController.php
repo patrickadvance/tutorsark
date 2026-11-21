@@ -2,13 +2,14 @@
 
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
+use App\Enums\GuardianRelationship;
 use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
+use App\Models\DocumentRequirement;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
-use App\Enums\GuardianRelationship;
-use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
+use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Http\Requests\StoreStudentProfileRequest;
 use App\Modules\School\StudentManagement\Http\Requests\UpdateStudentProfileRequest;
 use App\Modules\School\StudentManagement\Models\StudentProfile;
@@ -34,10 +35,10 @@ class StudentProfileController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('admission_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn ($uq) => $uq
-                      ->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%"));
+                $q->whereLike('admission_number', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq
+                        ->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
 
@@ -45,7 +46,7 @@ class StudentProfileController extends Controller
             $query->where('status', $request->status);
         }
 
-        $sortField     = $request->get('sort', 'created_at');
+        $sortField = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
 
@@ -53,8 +54,8 @@ class StudentProfileController extends Controller
 
         return Inertia::render('school/modules/student-management/students/Index', [
             'studentProfiles' => $studentProfiles,
-            'statuses'        => StudentStandingStatus::options(),
-            'filters'         => $request->only(['search', 'status', 'sort', 'direction']),
+            'statuses' => StudentStandingStatus::options(),
+            'filters' => $request->only(['search', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -63,7 +64,7 @@ class StudentProfileController extends Controller
         $this->authorize('create', StudentProfile::class);
 
         $validated = $request->validated();
-        $validated['status']    = StudentStandingStatus::ACTIVE->value;
+        $validated['status'] = StudentStandingStatus::ACTIVE->value;
         $validated['status_by'] = Auth::id();
         $validated['status_at'] = now();
 
@@ -80,19 +81,19 @@ class StudentProfileController extends Controller
 
         $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass', 'academicStudents.idCard', 'documents.requirement', 'documents.uploader']);
 
-        $documentRequirements = \App\Models\DocumentRequirement::query()
+        $documentRequirements = DocumentRequirement::query()
             ->active()
             ->forModel(MorphAlias::StudentProfile->value)
             ->orderBy('sort_order', 'asc')
             ->get();
 
         return Inertia::render('school/modules/student-management/students/Show', [
-            'studentProfile'        => $student,
-            'statuses'              => StudentStandingStatus::options(),
-            'enrollmentStatuses'    => EnrollmentStatus::options(),
+            'studentProfile' => $student,
+            'statuses' => StudentStandingStatus::options(),
+            'enrollmentStatuses' => EnrollmentStatus::options(),
             'guardianRelationships' => GuardianRelationship::options(),
-            'documents'             => $student->documents,
-            'documentRequirements'  => $documentRequirements,
+            'documents' => $student->documents,
+            'documentRequirements' => $documentRequirements,
         ]);
     }
 

@@ -26,8 +26,8 @@ class SubjectController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('code', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('code', '%'.$request->search.'%');
             });
         }
 
@@ -39,7 +39,7 @@ class SubjectController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
-        $sortField     = $request->get('sort', 'name');
+        $sortField = $request->get('sort', 'name');
         $sortDirection = $request->get('direction', 'asc');
         $query->orderBy($sortField, $sortDirection);
 
@@ -47,16 +47,16 @@ class SubjectController extends Controller
 
         return Inertia::render('school/modules/subject-management/subjects/Index', [
             'subjects' => $subjects->through(fn ($s) => [
-                'uuid'        => $s->uuid,
-                'name'        => $s->name,
-                'code'        => $s->code,
+                'uuid' => $s->uuid,
+                'name' => $s->name,
+                'code' => $s->code,
                 'description' => $s->description,
-                'type'        => $s->type,
-                'is_active'   => $s->is_active,
-                'is_system'   => $s->is_system,
+                'type' => $s->type,
+                'is_active' => $s->is_active,
+                'is_system' => $s->is_system,
             ]),
-            'types'    => Subject::types(),
-            'filters'  => $request->only(['search', 'type', 'status', 'sort', 'direction']),
+            'types' => Subject::types(),
+            'filters' => $request->only(['search', 'type', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -89,9 +89,9 @@ class SubjectController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $allocationsQuery->where(function ($q) use ($search) {
-                $q->whereHas('academicClass', fn ($c) => $c->where('name', 'like', "%{$search}%"))
-                  ->orWhereHas('academicClass.session', fn ($s) => $s->where('name', 'like', "%{$search}%"))
-                  ->orWhereHas('teacher', fn ($t) => $t->where('name', 'like', "%{$search}%"));
+                $q->whereHas('academicClass', fn ($c) => $c->whereLike('name', "%{$search}%"))
+                    ->orWhereHas('academicClass.session', fn ($s) => $s->whereLike('name', "%{$search}%"))
+                    ->orWhereHas('teacher', fn ($t) => $t->whereLike('name', "%{$search}%"));
             });
         }
 
@@ -99,10 +99,10 @@ class SubjectController extends Controller
             ->paginate(10)
             ->withQueryString()
             ->through(fn ($a) => [
-                'uuid'          => $a->uuid,
+                'uuid' => $a->uuid,
                 'academicClass' => [
-                    'uuid'    => $a->academicClass->uuid,
-                    'name'    => $a->academicClass->name,
+                    'uuid' => $a->academicClass->uuid,
+                    'name' => $a->academicClass->name,
                     'session' => $a->academicClass->session
                         ? ['name' => $a->academicClass->session->name]
                         : null,
@@ -111,10 +111,10 @@ class SubjectController extends Controller
             ]);
 
         return Inertia::render('school/modules/subject-management/subjects/Show', [
-            'subject'     => $subject,
+            'subject' => $subject,
             'allocations' => $allocations,
-            'types'       => Subject::types(),
-            'filters'     => $request->only(['search']),
+            'types' => Subject::types(),
+            'filters' => $request->only(['search']),
         ]);
     }
 
@@ -124,14 +124,14 @@ class SubjectController extends Controller
 
         return Inertia::render('school/modules/subject-management/subjects/Form', [
             'subject' => $subject,
-            'types'   => Subject::types(),
+            'types' => Subject::types(),
         ]);
     }
 
     public function update(
         UpdateSubjectRequest $request,
-        Subject              $subject,
-        UpdateSubject        $action
+        Subject $subject,
+        UpdateSubject $action
     ): RedirectResponse {
         $this->authorize('update', $subject);
 

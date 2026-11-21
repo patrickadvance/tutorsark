@@ -32,10 +32,10 @@ class VehicleController extends Controller
             $search = (string) $request->string('search');
 
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('plate_number', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('model', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('plate_number', "%{$search}%")
+                    ->orWhereLike('brand', "%{$search}%")
+                    ->orWhereLike('model', "%{$search}%");
             });
         }
 
@@ -113,10 +113,10 @@ class VehicleController extends Controller
         $this->authorize('view', $vehicle);
 
         return Inertia::render('school/modules/transport-management/vehicles/Show', [
-            'vehicle'      => $vehicle,
-            'statuses'     => VehicleStatus::options(),
-            'canEdit'      => Auth::user()?->can(VehiclePermissions::EDIT_VEHICLES->value),
-            'canDelete'    => Auth::user()?->can(VehiclePermissions::DELETE_VEHICLES->value),
+            'vehicle' => $vehicle,
+            'statuses' => VehicleStatus::options(),
+            'canEdit' => Auth::user()?->can(VehiclePermissions::EDIT_VEHICLES->value),
+            'canDelete' => Auth::user()?->can(VehiclePermissions::DELETE_VEHICLES->value),
             'fuelLogCount' => $vehicle->fuelLogs()->count(),
             'maintenanceCount' => $vehicle->maintenances()->count(),
         ]);

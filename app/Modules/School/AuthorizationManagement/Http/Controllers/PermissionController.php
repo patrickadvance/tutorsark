@@ -2,13 +2,13 @@
 
 namespace App\Modules\School\AuthorizationManagement\Http\Controllers;
 
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Models\Permission;
 use App\Support\PermissionRegistry;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class PermissionController extends Controller
 {
@@ -18,20 +18,20 @@ class PermissionController extends Controller
     public function index(Request $request): Response
     {
         $query = Permission::withCount('roles')->where('is_platform', false);
-        
+
         // Filter by has roles
         if ($request->filled('has_roles') && $request->has_roles === 'true') {
             $query->has('roles');
         } elseif ($request->filled('has_roles') && $request->has_roles === 'false') {
             $query->doesntHave('roles');
         }
-        
+
         // Filter by default/custom permissions
         if ($request->filled('default_filter') && $request->default_filter === 'true') {
             $query->where('is_default', true);
         } elseif ($request->filled('default_filter') && $request->default_filter === 'false') {
             $query->where('is_default', false);
-        } 
+        }
 
         // Filter by module
         if ($request->filled('module_filter')) {
@@ -44,8 +44,8 @@ class PermissionController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('description', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('description', '%'.$request->search.'%');
             });
         }
 

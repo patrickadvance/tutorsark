@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+
 class SchoolClassController extends Controller
 {
     use AuthorizesRequests;
@@ -27,8 +28,8 @@ class SchoolClassController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('code', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('code', '%'.$request->search.'%');
             });
         }
 
@@ -36,18 +37,18 @@ class SchoolClassController extends Controller
             $query->where('division_id', $request->division);
         }
 
-        $allowedSort   = ['name', 'code', 'level', 'created_at'];
-        $sortField     = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'level';
+        $allowedSort = ['name', 'code', 'level', 'created_at'];
+        $sortField = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'level';
         $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
-        $classes   = $query->paginate(15)->withQueryString();
+        $classes = $query->paginate(15)->withQueryString();
         $divisions = Division::orderBy('order')->get(['id', 'name']);
 
         return Inertia::render('school/modules/class-management/classes/Index', [
-            'classes'   => $classes,
+            'classes' => $classes,
             'divisions' => $divisions,
-            'filters'   => $request->only(['search', 'division', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'division', 'sort', 'direction']),
         ]);
     }
 
@@ -62,6 +63,7 @@ class SchoolClassController extends Controller
                 return false;
             }
             $action->handle($request->validated());
+
             return true;
         });
 
@@ -87,8 +89,8 @@ class SchoolClassController extends Controller
 
     public function update(
         UpdateSchoolClassRequest $request,
-        SchoolClass              $school_class,
-        UpdateSchoolClass        $action
+        SchoolClass $school_class,
+        UpdateSchoolClass $action
     ): RedirectResponse {
         $this->authorize('update', $school_class);
 

@@ -31,10 +31,10 @@ class TransportRouteController extends Controller
             $search = (string) $request->string('search');
 
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%")
-                    ->orWhere('start_location', 'like', "%{$search}%")
-                    ->orWhere('end_location', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('code', "%{$search}%")
+                    ->orWhereLike('start_location', "%{$search}%")
+                    ->orWhereLike('end_location', "%{$search}%");
             });
         }
 

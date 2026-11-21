@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
-
 class UserInvitationController extends Controller
 {
     // ─── Admin Routes ─────────────────────────────────────────────────────────
@@ -34,8 +33,8 @@ class UserInvitationController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('email', 'like', '%' . $request->search . '%')
-                  ->orWhere('name', 'like', '%' . $request->search . '%');
+                $q->whereLike('email', '%'.$request->search.'%')
+                    ->orWhereLike('name', '%'.$request->search.'%');
             });
         }
 
@@ -47,7 +46,7 @@ class UserInvitationController extends Controller
 
         return Inertia::render('school/modules/user-management/user-invitations/Index', [
             'invitations' => $invitations,
-            'filters'     => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 
@@ -76,7 +75,7 @@ class UserInvitationController extends Controller
         }
 
         $user_invitation->update([
-            'status'    => 'cancelled',
+            'status' => 'cancelled',
             'status_at' => now(),
             'status_by' => Auth::id(),
         ]);
@@ -119,7 +118,7 @@ class UserInvitationController extends Controller
             abort(404, 'Invitation not found.');
         }
 
-        $school     = tenant();
+        $school = tenant();
         $schoolName = $school->name ?? config('school.name', config('app.name'));
 
         // Check whether the invited email already has a central account
@@ -128,10 +127,10 @@ class UserInvitationController extends Controller
             ->exists();
 
         return Inertia::render('school/invitations/Accept', [
-            'invitation'   => $invitation->only('id', 'email', 'name', 'message', 'status', 'expires_at', 'status_at'),
-            'expired'      => $invitation->isExpired(),
-            'auth'         => Auth::check() ? Auth::user()->only('id', 'email', 'name') : null,
-            'schoolName'   => $schoolName,
+            'invitation' => $invitation->only('id', 'email', 'name', 'message', 'status', 'expires_at', 'status_at'),
+            'expired' => $invitation->isExpired(),
+            'auth' => Auth::check() ? Auth::user()->only('id', 'email', 'name') : null,
+            'schoolName' => $schoolName,
             'isRegistered' => $isRegistered,
         ]);
     }
@@ -167,16 +166,16 @@ class UserInvitationController extends Controller
         }
 
         $validated = $request->validate([
-            'name'                  => ['required', 'string', 'max:255'],
-            'password'              => ['required', 'string', 'min:8', 'confirmed'],
+            'name' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'password_confirmation' => ['required'],
         ]);
 
         // Create the central user — the UserObserver will auto-attach them to the current school
         $user = User::create([
-            'name'              => $validated['name'],
-            'email'             => $invitation->email,
-            'password'          => Hash::make($validated['password']),
+            'name' => $validated['name'],
+            'email' => $invitation->email,
+            'password' => Hash::make($validated['password']),
             'email_verified_at' => now(),
         ]);
 
@@ -185,7 +184,7 @@ class UserInvitationController extends Controller
         $action->handle($invitation, $user);
 
         return redirect()->route('school.dashboard')
-            ->with('success', 'Welcome! Your account has been created and you have joined ' . tenant()->name . '.');
+            ->with('success', 'Welcome! Your account has been created and you have joined '.tenant()->name.'.');
     }
 
     /**
@@ -235,7 +234,7 @@ class UserInvitationController extends Controller
         }
 
         $invitation->update([
-            'status'    => 'declined',
+            'status' => 'declined',
             'status_at' => now(),
             'status_by' => null, // anonymous — no account required to decline
         ]);

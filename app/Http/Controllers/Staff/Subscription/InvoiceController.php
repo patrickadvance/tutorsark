@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Staff\Subscription;
 use App\Enums\ChargeType;
 use App\Enums\InvoiceStatus;
 use App\Http\Controllers\Controller;
-use App\Models\SubscriptionInvoice;
 use App\Http\Requests\Staff\Subscription\UpdateInvoiceRequest;
+use App\Models\School;
+use App\Models\SubscriptionInvoice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,8 +22,8 @@ class InvoiceController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhereHas('school', fn($s) => $s->where('name', 'like', "%{$search}%"));
+                $q->whereLike('invoice_number', "%{$search}%")
+                    ->orWhereHas('school', fn ($s) => $s->whereLike('name', "%{$search}%"));
             });
         }
         if ($request->filled('status')) {
@@ -36,40 +37,40 @@ class InvoiceController extends Controller
         }
 
         $invoices = $query->paginate(25)->withQueryString()
-            ->through(fn(SubscriptionInvoice $inv) => [
-                'id'                    => $inv->id,
-                'uuid'                  => $inv->uuid,
-                'invoice_number'        => $inv->invoice_number,
-                'school'                => ['id' => $inv->school_id, 'name' => $inv->school->name ?? '—'],
-                'subscription_id'       => $inv->subscription_id,
-                'status'                => $inv->status->value,
-                'status_label'          => $inv->status->label(),
-                'status_variant'        => $inv->status->badgeVariant(),
-                'charge_type'           => $inv->charge_type->value,
-                'charge_type_label'     => $inv->charge_type->label(),
+            ->through(fn (SubscriptionInvoice $inv) => [
+                'id' => $inv->id,
+                'uuid' => $inv->uuid,
+                'invoice_number' => $inv->invoice_number,
+                'school' => ['id' => $inv->school_id, 'name' => $inv->school->name ?? '—'],
+                'subscription_id' => $inv->subscription_id,
+                'status' => $inv->status->value,
+                'status_label' => $inv->status->label(),
+                'status_variant' => $inv->status->badgeVariant(),
+                'charge_type' => $inv->charge_type->value,
+                'charge_type_label' => $inv->charge_type->label(),
                 'academic_session_uuid' => $inv->academic_session_uuid,
-                'class_arms'            => $inv->class_arms,
-                'subtotal'              => (float) $inv->subtotal,
-                'discount'              => (float) $inv->discount,
-                'total'                 => (float) $inv->total,
-                'currency'              => $inv->currency,
-                'due_date'              => $inv->due_date?->toISOString(),
-                'paid_at'               => $inv->paid_at?->toISOString(),
-                'created_at'            => $inv->created_at->toISOString(),
+                'class_arms' => $inv->class_arms,
+                'subtotal' => (float) $inv->subtotal,
+                'discount' => (float) $inv->discount,
+                'total' => (float) $inv->total,
+                'currency' => $inv->currency,
+                'due_date' => $inv->due_date?->toISOString(),
+                'paid_at' => $inv->paid_at?->toISOString(),
+                'created_at' => $inv->created_at->toISOString(),
             ]);
 
         return Inertia::render('staff/subscription/invoices/Index', [
-            'invoices'    => $invoices,
-            'statuses'    => collect(InvoiceStatus::cases())->map(fn($s) => [
+            'invoices' => $invoices,
+            'statuses' => collect(InvoiceStatus::cases())->map(fn ($s) => [
                 'value' => $s->value,
                 'label' => $s->label(),
             ]),
-            'chargeTypes' => collect(ChargeType::cases())->map(fn($c) => [
+            'chargeTypes' => collect(ChargeType::cases())->map(fn ($c) => [
                 'value' => $c->value,
                 'label' => $c->label(),
             ]),
-            'schools'     => \App\Models\School::orderBy('name', 'asc')->select(['id', 'name'])->get(),
-            'filters'     => $request->only(['search', 'status', 'charge_type', 'school_id']),
+            'schools' => School::orderBy('name', 'asc')->select(['id', 'name'])->get(),
+            'filters' => $request->only(['search', 'status', 'charge_type', 'school_id']),
         ]);
     }
 
@@ -79,45 +80,45 @@ class InvoiceController extends Controller
 
         return Inertia::render('staff/subscription/invoices/Show', [
             'invoice' => [
-                'id'                    => $invoice->id,
-                'uuid'                  => $invoice->uuid,
-                'invoice_number'        => $invoice->invoice_number,
-                'school'                => ['id' => $invoice->school_id, 'name' => $invoice->school->name],
-                'subscription'          => [
-                    'id'   => $invoice->subscription_id,
+                'id' => $invoice->id,
+                'uuid' => $invoice->uuid,
+                'invoice_number' => $invoice->invoice_number,
+                'school' => ['id' => $invoice->school_id, 'name' => $invoice->school->name],
+                'subscription' => [
+                    'id' => $invoice->subscription_id,
                     'uuid' => $invoice->subscription->uuid,
                     'plan' => $invoice->subscription->plan->name ?? '—',
                 ],
-                'status'                => $invoice->status->value,
-                'status_label'          => $invoice->status->label(),
-                'status_variant'        => $invoice->status->badgeVariant(),
-                'charge_type'           => $invoice->charge_type->value,
-                'charge_type_label'     => $invoice->charge_type->label(),
+                'status' => $invoice->status->value,
+                'status_label' => $invoice->status->label(),
+                'status_variant' => $invoice->status->badgeVariant(),
+                'charge_type' => $invoice->charge_type->value,
+                'charge_type_label' => $invoice->charge_type->label(),
                 'academic_session_uuid' => $invoice->academic_session_uuid,
-                'class_arms'            => $invoice->class_arms,
-                'subtotal'              => (float) $invoice->subtotal,
-                'discount'              => (float) $invoice->discount,
-                'total'                 => (float) $invoice->total,
-                'currency'              => $invoice->currency,
-                'due_date'              => $invoice->due_date?->toISOString(),
-                'paid_at'               => $invoice->paid_at?->toISOString(),
-                'payment_method'        => $invoice->payment_method,
-                'payment_reference'     => $invoice->payment_reference,
-                'notes'                 => $invoice->notes,
-                'recorded_by'           => $invoice->recordedBy?->name,
-                'created_at'            => $invoice->created_at->toISOString(),
-                'payments'              => $invoice->payments->map(fn ($p) => [
-                    'id'           => $p->id,
-                    'reference'    => $p->reference,
-                    'status'       => $p->status->value,
+                'class_arms' => $invoice->class_arms,
+                'subtotal' => (float) $invoice->subtotal,
+                'discount' => (float) $invoice->discount,
+                'total' => (float) $invoice->total,
+                'currency' => $invoice->currency,
+                'due_date' => $invoice->due_date?->toISOString(),
+                'paid_at' => $invoice->paid_at?->toISOString(),
+                'payment_method' => $invoice->payment_method,
+                'payment_reference' => $invoice->payment_reference,
+                'notes' => $invoice->notes,
+                'recorded_by' => $invoice->recordedBy?->name,
+                'created_at' => $invoice->created_at->toISOString(),
+                'payments' => $invoice->payments->map(fn ($p) => [
+                    'id' => $p->id,
+                    'reference' => $p->reference,
+                    'status' => $p->status->value,
                     'status_label' => $p->status->label(),
                     'status_variant' => $p->status->badgeVariant(),
-                    'amount'       => (float) $p->amount,
-                    'currency'     => $p->currency,
-                    'channel'      => $p->channel,
-                    'paid_at'      => $p->paid_at?->toISOString(),
-                    'created_at'   => $p->created_at->toISOString(),
-                    'created_by'   => $p->createdBy?->name,
+                    'amount' => (float) $p->amount,
+                    'currency' => $p->currency,
+                    'channel' => $p->channel,
+                    'paid_at' => $p->paid_at?->toISOString(),
+                    'created_at' => $p->created_at->toISOString(),
+                    'created_by' => $p->createdBy?->name,
                 ])->values()->all(),
             ],
         ]);
@@ -134,8 +135,8 @@ class InvoiceController extends Controller
 
         // Recompute total if subtotal or discount changed
         if (isset($data['subtotal']) || isset($data['discount'])) {
-            $subtotal      = $data['subtotal'] ?? (float) $invoice->subtotal;
-            $discount      = $data['discount'] ?? (float) $invoice->discount;
+            $subtotal = $data['subtotal'] ?? (float) $invoice->subtotal;
+            $discount = $data['discount'] ?? (float) $invoice->discount;
             $data['total'] = $subtotal - $discount;
         }
 

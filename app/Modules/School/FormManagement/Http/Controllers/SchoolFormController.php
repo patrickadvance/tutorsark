@@ -28,8 +28,8 @@ class SchoolFormController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                  ->orWhere('description', 'like', '%' . $request->search . '%');
+                $q->whereLike('title', '%'.$request->search.'%')
+                    ->orWhereLike('description', '%'.$request->search.'%');
             });
         }
 
@@ -37,17 +37,17 @@ class SchoolFormController extends Controller
             $query->where('status', $request->status);
         }
 
-        $sortField     = $request->get('sort', 'created_at');
+        $sortField = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
 
-        $forms    = $query->paginate(15)->withQueryString();
+        $forms = $query->paginate(15)->withQueryString();
         $statuses = collect(FormStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]);
 
         return Inertia::render('school/modules/form-management/forms/Index', [
-            'forms'    => $forms,
+            'forms' => $forms,
             'statuses' => $statuses,
-            'filters'  => $request->only(['search', 'status', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -56,7 +56,7 @@ class SchoolFormController extends Controller
         $this->authorize('create', Form::class);
 
         return Inertia::render('school/modules/form-management/forms/Form', [
-            'inputTypes'        => InputType::builderAllowed()->get(),
+            'inputTypes' => InputType::builderAllowed()->get(),
             'availableSettings' => Form::getAvailableSettings(),
         ]);
     }

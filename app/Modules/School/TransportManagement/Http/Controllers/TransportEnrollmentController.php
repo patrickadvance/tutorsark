@@ -30,9 +30,8 @@ class TransportEnrollmentController extends Controller
 
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
-            $query->where(fn ($q) =>
-                $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%"))
+            $query->where(fn ($q) => $q->whereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%")
+                ->orWhereLike('email', "%{$search}%"))
             );
         }
 
@@ -50,11 +49,11 @@ class TransportEnrollmentController extends Controller
             ->withQueryString();
 
         return Inertia::render('school/modules/transport-management/transport-enrollments/Index', [
-            'enrollments'        => $enrollments,
-            'scheduleTypes'      => ScheduleType::options(),
+            'enrollments' => $enrollments,
+            'scheduleTypes' => ScheduleType::options(),
             'enrollmentStatuses' => TransportEnrollmentStatus::options(),
-            'canChangeStatus'    => request()->user()->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
-            'filters'            => $request->only(['search', 'status', 'schedule_type']),
+            'canChangeStatus' => request()->user()->can(TransportEnrollmentPermissions::DELETE_TRANSPORT_ENROLLMENTS->value),
+            'filters' => $request->only(['search', 'status', 'schedule_type']),
         ]);
     }
 }

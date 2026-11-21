@@ -29,7 +29,7 @@ class MigrateFreshAll extends Command
      */
     public function handle(): int
     {
-        if (!$this->option('force') && !$this->confirmToProceed()) {
+        if (! $this->option('force') && ! $this->confirmToProceed()) {
             return Command::FAILURE;
         }
 
@@ -42,7 +42,7 @@ class MigrateFreshAll extends Command
         // Wipe each database connection
         foreach ($connections as $connection) {
             $this->comment("Wiping database connection: {$connection}");
-            
+
             try {
                 Artisan::call('db:wipe', [
                     '--database' => $connection,
@@ -51,7 +51,7 @@ class MigrateFreshAll extends Command
 
                 $this->line("  ✓ Dropped all tables from '{$connection}' database");
             } catch (\Throwable $e) {
-                $this->warn("  ✗ Skipped '{$connection}' - driver not available or connection failed");
+                $this->warn("  ✗ Skipped '{$connection}' - {$e->getMessage()}");
             }
         }
 
@@ -71,26 +71,52 @@ class MigrateFreshAll extends Command
         if ($exitCode === 0) {
             $this->newLine();
             $this->info('✓ All database connections have been reset successfully!');
+
             return Command::SUCCESS;
         }
 
         $this->error('Migration failed!');
+
         return Command::FAILURE;
     }
 
     /**
-     * Get all database connections from config.
+     * Get the database connections the application actually uses: the default
+     * connection, the custom ones defined in database/connections, and any
+     * connection a package is configured to store its tables on.
      *
-     * @return array
+     * Unused stock connections (sqlite, mysql, pgsql) are skipped: they all share
+     * the DB_* env values, so wiping one would point the wrong driver at the
+     * default server (e.g. a MySQL client at the PostgreSQL port, which hangs).
+     *
+     * @return array<int, string>
      */
-    protected function getDatabaseConnections(): array
+    public function getDatabaseConnections(): array
     {
-        $connections = array_keys(Config::get('database.connections', []));
-        
+        $customConnections = array_map(
+            fn (string $path): string => basename($path, '.php'),
+            glob(database_path('connections/*.php')) ?: [],
+        );
+
+        $packageConnections = array_map(fn (string $key): mixed => Config::get($key), [
+            'queue.connections.database.connection',
+            'queue.batching.database',
+            'queue.failed.database',
+            'passport.connection',
+            'pulse.storage.database.connection',
+            'telescope.storage.database.connection',
+            'webpush.database_connection',
+        ]);
+
+        $connections = array_unique(array_filter(
+            [Config::get('database.default'), ...$customConnections, ...$packageConnections],
+            fn (mixed $connection): bool => is_string($connection) && $connection !== '',
+        ));
+
         // Filter out connections that don't have a database configured
-        return array_filter($connections, function ($connection) {
+        return array_values(array_filter($connections, function ($connection) {
             $config = Config::get("database.connections.{$connection}");
-            
+
             // Skip if no database is configured or if it's sqlite :memory:
             if (empty($config['database']) || $config['database'] === ':memory:') {
                 return false;
@@ -104,19 +130,17 @@ class MigrateFreshAll extends Command
             }
 
             return true;
-        });
+        }));
     }
 
     /**
      * Confirm before proceeding with the operation.
-     *
-     * @return bool
      */
     protected function confirmToProceed(): bool
     {
         if ($this->getLaravel()->environment('production')) {
             $this->error('Application is in production!');
-            
+
             return $this->confirm(
                 'Do you really wish to drop all tables from all databases?',
                 false

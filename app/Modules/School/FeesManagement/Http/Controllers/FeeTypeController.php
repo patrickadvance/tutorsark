@@ -25,8 +25,8 @@ class FeeTypeController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('code', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('code', '%'.$request->search.'%');
             });
         }
 
@@ -40,7 +40,7 @@ class FeeTypeController extends Controller
 
         return Inertia::render('school/modules/fees-management/fee-types/Index', [
             'feeTypes' => $feeTypes,
-            'filters'  => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 

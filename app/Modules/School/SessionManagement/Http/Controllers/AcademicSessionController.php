@@ -33,7 +33,7 @@ class AcademicSessionController extends Controller
         $query = AcademicSession::withCount('terms');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%'.$request->search.'%');
+            $query->whereLike('name', '%'.$request->search.'%');
         }
 
         if ($request->filled('status') && $request->status !== 'all') {

@@ -24,7 +24,7 @@ class FeeStructureController extends Controller
         $query = FeeStructure::with(['feeType', 'academicSession', 'term', 'schoolClass']);
 
         if ($request->filled('search')) {
-            $query->whereHas('feeType', fn ($q) => $q->where('name', 'like', '%' . $request->search . '%'));
+            $query->whereHas('feeType', fn ($q) => $q->whereLike('name', '%'.$request->search.'%'));
         }
 
         if ($request->filled('academic_session') && $request->academic_session !== 'all') {
@@ -44,13 +44,12 @@ class FeeStructureController extends Controller
         $feeStructures = $query->paginate(20)->withQueryString();
 
         return Inertia::render('school/modules/fees-management/fee-structures/Index', [
-            'feeStructures'   => $feeStructures,
-            'filters'         => $request->only(['search', 'academic_session', 'term', 'school_class']),
-            'feeTypes'        => FeeType::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code']),
-            'academicSessions'=> AcademicSession::orderByDesc('year')->get(['id', 'name']),
-            'terms'           => Term::orderBy('position')->get(['id', 'name', 'academic_session_id']),
-            'schoolClasses'   => SchoolClass::orderBy('name')->get(['id', 'name']),
+            'feeStructures' => $feeStructures,
+            'filters' => $request->only(['search', 'academic_session', 'term', 'school_class']),
+            'feeTypes' => FeeType::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code']),
+            'academicSessions' => AcademicSession::orderByDesc('year')->get(['id', 'name']),
+            'terms' => Term::orderBy('position')->get(['id', 'name', 'academic_session_id']),
+            'schoolClasses' => SchoolClass::orderBy('name')->get(['id', 'name']),
         ]);
     }
-
 }

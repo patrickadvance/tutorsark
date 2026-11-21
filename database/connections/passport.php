@@ -1,21 +1,16 @@
 <?php
 
 return [
-    'driver' => 'mysql',
-    'url' => env('DB_PASSPORT_URL'),
-    'host' => env('DB_PASSPORT_HOST', '127.0.0.1'),
-    'port' => env('DB_PASSPORT_PORT', '3306'),
-    'database' => env('DB_PASSPORT_DATABASE', 'laravel'),
-    'username' => env('DB_PASSPORT_USERNAME', 'root'),
-    'password' => env('DB_PASSPORT_PASSWORD', ''),
-    'unix_socket' => env('DB_PASSPORT_SOCKET', ''),
-    'charset' => env('DB_PASSPORT_CHARSET', 'utf8mb4'),
-    'collation' => env('DB_PASSPORT_COLLATION', 'utf8mb4_unicode_ci'),
+    'driver' => 'pgsql',
+    'url' => env('DB_PASSPORT_URL', env('DB_URL')),
+    'host' => env('DB_PASSPORT_HOST', env('DB_HOST', '127.0.0.1')),
+    'port' => env('DB_PASSPORT_PORT', env('DB_PORT', '5432')),
+    'database' => env('DB_PASSPORT_DATABASE', env('DB_DATABASE', 'laravel')),
+    'username' => env('DB_PASSPORT_USERNAME', env('DB_USERNAME', 'postgres')),
+    'password' => env('DB_PASSPORT_PASSWORD', env('DB_PASSWORD', '')),
+    'charset' => env('DB_PASSPORT_CHARSET', 'utf8'),
     'prefix' => '',
     'prefix_indexes' => true,
-    'strict' => true,
-    'engine' => null,
-    'options' => extension_loaded('pdo_mysql') ? array_filter([
-        Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-    ]) : [],
+    'search_path' => env('DB_PASSPORT_SCHEMA', 'passport'),
+    'sslmode' => 'prefer',
 ];

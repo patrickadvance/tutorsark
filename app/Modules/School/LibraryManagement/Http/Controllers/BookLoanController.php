@@ -36,8 +36,8 @@ class BookLoanController extends Controller
 
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
-            $query->whereHas('copy.book', fn ($q) => $q->where('title', 'like', "%{$search}%"))
-                ->orWhereHas('member.user', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->whereHas('copy.book', fn ($q) => $q->whereLike('title', "%{$search}%"))
+                ->orWhereHas('member.user', fn ($q) => $q->whereLike('name', "%{$search}%"));
         }
 
         if ($request->filled('status') && $request->status !== 'all') {
@@ -47,16 +47,16 @@ class BookLoanController extends Controller
         $loans = $query->latest('issued_at')->paginate(20)->withQueryString();
 
         $stats = [
-            'total_active'  => $library->loans()->whereIn('status', ['issued', 'overdue'])->count(),
-            'overdue'       => $library->loans()->where('status', LoanStatus::OVERDUE->value)->count(),
-            'fines_unpaid'  => (float) $library->loans()->where('fine_paid', false)->where('fine_waived', false)->where('fine_amount', '>', 0)->sum('fine_amount'),
+            'total_active' => $library->loans()->whereIn('status', ['issued', 'overdue'])->count(),
+            'overdue' => $library->loans()->where('status', LoanStatus::OVERDUE->value)->count(),
+            'fines_unpaid' => (float) $library->loans()->where('fine_paid', false)->where('fine_waived', false)->where('fine_amount', '>', 0)->sum('fine_amount'),
         ];
 
         return Inertia::render('school/modules/library-management/loans/Index', [
             'library' => $library,
-            'loans'   => $loans,
-            'stats'   => $stats,
-            'statuses'=> LoanStatus::options(),
+            'loans' => $loans,
+            'stats' => $stats,
+            'statuses' => LoanStatus::options(),
             'filters' => $request->only(['search', 'status']),
         ]);
     }
@@ -65,7 +65,7 @@ class BookLoanController extends Controller
     {
         $this->authorize('create', BookLoan::class);
 
-        $copy   = BookCopy::findOrFail($request->validated()['book_copy_id']);
+        $copy = BookCopy::findOrFail($request->validated()['book_copy_id']);
         $member = LibraryMember::findOrFail($request->validated()['member_id']);
 
         $data = $request->validated();
@@ -111,8 +111,8 @@ class BookLoanController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->whereHas('copy.book', fn ($q) => $q->where('title', 'like', "%{$search}%"))
-                    ->orWhereHas('member.user', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+                $q->whereHas('copy.book', fn ($q) => $q->whereLike('title', "%{$search}%"))
+                    ->orWhereHas('member.user', fn ($q) => $q->whereLike('name', "%{$search}%"));
             });
         }
 
@@ -128,18 +128,18 @@ class BookLoanController extends Controller
 
         $stats = [
             'total_active' => BookLoan::whereIn('status', ['issued', 'overdue'])->count(),
-            'overdue'      => BookLoan::where('status', LoanStatus::OVERDUE->value)->count(),
+            'overdue' => BookLoan::where('status', LoanStatus::OVERDUE->value)->count(),
             'fines_unpaid' => (float) BookLoan::where('fine_paid', false)->where('fine_waived', false)->where('fine_amount', '>', 0)->sum('fine_amount'),
         ];
 
         $libraries = Library::select('id', 'uuid', 'name')->orderBy('name')->get();
 
         return Inertia::render('school/modules/library-management/loans/GlobalIndex', [
-            'loans'     => $loans,
-            'stats'     => $stats,
+            'loans' => $loans,
+            'stats' => $stats,
             'libraries' => $libraries,
-            'statuses'  => LoanStatus::options(),
-            'filters'   => $request->only(['search', 'status', 'library']),
+            'statuses' => LoanStatus::options(),
+            'filters' => $request->only(['search', 'status', 'library']),
         ]);
     }
 }

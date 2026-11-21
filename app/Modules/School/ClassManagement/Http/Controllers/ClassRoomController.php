@@ -29,24 +29,24 @@ class ClassRoomController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('code', 'like', '%' . $request->search . '%')
-                  ->orWhere('location', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('code', '%'.$request->search.'%')
+                    ->orWhereLike('location', '%'.$request->search.'%');
             });
         }
 
-        $allowedSort   = ['name', 'code', 'capacity', 'created_at'];
-        $sortField     = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'name';
+        $allowedSort = ['name', 'code', 'capacity', 'created_at'];
+        $sortField = in_array($request->get('sort'), $allowedSort, true) ? $request->get('sort') : 'name';
         $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
         $rooms = $query->paginate(15)->withQueryString();
 
         return Inertia::render('school/modules/class-management/rooms/Index', [
-            'rooms'       => $rooms,
-            'statuses'    => ClassRoomStatus::options(),
+            'rooms' => $rooms,
+            'statuses' => ClassRoomStatus::options(),
             'maxCapacity' => (int) config('school.max_students_per_class', 30),
-            'filters'     => $request->only(['search', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'sort', 'direction']),
         ]);
     }
 
@@ -76,8 +76,8 @@ class ClassRoomController extends Controller
 
     public function update(
         UpdateClassRoomRequest $request,
-        ClassRoom              $classRoom,
-        UpdateClassRoom        $action
+        ClassRoom $classRoom,
+        UpdateClassRoom $action
     ): RedirectResponse {
         $this->authorize('update', $classRoom);
 

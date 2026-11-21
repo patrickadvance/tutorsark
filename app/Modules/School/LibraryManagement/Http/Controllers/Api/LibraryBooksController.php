@@ -18,9 +18,9 @@ class LibraryBooksController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%")
-                  ->orWhere('isbn', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('author', "%{$search}%")
+                    ->orWhereLike('isbn', "%{$search}%");
             });
         }
 
@@ -29,10 +29,10 @@ class LibraryBooksController extends Controller
         ])->orderBy('title')->limit(30)->get(['id', 'title', 'author', 'isbn']);
 
         return response()->json($books->map(fn ($book) => [
-            'id'               => $book->id,
-            'title'            => $book->title,
-            'author'           => $book->author,
-            'isbn'             => $book->isbn,
+            'id' => $book->id,
+            'title' => $book->title,
+            'author' => $book->author,
+            'isbn' => $book->isbn,
             'available_copies' => (int) $book->available_copies,
         ]));
     }

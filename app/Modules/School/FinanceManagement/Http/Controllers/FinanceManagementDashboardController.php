@@ -5,8 +5,8 @@ namespace App\Modules\School\FinanceManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
-use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Modules\School\FinanceManagement\Enums\RefundStatus;
 use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\FinanceManagement\Models\InvoiceRefund;
@@ -48,15 +48,15 @@ class FinanceManagementDashboardController extends Controller
 
         $invoiceScope = fn () => Invoice::query()
             ->when($invoiceType, fn ($q) => $q->where('type', $invoiceType->value))
-            ->when($termId,      fn ($q) => $q->where('term_id', $termId))
-            ->when($sessionId,   fn ($q) => $q->where('academic_session_id', $sessionId));
+            ->when($termId, fn ($q) => $q->where('term_id', $termId))
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId));
 
         $paymentScope = fn () => Payment::query()
             ->where('payable_type', 'invoice')
             ->whereHasMorph('payable', Invoice::class, fn ($q) => $q
                 ->when($invoiceType, fn ($q2) => $q2->where('type', $invoiceType->value))
-                ->when($termId,      fn ($q2) => $q2->where('term_id', $termId))
-                ->when($sessionId,   fn ($q2) => $q2->where('academic_session_id', $sessionId))
+                ->when($termId, fn ($q2) => $q2->where('term_id', $termId))
+                ->when($sessionId, fn ($q2) => $q2->where('academic_session_id', $sessionId))
             );
 
         // -- Invoice stats -----------------------------------------------------
@@ -81,8 +81,8 @@ class FinanceManagementDashboardController extends Controller
         $totalExpected = (float) DB::table('invoice_items')
             ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
             ->when($invoiceType, fn ($q) => $q->where('invoices.type', $invoiceType->value))
-            ->when($termId,      fn ($q) => $q->where('invoices.term_id', $termId))
-            ->when($sessionId,   fn ($q) => $q->where('invoices.academic_session_id', $sessionId))
+            ->when($termId, fn ($q) => $q->where('invoices.term_id', $termId))
+            ->when($sessionId, fn ($q) => $q->where('invoices.academic_session_id', $sessionId))
             ->where('invoice_items.is_waived', false)
             ->whereNull('invoices.deleted_at')
             ->whereNull('invoice_items.deleted_at')
@@ -95,8 +95,8 @@ class FinanceManagementDashboardController extends Controller
 
         $totalOverpaid = (float) DB::table('invoices as i')
             ->when($invoiceType, fn ($q) => $q->where('i.type', $invoiceType->value))
-            ->when($termId,      fn ($q) => $q->where('i.term_id', $termId))
-            ->when($sessionId,   fn ($q) => $q->where('i.academic_session_id', $sessionId))
+            ->when($termId, fn ($q) => $q->where('i.term_id', $termId))
+            ->when($sessionId, fn ($q) => $q->where('i.academic_session_id', $sessionId))
             ->whereNull('i.deleted_at')
             ->selectRaw("
                 COALESCE(SUM(
@@ -109,7 +109,7 @@ class FinanceManagementDashboardController extends Controller
                         COALESCE((
                             SELECT SUM(ii.total_amount - ii.discount_amount)
                             FROM invoice_items ii
-                            WHERE ii.invoice_id = i.id AND ii.is_waived = 0 AND ii.deleted_at IS NULL
+                            WHERE ii.invoice_id = i.id AND ii.is_waived = false AND ii.deleted_at IS NULL
                         ), 0)
                     )
                 ), 0) as total_overpaid
@@ -127,8 +127,8 @@ class FinanceManagementDashboardController extends Controller
                 'method' => ($row->channel instanceof PaymentMethod
                     ? $row->channel
                     : PaymentMethod::from($row->channel))->label(),
-                'total'  => (float) $row->total,
-                'count'  => (int)   $row->count,
+                'total' => (float) $row->total,
+                'count' => (int) $row->count,
             ])
             ->sortByDesc('total')
             ->values();
@@ -153,15 +153,15 @@ class FinanceManagementDashboardController extends Controller
             ->limit(10)
             ->get()
             ->map(fn ($p) => [
-                'uuid'           => $p->uuid,
-                'student'        => $p->user?->name,
-                'amount'         => (float) $p->amount,
-                'method'         => $p->channel->label(),
-                'date'           => $p->paid_at->toDateString(),
+                'uuid' => $p->uuid,
+                'student' => $p->user?->name,
+                'amount' => (float) $p->amount,
+                'method' => $p->channel->label(),
+                'date' => $p->paid_at->toDateString(),
                 'receipt_number' => $p->receipt_number,
-                'invoice_type'   => $p->payable?->type?->label() ?? '-',
-                'status'         => $p->status->value,
-                'status_label'   => $p->status->label(),
+                'invoice_type' => $p->payable?->type?->label() ?? '-',
+                'status' => $p->status->value,
+                'status_label' => $p->status->label(),
             ]);
 
         // -- Refund stats -----------------------------------------------------
@@ -169,8 +169,8 @@ class FinanceManagementDashboardController extends Controller
         $refundScope = fn () => InvoiceRefund::query()
             ->whereHas('invoice', fn ($q) => $q
                 ->when($invoiceType, fn ($q2) => $q2->where('type', $invoiceType->value))
-                ->when($termId,      fn ($q2) => $q2->where('term_id', $termId))
-                ->when($sessionId,   fn ($q2) => $q2->where('academic_session_id', $sessionId))
+                ->when($termId, fn ($q2) => $q2->where('term_id', $termId))
+                ->when($sessionId, fn ($q2) => $q2->where('academic_session_id', $sessionId))
             );
 
         $refundCounts = (clone $refundScope())
@@ -192,12 +192,12 @@ class FinanceManagementDashboardController extends Controller
             ->limit(5)
             ->get()
             ->map(fn ($r) => [
-                'uuid'         => $r->uuid,
-                'student'      => $r->user?->name,
-                'amount'       => (float) $r->amount,
-                'reason'       => $r->reason,
+                'uuid' => $r->uuid,
+                'student' => $r->user?->name,
+                'amount' => (float) $r->amount,
+                'reason' => $r->reason,
                 'requested_by' => $r->requestedBy?->name,
-                'created_at'   => $r->created_at->toDateString(),
+                'created_at' => $r->created_at->toDateString(),
                 'invoice_uuid' => $r->invoice?->uuid,
                 'invoice_type' => $r->invoice?->type?->label() ?? '-',
             ]);
@@ -221,59 +221,59 @@ class FinanceManagementDashboardController extends Controller
             ->map(fn ($row) => [
                 'invoice_uuid' => $row->invoice_uuid,
                 'invoice_type' => InvoiceType::from($row->invoice_type)->label(),
-                'student'      => $row->student,
-                'charged'      => (float) $row->charged,
-                'balance'      => (float) $row->balance,
+                'student' => $row->student,
+                'charged' => (float) $row->charged,
+                'balance' => (float) $row->balance,
             ]);
 
         // -- Filter options ----------------------------------------------------
 
         $sessions = AcademicSession::orderByDesc('year')->get(['id', 'name']);
-        $terms    = Term::orderBy('position')->get(['id', 'name', 'academic_session_id']);
+        $terms = Term::orderBy('position')->get(['id', 'name', 'academic_session_id']);
 
         return Inertia::render('school/modules/finance-management/Dashboard', [
             'filters' => [
-                'term'    => $termId      ? (string) $termId      : 'all',
-                'session' => $sessionId   ? (string) $sessionId   : 'all',
-                'type'    => $invoiceType ? $invoiceType->value    : 'all',
+                'term' => $termId ? (string) $termId : 'all',
+                'session' => $sessionId ? (string) $sessionId : 'all',
+                'type' => $invoiceType ? $invoiceType->value : 'all',
             ],
-            'sessions'     => $sessions->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
-            'terms'        => $terms->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'academic_session_id' => $t->academic_session_id]),
-            'activeTerm'   => $activeTerm ? ['id' => $activeTerm->id, 'name' => $activeTerm->name] : null,
+            'sessions' => $sessions->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
+            'terms' => $terms->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'academic_session_id' => $t->academic_session_id]),
+            'activeTerm' => $activeTerm ? ['id' => $activeTerm->id, 'name' => $activeTerm->name] : null,
             'invoiceTypes' => InvoiceType::options(),
 
             'invoiceStats' => [
-                'total'     => $invoiceCounts->sum(),
-                'paid'      => (int) ($invoiceCounts[InvoiceStatus::PAID->value]      ?? 0),
-                'partial'   => (int) ($invoiceCounts[InvoiceStatus::PARTIAL->value]   ?? 0),
-                'pending'   => (int) ($invoiceCounts[InvoiceStatus::PENDING->value]   ?? 0),
+                'total' => $invoiceCounts->sum(),
+                'paid' => (int) ($invoiceCounts[InvoiceStatus::PAID->value] ?? 0),
+                'partial' => (int) ($invoiceCounts[InvoiceStatus::PARTIAL->value] ?? 0),
+                'pending' => (int) ($invoiceCounts[InvoiceStatus::PENDING->value] ?? 0),
                 'cancelled' => (int) ($invoiceCounts[InvoiceStatus::CANCELLED->value] ?? 0),
-                'by_type'   => collect(InvoiceType::cases())->map(fn ($t) => [
+                'by_type' => collect(InvoiceType::cases())->map(fn ($t) => [
                     'label' => $t->label(),
                     'count' => (int) ($invoiceByType[$t->value] ?? 0),
                 ])->values()->all(),
             ],
 
             'collectionStats' => [
-                'total_expected'      => $totalExpected,
-                'total_collected'     => $totalCollected,
-                'collection_rate'     => $collectionRate,
-                'total_refunded'      => $totalRefunded,
-                'total_overpaid'      => $totalOverpaid,
-                'total_refund_balance'=> $totalRefundBalance,
+                'total_expected' => $totalExpected,
+                'total_collected' => $totalCollected,
+                'collection_rate' => $collectionRate,
+                'total_refunded' => $totalRefunded,
+                'total_overpaid' => $totalOverpaid,
+                'total_refund_balance' => $totalRefundBalance,
             ],
 
             'paymentsByMethod' => $paymentsByMethod,
             'dailyCollections' => $dailyCollections,
-            'recentPayments'   => $recentPayments,
+            'recentPayments' => $recentPayments,
 
             'refundStats' => [
-                'pending'   => (int) ($refundCounts[RefundStatus::PENDING->value]   ?? 0),
-                'approved'  => (int) ($refundCounts[RefundStatus::APPROVED->value]  ?? 0),
+                'pending' => (int) ($refundCounts[RefundStatus::PENDING->value] ?? 0),
+                'approved' => (int) ($refundCounts[RefundStatus::APPROVED->value] ?? 0),
                 'processed' => (int) ($refundCounts[RefundStatus::PROCESSED->value] ?? 0),
-                'rejected'  => (int) ($refundCounts[RefundStatus::REJECTED->value]  ?? 0),
+                'rejected' => (int) ($refundCounts[RefundStatus::REJECTED->value] ?? 0),
             ],
-            'pendingRefunds'      => $pendingRefundList,
+            'pendingRefunds' => $pendingRefundList,
             'outstandingStudents' => $outstandingStudents,
         ]);
     }

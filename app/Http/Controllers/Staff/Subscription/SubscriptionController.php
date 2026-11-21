@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Staff\Subscription;
 use App\Enums\BillingCycle;
 use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Staff\Subscription\StoreSubscriptionRequest;
+use App\Http\Requests\Staff\Subscription\UpdateSubscriptionRequest;
 use App\Models\Plan;
 use App\Models\School;
 use App\Models\Subscription;
-use App\Http\Requests\Staff\Subscription\StoreSubscriptionRequest;
-use App\Http\Requests\Staff\Subscription\UpdateSubscriptionRequest;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,40 +36,40 @@ class SubscriptionController extends Controller
         }
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('school', fn($q) => $q->where('name', 'like', "%{$search}%"))
-                  ->orWhereHas('plan',   fn($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->whereHas('school', fn ($q) => $q->whereLike('name', "%{$search}%"))
+                ->orWhereHas('plan', fn ($q) => $q->whereLike('name', "%{$search}%"));
         }
 
         $subscriptions = $query->paginate(25)->withQueryString()
-            ->through(fn(Subscription $s) => [
-                'id'           => $s->id,
-                'uuid'         => $s->uuid,
-                'school'       => ['id' => $s->school_id, 'name' => $s->school->name ?? '—'],
-                'plan'         => ['id' => $s->plan_id,   'name' => $s->plan->name   ?? '—'],
-                'status'       => $s->status->value,
+            ->through(fn (Subscription $s) => [
+                'id' => $s->id,
+                'uuid' => $s->uuid,
+                'school' => ['id' => $s->school_id, 'name' => $s->school->name ?? '—'],
+                'plan' => ['id' => $s->plan_id,   'name' => $s->plan->name ?? '—'],
+                'status' => $s->status->value,
                 'status_label' => $s->status->label(),
                 'status_variant' => $s->status->badgeVariant(),
-                'billing_cycle'=> $s->billing_cycle->value,
-                'amount'       => (float) $s->amount,
-                'currency'     => $s->currency,
-                'trial_ends_at'=> $s->trial_ends_at?->toISOString(),
-                'starts_at'    => $s->starts_at?->toISOString(),
-                'ends_at'      => $s->ends_at?->toISOString(),
-                'created_at'   => $s->created_at->toISOString(),
+                'billing_cycle' => $s->billing_cycle->value,
+                'amount' => (float) $s->amount,
+                'currency' => $s->currency,
+                'trial_ends_at' => $s->trial_ends_at?->toISOString(),
+                'starts_at' => $s->starts_at?->toISOString(),
+                'ends_at' => $s->ends_at?->toISOString(),
+                'created_at' => $s->created_at->toISOString(),
             ]);
 
-        $plans = Plan::query()->where('is_active', true)->orderBy('sort_order','asc')->select(['id', 'name', 'slug'])->get();
-        $schools = School::query()->orderBy('name','asc')->select(['id', 'name'])->get();
+        $plans = Plan::query()->where('is_active', true)->orderBy('sort_order', 'asc')->select(['id', 'name', 'slug'])->get();
+        $schools = School::query()->orderBy('name', 'asc')->select(['id', 'name'])->get();
 
         return Inertia::render('staff/subscription/Index', [
             'subscriptions' => $subscriptions,
-            'plans'         => $plans,
-            'schools'       => $schools,
-            'statuses'      => collect(SubscriptionStatus::cases())->map(fn($s) => [
+            'plans' => $plans,
+            'schools' => $schools,
+            'statuses' => collect(SubscriptionStatus::cases())->map(fn ($s) => [
                 'value' => $s->value,
                 'label' => $s->label(),
             ]),
-            'filters'       => $request->only(['search', 'status', 'plan_id', 'school_id']),
+            'filters' => $request->only(['search', 'status', 'plan_id', 'school_id']),
         ]);
     }
 
@@ -79,57 +80,57 @@ class SubscriptionController extends Controller
         $subscription->load([
             'school',
             'plan',
-            'invoices'      => fn($q) => $q->latest()->limit(10),
-            'statusChanges' => fn($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
+            'invoices' => fn ($q) => $q->latest()->limit(10),
+            'statusChanges' => fn ($q) => $q->with('changedBy:id,name')->orderByDesc('changed_at'),
             'createdBy:id,name',
         ]);
 
         return Inertia::render('staff/subscription/Show', [
             'subscription' => [
-                'id'                   => $subscription->id,
-                'uuid'                 => $subscription->uuid,
-                'school'               => ['id' => $subscription->school_id, 'name' => $subscription->school->name],
-                'plan'                 => [
-                    'id'   => $subscription->plan_id,
+                'id' => $subscription->id,
+                'uuid' => $subscription->uuid,
+                'school' => ['id' => $subscription->school_id, 'name' => $subscription->school->name],
+                'plan' => [
+                    'id' => $subscription->plan_id,
                     'name' => $subscription->plan->name,
                     'slug' => $subscription->plan->slug,
                 ],
-                'status'               => $subscription->status->value,
-                'status_label'         => $subscription->status->label(),
-                'status_variant'       => $subscription->status->badgeVariant(),
-                'billing_cycle'        => $subscription->billing_cycle->value,
-                'billing_cycle_label'  => ucfirst($subscription->billing_cycle->value),
-                'auto_renew'           => $subscription->auto_renew,
-                'amount'               => (float) $subscription->amount,
-                'currency'             => $subscription->currency,
-                'trial_ends_at'        => $subscription->trial_ends_at?->toISOString(),
-                'starts_at'            => $subscription->starts_at?->toISOString(),
-                'ends_at'              => $subscription->ends_at?->toISOString(),
+                'status' => $subscription->status->value,
+                'status_label' => $subscription->status->label(),
+                'status_variant' => $subscription->status->badgeVariant(),
+                'billing_cycle' => $subscription->billing_cycle->value,
+                'billing_cycle_label' => ucfirst($subscription->billing_cycle->value),
+                'auto_renew' => $subscription->auto_renew,
+                'amount' => (float) $subscription->amount,
+                'currency' => $subscription->currency,
+                'trial_ends_at' => $subscription->trial_ends_at?->toISOString(),
+                'starts_at' => $subscription->starts_at?->toISOString(),
+                'ends_at' => $subscription->ends_at?->toISOString(),
                 'grace_period_ends_at' => $subscription->grace_period_ends_at?->toISOString(),
-                'created_at'           => $subscription->created_at->toISOString(),
-                'created_by'           => $subscription->createdBy?->name,
-                'invoices_count'       => $subscription->invoices()->count(),
-                'paid_invoices_count'  => $subscription->invoices()->where('status', 'paid')->count(),
-                'invoices'             => $subscription->invoices->map(fn($inv) => [
-                    'id'             => $inv->id,
+                'created_at' => $subscription->created_at->toISOString(),
+                'created_by' => $subscription->createdBy?->name,
+                'invoices_count' => $subscription->invoices()->count(),
+                'paid_invoices_count' => $subscription->invoices()->where('status', 'paid')->count(),
+                'invoices' => $subscription->invoices->map(fn ($inv) => [
+                    'id' => $inv->id,
                     'invoice_number' => $inv->invoice_number,
-                    'status'         => $inv->status->value,
-                    'status_label'   => $inv->status->label(),
+                    'status' => $inv->status->value,
+                    'status_label' => $inv->status->label(),
                     'status_variant' => $inv->status->badgeVariant(),
-                    'charge_type'    => $inv->charge_type->value,
+                    'charge_type' => $inv->charge_type->value,
                     'charge_type_label' => $inv->charge_type->label(),
-                    'total'          => (float) $inv->total,
-                    'currency'       => $inv->currency,
-                    'due_date'       => $inv->due_date?->toISOString(),
-                    'paid_at'        => $inv->paid_at?->toISOString(),
-                    'created_at'     => $inv->created_at->toISOString(),
+                    'total' => (float) $inv->total,
+                    'currency' => $inv->currency,
+                    'due_date' => $inv->due_date?->toISOString(),
+                    'paid_at' => $inv->paid_at?->toISOString(),
+                    'created_at' => $inv->created_at->toISOString(),
                 ]),
-                'status_changes'       => $subscription->statusChanges->map(fn($sc) => [
+                'status_changes' => $subscription->statusChanges->map(fn ($sc) => [
                     'from_status' => $sc->from_status,
-                    'to_status'   => $sc->to_status,
-                    'changed_by'  => $sc->changedBy?->name,
-                    'reason'      => $sc->reason,
-                    'changed_at'  => $sc->changed_at->toISOString(),
+                    'to_status' => $sc->to_status,
+                    'changed_by' => $sc->changedBy?->name,
+                    'reason' => $sc->reason,
+                    'changed_at' => $sc->changed_at->toISOString(),
                 ]),
             ],
         ]);
@@ -144,13 +145,13 @@ class SubscriptionController extends Controller
 
         $cycle = BillingCycle::from($data['billing_cycle']);
 
-        $school   = School::findOrFail($data['school_id']);
+        $school = School::findOrFail($data['school_id']);
 
         $school->subscribe(
             $plan,
             $cycle,
             status: $plan->trial_days > 0 ? SubscriptionStatus::TRIAL : SubscriptionStatus::PENDING,
-            startsAt: filled($data['starts_at'] ?? null) ? \Carbon\Carbon::parse($data['starts_at']) : null,
+            startsAt: filled($data['starts_at'] ?? null) ? Carbon::parse($data['starts_at']) : null,
         );
 
         return redirect()
@@ -166,17 +167,17 @@ class SubscriptionController extends Controller
         $data['updated_by'] = Auth::id();
 
         // Recompute amount and ends_at if plan or billing cycle changed
-        $planId       = $data['plan_id']      ?? $subscription->plan_id;
+        $planId = $data['plan_id'] ?? $subscription->plan_id;
         $billingCycle = isset($data['billing_cycle'])
             ? BillingCycle::from($data['billing_cycle'])
             : $subscription->billing_cycle;
-        $startsAt     = filled($data['starts_at'] ?? null)
-            ? \Carbon\Carbon::parse($data['starts_at'])
+        $startsAt = filled($data['starts_at'] ?? null)
+            ? Carbon::parse($data['starts_at'])
             : ($subscription->starts_at ?? now());
 
         if (isset($data['plan_id']) || isset($data['billing_cycle']) || isset($data['starts_at'])) {
             $plan = Plan::findOrFail($planId);
-            $data['amount']  = $plan->priceFor($billingCycle);
+            $data['amount'] = $plan->priceFor($billingCycle);
             $data['ends_at'] = $plan->endsAt($billingCycle, $startsAt);
         }
 

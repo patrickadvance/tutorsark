@@ -37,10 +37,10 @@ class BookReservationController extends Controller
         $reservations = $query->latest('reserved_at')->paginate(20)->withQueryString();
 
         return Inertia::render('school/modules/library-management/reservations/Index', [
-            'library'      => $library,
+            'library' => $library,
             'reservations' => $reservations,
-            'statuses'     => ReservationStatus::options(),
-            'filters'      => $request->only(['status']),
+            'statuses' => ReservationStatus::options(),
+            'filters' => $request->only(['status']),
         ]);
     }
 
@@ -48,7 +48,7 @@ class BookReservationController extends Controller
     {
         $this->authorize('create', BookReservation::class);
 
-        $book   = Book::findOrFail($request->validated()['book_id']);
+        $book = Book::findOrFail($request->validated()['book_id']);
         $member = LibraryMember::findOrFail($request->validated()['member_id']);
 
         $action->handle($book, $member, $request->validated());
@@ -79,9 +79,9 @@ class BookReservationController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->whereHas('book', fn ($q) => $q->where('title', 'like', "%{$search}%")
-                        ->orWhere('author', 'like', "%{$search}%"))
-                    ->orWhereHas('member.user', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+                $q->whereHas('book', fn ($q) => $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('author', "%{$search}%"))
+                    ->orWhereHas('member.user', fn ($q) => $q->whereLike('name', "%{$search}%"));
             });
         }
 
@@ -99,9 +99,9 @@ class BookReservationController extends Controller
 
         return Inertia::render('school/modules/library-management/reservations/GlobalIndex', [
             'reservations' => $reservations,
-            'libraries'    => $libraries,
-            'statuses'     => ReservationStatus::options(),
-            'filters'      => $request->only(['search', 'status', 'library']),
+            'libraries' => $libraries,
+            'statuses' => ReservationStatus::options(),
+            'filters' => $request->only(['search', 'status', 'library']),
         ]);
     }
 }

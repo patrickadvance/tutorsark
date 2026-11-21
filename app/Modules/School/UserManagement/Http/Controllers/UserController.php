@@ -2,20 +2,21 @@
 
 namespace App\Modules\School\UserManagement\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
     use AuthorizesRequests;
+
     /**
      * Display a listing of the resource.
      */
@@ -27,8 +28,8 @@ class UserController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
+                $q->whereLike('name', '%'.$request->search.'%')
+                    ->orWhereLike('email', '%'.$request->search.'%');
             });
         }
 
@@ -53,7 +54,7 @@ class UserController extends Controller
             $isActive = $request->status === 'active';
             $query->whereHas('schools', function ($q) use ($isActive) {
                 $q->where('schools.id', tenant('id'))
-                  ->where('schoolables.is_active', $isActive);
+                    ->where('schoolables.is_active', $isActive);
             });
         }
 
@@ -70,6 +71,7 @@ class UserController extends Controller
         $users->getCollection()->transform(function ($user) use ($currentSchoolId) {
             $user->formatted_created_at = $user->created_at->format('M j, Y');
             $user->is_active = (bool) ($user->schools->firstWhere('id', $currentSchoolId)?->pivot?->is_active ?? true);
+
             return $user;
         });
 
@@ -109,7 +111,7 @@ class UserController extends Controller
 
         Password::sendResetLink(['email' => $user->email]);
 
-        return back()->with('success', 'Password reset link sent to ' . $user->email . '.');
+        return back()->with('success', 'Password reset link sent to '.$user->email.'.');
     }
 
     /**
@@ -123,7 +125,7 @@ class UserController extends Controller
 
         $user->sendEmailVerificationNotification();
 
-        return back()->with('success', 'Verification email sent to ' . $user->email . '.');
+        return back()->with('success', 'Verification email sent to '.$user->email.'.');
     }
 
     /**
@@ -149,10 +151,10 @@ class UserController extends Controller
     public function impersonate(User $user): RedirectResponse
     {
         $this->authorize('impersonate', $user);
-        
+
         // Store the original user ID in session
         session(['impersonator_id' => Auth::id()]);
-        
+
         // Log in as the target user
         Auth::login($user);
 
@@ -166,22 +168,22 @@ class UserController extends Controller
     public function stopImpersonating(): RedirectResponse
     {
         $originalUserId = session('impersonator_id');
-        
-        if (!$originalUserId) {
+
+        if (! $originalUserId) {
             return redirect()->route('school.dashboard')
                 ->with('error', 'No impersonation session found.');
         }
 
         $originalUser = User::find($originalUserId, ['*']);
-        
-        if (!$originalUser) {
+
+        if (! $originalUser) {
             return redirect()->route('school.dashboard')
                 ->with('error', 'Original user not found.');
         }
 
         // Clear impersonation session
         session()->forget('impersonator_id');
-        
+
         // Log back in as original user
         Auth::login($originalUser);
 

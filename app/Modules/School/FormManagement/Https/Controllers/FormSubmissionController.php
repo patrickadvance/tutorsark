@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Modules\School\FormManagement\Actions\CreateFormSubmission;
 use App\Modules\School\FormManagement\Enums\SubmissionStatus;
 use App\Modules\School\FormManagement\Https\Requests\StoreFormSubmissionRequest;
-use Illuminate\Validation\Rules\Enum;
 use App\Modules\School\FormManagement\Models\Form;
 use App\Modules\School\FormManagement\Models\FormSubmission;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -14,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Enum;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -34,11 +34,11 @@ class FormSubmissionController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('reference_code', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('applicant', function ($q) use ($request) {
-                      $q->where('name', 'like', '%' . $request->search . '%')
-                        ->orWhere('email', 'like', '%' . $request->search . '%');
-                  });
+                $q->whereLike('reference_code', '%'.$request->search.'%')
+                    ->orWhereHas('applicant', function ($q) use ($request) {
+                        $q->whereLike('name', '%'.$request->search.'%')
+                            ->orWhereLike('email', '%'.$request->search.'%');
+                    });
             });
         }
 
@@ -46,7 +46,7 @@ class FormSubmissionController extends Controller
         $statuses = collect(SubmissionStatus::cases())->map(fn ($s) => ['value' => $s->value, 'label' => $s->label()]);
 
         $stats = [
-            'total'    => $form->submissions()->count(),
+            'total' => $form->submissions()->count(),
             'by_status' => $form->submissions()->selectRaw('status, COUNT(*) as count')
                 ->groupBy('status')
                 ->pluck('count', 'status')
@@ -54,19 +54,19 @@ class FormSubmissionController extends Controller
         ];
 
         return Inertia::render('school/modules/form-management/submissions/Index', [
-            'form'        => $form,
+            'form' => $form,
             'submissions' => $submissions,
-            'statuses'    => $statuses,
-            'stats'       => $stats,
-            'filters'     => $request->only(['status', 'search']),
+            'statuses' => $statuses,
+            'stats' => $stats,
+            'filters' => $request->only(['status', 'search']),
         ]);
     }
 
     public function trackIndex(Request $request): Response
     {
-        $submission   = null;
+        $submission = null;
         $statusChanges = null;
-        $notFound     = false;
+        $notFound = false;
 
         if ($request->filled('reference_code')) {
             $found = FormSubmission::where('reference_code', $request->input('reference_code'))
@@ -78,18 +78,18 @@ class FormSubmissionController extends Controller
                     'from_status' => $change->from_status
                         ? SubmissionStatus::tryFrom($change->from_status)?->label() ?? $change->from_status
                         : null,
-                    'to_status'  => SubmissionStatus::tryFrom($change->to_status)?->label() ?? $change->to_status,
-                    'reason'     => $change->reason,
+                    'to_status' => SubmissionStatus::tryFrom($change->to_status)?->label() ?? $change->to_status,
+                    'reason' => $change->reason,
                     'changed_at' => $change->changed_at,
                 ]);
 
                 $submission = [
                     'reference_code' => $found->reference_code,
-                    'status'         => $found->status->value,
-                    'status_label'   => $found->status->label(),
-                    'status_color'   => $found->status->color(),
-                    'submitted_at'   => $found->submitted_at,
-                    'form_title'     => $found->form?->title,
+                    'status' => $found->status->value,
+                    'status_label' => $found->status->label(),
+                    'status_color' => $found->status->color(),
+                    'submitted_at' => $found->submitted_at,
+                    'form_title' => $found->form?->title,
                 ];
             } else {
                 $notFound = true;
@@ -97,10 +97,10 @@ class FormSubmissionController extends Controller
         }
 
         return Inertia::render('school/modules/form-management/submissions/Track', [
-            'submission'    => $submission,
+            'submission' => $submission,
             'statusChanges' => $statusChanges,
-            'notFound'      => $notFound,
-            'queriedCode'   => $request->input('reference_code', ''),
+            'notFound' => $notFound,
+            'queriedCode' => $request->input('reference_code', ''),
         ]);
     }
 
@@ -133,7 +133,7 @@ class FormSubmissionController extends Controller
         ]);
 
         return back()->with('success', 'Your submission has been received.')
-                     ->with('reference_code', $submission->reference_code);
+            ->with('reference_code', $submission->reference_code);
     }
 
     public function show(FormSubmission $formSubmission): Response
@@ -144,10 +144,10 @@ class FormSubmissionController extends Controller
 
         return Inertia::render('school/modules/form-management/submissions/Show', [
             'submission' => $formSubmission,
-            'statuses'   => collect(SubmissionStatus::cases())->map(fn ($s) => [
-                'value'       => $s->value,
-                'label'       => $s->label(),
-                'variant'     => $s->color(),
+            'statuses' => collect(SubmissionStatus::cases())->map(fn ($s) => [
+                'value' => $s->value,
+                'label' => $s->label(),
+                'variant' => $s->color(),
                 'destructive' => $s === SubmissionStatus::REJECTED,
             ]),
         ]);
@@ -158,13 +158,13 @@ class FormSubmissionController extends Controller
         $this->authorize('view', $formSubmission);
 
         $request->validate([
-            'rating'  => ['required', 'integer', 'min:1', 'max:5'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
         $formSubmission->reviews()->create([
-            'rating'      => $request->rating,
-            'message'     => $request->message,
+            'rating' => $request->rating,
+            'message' => $request->message,
             'reviewer_id' => Auth::id(),
         ]);
 
@@ -177,7 +177,7 @@ class FormSubmissionController extends Controller
 
         $formSubmission->load(['form', 'applicant', 'responses.field']);
 
-        $filename = 'submission-' . $formSubmission->reference_code . '.csv';
+        $filename = 'submission-'.$formSubmission->reference_code.'.csv';
 
         return response()->stream(function () use ($formSubmission) {
             $handle = fopen('php://output', 'w');
@@ -199,8 +199,8 @@ class FormSubmissionController extends Controller
 
             fclose($handle);
         }, 200, [
-            'Content-Type'        => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 
@@ -210,30 +210,30 @@ class FormSubmissionController extends Controller
 
         $request->validate([
             'response' => ['required', 'string'],
-            'file'     => ['nullable', 'integer', 'min:0'],
+            'file' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $response = $formSubmission->responses()
             ->where('uuid', $request->response)
             ->firstOrFail();
 
-        $value        = $response->value;
+        $value = $response->value;
         $originalName = null;
-        $mimeType     = null;
+        $mimeType = null;
 
         // Decode JSON-encoded file metadata written by CreateFormSubmission
         $decoded = json_decode($value, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-            $index    = max(0, (int) $request->input('file', 0));
+            $index = max(0, (int) $request->input('file', 0));
             $fileData = $decoded[$index] ?? $decoded[0] ?? null;
 
             if (! $fileData || ! isset($fileData['path'])) {
                 abort(404, 'File not found.');
             }
 
-            $value        = $fileData['path'];
+            $value = $fileData['path'];
             $originalName = $fileData['original_name'] ?? null;
-            $mimeType     = $fileData['mime_type'] ?? null;
+            $mimeType = $fileData['mime_type'] ?? null;
         }
 
         if (! $value || ! Storage::exists($value)) {
@@ -268,7 +268,7 @@ class FormSubmissionController extends Controller
         $request->validate([
             'submission_ids' => 'required|array|min:1',
             'submission_ids.*' => 'string',
-            'status' => 'required|string|in:' . implode(',', array_column(SubmissionStatus::cases(), 'value')),
+            'status' => 'required|string|in:'.implode(',', array_column(SubmissionStatus::cases(), 'value')),
             'status_reason' => 'nullable|string|max:1000',
         ]);
 
@@ -290,5 +290,4 @@ class FormSubmissionController extends Controller
 
         return back()->with('success', "Successfully updated {$updatedCount} submission(s).");
     }
-
 }

@@ -18,6 +18,7 @@ use App\Modules\School\LibraryManagement\Models\Library;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,9 +35,9 @@ class BookController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('author', "%{$search}%")
+                    ->orWhereLike('isbn', "%{$search}%");
             });
         }
 
@@ -50,12 +51,12 @@ class BookController extends Controller
         ])->latest('id')->paginate(20)->withQueryString();
 
         return Inertia::render('school/modules/library-management/books/Index', [
-            'library'    => $library,
-            'books'      => $books,
-            'filters'    => $request->only(['search', 'category']),
-            'languages'  => BookLanguage::options(),
+            'library' => $library,
+            'books' => $books,
+            'filters' => $request->only(['search', 'category']),
+            'languages' => BookLanguage::options(),
             'categories' => BookCategory::options(),
-            'genres'     => BookGenre::options(),
+            'genres' => BookGenre::options(),
         ]);
     }
 
@@ -74,7 +75,7 @@ class BookController extends Controller
 
         $book->load([
             'library',
-            'copies'       => fn ($q) => $q->orderBy('barcode'),
+            'copies' => fn ($q) => $q->orderBy('barcode'),
             'reservations' => fn ($q) => $q->with('member.user')->orderBy('reserved_at', 'desc'),
         ]);
         $book->loadCount([
@@ -83,14 +84,14 @@ class BookController extends Controller
         ]);
 
         return Inertia::render('school/modules/library-management/books/Show', [
-            'library'             => $book->library,
-            'book'                => $book,
-            'reservations'        => $book->reservations,
-            'languages'           => BookLanguage::options(),
-            'categories'          => BookCategory::options(),
-            'genres'              => BookGenre::options(),
-            'conditions'          => BookCondition::options(),
-            'statuses'            => BookCopyStatus::options(),
+            'library' => $book->library,
+            'book' => $book,
+            'reservations' => $book->reservations,
+            'languages' => BookLanguage::options(),
+            'categories' => BookCategory::options(),
+            'genres' => BookGenre::options(),
+            'conditions' => BookCondition::options(),
+            'statuses' => BookCopyStatus::options(),
             'reservationStatuses' => ReservationStatus::options(),
         ]);
     }
@@ -124,8 +125,8 @@ class BookController extends Controller
         $this->authorize('update', $book);
 
         $validated = $request->validate([
-            'genres'   => ['nullable', 'array'],
-            'genres.*' => ['string', \Illuminate\Validation\Rule::in(BookGenre::values())],
+            'genres' => ['nullable', 'array'],
+            'genres.*' => ['string', Rule::in(BookGenre::values())],
         ]);
 
         $book->update(['genre' => $validated['genres'] ?? []]);
@@ -143,9 +144,9 @@ class BookController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('author', "%{$search}%")
+                    ->orWhereLike('isbn', "%{$search}%");
             });
         }
 
@@ -166,11 +167,11 @@ class BookController extends Controller
             ->get(['id', 'uuid', 'name']);
 
         return Inertia::render('school/modules/library-management/books/Catalog', [
-            'books'      => $books,
-            'filters'    => $request->only(['search', 'category', 'library']),
-            'languages'  => BookLanguage::options(),
+            'books' => $books,
+            'filters' => $request->only(['search', 'category', 'library']),
+            'languages' => BookLanguage::options(),
             'categories' => BookCategory::options(),
-            'libraries'  => $libraries,
+            'libraries' => $libraries,
         ]);
     }
 }

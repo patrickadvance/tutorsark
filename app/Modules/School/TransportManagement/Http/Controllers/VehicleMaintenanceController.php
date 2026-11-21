@@ -31,9 +31,9 @@ class VehicleMaintenanceController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('service_provider', 'like', "%{$search}%")
-                    ->orWhere('notes', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('service_provider', "%{$search}%")
+                    ->orWhereLike('notes', "%{$search}%");
             });
         }
 
@@ -48,19 +48,19 @@ class VehicleMaintenanceController extends Controller
         $records = $query->latest('maintenance_date')->latest('id')->paginate(20)->withQueryString();
 
         $stats = [
-            'total_cost'   => (float) $vehicle->maintenances()->sum('cost'),
-            'open_count'   => $vehicle->maintenances()->whereIn('status', [MaintenanceStatus::SCHEDULED->value, MaintenanceStatus::IN_PROGRESS->value])->count(),
+            'total_cost' => (float) $vehicle->maintenances()->sum('cost'),
+            'open_count' => $vehicle->maintenances()->whereIn('status', [MaintenanceStatus::SCHEDULED->value, MaintenanceStatus::IN_PROGRESS->value])->count(),
             'last_service' => $vehicle->maintenances()->where('status', MaintenanceStatus::COMPLETED->value)->latest('completed_date')->value('completed_date'),
-            'next_due'     => $vehicle->maintenances()->whereNotNull('next_maintenance_date')->orderBy('next_maintenance_date')->value('next_maintenance_date'),
+            'next_due' => $vehicle->maintenances()->whereNotNull('next_maintenance_date')->orderBy('next_maintenance_date')->value('next_maintenance_date'),
         ];
 
         return Inertia::render('school/modules/transport-management/vehicles/maintenance/Index', [
-            'vehicle'            => $vehicle,
-            'records'            => $records,
-            'stats'              => $stats,
-            'maintenanceTypes'   => MaintenanceType::options(),
-            'maintenanceStatuses'=> MaintenanceStatus::options(),
-            'filters'            => $request->only(['search', 'status', 'type']),
+            'vehicle' => $vehicle,
+            'records' => $records,
+            'stats' => $stats,
+            'maintenanceTypes' => MaintenanceType::options(),
+            'maintenanceStatuses' => MaintenanceStatus::options(),
+            'filters' => $request->only(['search', 'status', 'type']),
         ]);
     }
 

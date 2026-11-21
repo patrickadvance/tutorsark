@@ -26,18 +26,17 @@ class DeveloperAccessApplicationController extends Controller
             )
             ->when(
                 $request->filled('search'),
-                fn ($q) => $q->whereHas('user', fn ($uq) =>
-                    $uq->where('name', 'like', "%{$request->search}%")
-                       ->orWhere('email', 'like', "%{$request->search}%")
+                fn ($q) => $q->whereHas('user', fn ($uq) => $uq->whereLike('name', "%{$request->search}%")
+                    ->orWhereLike('email', "%{$request->search}%")
                 )
             )
             ->latest('applied_at');
 
         return Inertia::render('staff/developer-access-applications/Index', [
             'applications' => $query->paginate(20)->withQueryString(),
-            'filters'      => $request->only(['status', 'search']),
+            'filters' => $request->only(['status', 'search']),
             'statusCounts' => [
-                'pending'  => DeveloperAccessApplication::pending()->count(),
+                'pending' => DeveloperAccessApplication::pending()->count(),
                 'approved' => DeveloperAccessApplication::approved()->count(),
                 'rejected' => DeveloperAccessApplication::rejected()->count(),
             ],

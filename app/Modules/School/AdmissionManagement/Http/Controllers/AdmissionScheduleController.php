@@ -5,7 +5,6 @@ namespace App\Modules\School\AdmissionManagement\Http\Controllers;
 use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
-use App\Models\School;
 use App\Modules\School\AdmissionManagement\Enums\ApplicationStatus;
 use App\Modules\School\AdmissionManagement\Http\Requests\StoreAdmissionScheduleRequest;
 use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
@@ -30,8 +29,8 @@ class AdmissionScheduleController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('slug', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('slug', "%{$search}%");
             });
         }
 
@@ -43,7 +42,7 @@ class AdmissionScheduleController extends Controller
 
         return Inertia::render('school/modules/admission-management/schedules/Index', [
             'schedules' => $schedules,
-            'filters'   => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 
@@ -52,7 +51,7 @@ class AdmissionScheduleController extends Controller
         $this->authorize('create', AdmissionSchedule::class);
 
         return Inertia::render('school/modules/admission-management/schedules/Form', [
-            'sessions'     => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
+            'sessions' => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
             'bankAccounts' => BankAccount::query()->where('owner_type', MorphAlias::School->value)
                 ->where('owner_id', tenancy()->tenant->getKey())
                 ->where('is_active', true)
@@ -67,8 +66,8 @@ class AdmissionScheduleController extends Controller
         $schedule->load('academicSession', 'bankAccount');
 
         return Inertia::render('school/modules/admission-management/schedules/Form', [
-            'schedule'     => $schedule,
-            'sessions'     => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
+            'schedule' => $schedule,
+            'sessions' => AcademicSession::orderByDesc('year')->get(['id', 'name', 'year']),
             'bankAccounts' => BankAccount::query()->where('owner_type', MorphAlias::School->value)
                 ->where('owner_id', tenancy()->tenant->getKey())
                 ->where('is_active', true)
@@ -94,11 +93,10 @@ class AdmissionScheduleController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $applicationsQuery->where(fn ($q) =>
-                $q->where('first_name', 'like', "%{$search}%")
-                  ->orWhere('last_name',  'like', "%{$search}%")
-                  ->orWhere('email',       'like', "%{$search}%")
-                  ->orWhere('reference_code', 'like', "%{$search}%")
+            $applicationsQuery->where(fn ($q) => $q->whereLike('first_name', "%{$search}%")
+                ->orWhereLike('last_name', "%{$search}%")
+                ->orWhereLike('email', "%{$search}%")
+                ->orWhereLike('reference_code', "%{$search}%")
             );
         }
 
@@ -112,12 +110,12 @@ class AdmissionScheduleController extends Controller
             ->withQueryString();
 
         return Inertia::render('school/modules/admission-management/schedules/Show', [
-            'schedule'     => $schedule,
+            'schedule' => $schedule,
             'applications' => $applications,
             'statusCounts' => $statusCounts,
-            'statuses'     => ApplicationStatus::options(),
-            'applyUrl'     => route('school.admission-management.schedules.apply', $schedule->slug),
-            'filters'      => $request->only(['search', 'status']),
+            'statuses' => ApplicationStatus::options(),
+            'applyUrl' => route('school.admission-management.schedules.apply', $schedule->slug),
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 

@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Support;
 use App\Actions\Documents\UploadDocument;
 use App\Enums\DocumentCategory;
 use App\Enums\DocumentVisibility;
-use App\Http\Controllers\Controller;
 use App\Enums\SupportTicketPriority;
 use App\Enums\SupportTicketStatus;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Support\StoreSupportTicketRequest;
 use App\Http\Requests\Support\UpdateSupportTicketRequest;
 use App\Models\SupportTicket;
@@ -27,17 +27,17 @@ class SupportTicketController extends Controller
 
         $tickets = SupportTicket::with(['category'])->withCount('replies')
             ->where('submitter_id', Auth::id())
-            ->when(request('status'),   fn ($q, $v) => $q->where('status', $v))
+            ->when(request('status'), fn ($q, $v) => $q->where('status', $v))
             ->when(request('priority'), fn ($q, $v) => $q->where('priority', $v))
-            ->when(request('search'),   fn ($q, $v) => $q->where('title', 'like', "%{$v}%"))
+            ->when(request('search'), fn ($q, $v) => $q->whereLike('title', "%{$v}%"))
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
         return Inertia::render('support/tickets/Index', [
-            'tickets'    => $tickets,
-            'filters'    => request()->only('status', 'priority', 'search'),
-            'statuses'   => SupportTicketStatus::options(),
+            'tickets' => $tickets,
+            'filters' => request()->only('status', 'priority', 'search'),
+            'statuses' => SupportTicketStatus::options(),
             'priorities' => SupportTicketPriority::options(),
             'categories' => TicketCategory::query()
                 ->where('is_active', true)
@@ -50,22 +50,22 @@ class SupportTicketController extends Controller
     {
         $this->authorize('create', SupportTicket::class);
 
-        $validated   = $request->validated();
+        $validated = $request->validated();
         $attachments = Arr::pull($validated, 'attachments', []);
-        $priority    = SupportTicketPriority::from($validated['priority']);
+        $priority = SupportTicketPriority::from($validated['priority']);
 
         $ticket = SupportTicket::create([
             ...$validated,
             'submitter_id' => Auth::id(),
-            'status'       => SupportTicketStatus::OPEN->value,
-            'due_at'       => now()->addHours($priority->slaHours()),
+            'status' => SupportTicketStatus::OPEN->value,
+            'due_at' => now()->addHours($priority->slaHours()),
         ]);
 
         foreach ($attachments as $file) {
             $uploadDocument->handle($ticket, $file, [
-                'category'   => DocumentCategory::GENERAL->value,
+                'category' => DocumentCategory::GENERAL->value,
                 'visibility' => DocumentVisibility::PRIVATE->value,
-                'folder'     => 'support-tickets/' . $ticket->uuid,
+                'folder' => 'support-tickets/'.$ticket->uuid,
             ], Auth::id());
         }
 
@@ -89,10 +89,10 @@ class SupportTicketController extends Controller
         ]);
 
         return Inertia::render('support/tickets/Show', [
-            'ticket'               => $ticket,
-            'statuses'             => SupportTicketStatus::options(),
-            'priorities'           => SupportTicketPriority::options(),
-            'isStaff'              => false,
+            'ticket' => $ticket,
+            'statuses' => SupportTicketStatus::options(),
+            'priorities' => SupportTicketPriority::options(),
+            'isStaff' => false,
             'attachmentDownloadBase' => url('/support/tickets/attachments'),
         ]);
     }
@@ -104,7 +104,7 @@ class SupportTicketController extends Controller
         // Only allow submitters to update their own notification preference
         $data = $request->safe()->only(['notify_via_email']);
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $ticket->update($data);
         }
 

@@ -34,10 +34,10 @@ class AdmissionController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->whereHas('admissionApplication', function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                  ->orWhere('last_name', 'like', "%{$search}%")
-                  ->orWhere('reference_code', 'like', "%{$search}%");
-            })->orWhere('admission_number', 'like', "%{$search}%");
+                $q->whereLike('first_name', "%{$search}%")
+                    ->orWhereLike('last_name', "%{$search}%")
+                    ->orWhereLike('reference_code', "%{$search}%");
+            })->orWhereLike('admission_number', "%{$search}%");
         }
 
         if ($request->filled('session') && $request->input('session') !== 'all') {
@@ -52,20 +52,20 @@ class AdmissionController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $sortField     = $request->get('sort', 'admitted_at');
+        $sortField = $request->get('sort', 'admitted_at');
         $sortDirection = $request->get('direction', 'desc');
         $query->orderBy($sortField, $sortDirection);
 
-        $admissions       = $query->paginate(15)->withQueryString();
-        $sessions         = AcademicSession::orderByDesc('created_at')->get(['id', 'code', 'name']);
-        $classes          = SchoolClass::orderBy('name')->get(['id', 'name', 'code']);
+        $admissions = $query->paginate(15)->withQueryString();
+        $sessions = AcademicSession::orderByDesc('created_at')->get(['id', 'code', 'name']);
+        $classes = SchoolClass::orderBy('name')->get(['id', 'name', 'code']);
 
         return Inertia::render('school/modules/admission-management/admissions/Index', [
-            'admissions'        => $admissions,
-            'sessions'          => $sessions,
-            'classes'           => $classes,
+            'admissions' => $admissions,
+            'sessions' => $sessions,
+            'classes' => $classes,
             'admissionStatuses' => AdmissionStatus::options(),
-            'filters'           => $request->only(['search', 'session', 'class', 'status', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'session', 'class', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -76,7 +76,7 @@ class AdmissionController extends Controller
         $admission->load(['admissionApplication', 'schoolClass', 'academicClass', 'academicSession', 'studentProfile', 'admittedBy']);
 
         return Inertia::render('school/modules/admission-management/admissions/Show', [
-            'admission'         => $admission,
+            'admission' => $admission,
             'admissionStatuses' => AdmissionStatus::options(),
         ]);
     }
@@ -98,6 +98,7 @@ class AdmissionController extends Controller
         $admission = DB::transaction(function () use ($application, $request, $action) {
             $adm = $action->handle($application, $request->validated());
             $application->changeStatus(ApplicationStatus::APPROVED, Auth::user(), 'Admission offered.');
+
             return $adm;
         });
 

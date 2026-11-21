@@ -38,7 +38,7 @@ class IdCardController extends Controller
         $query = IdCard::with([
             'identifiable' => function (MorphTo $morphTo) {
                 $morphTo->constrain([
-                    StaffProfile::class    => fn ($q) => $q->with('user'),
+                    StaffProfile::class => fn ($q) => $q->with('user'),
                     AcademicStudent::class => fn ($q) => $q->with(['user', 'studentProfile']),
                 ]);
             },
@@ -49,11 +49,11 @@ class IdCardController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('card_number', 'like', "%{$search}%")
-                  ->orWhere('rfid_uid', 'like', "%{$search}%")
-                  ->orWhereHasMorph('identifiable', [StaffProfile::class, AcademicStudent::class], function ($m) use ($search) {
-                      $m->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
-                  });
+                $q->whereLike('card_number', "%{$search}%")
+                    ->orWhereLike('rfid_uid', "%{$search}%")
+                    ->orWhereHasMorph('identifiable', [StaffProfile::class, AcademicStudent::class], function ($m) use ($search) {
+                        $m->whereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%"));
+                    });
             });
         }
 
@@ -75,43 +75,44 @@ class IdCardController extends Controller
         $query->orderBy('created_at', 'desc');
 
         $stats = [
-            'total'    => IdCard::count(),
-            'active'   => IdCard::where('status', IdCardStatus::ACTIVE)->count(),
-            'no_rfid'  => IdCard::whereNull('rfid_uid')->count(),
-            'staff'    => IdCard::where('identifiable_type', MorphAlias::StaffProfile->value)->count(),
+            'total' => IdCard::count(),
+            'active' => IdCard::where('status', IdCardStatus::ACTIVE)->count(),
+            'no_rfid' => IdCard::whereNull('rfid_uid')->count(),
+            'staff' => IdCard::where('identifiable_type', MorphAlias::StaffProfile->value)->count(),
             'students' => IdCard::where('identifiable_type', MorphAlias::AcademicStudent->value)->count(),
         ];
 
         $idCards = $query->paginate(20)->withQueryString()->through(function (IdCard $card) {
             $identifiable = $card->identifiable;
             $isStaff = $identifiable instanceof StaffProfile;
+
             return [
-                'uuid'             => $card->uuid,
-                'card_number'      => $card->card_number,
-                'rfid_uid'         => $card->rfid_uid,
-                'issued_at'        => $card->issued_at?->format('d M Y'),
-                'session_code'     => $card->academicSession?->code,
-                'is_active'        => $card->is_active,
-                'status'           => $card->status?->value,
-                'status_label'     => $card->status?->label(),
-                'status_variant'   => $card->status?->badgeVariant(),
-                'status_at'        => $card->status_at?->format('d M Y, H:i'),
-                'status_by_name'   => $card->statusChangedBy?->name,
-                'holder_name'      => $identifiable?->user?->name ?? '—',
-                'holder_type'      => $isStaff ? 'Staff' : 'Student',
-                'holder_number'    => $isStaff
+                'uuid' => $card->uuid,
+                'card_number' => $card->card_number,
+                'rfid_uid' => $card->rfid_uid,
+                'issued_at' => $card->issued_at?->format('d M Y'),
+                'session_code' => $card->academicSession?->code,
+                'is_active' => $card->is_active,
+                'status' => $card->status?->value,
+                'status_label' => $card->status?->label(),
+                'status_variant' => $card->status?->badgeVariant(),
+                'status_at' => $card->status_at?->format('d M Y, H:i'),
+                'status_by_name' => $card->statusChangedBy?->name,
+                'holder_name' => $identifiable?->user?->name ?? '—',
+                'holder_type' => $isStaff ? 'Staff' : 'Student',
+                'holder_number' => $isStaff
                     ? ($identifiable?->staff_number ?? '—')
                     : ($identifiable?->studentProfile?->admission_number ?? '—'),
-                'holder_uuid'      => $identifiable?->uuid,
-                'download_url'     => route('school.id-card-management.id-cards.download', $card->uuid),
+                'holder_uuid' => $identifiable?->uuid,
+                'download_url' => route('school.id-card-management.id-cards.download', $card->uuid),
             ];
         });
 
         return Inertia::render('school/modules/id-card-management/Index', [
-            'idCards'  => $idCards,
-            'stats'    => $stats,
+            'idCards' => $idCards,
+            'stats' => $stats,
             'statuses' => IdCardStatus::options(),
-            'filters'  => $request->only(['search', 'status', 'type', 'rfid']),
+            'filters' => $request->only(['search', 'status', 'type', 'rfid']),
         ]);
     }
 
@@ -176,7 +177,7 @@ class IdCardController extends Controller
 
         $idCard->changeStatus($status, reason: $reason);
 
-        return redirect()->back()->with('success', 'ID card status updated to ' . $status->label() . '.');
+        return redirect()->back()->with('success', 'ID card status updated to '.$status->label().'.');
     }
 
     /**
@@ -192,13 +193,13 @@ class IdCardController extends Controller
             $idCard->load('identifiable.user.profile', 'identifiable.primaryDepartment');
             $identifiable = $idCard->identifiable;
             $holder = [
-                'name'         => $identifiable?->user?->name ?? '—',
-                'number'       => $identifiable?->staff_number ?? '—',
-                'detail'       => $identifiable?->primaryDepartment?->name ?? '—',
+                'name' => $identifiable?->user?->name ?? '—',
+                'number' => $identifiable?->staff_number ?? '—',
+                'detail' => $identifiable?->primaryDepartment?->name ?? '—',
                 'detail_label' => 'Dept',
-                'extra'        => $identifiable?->employment_type?->value ?? '',
-                'type'         => 'Staff',
-                'photo'        => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
+                'extra' => $identifiable?->employment_type?->value ?? '',
+                'type' => 'Staff',
+                'photo' => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
             ];
         } else {
             $idCard->load([
@@ -209,29 +210,29 @@ class IdCardController extends Controller
             ]);
             $identifiable = $idCard->identifiable;
             $holder = [
-                'name'         => $identifiable?->user?->name ?? '—',
-                'number'       => $identifiable?->studentProfile?->admission_number ?? '—',
-                'detail'       => $identifiable?->academicClass?->name ?? '—',
+                'name' => $identifiable?->user?->name ?? '—',
+                'number' => $identifiable?->studentProfile?->admission_number ?? '—',
+                'detail' => $identifiable?->academicClass?->name ?? '—',
                 'detail_label' => 'Class',
-                'extra'        => $identifiable?->academicClass?->session?->code ?? '',
-                'type'         => 'Student',
-                'photo'        => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
+                'extra' => $identifiable?->academicClass?->session?->code ?? '',
+                'type' => 'Student',
+                'photo' => $this->avatarToBase64($identifiable?->user?->profile?->avatar),
             ];
         }
 
         $html = view('school.id-card-pdf', [
             'holder' => $holder,
-            'card'   => $idCard,
+            'card' => $idCard,
             'school' => [
-                'name'    => tenant('name') ?? config('app.name'),
+                'name' => tenant('name') ?? config('app.name'),
                 'address' => tenant('address') ?? '',
-                'phone'   => tenant('phone') ?? '',
-                'logo'    => $this->avatarToBase64(tenant()?->logo),
+                'phone' => tenant('phone') ?? '',
+                'logo' => $this->avatarToBase64(tenant()?->logo),
             ],
             'qrCode' => $this->generateQrCode($idCard->card_number),
         ])->render();
 
-        $options = new Options();
+        $options = new Options;
         $options->set('isHtml5ParserEnabled', true);
         $options->set('isRemoteEnabled', false);
 
@@ -240,11 +241,11 @@ class IdCardController extends Controller
         $dompdf->setPaper([0, 0, 152.87, 242.65], 'portrait');
         $dompdf->render();
 
-        $filename = Str::slug($holder['name'] . '-id-card') . '.pdf';
+        $filename = Str::slug($holder['name'].'-id-card').'.pdf';
 
         return response($dompdf->output(), 200, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 
@@ -270,7 +271,7 @@ class IdCardController extends Controller
             $relativePath = str_replace('/storage/', '', $path);
 
             // Absolute filesystem path
-            $storagePath = storage_path('app/public/' . $relativePath);
+            $storagePath = storage_path('app/public/'.$relativePath);
 
             if (! file_exists($storagePath) || ! is_file($storagePath)) {
                 return null;
@@ -284,7 +285,7 @@ class IdCardController extends Controller
 
             $mime = mime_content_type($storagePath) ?: 'image/jpeg';
 
-            return 'data:' . $mime . ';base64,' . base64_encode($data);
+            return 'data:'.$mime.';base64,'.base64_encode($data);
         } catch (\Throwable $e) {
             return null;
         }
@@ -301,6 +302,6 @@ class IdCardController extends Controller
 
         $svg = $writer->writeString($data);
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 }

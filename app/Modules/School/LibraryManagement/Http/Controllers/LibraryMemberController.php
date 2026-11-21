@@ -30,9 +30,9 @@ class LibraryMemberController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('membership_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%"));
+                $q->whereLike('membership_number', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
 
@@ -53,11 +53,11 @@ class LibraryMemberController extends Controller
         $libraries = Library::orderBy('name')->get(['id', 'uuid', 'name']);
 
         return Inertia::render('school/modules/library-management/members/Index', [
-            'members'     => $members,
+            'members' => $members,
             'memberTypes' => LibraryMemberType::options(),
-            'statuses'    => LibraryMemberStatus::options(),
-            'libraries'   => $libraries,
-            'filters'     => $request->only(['search', 'member_type', 'status', 'library']),
+            'statuses' => LibraryMemberStatus::options(),
+            'libraries' => $libraries,
+            'filters' => $request->only(['search', 'member_type', 'status', 'library']),
         ]);
     }
 
@@ -71,9 +71,9 @@ class LibraryMemberController extends Controller
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
             $query->where(function ($q) use ($search) {
-                $q->where('membership_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%"));
+                $q->whereLike('membership_number', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
 
@@ -88,11 +88,11 @@ class LibraryMemberController extends Controller
         $members = $query->latest('id')->paginate(20)->withQueryString();
 
         return Inertia::render('school/modules/library-management/members/Index', [
-            'library'     => $library,
-            'members'     => $members,
+            'library' => $library,
+            'members' => $members,
             'memberTypes' => LibraryMemberType::options(),
-            'statuses'    => LibraryMemberStatus::options(),
-            'filters'     => $request->only(['search', 'member_type', 'status']),
+            'statuses' => LibraryMemberStatus::options(),
+            'filters' => $request->only(['search', 'member_type', 'status']),
         ]);
     }
 

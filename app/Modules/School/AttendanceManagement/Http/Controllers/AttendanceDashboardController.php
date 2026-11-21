@@ -24,7 +24,7 @@ class AttendanceDashboardController extends Controller
     {
         $this->authorize('viewAny', Attendance::class);
 
-        $date         = $request->input('date', now()->toDateString());
+        $date = $request->input('date', now()->toDateString());
         $statusFilter = $request->input('status', 'present');
 
         // Validate inputs to prevent injection
@@ -37,20 +37,20 @@ class AttendanceDashboardController extends Controller
         }
 
         // ── Class-side params ─────────────────────────────────────────────────
-        $classSearch   = mb_substr((string) $request->input('class_search', ''), 0, 100);
+        $classSearch = mb_substr((string) $request->input('class_search', ''), 0, 100);
         $selectedClass = $request->input('selected_class');
         $studentSearch = mb_substr((string) $request->input('student_search', ''), 0, 100);
 
         // ── Department-side params ────────────────────────────────────────────
-        $deptSearch   = mb_substr((string) $request->input('dept_search', ''), 0, 100);
+        $deptSearch = mb_substr((string) $request->input('dept_search', ''), 0, 100);
         $selectedDept = $request->input('selected_dept');
-        $staffSearch  = mb_substr((string) $request->input('staff_search', ''), 0, 100);
+        $staffSearch = mb_substr((string) $request->input('staff_search', ''), 0, 100);
 
         // ── Stats ─────────────────────────────────────────────────────────────
-        $totalMarked  = Attendance::whereDate('date', $date)->count();
+        $totalMarked = Attendance::whereDate('date', $date)->count();
         $totalPresent = Attendance::whereDate('date', $date)->where('status', 'present')->count();
-        $totalAbsent  = Attendance::whereDate('date', $date)->where('status', 'absent')->count();
-        $totalLate    = Attendance::whereDate('date', $date)->where('is_late', true)->count();
+        $totalAbsent = Attendance::whereDate('date', $date)->where('status', 'absent')->count();
+        $totalLate = Attendance::whereDate('date', $date)->where('is_late', true)->count();
         $totalExcused = Attendance::whereDate('date', $date)->where('is_excused', true)->count();
 
         // ── Classes panel ─────────────────────────────────────────────────────
@@ -68,13 +68,13 @@ class AttendanceDashboardController extends Controller
             ->whereHas('session')
             ->orderBy('name');
         if ($classSearch !== '') {
-            $classesQuery->where('name', 'like', '%' . $classSearch . '%');
+            $classesQuery->whereLike('name', '%'.$classSearch.'%');
         }
         $paginatedClasses = $classesQuery
             ->paginate(10, ['*'], 'classes_page')
             ->through(fn (AcademicClass $cls) => [
-                'uuid'         => $cls->uuid,
-                'name'         => $cls->name,
+                'uuid' => $cls->uuid,
+                'name' => $cls->name,
                 'session_name' => $cls->session?->name ?? '—',
                 'member_count' => (int) ($studentCounts[$cls->id] ?? 0),
                 'marked_today' => $markedClassIds->contains($cls->id),
@@ -94,52 +94,52 @@ class AttendanceDashboardController extends Controller
 
         $deptsQuery = Department::orderBy('name');
         if ($deptSearch !== '') {
-            $deptsQuery->where('name', 'like', '%' . $deptSearch . '%');
+            $deptsQuery->whereLike('name', '%'.$deptSearch.'%');
         }
         $paginatedDepartments = $deptsQuery
             ->paginate(10, ['*'], 'depts_page')
             ->through(fn (Department $dept) => [
-                'uuid'         => $dept->uuid,
-                'name'         => $dept->name,
+                'uuid' => $dept->uuid,
+                'name' => $dept->name,
                 'member_count' => (int) ($staffCounts[$dept->id] ?? 0),
                 'marked_today' => $markedDeptIds->contains($dept->id),
             ]);
 
         // ── Right-panel records ───────────────────────────────────────────────
         $classModel = $selectedClass ? AcademicClass::where('uuid', $selectedClass)->first() : null;
-        $deptModel  = $selectedDept  ? Department::where('uuid', $selectedDept)->first()      : null;
+        $deptModel = $selectedDept ? Department::where('uuid', $selectedDept)->first() : null;
 
         [$contextModel, $contextType, $attendableType, $nameSearch] = match (true) {
             $classModel !== null => [$classModel, MorphAlias::AcademicClass->value,  MorphAlias::AcademicStudent->value, $studentSearch],
-            $deptModel  !== null => [$deptModel,  MorphAlias::Department->value,      MorphAlias::StaffProfile->value,   $staffSearch],
-            default              => [null, null, null, ''],
+            $deptModel !== null => [$deptModel,  MorphAlias::Department->value,      MorphAlias::StaffProfile->value,   $staffSearch],
+            default => [null, null, null, ''],
         };
 
         return Inertia::render('school/modules/attendance-management/Dashboard', [
-            'selectedDate'   => $date,
+            'selectedDate' => $date,
             'selectedStatus' => $statusFilter,
             // class-side
-            'classSearch'       => $classSearch,
-            'selectedClass'     => $selectedClass,
-            'studentSearch'     => $studentSearch,
+            'classSearch' => $classSearch,
+            'selectedClass' => $selectedClass,
+            'studentSearch' => $studentSearch,
             'selectedClassData' => $classModel ? ['uuid' => $classModel->uuid, 'name' => $classModel->name] : null,
             // dept-side
-            'deptSearch'        => $deptSearch,
-            'selectedDept'      => $selectedDept,
-            'staffSearch'       => $staffSearch,
-            'selectedDeptData'  => $deptModel  ? ['uuid' => $deptModel->uuid,  'name' => $deptModel->name]  : null,
+            'deptSearch' => $deptSearch,
+            'selectedDept' => $selectedDept,
+            'staffSearch' => $staffSearch,
+            'selectedDeptData' => $deptModel ? ['uuid' => $deptModel->uuid,  'name' => $deptModel->name] : null,
             // data
             'stats' => [
-                'total_staff'    => StaffProfile::active()->count(),
+                'total_staff' => StaffProfile::active()->count(),
                 'total_students' => (int) $studentCounts->sum(),
-                'total'          => StaffProfile::active()->count() + (int) $studentCounts->sum(),
-                'total_marked'   => $totalMarked,
-                'present'        => $totalPresent,
-                'absent'         => $totalAbsent,
-                'late'           => $totalLate,
-                'excused'        => $totalExcused,
+                'total' => StaffProfile::active()->count() + (int) $studentCounts->sum(),
+                'total_marked' => $totalMarked,
+                'present' => $totalPresent,
+                'absent' => $totalAbsent,
+                'late' => $totalLate,
+                'excused' => $totalExcused,
             ],
-            'classCards'      => $paginatedClasses,
+            'classCards' => $paginatedClasses,
             'departmentCards' => $paginatedDepartments,
             'filteredRecords' => $this->filteredRecords($date, $statusFilter, $contextModel, $contextType, $attendableType, $nameSearch),
         ]);
@@ -166,25 +166,25 @@ class AttendanceDashboardController extends Controller
         // Filter by the two valid statuses
         match ($status) {
             'absent' => $query->where('status', 'absent'),
-            default  => $query->where('status', 'present'),
+            default => $query->where('status', 'present'),
         };
 
         if ($nameSearch !== '') {
             $query->whereHasMorph(
                 'attendable',
                 [$attendableType],
-                fn ($q) => $q->whereHas('user', fn ($uq) => $uq->where('name', 'like', '%' . $nameSearch . '%')),
+                fn ($q) => $q->whereHas('user', fn ($uq) => $uq->whereLike('name', '%'.$nameSearch.'%')),
             );
         }
 
         return $query
             ->paginate(15, ['*'], 'records_page')
             ->through(fn ($r) => [
-                'name'         => $r->attendable?->user?->name ?? '—',
+                'name' => $r->attendable?->user?->name ?? '—',
                 'context_name' => $contextModel->name,
                 'context_uuid' => $contextModel->uuid,
-                'check_in'     => $r->check_in?->format('H:i'),
-                'remarks'      => $r->remarks,
+                'check_in' => $r->check_in?->format('H:i'),
+                'remarks' => $r->remarks,
             ]);
     }
 }

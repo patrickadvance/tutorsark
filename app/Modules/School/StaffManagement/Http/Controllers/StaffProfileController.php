@@ -4,6 +4,7 @@ namespace App\Modules\School\StaffManagement\Http\Controllers;
 
 use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
+use App\Models\DocumentRequirement;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Actions\CreateStaffProfile;
 use App\Modules\School\StaffManagement\Actions\UpdateStaffProfile;
@@ -39,11 +40,11 @@ class StaffProfileController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('staff_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('email', 'like', "%{$search}%");
-                  });
+                $q->whereLike('staff_number', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->whereLike('name', "%{$search}%")
+                            ->orWhereLike('email', "%{$search}%");
+                    });
             });
         }
 
@@ -97,7 +98,7 @@ class StaffProfileController extends Controller
 
         // Notify the user they've been added as staff
         $staffProfile->load('user.departments');
-        
+
         $user = User::findOrFail($validated['user_id']);
         optional($user)->notify(new StaffAddedNotification($staffProfile));
 
@@ -113,18 +114,18 @@ class StaffProfileController extends Controller
 
         $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy', 'documents.requirement', 'documents.uploader', 'idCard']);
 
-        $documentRequirements = \App\Models\DocumentRequirement::query()
+        $documentRequirements = DocumentRequirement::query()
             ->active()
             ->forModel(MorphAlias::StaffProfile->value)
             ->orderBy('sort_order', 'asc')
             ->get();
 
         return Inertia::render('school/modules/staff-management/staff/Show', [
-            'staffProfile'         => $staff,
-            'statuses'             => StaffProfileStatus::options(),
-            'employmentTypes'      => EmploymentType::options(),
-            'departments'          => Department::active()->orderBy('name')->get(['id', 'uuid', 'name', 'code']),
-            'documents'            => $staff->documents,
+            'staffProfile' => $staff,
+            'statuses' => StaffProfileStatus::options(),
+            'employmentTypes' => EmploymentType::options(),
+            'departments' => Department::active()->orderBy('name')->get(['id', 'uuid', 'name', 'code']),
+            'documents' => $staff->documents,
             'documentRequirements' => $documentRequirements,
         ]);
     }

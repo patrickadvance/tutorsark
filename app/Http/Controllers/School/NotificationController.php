@@ -35,8 +35,8 @@ class NotificationController extends Controller
         if ($search) {
             $search = strip_tags($search);
             $query->where(function ($q) use ($search) {
-                $q->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.title')) LIKE ?", ["%{$search}%"])
-                  ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.message')) LIKE ?", ["%{$search}%"]);
+                $q->whereLike('data->title', "%{$search}%")
+                    ->orWhereLike('data->message', "%{$search}%");
             });
         }
 
@@ -45,7 +45,7 @@ class NotificationController extends Controller
         }
 
         if ($type) {
-            $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?", [$type]);
+            $query->where('data->type', $type);
         }
 
         $notifications = $query->paginate($perPage)->withQueryString();

@@ -14,8 +14,8 @@ use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use App\Modules\School\TransportManagement\Http\Requests\StoreTransportScheduleRequest;
 use App\Modules\School\TransportManagement\Http\Requests\UpdateTransportScheduleRequest;
 use App\Modules\School\TransportManagement\Models\DriverProfile;
-use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Models\TransportRoute;
+use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use App\Modules\School\TransportManagement\Models\Vehicle;
 use App\Modules\School\TransportManagement\Permissions\TransportSchedulePermissions;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -47,11 +47,11 @@ class TransportScheduleController extends Controller
             $search = (string) $request->string('search');
 
             $query->where(function ($q) use ($search) {
-                $q->whereHas('transportRoute', fn ($r) => $r->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%"))
-                    ->orWhereHas('vehicle', fn ($v) => $v->where('name', 'like', "%{$search}%")
-                        ->orWhere('plate_number', 'like', "%{$search}%"))
-                    ->orWhereHas('driver', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+                $q->whereHas('transportRoute', fn ($r) => $r->whereLike('name', "%{$search}%")
+                    ->orWhereLike('code', "%{$search}%"))
+                    ->orWhereHas('vehicle', fn ($v) => $v->whereLike('name', "%{$search}%")
+                        ->orWhereLike('plate_number', "%{$search}%"))
+                    ->orWhereHas('driver', fn ($u) => $u->whereLike('name', "%{$search}%"));
             });
         }
 
@@ -100,13 +100,13 @@ class TransportScheduleController extends Controller
             ->get();
 
         return Inertia::render('school/modules/transport-management/transport-schedules/Index', [
-            'schedules'     => $schedules,
+            'schedules' => $schedules,
             'scheduleTypes' => ScheduleType::options(),
-            'sessions'      => $sessions,
-            'vehicles'      => $vehicles,
-            'drivers'       => $drivers,
-            'routes'        => $routes,
-            'filters'       => $request->only(['search', 'session_id', 'term_id']),
+            'sessions' => $sessions,
+            'vehicles' => $vehicles,
+            'drivers' => $drivers,
+            'routes' => $routes,
+            'filters' => $request->only(['search', 'session_id', 'term_id']),
         ]);
     }
 
@@ -136,8 +136,8 @@ class TransportScheduleController extends Controller
             ->where('is_active', true)
             ->get()
             ->map(fn (DriverProfile $dp) => [
-                'id'            => $dp->user_id,
-                'name'          => $dp->user?->name,
+                'id' => $dp->user_id,
+                'name' => $dp->user?->name,
                 'license_class' => $dp->license_class,
             ])
             ->filter(fn ($d) => $d['name'] !== null)
@@ -152,16 +152,16 @@ class TransportScheduleController extends Controller
             ->count();
 
         return Inertia::render('school/modules/transport-management/transport-schedules/Show', [
-            'schedule'      => $transport_schedule,
-            'sessions'      => $sessions,
-            'vehicles'      => $vehicles,
-            'drivers'       => $drivers,
-            'routes'        => $routes,
-            'scheduleTypes'   => ScheduleType::options(),
-            'enrolledCount'   => $enrolledCount,
-            'capacity'        => $transport_schedule->vehicle?->seat_capacity ?? 0,
-            'canDelete'       => Auth::user()?->can(TransportSchedulePermissions::DELETE_TRANSPORT_SCHEDULES->value),
-            'hasEnrollments'  => $enrolledCount > 0,
+            'schedule' => $transport_schedule,
+            'sessions' => $sessions,
+            'vehicles' => $vehicles,
+            'drivers' => $drivers,
+            'routes' => $routes,
+            'scheduleTypes' => ScheduleType::options(),
+            'enrolledCount' => $enrolledCount,
+            'capacity' => $transport_schedule->vehicle?->seat_capacity ?? 0,
+            'canDelete' => Auth::user()?->can(TransportSchedulePermissions::DELETE_TRANSPORT_SCHEDULES->value),
+            'hasEnrollments' => $enrolledCount > 0,
         ]);
     }
 

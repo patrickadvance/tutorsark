@@ -29,7 +29,7 @@ class TermController extends Controller
 
         if ($request->filled('search')) {
             $search = (string) $request->input('search');
-            $query->where('name', 'like', "%{$search}%");
+            $query->whereLike('name', "%{$search}%");
         }
 
         if ($request->filled('session') && $request->input('session') !== 'all') {
@@ -46,10 +46,10 @@ class TermController extends Controller
             ->get(['id', 'uuid', 'name']);
 
         return Inertia::render('school/modules/session-management/terms/Index', [
-            'terms'    => $terms,
+            'terms' => $terms,
             'sessions' => $sessions,
             'statuses' => TermStatus::options(),
-            'filters'  => $request->only(['search', 'session', 'status']),
+            'filters' => $request->only(['search', 'session', 'status']),
         ]);
     }
 
@@ -77,10 +77,10 @@ class TermController extends Controller
     }
 
     public function update(
-        TermRequest       $request,
-        AcademicSession   $session,
-        Term              $term,
-        UpdateTerm        $action
+        TermRequest $request,
+        AcademicSession $session,
+        Term $term,
+        UpdateTerm $action
     ): RedirectResponse {
         $this->authorize('update', $term);
 

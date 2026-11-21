@@ -121,8 +121,8 @@ class HostelAllocationController extends Controller
 
         if ($request->filled('search')) {
             $search = (string) $request->string('search');
-            $query->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%"));
+            $query->whereHas('student', fn ($q) => $q->whereLike('name', "%{$search}%")
+                ->orWhereLike('email', "%{$search}%"));
         }
 
         if ($request->filled('status') && $request->status !== 'all') {

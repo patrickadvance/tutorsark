@@ -25,15 +25,15 @@ class GradingSystemController extends Controller
         $query = GradingSystem::withCount('scales');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereLike('name', '%'.$request->search.'%');
         }
 
         if ($request->filled('status') && $request->status !== 'all') {
             $query->where('is_active', $request->status === 'active');
         }
 
-        $allowedSorts  = ['name', 'is_active', 'scales_count', 'created_at'];
-        $sortField     = in_array($request->get('sort'), $allowedSorts, true) ? $request->get('sort') : 'name';
+        $allowedSorts = ['name', 'is_active', 'scales_count', 'created_at'];
+        $sortField = in_array($request->get('sort'), $allowedSorts, true) ? $request->get('sort') : 'name';
         $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection);
 
@@ -41,7 +41,7 @@ class GradingSystemController extends Controller
 
         return Inertia::render('school/modules/result-management/grading-systems/Index', [
             'gradingSystems' => $gradingSystems,
-            'filters'        => $request->only(['search', 'status', 'sort', 'direction']),
+            'filters' => $request->only(['search', 'status', 'sort', 'direction']),
         ]);
     }
 
@@ -67,17 +67,17 @@ class GradingSystemController extends Controller
         $this->authorize('view', $gradingSystem);
 
         $gradingSystem->load('scales');
-        $inUse        = $gradingSystem->academicClasses()->exists();
+        $inUse = $gradingSystem->academicClasses()->exists();
         $scalesLocked = $gradingSystem->subjectResults()->where('is_published', true)->exists();
 
         return Inertia::render('school/modules/result-management/grading-systems/Show', [
             'gradingSystem' => $gradingSystem,
-            'can'           => [
+            'can' => [
                 'update' => request()->user()->can('update', $gradingSystem),
                 'delete' => request()->user()->can('delete', $gradingSystem) && ! $inUse,
             ],
-            'inUse'         => $inUse,
-            'scalesLocked'  => $scalesLocked,
+            'inUse' => $inUse,
+            'scalesLocked' => $scalesLocked,
         ]);
     }
 
@@ -92,8 +92,8 @@ class GradingSystemController extends Controller
 
     public function update(
         UpdateGradingSystemRequest $request,
-        GradingSystem              $gradingSystem,
-        UpdateGradingSystem        $action
+        GradingSystem $gradingSystem,
+        UpdateGradingSystem $action
     ): RedirectResponse {
         $this->authorize('update', $gradingSystem);
 

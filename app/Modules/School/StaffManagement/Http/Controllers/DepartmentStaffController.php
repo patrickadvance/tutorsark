@@ -36,10 +36,10 @@ class DepartmentStaffController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('staff_number', 'like', "%{$search}%")
+                $q->whereLike('staff_number', "%{$search}%")
                     ->orWhereHas('user', fn ($uq) => $uq
-                        ->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%"));
+                        ->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
 
