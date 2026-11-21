@@ -5,6 +5,14 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+    server: process.env.LARAVEL_SAIL
+        ? {
+              host: '0.0.0.0',
+              port: 5173,
+              strictPort: true,
+              hmr: { host: 'localhost' },
+          }
+        : undefined,
     plugins: [
         laravel({
             input: ['resources/js/app.ts'],
