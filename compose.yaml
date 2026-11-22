@@ -9,7 +9,7 @@ x-app-environment: &app-environment
     XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
     XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
     IGNITION_LOCAL_SITES_PATH: '${PWD}'
-    APP_URL: 'http://localhost:${APP_PORT:-8000}'
+    APP_URL: 'http://localhost:${APP_PORT:-80}'
     APP_DOMAIN: localhost
     STAFF_DOMAIN: staff.localhost
     PULSE_DOMAIN: staff.localhost
@@ -22,6 +22,10 @@ x-app-environment: &app-environment
     DB_QUEUE_PORT: 5432
     DB_PASSPORT_HOST: pgsql
     DB_PASSPORT_PORT: 5432
+    DB_PASSWORD: '${DB_PASSWORD:-secret}'
+    DB_DEBUG_PASSWORD: '${DB_PASSWORD:-secret}'
+    DB_QUEUE_PASSWORD: '${DB_PASSWORD:-secret}'
+    DB_PASSPORT_PASSWORD: '${DB_PASSWORD:-secret}'
     MAIL_MAILER: smtp
     MAIL_HOST: mailpit
     MAIL_PORT: 1025
@@ -30,10 +34,11 @@ x-app-environment: &app-environment
     REVERB_SCHEME: http
     REVERB_SERVER_TLS_LOCAL_CERT: ''
     REVERB_SERVER_TLS_LOCAL_PK: ''
-    VITE_APP_URL: 'http://localhost:${APP_PORT:-8000}'
+    VITE_APP_URL: 'http://localhost:${APP_PORT:-80}'
     VITE_REVERB_HOST: localhost
     VITE_REVERB_PORT: '${FORWARD_REVERB_PORT:-8080}'
     VITE_REVERB_SCHEME: http
+    SUPERVISOR_PHP_COMMAND: '/usr/bin/php -d variables_order=EGPCS /var/www/html/artisan serve --host=0.0.0.0 --port=80 --no-reload'
 
 x-app-service: &app-service
     build:
@@ -57,7 +62,7 @@ services:
     laravel.test:
         <<: *app-service
         ports:
-            - '${APP_PORT:-8000}:80'
+            - '${APP_PORT:-80}:80'
             - '${VITE_PORT:-5173}:5173'
         depends_on:
             pgsql:
@@ -82,7 +87,7 @@ services:
     pgsql:
         image: 'postgres:18-alpine'
         ports:
-            - '${FORWARD_DB_PORT:-5433}:5432'
+            - '${FORWARD_DB_PORT:-5432}:5432'
         environment:
             PGPASSWORD: '${DB_PASSWORD:-secret}'
             POSTGRES_DB: '${DB_DATABASE}'
