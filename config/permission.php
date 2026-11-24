@@ -143,11 +143,10 @@ return [
     'team_resolver' => DefaultTeamResolver::class,
 
     /*
-     * Passport Client Credentials Grant
-     * When set to true the package will use Passports Client to check permissions
+     * Passport Client Credentials Grant (Passport is not used; API auth is Laravel Sanctum).
      */
 
-    'use_passport_client_credentials' => true, // default false
+    'use_passport_client_credentials' => false,
 
     /*
      * When set to true, the required permission names are added to exception messages.

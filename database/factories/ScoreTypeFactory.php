@@ -2,13 +2,17 @@
 
 namespace Database\Factories;
 
+use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\ResultManagement\Models\ScoreType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Modules\School\ResultManagement\Models\ScoreType>
+ * @extends Factory<ScoreType>
  */
 class ScoreTypeFactory extends Factory
 {
+    protected $model = ScoreType::class;
+
     /**
      * Define the model's default state.
      *
@@ -17,7 +21,10 @@ class ScoreTypeFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'academic_class_id' => AcademicClass::factory(),
+            'name' => 'Continuous Assessment',
+            'code' => strtoupper(fake()->unique()->bothify('CA##')),
+            'max_score' => 40,
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Policies\DivisionPolicy;
 use App\Observers\DivisionObserver;
+use Database\Factories\DivisionFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,5 +75,10 @@ class Division extends Model
     public function arms(): HasManyThrough
     {
         return $this->hasManyThrough(ClassArm::class, SchoolClass::class, 'division_id', 'school_class_id');
+    }
+
+    protected static function newFactory(): DivisionFactory
+    {
+        return DivisionFactory::new();
     }
 }

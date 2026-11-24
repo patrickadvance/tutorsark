@@ -421,7 +421,7 @@ const getInitials = (name: string) =>
                     <AlertDialogTitle>Approve Developer Access</AlertDialogTitle>
                     <AlertDialogDescription>
                         Grant <strong>{{ approveTarget?.user.name }}</strong> full access to developer tools
-                        (OAuth applications, personal tokens, and API integrations)?
+                        (personal access tokens for the REST API)?
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

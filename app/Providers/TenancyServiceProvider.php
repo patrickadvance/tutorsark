@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Bootstrappers\PostgresRowLevelSecurityBootstrapper;
 use App\Http\Middleware\EnsureProfileIsComplete;
+use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\AssignSchoolAdmin;
 use App\Jobs\AssignSchoolAdminPermissions;
-use App\Jobs\AssignDefaultRolePermissions;
-use App\Jobs\CreateDefaultRolesForSchool;
 // use App\Jobs\CreateFrameworkDirectoriesForSchool; // FilesystemTenancyBootstrapper disabled
 use App\Jobs\AttachDefaultWeatherCitiesToSchool;
+use App\Jobs\CreateDefaultRolesForSchool;
 use App\Jobs\SeedDefaultClassStructureForSchool;
 use App\Jobs\SetupSchoolAdminDepartment;
+use App\Support\Tenancy\RowLevelSecurity;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
-use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
 // use Stancl\Tenancy\Controllers\TenantAssetsController; // FilesystemTenancyBootstrapper disabled
+use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Features\TenantConfig;
@@ -132,6 +137,31 @@ class TenancyServiceProvider extends ServiceProvider
         //
     }
 
+    /**
+     * Keep PostgreSQL RLS consistent with the schema and the session state.
+     *
+     * - After any migration run, protect newly created tenant tables (only once the
+     *   RLS migration has provisioned the runtime role, so rollbacks stay rolled back).
+     * - After a (re)connect of the default connection, re-apply the active tenant
+     *   context so a fresh owner-role session can never bypass the policies.
+     */
+    protected function bootRowLevelSecurity(): void
+    {
+        Event::listen(MigrationsEnded::class, function (): void {
+            $rowLevelSecurity = app(RowLevelSecurity::class);
+
+            if ($rowLevelSecurity->isSupported() && $rowLevelSecurity->roleExists()) {
+                $rowLevelSecurity->sync();
+            }
+        });
+
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            if ($event->connectionName === config('database.default')) {
+                app(PostgresRowLevelSecurityBootstrapper::class)->reapplyAfterReconnect();
+            }
+        });
+    }
+
     public function boot()
     {
         // Set the tenant ID column globally for all models
@@ -139,6 +169,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         // Boot events and map routes
         $this->bootEvents();
+        $this->bootRowLevelSecurity();
         $this->mapRoutes();
 
         // Make Tenancy Middleware Highest Priority
@@ -154,9 +185,9 @@ class TenancyServiceProvider extends ServiceProvider
         // TenantAssetsController::$tenancyMiddleware = InitializeTenancyByDomain::class; // FilesystemTenancyBootstrapper disabled
         UserImpersonation::$ttl = 300; // 5 minutes
         UniversalRoutes::$identificationMiddlewares = [
-            Middleware\InitializeTenancyByDomain::class,
+            InitializeTenancyByDomain::class,
             Middleware\InitializeTenancyBySubdomain::class,
-            Middleware\InitializeTenancyByRequestData::class,
+            InitializeTenancyByRequestData::class,
         ];
         TenantConfig::$storageToConfigMap = [
             'data' => [
@@ -222,17 +253,17 @@ class TenancyServiceProvider extends ServiceProvider
     {
         $tenancyMiddleware = [
             // Even higher priority than the initialization middleware
-            Middleware\PreventAccessFromCentralDomains::class,
+            PreventAccessFromCentralDomains::class,
 
-            Middleware\InitializeTenancyByDomain::class,
+            InitializeTenancyByDomain::class,
             Middleware\InitializeTenancyBySubdomain::class,
             Middleware\InitializeTenancyByDomainOrSubdomain::class,
             Middleware\InitializeTenancyByPath::class,
-            Middleware\InitializeTenancyByRequestData::class,
+            InitializeTenancyByRequestData::class,
         ];
 
         foreach (array_reverse($tenancyMiddleware) as $middleware) {
-            /** @var \Illuminate\Foundation\Http\Kernel $kernel */
+            /** @var Kernel $kernel */
             $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
             $kernel->prependToMiddlewarePriority($middleware);
         }

@@ -1,12 +1,26 @@
 <?php
 
 declare(strict_types=1);
+use App\Bootstrappers\PostgresRowLevelSecurityBootstrapper;
+use App\Bootstrappers\SchoolConfigurationBootstrapper;
+use App\Bootstrappers\SpatiePermissionsBootstrapper;
+use App\Models\Domain;
+use App\Models\School;
+use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
+use Stancl\Tenancy\Features\CrossDomainRedirect;
+use Stancl\Tenancy\Features\TelescopeTags;
+use Stancl\Tenancy\Features\TenantConfig;
+use Stancl\Tenancy\Features\UserImpersonation;
+use Stancl\Tenancy\Features\ViteBundler;
+use Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager;
+use Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager;
+use Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager;
 
 return [
-    'tenant_model' => App\Models\School::class,
+    'tenant_model' => School::class,
     'id_generator' => null, // Stancl\Tenancy\UUIDGenerator::class,
 
-    'domain_model' => App\Models\Domain::class,
+    'domain_model' => Domain::class,
 
     /**
      * The list of domains hosting your central app.
@@ -28,12 +42,48 @@ return [
         // Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
-        Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
+        QueueTenancyBootstrapper::class,
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
 
         // Your custom bootstrappers
-        App\Bootstrappers\SpatiePermissionsBootstrapper::class,
-        App\Bootstrappers\SchoolConfigurationBootstrapper::class,
+        // RLS must run first so every query made by later bootstrappers is already tenant-restricted.
+        PostgresRowLevelSecurityBootstrapper::class,
+        SpatiePermissionsBootstrapper::class,
+        SchoolConfigurationBootstrapper::class,
+    ],
+
+    /**
+     * PostgreSQL Row-Level Security (database-level tenant isolation).
+     *
+     * Every public table carrying the tenant column gets a `tenant_isolation` policy that only
+     * exposes rows whose school_id matches the `setting` GUC. While tenancy is initialised the
+     * default connection switches to the restricted `role` (NOBYPASSRLS, not the table owner),
+     * so the policies are enforced even if application-level scopes are bypassed. Outside a
+     * tenant context (central / platform staff, migrations, seeders) the owner role is used.
+     *
+     * Missing tenant context fails closed: the policy compares against NULL and returns no rows.
+     */
+    'row_level_security' => [
+        'enabled' => env('TENANCY_RLS_ENABLED', true),
+        'role' => env('TENANCY_RLS_ROLE', 'tutorsark_app'),
+        'setting' => 'app.current_school_id',
+        'column' => 'school_id',
+        'policy' => 'tenant_isolation',
+
+        /**
+         * Tables read across schools by design, protected at the application layer only:
+         * - schoolables: a user's membership of several schools (school switcher, login).
+         * - notifications: per-user inbox spanning schools, filtered in the app.
+         * - roles / model_has_roles / model_has_permissions: Spatie team tables whose
+         *   permission cache is shared across tenants.
+         */
+        'excluded_tables' => [
+            'schoolables',
+            'notifications',
+            'roles',
+            'model_has_roles',
+            'model_has_permissions',
+        ],
     ],
 
     /**
@@ -59,9 +109,9 @@ return [
          * TenantDatabaseManagers are classes that handle the creation & deletion of tenant databases.
          */
         'managers' => [
-            'sqlite' => Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager::class,
-            'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
-            'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
+            'sqlite' => SQLiteDatabaseManager::class,
+            'mysql' => MySQLDatabaseManager::class,
+            'pgsql' => PostgreSQLDatabaseManager::class,
 
         /**
          * Use this database manager for MySQL to have a DB user created for each tenant database.
@@ -164,12 +214,12 @@ return [
      * understand which ones you want to enable.
      */
     'features' => [
-        Stancl\Tenancy\Features\UserImpersonation::class,
-        Stancl\Tenancy\Features\TelescopeTags::class,
+        UserImpersonation::class,
+        TelescopeTags::class,
         // Stancl\Tenancy\Features\UniversalRoutes::class, // https://tenancyforlaravel.com/docs/v3/features/universal-routes
-        Stancl\Tenancy\Features\TenantConfig::class, // https://tenancyforlaravel.com/docs/v3/features/tenant-config
-        Stancl\Tenancy\Features\CrossDomainRedirect::class, // https://tenancyforlaravel.com/docs/v3/features/cross-domain-redirect
-        Stancl\Tenancy\Features\ViteBundler::class,
+        TenantConfig::class, // https://tenancyforlaravel.com/docs/v3/features/tenant-config
+        CrossDomainRedirect::class, // https://tenancyforlaravel.com/docs/v3/features/cross-domain-redirect
+        ViteBundler::class,
     ],
 
     /**

@@ -3,9 +3,10 @@
 namespace App\Modules\School\StudentManagement\Models;
 
 use App\Concerns\HasUuids;
-use App\Models\User;
 use App\Enums\GuardianRelationship;
+use App\Models\User;
 use App\Modules\School\StudentManagement\Policies\GuardianPolicy;
+use Database\Factories\GuardianFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,14 +17,14 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(GuardianPolicy::class)]
 class Guardian extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'is_primary'   => 'boolean',
+            'is_primary' => 'boolean',
             'relationship' => GuardianRelationship::class,
         ];
     }
@@ -43,5 +44,10 @@ class Guardian extends Model
     public function guardian(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guardian_id');
+    }
+
+    protected static function newFactory(): GuardianFactory
+    {
+        return GuardianFactory::new();
     }
 }

@@ -408,7 +408,7 @@ const securityPoints = [
         icon: KeyRound,
         title: 'Role-Based Access Control',
         description:
-            'Every account belongs to a defined role: Admin, Teacher, Student, or Parent. Permissions are enforced at every level so each user only sees what is relevant to them.',
+            'Every account belongs to a defined role: Admin, Head Teacher, Teacher, Pupil, or Parent. Permissions are enforced at every level so each user only sees what is relevant to them.',
     },
     {
         icon: Lock,

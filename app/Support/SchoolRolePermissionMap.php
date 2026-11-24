@@ -2,23 +2,25 @@
 
 namespace App\Support;
 
+use App\Contracts\RolePermissionSet;
 use App\Enums\SchoolRole;
 use App\Support\RolePermissions\School\AdminPermissions;
 use App\Support\RolePermissions\School\AssistantClassTeacherPermissions;
 use App\Support\RolePermissions\School\BursarPermissions;
 use App\Support\RolePermissions\School\ClassTeacherPermissions;
 use App\Support\RolePermissions\School\CounselorPermissions;
-use App\Support\RolePermissions\School\DriverPermissions;
 use App\Support\RolePermissions\School\DivisionHeadPermissions;
-use App\Support\RolePermissions\School\GuardianPermissions;
+use App\Support\RolePermissions\School\DriverPermissions;
+use App\Support\RolePermissions\School\HeadTeacherPermissions;
 use App\Support\RolePermissions\School\HodPermissions;
 use App\Support\RolePermissions\School\LibrarianPermissions;
+use App\Support\RolePermissions\School\ParentPermissions;
+use App\Support\RolePermissions\School\PupilPermissions;
 use App\Support\RolePermissions\School\SecretaryPermissions;
 use App\Support\RolePermissions\School\StaffPermissions;
-use App\Support\RolePermissions\School\StudentPermissions;
 use App\Support\RolePermissions\School\SubjectHeadPermissions;
 use App\Support\RolePermissions\School\SubjectTeacherPermissions;
-
+use App\Support\RolePermissions\School\TeacherPermissions;
 
 /**
  * Registry of default permission sets for each school system role.
@@ -50,26 +52,28 @@ class SchoolRolePermissionMap
     /**
      * Map of role string values to their RolePermissionSet instances.
      *
-     * @return array<string, \App\Contracts\RolePermissionSet >
+     * @return array<string, RolePermissionSet >
      */
     public static function map(): array
     {
         return [
-            SchoolRole::ADMIN->value                   => new AdminPermissions(),
-            SchoolRole::BURSAR->value                  => new BursarPermissions(),
-            SchoolRole::HOD->value                     => new HodPermissions(),
-            SchoolRole::DIVISION_HEAD->value           => new DivisionHeadPermissions(),
-            SchoolRole::CLASS_TEACHER->value           => new ClassTeacherPermissions(),
-            SchoolRole::SUBJECT_HEAD->value            => new SubjectHeadPermissions(),
-            SchoolRole::SUBJECT_TEACHER->value         => new SubjectTeacherPermissions(),
-            SchoolRole::ASSISTANT_CLASS_TEACHER->value => new AssistantClassTeacherPermissions(),
-            SchoolRole::LIBRARIAN->value               => new LibrarianPermissions(),
-            SchoolRole::COUNSELOR->value               => new CounselorPermissions(),
-            SchoolRole::SECRETARY->value               => new SecretaryPermissions(),
-            SchoolRole::DRIVER->value                  => new DriverPermissions(),
-            SchoolRole::STUDENT->value                 => new StudentPermissions(),
-            SchoolRole::GUARDIAN->value                => new GuardianPermissions(),
-            SchoolRole::STAFF->value                   => new StaffPermissions(),
+            SchoolRole::ADMIN->value => new AdminPermissions,
+            SchoolRole::BURSAR->value => new BursarPermissions,
+            SchoolRole::HOD->value => new HodPermissions,
+            SchoolRole::HEAD_TEACHER->value => new HeadTeacherPermissions,
+            SchoolRole::DIVISION_HEAD->value => new DivisionHeadPermissions,
+            SchoolRole::TEACHER->value => new TeacherPermissions,
+            SchoolRole::CLASS_TEACHER->value => new ClassTeacherPermissions,
+            SchoolRole::SUBJECT_HEAD->value => new SubjectHeadPermissions,
+            SchoolRole::SUBJECT_TEACHER->value => new SubjectTeacherPermissions,
+            SchoolRole::ASSISTANT_CLASS_TEACHER->value => new AssistantClassTeacherPermissions,
+            SchoolRole::LIBRARIAN->value => new LibrarianPermissions,
+            SchoolRole::COUNSELOR->value => new CounselorPermissions,
+            SchoolRole::SECRETARY->value => new SecretaryPermissions,
+            SchoolRole::DRIVER->value => new DriverPermissions,
+            SchoolRole::PUPIL->value => new PupilPermissions,
+            SchoolRole::PARENT->value => new ParentPermissions,
+            SchoolRole::STAFF->value => new StaffPermissions,
         ];
     }
 }

@@ -28,11 +28,11 @@ class InvoiceObserver
     {
         $prefix = match ($invoice->type) {
             InvoiceType::SCHOOL_FEE => 'INV',
-            InvoiceType::TRANSPORT  => 'TRP',
-            InvoiceType::HOSTEL     => 'HST',
-            InvoiceType::EXAM       => 'EXM',
-            InvoiceType::MANUAL     => 'MAN',
-            default                 => null,
+            InvoiceType::TRANSPORT => 'TRP',
+            InvoiceType::HOSTEL => 'HST',
+            InvoiceType::EXAM => 'EXM',
+            InvoiceType::MANUAL => 'MAN',
+            default => null,
         };
 
         if ($prefix === null) {
@@ -48,7 +48,7 @@ class InvoiceObserver
                 ->whereYear('created_at', $year)
                 ->whereNotNull('invoice_number')
                 ->lockForUpdate()
-                ->count() + 1;
+                ->pluck('id')->count() + 1;
 
             $invoice->invoice_number = sprintf('%s/%d/%05d', $prefix, $year, $sequence);
         });

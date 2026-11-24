@@ -102,7 +102,6 @@ class MigrateFreshAll extends Command
             'queue.connections.database.connection',
             'queue.batching.database',
             'queue.failed.database',
-            'passport.connection',
             'pulse.storage.database.connection',
             'telescope.storage.database.connection',
             'webpush.database_connection',

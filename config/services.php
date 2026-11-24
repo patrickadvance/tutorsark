@@ -36,7 +36,7 @@ return [
     ],
 
     'paystack' => [
-        'key'    => env('PAYSTACK_PUBLIC_KEY'),
+        'key' => env('PAYSTACK_PUBLIC_KEY'),
         'secret' => env('PAYSTACK_SECRET_KEY'),
     ],
 
@@ -77,6 +77,14 @@ return [
         'client_id' => env('LINKEDIN_OPENID_CLIENT_ID'),
         'client_secret' => env('LINKEDIN_OPENID_CLIENT_SECRET'),
         'redirect' => env('LINKEDIN_OPENID_REDIRECT_URI', 'http://example.com/callback-url'),
+    ],
+
+    /*
+     * Versioned REST API (/api/v1). Requests per minute per user and school; 0 disables
+     * throttling (use only for controlled load-testing environments).
+     */
+    'api_v1' => [
+        'rate_limit' => (int) env('API_V1_RATE_LIMIT', 120),
     ],
 
 ];

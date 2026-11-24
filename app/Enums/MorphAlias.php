@@ -3,11 +3,6 @@
 namespace App\Enums;
 
 // Core
-use App\Models\Auth\Passport\AuthCode;
-use App\Models\Auth\Passport\Client;
-use App\Models\Auth\Passport\DeviceCode;
-use App\Models\Auth\Passport\RefreshToken;
-use App\Models\Auth\Passport\Token;
 use App\Models\Auth\Socialite\SocialAccount;
 use App\Models\BankAccount;
 use App\Models\Configuration;
@@ -102,15 +97,12 @@ use App\Modules\School\TimetableManagement\Models\TimetableEntry;
 use App\Modules\School\TransportManagement\Models\TransportEnrollment;
 use App\Modules\School\TransportManagement\Models\TransportTrip;
 use App\Modules\School\UserManagement\Models\UserInvitation;
+use Laravel\Sanctum\PersonalAccessToken;
 
 enum MorphAlias: string
 {
     // ── Core ──────────────────────────────────────────────────────────────────
-    case AuthCode = 'auth_code';
-    case PassportClient = 'passport_client';
-    case DeviceCode = 'device_code';
-    case RefreshToken = 'refresh_token';
-    case PassportToken = 'passport_token';
+    case PersonalAccessToken = 'personal_access_token';
     case SocialAccount = 'social_account';
     case BankAccount = 'bank_account';
     case Configuration = 'configuration';
@@ -229,11 +221,7 @@ enum MorphAlias: string
     {
         return match ($this) {
             // Core
-            self::AuthCode => AuthCode::class,
-            self::PassportClient => Client::class,
-            self::DeviceCode => DeviceCode::class,
-            self::RefreshToken => RefreshToken::class,
-            self::PassportToken => Token::class,
+            self::PersonalAccessToken => PersonalAccessToken::class,
             self::SocialAccount => SocialAccount::class,
             self::BankAccount => BankAccount::class,
             self::Configuration => Configuration::class,

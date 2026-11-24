@@ -5,7 +5,7 @@ use App\Modules\School\StaffManagement\Http\Controllers\Api\DepartmentStaffContr
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
-Route::middleware(['auth:api', 'verified', EnsureFeaturesAreActive::using(StaffManagement::class)])
+Route::middleware(['auth:sanctum', 'verified', EnsureFeaturesAreActive::using(StaffManagement::class)])
     ->prefix('staff-management')
     ->name('staff-management.')
     ->group(function () {

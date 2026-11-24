@@ -6,14 +6,15 @@ use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
 use App\Modules\School\FinanceManagement\Enums\InvoiceType;
-use App\Modules\School\FinanceManagement\Models\InvoiceItem;
-use App\Modules\School\FinanceManagement\Models\InvoiceRefund;
 use App\Modules\School\FinanceManagement\Observers\InvoiceObserver;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
 use App\Modules\School\FinanceManagement\Policies\InvoicePolicy;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
+use App\Modules\School\StudentManagement\Models\Guardian;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,21 +25,25 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(InvoicePolicy::class)]
 class Invoice extends Model
 {
-    use HasUuids, SoftDeletes, BelongsToTenant;
+    use BelongsToTenant, HasUuids, SoftDeletes;
 
-    protected $table  = 'invoices';
+    protected $table = 'invoices';
+
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'status'   => InvoiceStatus::class,
-            'type'     => InvoiceType::class,
+            'status' => InvoiceStatus::class,
+            'type' => InvoiceType::class,
             'due_date' => 'date:Y-m-d',
         ];
     }
 
-    public function getRouteKeyName(): string { return 'uuid'; }
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -48,12 +53,12 @@ class Invoice extends Model
      */
     public function recalculateTotals(): void
     {
-        $items  = $this->invoiceItems()->withoutTrashed()->get();
+        $items = $this->invoiceItems()->withoutTrashed()->get();
         $active = $items->filter(fn ($item) => ! $item->is_waived);
 
-        $this->subtotal       = $active->sum(fn ($i) => (float) $i->total_amount);
+        $this->subtotal = $active->sum(fn ($i) => (float) $i->total_amount);
         $this->discount_total = $active->sum(fn ($i) => (float) $i->discount_amount);
-        $this->total          = max(0, (float) $this->subtotal - (float) $this->discount_total);
+        $this->total = max(0, (float) $this->subtotal - (float) $this->discount_total);
         $this->saveQuietly();
 
         $this->syncStatus();
@@ -78,20 +83,21 @@ class Invoice extends Model
             ->filter(fn ($r) => in_array($r->status->value, ['approved', 'processed']))
             ->sum(fn ($r) => (float) $r->amount);
 
-        $netPaid       = max(0.0, $confirmed - $refunded);
+        $netPaid = max(0.0, $confirmed - $refunded);
         $this->balance = max(0.0, (float) $this->total - $netPaid);
 
         $currentStatus = $this->status;
 
         if ($currentStatus === InvoiceStatus::CANCELLED) {
             $this->saveQuietly();
+
             return;
         }
 
         $this->status = match (true) {
             $this->balance <= 0 => InvoiceStatus::PAID,
-            $netPaid > 0        => InvoiceStatus::PARTIAL,
-            default             => InvoiceStatus::PENDING,
+            $netPaid > 0 => InvoiceStatus::PARTIAL,
+            default => InvoiceStatus::PENDING,
         };
 
         // Use save() (not saveQuietly) so the InvoiceObserver::updated() fires
@@ -99,10 +105,57 @@ class Invoice extends Model
         $this->save();
     }
 
-    public function isSchoolFee(): bool   { return $this->type === InvoiceType::SCHOOL_FEE; }
-    public function isTransport(): bool   { return $this->type === InvoiceType::TRANSPORT; }
-    public function isCancelled(): bool   { return $this->status === InvoiceStatus::CANCELLED; }
-    public function isPaid(): bool        { return $this->status === InvoiceStatus::PAID; }
+    public function isSchoolFee(): bool
+    {
+        return $this->type === InvoiceType::SCHOOL_FEE;
+    }
+
+    public function isTransport(): bool
+    {
+        return $this->type === InvoiceType::TRANSPORT;
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === InvoiceStatus::CANCELLED;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->status === InvoiceStatus::PAID;
+    }
+
+    // ── Resource-level visibility ─────────────────────────────────────────────
+
+    /**
+     * The billed users whose invoices the given user may see.
+     *
+     * Fee managers (anyone who can create invoices, e.g. bursar, admin) see every invoice
+     * in the school: returns null. Everyone else sees only their own invoices plus those of
+     * the pupils they are a registered parent/guardian of.
+     *
+     * @return list<int>|null
+     */
+    public static function visibleUserIdsFor(User $user): ?array
+    {
+        if ($user->hasPermissionTo(InvoicePermissions::CREATE_INVOICES->value)) {
+            return null;
+        }
+
+        $wardIds = Guardian::query()->where('guardian_id', $user->id)->pluck('student_id')->all();
+
+        return array_values(array_unique([$user->id, ...$wardIds]));
+    }
+
+    /**
+     * Restrict a query to the invoices the given user may see.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $userIds = static::visibleUserIdsFor($user);
+
+        return $userIds === null ? $query : $query->whereIn('user_id', $userIds);
+    }
 
     // ── Relations ─────────────────────────────────────────────────────────────
 

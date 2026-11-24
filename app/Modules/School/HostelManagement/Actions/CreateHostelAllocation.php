@@ -18,7 +18,7 @@ class CreateHostelAllocation
                 $activeCount = $hostelRoom->allocations()
                     ->where('status', HostelAllocationStatus::ACTIVE->value)
                     ->lockForUpdate()
-                    ->count();
+                    ->pluck('id')->count();
 
                 if ($activeCount >= $hostelRoom->capacity) {
                     throw ValidationException::withMessages([

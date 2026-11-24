@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { type PersonalAccessToken } from '@/types/personal-access-token';
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString: string | null) => {
+    if (!dateString) {
+        return 'Never';
+    }
+
     return new Date(dateString).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',

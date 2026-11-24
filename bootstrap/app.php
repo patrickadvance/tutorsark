@@ -7,6 +7,9 @@ use App\Http\Middleware\EnsureDeveloperAccess;
 use App\Http\Middleware\EnsureIsPlatformStaff;
 use App\Http\Middleware\EnsurePortalIsActive;
 use App\Http\Middleware\EnsureProfileIsComplete;
+use App\Http\Middleware\EnsureSchoolIsSubscribed;
+use App\Http\Middleware\EnsureTokenAbilityForMethod;
+use App\Http\Middleware\EnsureUserBelongsToSchool;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForFortify;
@@ -20,11 +23,9 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Support\Facades\Route;
-use Laravel\Passport\Http\Middleware\CheckToken;
-use Laravel\Passport\Http\Middleware\CheckTokenForAnyScope;
-use Laravel\Passport\Http\Middleware\CreateFreshApiToken;
-use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -92,9 +93,12 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
 
-            CreateFreshApiToken::class, // This middleware is used to create a fresh API token for the user
             SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
         ]);
+
+        // Sanctum: browser requests from the app's own (school) domains authenticate with the
+        // session cookie + CSRF token; every other client uses a Bearer personal access token.
+        $middleware->statefulApi();
 
         $middleware->api(append: [
             SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
@@ -110,12 +114,12 @@ return Application::configure(basePath: dirname(__DIR__))
              */
             'features' => EnsureFeaturesAreActive::class,
             /**
-             * Laravel Passport
+             * Laravel Sanctum token abilities
              */
-            'client' => EnsureClientIsResourceOwner::class,
-            'scopes' => CheckToken::class,
-            'scope' => CheckTokenForAnyScope::class,
-            /**
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+            'token.ability' => EnsureTokenAbilityForMethod::class,
+            'school.member' => EnsureUserBelongsToSchool::class,
             /**
              * Laravel Permissions
              */
@@ -131,8 +135,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'developer-access' => EnsureDeveloperAccess::class,
             'profile.complete' => EnsureProfileIsComplete::class,
             'portal' => EnsurePortalIsActive::class,
-            'staff.only'   => EnsureIsPlatformStaff::class,
-            'subscribed'   => \App\Http\Middleware\EnsureSchoolIsSubscribed::class,
+            'staff.only' => EnsureIsPlatformStaff::class,
+            'subscribed' => EnsureSchoolIsSubscribed::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

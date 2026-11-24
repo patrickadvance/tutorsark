@@ -34,8 +34,8 @@ const today = computed(() =>
 const portalMeta = computed(() => {
     switch (portal.value) {
         case 'teacher':   return { label: 'Teacher Portal',   icon: GraduationCap  };
-        case 'student':   return { label: 'Student Portal',   icon: BookOpen       };
-        case 'guardian':  return { label: 'Guardian Portal',  icon: Users          };
+        case 'student':   return { label: 'Pupil Portal',     icon: BookOpen       };
+        case 'guardian':  return { label: 'Parent Portal',   icon: Users          };
         case 'staff':     return { label: 'Staff Portal',     icon: Briefcase      };
         case 'finance':   return { label: 'Finance Portal',   icon: Banknote       };
         case 'transport': return { label: 'Transport Portal', icon: Bus            };

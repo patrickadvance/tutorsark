@@ -46,13 +46,13 @@ function loadConnectionWithEnv(string $connection, array $overrides): array
 }
 
 it('gives each custom connection its own schema separate from the default connection', function () {
-    $schemas = collect(['debug', 'queue', 'passport'])
+    $schemas = collect(['debug', 'queue'])
         ->mapWithKeys(fn (string $connection): array => [
             $connection => config("database.connections.{$connection}.search_path"),
         ]);
 
     expect($schemas->all())->each->not->toBeEmpty()->not->toBe('public')
-        ->and($schemas->unique())->toHaveCount(3);
+        ->and($schemas->unique())->toHaveCount(2);
 });
 
 it('reads the connection schema from the environment', function () {

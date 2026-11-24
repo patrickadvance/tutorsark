@@ -16,7 +16,7 @@ class AcademicStudentObserver
     {
         $academicStudent->load('academicClass');
 
-        $academicStudent->user->assignContextRole(SchoolRole::STUDENT->value, $academicStudent->academicClass);
+        $academicStudent->user->assignContextRole(SchoolRole::PUPIL->value, $academicStudent->academicClass);
 
         // ── ID card ───────────────────────────────────────────────────────────
         try {

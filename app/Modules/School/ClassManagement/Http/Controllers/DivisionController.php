@@ -50,7 +50,7 @@ class DivisionController extends Controller
         $this->authorize('create', Division::class);
 
         $created = DB::transaction(function () use ($request, $action): bool {
-            if (Division::lockForUpdate()->count() >= 5) {
+            if (Division::lockForUpdate()->pluck('id')->count() >= 5) {
                 return false;
             }
             $action->handle($request->validated());

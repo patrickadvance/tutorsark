@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Str;
-use Laravel\Passport\Passport;
+use Laravel\Sanctum\Sanctum;
 
 /**
  * @param  array{title: string, message: string, type: string, tags?: array<int, string>}  $data
@@ -22,7 +22,7 @@ beforeEach(function () {
     createNotificationFor($this->user, ['title' => 'Invoice Paid', 'message' => 'Your invoice was paid.', 'type' => 'success', 'tags' => ['billing']]);
     createNotificationFor($this->user, ['title' => 'New Login', 'message' => 'A new device signed in.', 'type' => 'warning', 'tags' => ['security']]);
 
-    Passport::actingAs($this->user);
+    Sanctum::actingAs($this->user);
 });
 
 it('searches notifications by title case-insensitively', function () {

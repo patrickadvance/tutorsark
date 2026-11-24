@@ -3,15 +3,13 @@ import { ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
 import { index as developerIndexRoute, apply as applyRoute } from '@/routes/settings/developer';
-import { index as oauthClientsIndex } from '@/routes/settings/developer/oauth-clients';
 import { index as personalTokensIndex } from '@/routes/settings/developer/personal-access-tokens';
-import { index as authorizedClientsIndex } from '@/routes/settings/developer/authorized-clients';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { CheckCircle2, Clock, Code2, Key, Link2, Loader2, XCircle } from 'lucide-vue-next';
+import { CheckCircle2, Clock, Code2, Key, Loader2, XCircle } from 'lucide-vue-next';
 
 interface ApplicationInfo {
     status: 'pending' | 'approved' | 'rejected';
@@ -43,22 +41,10 @@ const enableAccess = () => {
 
 const quickLinks = [
     {
-        title: 'OAuth Applications',
-        description: 'Create and manage OAuth 2.0 client applications.',
-        href: oauthClientsIndex.url(),
-        icon: Code2,
-    },
-    {
         title: 'Personal Access Tokens',
-        description: 'Generate tokens for direct API authentication.',
+        description: 'Generate Sanctum tokens for the /api/v1 REST API.',
         href: personalTokensIndex.url(),
         icon: Key,
-    },
-    {
-        title: 'Authorized Applications',
-        description: 'Review third-party apps that can access your account.',
-        href: authorizedClientsIndex.url(),
-        icon: Link2,
     },
 ];
 </script>
@@ -71,7 +57,7 @@ const quickLinks = [
             <div class="flex flex-col space-y-6">
                 <HeadingSmall
                     title="Developer Access"
-                    description="Manage API integrations, OAuth applications, and personal access tokens."
+                    description="Manage personal access tokens for the REST API."
                 />
 
                 <!-- Approved / active state -->
@@ -150,7 +136,7 @@ const quickLinks = [
                         <div class="space-y-1">
                             <h3 class="text-base font-semibold">Enable Developer Access</h3>
                             <p class="text-sm text-muted-foreground">
-                                Get access to OAuth 2.0 applications, personal access tokens, and API integrations
+                                Get personal access tokens for the versioned REST API (/api/v1)
                                 to build applications that connect with your account.
                                 Your request will be reviewed by an administrator.
                             </p>
@@ -158,15 +144,11 @@ const quickLinks = [
                         <ul class="space-y-1 text-sm text-muted-foreground">
                             <li class="flex items-center gap-2">
                                 <CheckCircle2 class="h-4 w-4 text-muted-foreground" />
-                                Create and manage OAuth client applications
+                                Issue personal access tokens with read or write abilities
                             </li>
                             <li class="flex items-center gap-2">
                                 <CheckCircle2 class="h-4 w-4 text-muted-foreground" />
-                                Issue personal access tokens for direct API authentication
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <CheckCircle2 class="h-4 w-4 text-muted-foreground" />
-                                Review and revoke third-party application access
+                                Revoke tokens at any time
                             </li>
                         </ul>
                         <Button :disabled="applying" @click="enableAccess">

@@ -1,5 +1,11 @@
 <?php
 
+use App\Enums\SchoolRole;
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,12 +17,12 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Unit');
 
 /*
@@ -48,4 +54,84 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| School API helpers
+|--------------------------------------------------------------------------
+|
+| Requests in API tests go through the full tenant stack: the school is identified
+| from its subdomain exactly as in production.
+|
+*/
+
+/**
+ * Create a school reachable on "{subdomain}.{APP_DOMAIN}".
+ */
+function schoolWithDomain(?string $subdomain = null): School
+{
+    $school = School::factory()->create();
+
+    $school->domains()->create([
+        'domain' => ($subdomain ?? 'school'.$school->id).'.'.config('app.domain'),
+    ]);
+
+    return $school;
+}
+
+/**
+ * Run a callback inside a school's tenant context (permissions team included).
+ */
+function inSchool(School $school, Closure $callback): mixed
+{
+    tenancy()->initialize($school);
+    setPermissionsTeamId($school->id);
+
+    try {
+        return $callback();
+    } finally {
+        tenancy()->end();
+    }
+}
+
+/**
+ * Create a member of the school holding the given system roles there.
+ *
+ * @param  list<SchoolRole>|SchoolRole  $roles
+ */
+function schoolMember(School $school, array|SchoolRole $roles = [], array $attributes = []): User
+{
+    $user = User::factory()->withoutTwoFactor()->create($attributes);
+    $user->schools()->syncWithoutDetaching([$school->id]);
+
+    inSchool($school, function () use ($user, $roles): void {
+        foreach (is_array($roles) ? $roles : [$roles] as $role) {
+            $user->assignRole($role->value);
+        }
+    });
+
+    return $user->fresh();
+}
+
+/**
+ * Absolute /api/v1 URL on the school's domain.
+ */
+function schoolApi(School $school, string $path): string
+{
+    return 'http://'.$school->domains()->value('domain').'/api/v1/'.ltrim($path, '/');
+}
+
+/**
+ * Issue a Sanctum personal access token for the user.
+ *
+ * @param  list<string>  $abilities
+ */
+function apiToken(User $user, array $abilities = ['read', 'write']): string
+{
+    // Guards cache the authenticated user for the lifetime of the test application, so a
+    // later request with a different token would otherwise run as the previous user.
+    app('auth')->forgetGuards();
+
+    return $user->createToken('test', $abilities)->plainTextToken;
 }

@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // User Notifications API
-Route::middleware('auth:api')->prefix('notifications')->name('notifications.')->group(function () {
+Route::middleware('auth:sanctum')->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::get('/unread', [NotificationController::class, 'unread'])->name('unread');
     Route::get('/read', [NotificationController::class, 'read'])->name('read');
@@ -18,7 +18,7 @@ Route::middleware('auth:api')->prefix('notifications')->name('notifications.')->
 
 // Push Subscription API
 Route::get('push/vapid-key', [PushSubscriptionController::class, 'vapidPublicKey'])->name('push.vapid-key');
-Route::middleware('auth:api')->prefix('push')->name('push.')->group(function () {
+Route::middleware('auth:sanctum')->prefix('push')->name('push.')->group(function () {
     Route::post('/subscribe', [PushSubscriptionController::class, 'store'])->name('subscribe');
     Route::post('/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('unsubscribe');
 });

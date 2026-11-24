@@ -26,8 +26,8 @@ const { can } = usePermission();
 const { hasAnyRole } = useRole();
 
 const canManage  = computed(() => can('school-subscription.manage'));
-const isStudent  = computed(() => hasAnyRole(['student']));
-const isGuardian = computed(() => hasAnyRole(['guardian']));
+const isPupil  = computed(() => hasAnyRole(['pupil']));
+const isParent = computed(() => hasAnyRole(['parent']));
 
 // ── Plan tier theming (mirrors PlanCards.vue) ─────────────────────────────────
 
@@ -273,8 +273,8 @@ const tierPath = computed(() =>
                         <div class="space-y-1.5">
                             <h1 class="text-xl font-bold tracking-tight">{{ module }} is not available</h1>
                             <p class="text-sm text-muted-foreground">
-                                <span v-if="isStudent">Your school hasn't enabled this module yet.</span>
-                                <span v-else-if="isGuardian">This feature isn't enabled for your child's school.</span>
+                                <span v-if="isPupil">Your school hasn't enabled this module yet.</span>
+                                <span v-else-if="isParent">This feature isn't enabled for your child's school.</span>
                                 <span v-else>This module isn't included in your school's current plan.</span>
                             </p>
                         </div>

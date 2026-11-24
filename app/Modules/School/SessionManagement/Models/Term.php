@@ -6,6 +6,8 @@ use App\Concerns\HasUuids;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Observers\TermObserver;
 use App\Modules\School\SessionManagement\Policies\TermPolicy;
+use App\Modules\School\TransportManagement\Models\TransportSchedule;
+use Database\Factories\TermFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,26 +21,28 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[ObservedBy(TermObserver::class)]
 class Term extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
+     *
      * @var array
      */
     protected $guarded = [];
 
     /**
      * The attributes that should be cast to native types.
+     *
      * @var array
      */
     protected $casts = [
-        'position'             => 'integer',
-        'academic_session_id'  => 'integer',
-        'start_date'           => 'date:Y-m-d',
-        'end_date'             => 'date:Y-m-d',
-        'status'               => TermStatus::class,
-        'created_at'           => 'datetime:Y-m-d H:i:s',
-        'updated_at'           => 'datetime:Y-m-d H:i:s',
+        'position' => 'integer',
+        'academic_session_id' => 'integer',
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
+        'status' => TermStatus::class,
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
@@ -51,6 +55,7 @@ class Term extends Model
 
     /**
      * The academic session this term belongs to.
+     *
      * @return BelongsTo<AcademicSession, Term>
      */
     public function session(): BelongsTo
@@ -60,12 +65,13 @@ class Term extends Model
 
     public function transportSchedules(): HasMany
     {
-        return $this->hasMany(\App\Modules\School\TransportManagement\Models\TransportSchedule::class, 'term_id');
+        return $this->hasMany(TransportSchedule::class, 'term_id');
     }
 
     /**
      * Scope a query to only include current terms.
-     * @param mixed $query
+     *
+     * @param  mixed  $query
      */
     public function scopeActive($query)
     {
@@ -96,7 +102,7 @@ class Term extends Model
     public function syncStatus(bool $quiet = false): void
     {
         if ($quiet) {
-            $this->withoutEvents(fn() => $this->updateStatus());
+            $this->withoutEvents(fn () => $this->updateStatus());
         } else {
             $this->updateStatus();
         }
@@ -121,9 +127,14 @@ class Term extends Model
         $today = now()->toDateString();
 
         return match (true) {
-            $today < $startDate  => TermStatus::UPCOMING,
-            $today > $endDate    => TermStatus::COMPLETED,
+            $today < $startDate => TermStatus::UPCOMING,
+            $today > $endDate => TermStatus::COMPLETED,
             default => TermStatus::ACTIVE
         };
+    }
+
+    protected static function newFactory(): TermFactory
+    {
+        return TermFactory::new();
     }
 }

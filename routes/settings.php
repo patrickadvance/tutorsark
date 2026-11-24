@@ -2,13 +2,11 @@
 
 use App\Http\Controllers\Settings\AddressController;
 use App\Http\Controllers\Settings\BankAccountController;
+use App\Http\Controllers\Settings\DeveloperAccessController;
 use App\Http\Controllers\Settings\PasswordController;
+use App\Http\Controllers\Settings\PersonalAccessTokenController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
-use App\Http\Controllers\Settings\AuthorizedClientController;
-use App\Http\Controllers\Settings\DeveloperAccessController;
-use App\Http\Controllers\Settings\OauthClientController;
-use App\Http\Controllers\Settings\PersonalAccessTokenController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -54,27 +52,11 @@ Route::middleware('auth')->group(function () {
     Route::post('settings/developer/apply', [DeveloperAccessController::class, 'apply'])->name('settings.developer.apply');
 
     Route::middleware('developer-access')->prefix('settings/developer')->name('settings.developer.')->group(function () {
-        // OAuth Clients
-        Route::name('oauth-clients.')->group(function () {
-            Route::get('oauth-clients', [OauthClientController::class, 'index'])->name('index');
-            Route::post('oauth-clients', [OauthClientController::class, 'store'])->name('store');
-            Route::get('oauth-clients/{client}', [OauthClientController::class, 'show'])->name('show');
-            Route::put('oauth-clients/{client}', [OauthClientController::class, 'update'])->name('update');
-            Route::delete('oauth-clients/{client}', [OauthClientController::class, 'destroy'])->name('destroy');
-            Route::post('oauth-clients/{client}/regenerate-secret', [OauthClientController::class, 'regenerateSecret'])->name('regenerate-secret');
-        });
-
-        // Personal Access Tokens
+        // Personal Access Tokens (Laravel Sanctum)
         Route::name('personal-access-tokens.')->group(function () {
             Route::get('personal-access-tokens', [PersonalAccessTokenController::class, 'index'])->name('index');
             Route::post('personal-access-tokens', [PersonalAccessTokenController::class, 'store'])->name('store');
             Route::delete('personal-access-tokens/{token}', [PersonalAccessTokenController::class, 'destroy'])->name('destroy');
-        });
-
-        // Authorized Client Applications
-        Route::name('authorized-clients.')->group(function () {
-            Route::get('authorized-clients', [AuthorizedClientController::class, 'index'])->name('index');
-            Route::delete('authorized-clients/{clientId}', [AuthorizedClientController::class, 'destroy'])->name('destroy');
         });
     });
 });

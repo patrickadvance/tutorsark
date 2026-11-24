@@ -19,8 +19,8 @@ enum PortalEnum: string
         return match ($this) {
             self::ADMIN => 'Admin',
             self::TEACHER => 'Teacher',
-            self::STUDENT => 'Student',
-            self::GUARDIAN => 'Guardian',
+            self::STUDENT => 'Pupil',
+            self::GUARDIAN => 'Parent',
             self::STAFF => 'Staff',
             self::FINANCE => 'Finance',
             self::TRANSPORT => 'Transport',
@@ -34,7 +34,7 @@ enum PortalEnum: string
         return match ($this) {
             self::ADMIN => 'School administration and management',
             self::TEACHER => 'Teaching tools, classes and academics',
-            self::STUDENT => 'Student dashboard and learning resources',
+            self::STUDENT => 'Pupil dashboard and learning resources',
             self::GUARDIAN => 'Monitor your ward\'s academic progress',
             self::STAFF => 'Operational staff access for day-to-day tasks',
             self::FINANCE => 'Financial operations, invoices, and payment management',

@@ -4,7 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Concerns\Auth\Passport\HasPassportGrant;
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
 use App\Concerns\HasContextRoles;
@@ -15,7 +14,6 @@ use App\Concerns\HasRoles;
 use App\Concerns\HasSchools;
 use App\Concerns\SchoolAwareNotifiable;
 use App\Enums\SchoolRole;
-use App\Models\Auth\Passport\Client;
 use App\Models\Scopes\SchoolScope;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Observers\UserObserver;
@@ -25,26 +23,23 @@ use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Laravel\Passport\Contracts\OAuthenticatable;
-use Laravel\Passport\HasApiTokens;
 use Laravel\Pennant\Concerns\HasFeatures;
+use Laravel\Sanctum\HasApiTokens;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
 #[ScopedBy([SchoolScope::class])]
 #[ObservedBy(UserObserver::class)]
-class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use CanBeImpersonated,
         HasApiTokens,
         HasContextRoles,
         HasFactory,
         HasFeatures,
-        HasPassportGrant,
         HasPermissions,
         HasProfiles,
         HasPushSubscriptions,
@@ -147,16 +142,11 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     }
 
     /**
-     * Get the OAuth client applications owned by the user.
+     * Get the user's saved addresses.
      */
     public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
-    }
-
-    public function oauthApps(): MorphMany
-    {
-        return $this->morphMany(Client::class, 'owner');
     }
 
     /**

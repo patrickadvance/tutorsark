@@ -24,15 +24,13 @@ Schedule::command(ExpireReservations::class)
     ->withoutOverlapping()
     ->runInBackground();
 
-
-
 // Created as a cron job on cpanel to run every 5 minutes, but can be enabled here if you prefer to manage via Laravel scheduler instead.
 // Schedule::command('
-//     queue:work 
-//     database 
+//     queue:work
+//     database
 //     --queue=default,notifications,emails
-//     --max-jobs=1000 
-//     --max-time=1800 
+//     --max-jobs=1000
+//     --max-time=1800
 //     --timeout=60
 //     --sleep=3
 //     --tries=3
@@ -55,7 +53,7 @@ Schedule::command('pulse:check')
 /**
  * Application custom actions.
  */
-Schedule::call(new GenerateCityWeatherReport())
+Schedule::call(new GenerateCityWeatherReport)
     ->everyFiveMinutes()
     ->evenInMaintenanceMode();
 
@@ -68,8 +66,8 @@ Schedule::command('telescope:prune --hours=48')
     ->evenInMaintenanceMode()
     ->runInBackground();
 
-Schedule::command('passport:purge')
-    ->hourly()
+Schedule::command('sanctum:prune-expired --hours=24')
+    ->daily()
     ->evenInMaintenanceMode()
     ->runInBackground();
 

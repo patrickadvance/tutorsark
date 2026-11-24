@@ -10,6 +10,7 @@ use App\Modules\School\IdCardManagement\Models\IdCard;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Policies\AcademicStudentPolicy;
 use App\Observers\AcademicStudentObserver;
+use Database\Factories\AcademicStudentFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,16 +25,16 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AcademicStudentPolicy::class)]
 class AcademicStudent extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
+    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'is_active'   => 'boolean',
-            'status'      => EnrollmentStatus::class,
-            'status_at'   => 'datetime',
+            'is_active' => 'boolean',
+            'status' => EnrollmentStatus::class,
+            'status_at' => 'datetime',
             'enrolled_at' => 'datetime:Y-m-d',
         ];
     }
@@ -82,5 +83,10 @@ class AcademicStudent extends Model
     public function scopeEnrolled($query)
     {
         return $query->where('status', EnrollmentStatus::ENROLLED);
+    }
+
+    protected static function newFactory(): AcademicStudentFactory
+    {
+        return AcademicStudentFactory::new();
     }
 }

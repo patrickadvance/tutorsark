@@ -11,7 +11,6 @@ it('only targets the default connection and the custom connections', function ()
         'database.connections.mysql.database' => 'tutorsark',
         'database.connections.debug.database' => 'tutorsark_debug',
         'database.connections.queue.database' => 'tutorsark_queue',
-        'database.connections.passport.database' => 'tutorsark_passport',
     ]);
 
     $connections = app(MigrateFreshAll::class)->getDatabaseConnections();
@@ -19,7 +18,7 @@ it('only targets the default connection and the custom connections', function ()
     config(['database.default' => $originalDefault]);
 
     expect($connections)
-        ->toEqualCanonicalizing(['pgsql', 'debug', 'passport', 'queue'])
+        ->toEqualCanonicalizing(['pgsql', 'debug', 'queue'])
         ->not->toContain('mysql')
         ->not->toContain('sqlite');
 });
@@ -49,12 +48,11 @@ it('skips connections without a database or using an in-memory database', functi
         'database.connections.pgsql.database' => '',
         'database.connections.debug.database' => ':memory:',
         'database.connections.queue.database' => 'tutorsark_queue',
-        'database.connections.passport.database' => 'tutorsark_passport',
     ]);
 
     $connections = app(MigrateFreshAll::class)->getDatabaseConnections();
 
     config(['database.default' => $originalDefault]);
 
-    expect($connections)->toEqualCanonicalizing(['passport', 'queue']);
+    expect($connections)->toEqualCanonicalizing(['queue']);
 });

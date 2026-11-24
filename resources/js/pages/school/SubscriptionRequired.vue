@@ -34,10 +34,10 @@ const page = usePage<AppPageProps>();
 // ── Role classification ───────────────────────────────────────────────────────
 
 const canManage   = computed(() => can('school-subscription.manage'));
-const isStudent   = computed(() => hasAnyRole(['student']));
-const isGuardian  = computed(() => hasAnyRole(['guardian']));
+const isPupil   = computed(() => hasAnyRole(['pupil']));
+const isParent  = computed(() => hasAnyRole(['parent']));
 // Anyone who is authenticated but cannot manage and isn't a student/guardian — used for staff fallback in content computed
-void computed(() => !canManage.value && !isStudent.value && !isGuardian.value);
+void computed(() => !canManage.value && !isPupil.value && !isParent.value);
 
 // Display name of the user's primary role (first in list)
 const primaryRole = computed<string>(() => {
@@ -88,7 +88,7 @@ const content = computed(() => {
         };
     }
 
-    if (isStudent.value) {
+    if (isPupil.value) {
         return {
             icon:        GraduationCap,
             iconBg:      'bg-amber-100 dark:bg-amber-900/30',
@@ -109,7 +109,7 @@ const content = computed(() => {
         };
     }
 
-    if (isGuardian.value) {
+    if (isParent.value) {
         return {
             icon:        Users,
             iconBg:      'bg-purple-100 dark:bg-purple-900/30',

@@ -15,7 +15,9 @@ enum SchoolRole: string implements SystemRole
     case ADMIN = 'admin';
     case BURSAR = 'bursar';
     case HOD = 'hod';
+    case HEAD_TEACHER = 'head-teacher';
     case DIVISION_HEAD = 'division-head';
+    case TEACHER = 'teacher';
     case CLASS_TEACHER = 'class-teacher';
     case SUBJECT_HEAD = 'subject-head';
     case SUBJECT_TEACHER = 'subject-teacher';
@@ -24,8 +26,8 @@ enum SchoolRole: string implements SystemRole
     case COUNSELOR = 'counselor';
     case SECRETARY = 'secretary';
     case DRIVER = 'driver';
-    case STUDENT = 'student';
-    case GUARDIAN = 'guardian';
+    case PUPIL = 'pupil';
+    case PARENT = 'parent';
     case STAFF = 'staff';
 
     /**
@@ -38,7 +40,9 @@ enum SchoolRole: string implements SystemRole
             self::ADMIN => 'Admin',
             self::BURSAR => 'Bursar',
             self::HOD => 'Head of Department',
+            self::HEAD_TEACHER => 'Head Teacher',
             self::DIVISION_HEAD => 'Division Head',
+            self::TEACHER => 'Teacher',
             self::CLASS_TEACHER => 'Class Teacher',
             self::SUBJECT_HEAD => 'Subject Head',
             self::SUBJECT_TEACHER => 'Subject Teacher',
@@ -47,8 +51,8 @@ enum SchoolRole: string implements SystemRole
             self::COUNSELOR => 'Counselor',
             self::SECRETARY => 'Secretary',
             self::DRIVER => 'Driver',
-            self::STUDENT => 'Student',
-            self::GUARDIAN => 'Guardian',
+            self::PUPIL => 'Pupil',
+            self::PARENT => 'Parent',
             self::STAFF => 'Staff',
         };
     }
@@ -63,7 +67,9 @@ enum SchoolRole: string implements SystemRole
             self::ADMIN => 'Administrative access to manage school operations and settings',
             self::BURSAR => 'Manages all school fees, invoices, payments, refunds and fee structures',
             self::HOD => 'Heads a school department, manages department staff and marks staff attendance',
+            self::HEAD_TEACHER => 'Academic head of the school: oversees teaching staff, attendance, grading and results across all classes',
             self::DIVISION_HEAD => 'Oversees a division, supervises class teachers and monitors academic progress',
+            self::TEACHER => 'Teaching staff member: takes attendance, enters scores and views the pupils they teach',
             self::CLASS_TEACHER => 'Manages a class, takes attendance, communicates with guardians, and maintains class records',
             self::SUBJECT_HEAD => 'Leads a subject department, coordinates subject teachers and manages subject-level curriculum',
             self::SUBJECT_TEACHER => 'Teaches assigned subjects, enters grades and manages subject content',
@@ -72,8 +78,8 @@ enum SchoolRole: string implements SystemRole
             self::COUNSELOR => 'Provides student guidance and communicates with parents via the communication book',
             self::SECRETARY => 'Manages school documents, forms and official correspondence',
             self::DRIVER => 'Operates school transport vehicles and supports route-based student transportation',
-            self::STUDENT => 'Enrolled student with access to learning materials and activities',
-            self::GUARDIAN => 'Parent or guardian with access to student information and updates',
+            self::PUPIL => 'Enrolled pupil with access to their own results, attendance, timetable and learning materials',
+            self::PARENT => "Parent or guardian with access to their children's results, attendance, fees and school communication",
             self::STAFF => 'General staff member with various responsibilities',
         };
     }
@@ -99,6 +105,7 @@ enum SchoolRole: string implements SystemRole
     {
         return match ($this) {
             self::HOD,
+            self::HEAD_TEACHER,
             self::DIVISION_HEAD,
             self::CLASS_TEACHER,
             self::SUBJECT_HEAD,

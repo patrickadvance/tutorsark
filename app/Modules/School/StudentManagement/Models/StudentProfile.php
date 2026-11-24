@@ -4,13 +4,14 @@ namespace App\Modules\School\StudentManagement\Models;
 
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
+use App\Models\Document;
 use App\Models\User;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Policies\StudentProfilePolicy;
+use Database\Factories\StudentProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Document;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -20,16 +21,16 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(StudentProfilePolicy::class)]
 class StudentProfile extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
+    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'is_active'     => 'boolean',
-            'status'        => StudentStandingStatus::class,
-            'status_at'     => 'datetime',
+            'is_active' => 'boolean',
+            'status' => StudentStandingStatus::class,
+            'status_at' => 'datetime',
             'admission_date' => 'datetime:Y-m-d',
         ];
     }
@@ -73,9 +74,14 @@ class StudentProfile extends Model
     public static function generateAdmissionNumber(): string
     {
         do {
-            $no = 'STU/' . now()->format('Y') . '/' . str_pad(random_int(1, 99999), 5, '0', STR_PAD_LEFT);
+            $no = 'STU/'.now()->format('Y').'/'.str_pad(random_int(1, 99999), 5, '0', STR_PAD_LEFT);
         } while (self::where('admission_number', $no)->exists());
 
         return $no;
+    }
+
+    protected static function newFactory(): StudentProfileFactory
+    {
+        return StudentProfileFactory::new();
     }
 }

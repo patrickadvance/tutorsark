@@ -12,7 +12,6 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
-
 class ClassArmController extends Controller
 {
     use AuthorizesRequests;
@@ -24,10 +23,11 @@ class ClassArmController extends Controller
         $schoolClassId = $request->validated()['school_class_id'];
 
         $created = DB::transaction(function () use ($request, $action, $schoolClassId): bool {
-            if (ClassArm::where('school_class_id', $schoolClassId)->lockForUpdate()->count() >= 12) {
+            if (ClassArm::where('school_class_id', $schoolClassId)->lockForUpdate()->pluck('id')->count() >= 12) {
                 return false;
             }
             $action->handle($request->validated());
+
             return true;
         });
 
@@ -40,8 +40,8 @@ class ClassArmController extends Controller
 
     public function update(
         UpdateClassArmRequest $request,
-        ClassArm              $class_arm,
-        UpdateClassArm        $action
+        ClassArm $class_arm,
+        UpdateClassArm $action
     ): RedirectResponse {
         $this->authorize('update', $class_arm);
 

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Auth\MagicLinkController;
-use App\Http\Controllers\Auth\Passport\AuthorizationController;
 use App\Http\Controllers\Auth\Socialite\ProviderCallbackController;
 use App\Http\Controllers\Auth\Socialite\ProviderRedirectController;
 use App\Http\Controllers\Auth\SsoController;
@@ -23,10 +22,6 @@ Route::middleware('guest')->group(function () {
     Route::get('login/{provider}', [ProviderRedirectController::class, '__invoke'])->name('social.login');
     Route::get('login/{provider}/callback', [ProviderCallbackController::class, '__invoke']);
 });
-
-// Authorization routes for OAuth
-Route::get('/auth/redirect', [AuthorizationController::class, 'redirect']);
-Route::get('/auth/callback', [AuthorizationController::class, 'callback']);
 
 // Profile completion — registered on both central and school domain via this shared file.
 // On the school domain the 'school.' prefix is applied automatically, giving

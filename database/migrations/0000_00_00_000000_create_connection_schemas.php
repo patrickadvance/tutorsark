@@ -7,7 +7,7 @@ return new class extends Migration
 {
     /**
      * Create the PostgreSQL schemas used by the custom connections in
-     * database/connections (debug, queue, passport), so they can share one
+     * database/connections (debug, queue), so they can share one
      * database while keeping their tables separate. Runs before any other
      * migration because PostgreSQL does not create a schema on demand.
      */

@@ -4,10 +4,10 @@ namespace App\Modules\School\SessionManagement\Models;
 
 use App\Concerns\HasUuids;
 use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
-use App\Modules\School\SessionManagement\Enums\TermStatus;
-use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
+use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Policies\AcademicSessionPolicy;
+use Database\Factories\AcademicSessionFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,22 +18,24 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AcademicSessionPolicy::class)]
 class AcademicSession extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
+     *
      * @var array
      */
     protected $guarded = [];
 
     /**
      * The attributes that should be cast to native types.
+     *
      * @var array
      */
     protected $casts = [
-        'year'       => 'integer',
-        'status'     => TermStatus::class,
-        'max_terms'  => 'integer',
+        'year' => 'integer',
+        'status' => TermStatus::class,
+        'max_terms' => 'integer',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
@@ -48,6 +50,7 @@ class AcademicSession extends Model
 
     /**
      * The terms that belong to this academic session.
+     *
      * @return HasMany<Term>
      */
     public function terms(): HasMany
@@ -57,6 +60,7 @@ class AcademicSession extends Model
 
     /**
      * The current term(s) in this session.
+     *
      * @return HasMany<Term>
      */
     public function currentTerm(): HasMany
@@ -82,7 +86,8 @@ class AcademicSession extends Model
 
     /**
      * Scope a query to only include current sessions.
-     * @param mixed $query
+     *
+     * @param  mixed  $query
      */
     public function scopeActive($query)
     {
@@ -91,6 +96,7 @@ class AcademicSession extends Model
 
     /**
      * The academic classes in this session.
+     *
      * @return HasMany<AcademicClass>
      */
     public function academicClasses(): HasMany
@@ -115,7 +121,7 @@ class AcademicSession extends Model
         if ($this->status != $newStatus) {
             $this->withoutTimestamps(
                 fn () => $this->updateQuietly([
-                    'status' => $newStatus
+                    'status' => $newStatus,
                 ])
             );
         }
@@ -144,20 +150,19 @@ class AcademicSession extends Model
     private function generateCode(): string
     {
         if ($this->batch) {
-            return $this->year . '/' . $this->batch;
+            return $this->year.'/'.$this->batch;
         }
 
-        return $this->year . '/' . ($this->year + 1);
+        return $this->year.'/'.($this->year + 1);
     }
 
     /**
      * Derive the session's status based on the date span of its terms.
-     * @return TermStatus
      */
     public function deriveStatusFromTerms(): TermStatus
     {
         $startDate = $this->terms()->min('start_date');
-        $endDate   = $this->terms()->max('end_date');
+        $endDate = $this->terms()->max('end_date');
 
         if (! $startDate || ! $endDate) {
             return $this->status;
@@ -165,8 +170,13 @@ class AcademicSession extends Model
 
         return match (true) {
             now()->toDateString() < $startDate => TermStatus::UPCOMING,
-            now()->toDateString() > $endDate   => TermStatus::COMPLETED,
-            default                            => TermStatus::ACTIVE,
+            now()->toDateString() > $endDate => TermStatus::COMPLETED,
+            default => TermStatus::ACTIVE,
         };
+    }
+
+    protected static function newFactory(): AcademicSessionFactory
+    {
+        return AcademicSessionFactory::new();
     }
 }

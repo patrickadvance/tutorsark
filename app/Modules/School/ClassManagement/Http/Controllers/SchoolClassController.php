@@ -59,7 +59,7 @@ class SchoolClassController extends Controller
         $divisionId = $request->validated()['division_id'];
 
         $created = DB::transaction(function () use ($request, $action, $divisionId): bool {
-            if (SchoolClass::where('division_id', $divisionId)->lockForUpdate()->count() >= 6) {
+            if (SchoolClass::where('division_id', $divisionId)->lockForUpdate()->pluck('id')->count() >= 6) {
                 return false;
             }
             $action->handle($request->validated());

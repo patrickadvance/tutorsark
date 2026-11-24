@@ -26,7 +26,7 @@ class DeliverAnnouncementJob implements ShouldQueue
 
     public function handle(): void
     {
-        $audience     = $this->announcement->target_audience;
+        $audience = $this->announcement->target_audience;
         $notification = new AnnouncementNotification($this->announcement, $this->withEmail);
 
         $userIds = $this->resolveUserIds($audience);
@@ -60,7 +60,7 @@ class DeliverAnnouncementJob implements ShouldQueue
     private function idsForGroup(string $group): array
     {
         return match ($group) {
-            'staff'    => $this->usersWithRoles([
+            'staff' => $this->usersWithRoles([
                 SchoolRole::STAFF->value,
                 SchoolRole::SCHOOL_ADMIN->value,
                 SchoolRole::ADMIN->value,
@@ -75,9 +75,9 @@ class DeliverAnnouncementJob implements ShouldQueue
                 SchoolRole::COUNSELOR->value,
                 SchoolRole::SECRETARY->value,
             ]),
-            'students' => $this->usersWithRoles([SchoolRole::STUDENT->value]),
-            'parents'  => $this->usersWithRoles([SchoolRole::GUARDIAN->value]),
-            default    => [],
+            'students' => $this->usersWithRoles([SchoolRole::PUPIL->value]),
+            'parents' => $this->usersWithRoles([SchoolRole::PARENT->value]),
+            default => [],
         };
     }
 

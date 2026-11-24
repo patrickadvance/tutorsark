@@ -1,14 +1,23 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\FeatureServiceProvider;
+use App\Providers\FolioServiceProvider;
+use App\Providers\FortifyServiceProvider;
+use App\Providers\GateServiceProvider;
+use App\Providers\ObserverServiceProvider;
+use App\Providers\PulseServiceProvider;
+use App\Providers\TelescopeServiceProvider;
+use App\Providers\TenancyServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\FeatureServiceProvider::class,
-    App\Providers\FolioServiceProvider::class,
-    App\Providers\FortifyServiceProvider::class,
-    App\Providers\GateServiceProvider::class,
-    App\Providers\ObserverServiceProvider::class,
-    App\Providers\PassportServiceProvider::class,
-    App\Providers\PulseServiceProvider::class,
-    App\Providers\TelescopeServiceProvider::class,
-    App\Providers\TenancyServiceProvider::class,
+    AppServiceProvider::class,
+    FeatureServiceProvider::class,
+    FolioServiceProvider::class,
+    FortifyServiceProvider::class,
+    GateServiceProvider::class,
+    ObserverServiceProvider::class,
+    PulseServiceProvider::class,
+    TelescopeServiceProvider::class,
+    TenancyServiceProvider::class,
 ];

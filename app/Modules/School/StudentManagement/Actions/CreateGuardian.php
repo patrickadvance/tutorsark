@@ -15,7 +15,7 @@ class CreateGuardian
             ...$data,
         ]);
 
-        $guardian->guardian->assignContextRole(SchoolRole::GUARDIAN->value, $studentProfile->user);
+        $guardian->guardian->assignContextRole(SchoolRole::PARENT->value, $studentProfile->user);
 
         return $guardian;
     }

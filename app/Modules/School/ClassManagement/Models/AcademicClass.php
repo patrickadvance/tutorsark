@@ -17,6 +17,7 @@ use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use App\Observers\AcademicClassObserver;
+use Database\Factories\AcademicClassFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -141,5 +142,10 @@ class AcademicClass extends Model
     public function students(): HasMany
     {
         return $this->hasMany(AcademicStudent::class, 'academic_class_id');
+    }
+
+    protected static function newFactory(): AcademicClassFactory
+    {
+        return AcademicClassFactory::new();
     }
 }

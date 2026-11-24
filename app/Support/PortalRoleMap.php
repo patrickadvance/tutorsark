@@ -35,7 +35,9 @@ class PortalRoleMap
 
             // ── Teacher portal ────────────────────────────────────
             SchoolRole::HOD->value => PortalEnum::TEACHER,
+            SchoolRole::HEAD_TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::DIVISION_HEAD->value => PortalEnum::TEACHER,
+            SchoolRole::TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::CLASS_TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::SUBJECT_HEAD->value => PortalEnum::TEACHER,
             SchoolRole::SUBJECT_TEACHER->value => PortalEnum::TEACHER,
@@ -47,11 +49,11 @@ class PortalRoleMap
             // ── Library portal ────────────────────────────────────
             SchoolRole::LIBRARIAN->value => PortalEnum::LIBRARY,
 
-            // ── Student portal ────────────────────────────────────
-            SchoolRole::STUDENT->value => PortalEnum::STUDENT,
+            // ── Pupil portal ──────────────────────────────────────
+            SchoolRole::PUPIL->value => PortalEnum::STUDENT,
 
-            // ── Guardian portal ───────────────────────────────────
-            SchoolRole::GUARDIAN->value => PortalEnum::GUARDIAN,
+            // ── Parent portal ──────────────────────────────────────
+            SchoolRole::PARENT->value => PortalEnum::GUARDIAN,
         ];
     }
 

@@ -4,21 +4,10 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Enums\PlatformRole;
-use Database\Seeders\Auth\Passport\ClientSeeder;
-use Database\Seeders\CityWeatherSeeder;
-use Database\Seeders\FeeTypeSeeder;
-use Database\Seeders\GradingSystemSeeder;
-use Database\Seeders\InputTypeSeeder;
-use Database\Seeders\ModuleSeeder;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\PlanSeeder;
-use Database\Seeders\RoleSeeder;
-use Database\Seeders\StudentTraitSeeder;
-use Database\Seeders\SubjectSeeder;
-use Database\Seeders\TicketCategorySeeder;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
@@ -33,9 +22,6 @@ class DatabaseSeeder extends Seeder
 
         // Create default modules
         $this->call(ModuleSeeder::class);
-
-        // Create a personal access client using Laravel Passport if it doesn't exist
-        $this->call(ClientSeeder::class);
 
         // Seeding the default permissions
         $this->call(PermissionSeeder::class);
@@ -70,11 +56,22 @@ class DatabaseSeeder extends Seeder
         // Seed the platform super admin user
         setPermissionsTeamId(null);
 
+        // Credentials come from the environment so none are committed to the repository.
+        $email = env('SUPER_ADMIN_EMAIL');
+
+        if (blank($email)) {
+            $this->command->warn('SUPER_ADMIN_EMAIL is not set: skipping the platform super admin.');
+
+            return;
+        }
+
+        $password = env('SUPER_ADMIN_PASSWORD') ?: Str::password(20);
+
         $superAdmin = User::updateOrCreate(
-            ['email' => 'patrickadvance@gmail.com'],
+            ['email' => $email],
             [
-                'name'              => 'Patrick Duruamadi',
-                'password'          => Hash::make('Adv@nce0608'),
+                'name' => env('SUPER_ADMIN_NAME', 'Platform Super Admin'),
+                'password' => Hash::make($password),
                 'email_verified_at' => now(),
                 'is_platform_staff' => true,
             ]
@@ -82,10 +79,10 @@ class DatabaseSeeder extends Seeder
 
         $superAdmin->syncRoles([PlatformRole::SUPER_ADMIN->value]);
 
-        $this->command->info('
-            Platform super admin seeded: Patrick Duruamadi <patrickadvance@gmail.com> 
-            with password "Adv@nce0608". Please change this password immediately after 
-            logging in.
-        ');
+        $this->command->info("Platform super admin seeded: {$email}");
+
+        if (blank(env('SUPER_ADMIN_PASSWORD'))) {
+            $this->command->warn("Generated password (shown once): {$password}");
+        }
     }
 }

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SubjectManagement\Policies\SubjectPolicy;
 use App\Observers\SubjectObserver;
+use Database\Factories\SubjectFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -78,5 +79,10 @@ class Subject extends Model
         return $this->belongsToMany(AcademicClass::class, 'subject_allocations', 'subject_id', 'academic_class_id')
             ->withPivot(['uuid', 'teacher_id'])
             ->withTimestamps();
+    }
+
+    protected static function newFactory(): SubjectFactory
+    {
+        return SubjectFactory::new();
     }
 }

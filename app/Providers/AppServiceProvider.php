@@ -3,8 +3,14 @@
 namespace App\Providers;
 
 use App\Enums\MorphAlias;
+use App\Validation\TenantAwareValidator;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,5 +19,36 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Relation::morphMap(MorphAlias::toMap());
+
+        $this->configureApiRateLimiting();
+
+        // `exists` validation is confined to the current school (see TenantAwareValidator).
+        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new TenantAwareValidator($translator, $data, $rules, $messages, $attributes));
+    }
+
+    /**
+     * Rate limits for the /api/v1 REST API.
+     *
+     * `api-v1` is keyed per user (or IP when unauthenticated) and per school. Set
+     * API_V1_RATE_LIMIT=0 to disable it for controlled load tests (experiments E3/E4),
+     * so throughput measurements are not capped by throttling.
+     */
+    protected function configureApiRateLimiting(): void
+    {
+        RateLimiter::for('api-v1', function (Request $request): Limit {
+            $perMinute = (int) config('services.api_v1.rate_limit');
+
+            if ($perMinute <= 0) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute($perMinute)
+                ->by(($request->user()?->getAuthIdentifier() ?? $request->ip()).'|'.tenant('id'));
+        });
+
+        RateLimiter::for('api-token', function (Request $request): Limit {
+            return Limit::perMinute(5)
+                ->by(Str::lower((string) $request->input('email')).'|'.$request->ip().'|'.tenant('id'));
+        });
     }
 }
