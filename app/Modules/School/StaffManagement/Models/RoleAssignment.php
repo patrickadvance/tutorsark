@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\Role;
@@ -18,7 +19,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 class RoleAssignment extends Model
 {
     /** @use HasFactory<RoleAssignmentFactory> */
-    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids;
+    use Auditable, BelongsToTenant, HasFactory, HasStatusTracking, HasUuids;
 
     /**
      * The attributes that aren't mass assignable.

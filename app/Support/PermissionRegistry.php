@@ -56,6 +56,7 @@ use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectAllocationPermissions;
 use App\Modules\School\SubjectManagement\Permissions\SubjectPermissions;
 use App\Modules\School\SystemSettings\Enums\SchoolSettingsPermissions;
+use App\Modules\School\SystemSettings\Permissions\AuditLogPermissions;
 use App\Modules\School\SystemSettings\Permissions\CityWeatherPermissions;
 use App\Modules\School\SystemSettings\Permissions\ConfigurationPermissions;
 use App\Modules\School\TimetableManagement\Permissions\PeriodPermissions;
@@ -184,6 +185,8 @@ class PermissionRegistry
         FormResponsePermissions::class,
         // Announcement management
         AnnouncementPermissions::class,
+        // Audit trail
+        AuditLogPermissions::class,
         // Library management
         LibraryPermissions::class,
         BookPermissions::class,

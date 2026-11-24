@@ -140,6 +140,12 @@ class RowLevelSecurity
         $connection->statement("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO {$role}");
         $connection->statement("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {$role}");
         $connection->statement("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {$role}");
+
+        foreach ((array) config('tenancy.row_level_security.append_only_tables', []) as $table) {
+            if ($connection->selectOne('select to_regclass(?) as relation', [$table])?->relation !== null) {
+                $connection->statement('REVOKE UPDATE, DELETE, TRUNCATE ON '.$this->quote($table)." FROM {$role}");
+            }
+        }
     }
 
     /**
@@ -174,7 +180,10 @@ class RowLevelSecurity
         $column = $this->quote($this->column());
         $tenant = $this->tenantExpression($numericTenantColumn);
 
-        $using = $nullableTenantColumn
+        $sharesNullRows = $nullableTenantColumn
+            && ! in_array($table, (array) config('tenancy.row_level_security.tenant_only_tables', []), true);
+
+        $using = $sharesNullRows
             ? "({$column} IS NULL OR {$column} = {$tenant})"
             : "({$column} = {$tenant})";
 

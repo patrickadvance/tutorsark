@@ -10,7 +10,6 @@
  *   php artisan test --compact --configuration=phpunit.pgsql.xml tests/Feature/Research
  */
 
-use App\Bootstrappers\PostgresRowLevelSecurityBootstrapper;
 use App\Models\School;
 use App\Support\Tenancy\RowLevelSecurity;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -168,8 +167,20 @@ it('clears the role and tenant context when tenancy ends', function () {
 
     expect($this->rls->sessionState())
         ->current_user->toBe($this->rls->sessionState()['session_user'])
-        ->tenant->toBeNull()
-        ->and(PostgresRowLevelSecurityBootstrapper::$activeTenantId)->toBeNull();
+        ->tenant->toBeNull();
+});
+
+it('does not restore a previous tenant context on reconnect once tenancy has ended', function () {
+    tenancy()->initialize($this->schoolA);
+    tenancy()->end();
+
+    // Regression: a remembered tenant id used to be re-applied by the reconnect handler,
+    // leaking a school's context into later, tenant-less work in the same process.
+    event(new ConnectionEstablished(DB::connection()));
+
+    expect($this->rls->sessionState())
+        ->current_user->toBe($this->rls->sessionState()['session_user'])
+        ->tenant->toBeNull();
 });
 
 it('does not carry tenant context over when switching tenants', function () {

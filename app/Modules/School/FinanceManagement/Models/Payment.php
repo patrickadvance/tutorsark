@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\FinanceManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\BankAccount;
@@ -22,9 +23,10 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(PaymentPolicy::class)]
 class Payment extends Model
 {
-    use HasFactory, HasUuids, BelongsToTenant, SoftDeletes, HasStatusTracking;
+    use Auditable, BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $table = 'payments';
+
     protected $guarded = [];
 
     protected static function newFactory(): Factory
@@ -35,16 +37,19 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
-            'amount'       => 'decimal:2',
-            'channel'      => PaymentMethod::class,
-            'paid_at'      => 'datetime',
-            'status_at'    => 'datetime',
+            'amount' => 'decimal:2',
+            'channel' => PaymentMethod::class,
+            'paid_at' => 'datetime',
+            'status_at' => 'datetime',
             'gateway_data' => 'array',
-            'status'       => PaymentStatus::class,
+            'status' => PaymentStatus::class,
         ];
     }
 
-    public function getRouteKeyName(): string { return 'uuid'; }
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     // ── Relations ─────────────────────────────────────────────────────────────
 

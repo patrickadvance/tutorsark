@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\ResultManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ResultManagement\Policies\ScorePolicy;
@@ -18,12 +19,12 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(ScorePolicy::class)]
 class Score extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToTenant, HasUuids;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected $casts = [
-        'score'      => 'decimal:2',
+        'score' => 'decimal:2',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];

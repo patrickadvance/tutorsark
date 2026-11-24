@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\StudentManagement\Policies\StudentCommunicationPolicy;
@@ -15,7 +16,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(StudentCommunicationPolicy::class)]
 class StudentCommunication extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $table = 'student_communications';
 
@@ -24,7 +25,7 @@ class StudentCommunication extends Model
     protected function casts(): array
     {
         return [
-            'acknowledged_at'         => 'datetime',
+            'acknowledged_at' => 'datetime',
             'requires_acknowledgment' => 'boolean',
         ];
     }

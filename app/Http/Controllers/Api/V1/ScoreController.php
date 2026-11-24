@@ -24,6 +24,7 @@ class ScoreController extends Controller
 {
     public function index(AcademicClass $academicClass, Subject $subject, Term $term): AnonymousResourceCollection
     {
+        Gate::authorize('view', $academicClass);
         Gate::authorize('viewAny', Score::class);
 
         return ScoreResource::collection($this->scoresFor($academicClass, $subject, $term));
@@ -34,6 +35,8 @@ class ScoreController extends Controller
      */
     public function update(SyncClassScoresRequest $request, AcademicClass $academicClass, Subject $subject, Term $term): AnonymousResourceCollection
     {
+        Gate::authorize('view', $academicClass);
+
         abort_if(
             SubjectResult::query()
                 ->where('term_id', $term->id)

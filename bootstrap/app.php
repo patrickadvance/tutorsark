@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AfterMiddleware;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\AuditAccessDenials;
 use App\Http\Middleware\BeforeMiddleware;
 use App\Http\Middleware\EnsureDeveloperAccess;
 use App\Http\Middleware\EnsureIsPlatformStaff;
@@ -18,6 +19,7 @@ use App\Http\Middleware\SchoolsPermission;
 use App\Http\Middleware\SetDefaultLocaleForUrls;
 use App\Http\Middleware\SyncSubscriptionStatus;
 use App\Http\Middleware\TerminatingMiddleware;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -100,6 +102,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // session cookie + CSRF token; every other client uses a Bearer personal access token.
         $middleware->statefulApi();
 
+        // The denial auditor must wrap authentication so 401 responses are recorded too.
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: AuditAccessDenials::class,
+        );
+
         $middleware->api(append: [
             SetDefaultLocaleForUrls::class, // This middleware is used to set the default locale for URLs
             SchoolsPermission::class, // This middleware is used to check if the user has permission to access schools
@@ -120,6 +128,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => CheckForAnyAbility::class,
             'token.ability' => EnsureTokenAbilityForMethod::class,
             'school.member' => EnsureUserBelongsToSchool::class,
+            'audit.denials' => AuditAccessDenials::class,
             /**
              * Laravel Permissions
              */

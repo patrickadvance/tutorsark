@@ -6,6 +6,7 @@ use App\Contracts\RolePermissionSet;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
+use App\Modules\School\ClassManagement\Permissions\AcademicClassPermissions;
 use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\ResultManagement\Permissions\ScorePermissions;
 use App\Modules\School\ResultManagement\Permissions\StudentResultPermissions;
@@ -26,6 +27,7 @@ class TeacherPermissions implements RolePermissionSet
     public function permissions(): array
     {
         return [
+            AcademicClassPermissions::VIEW_ACADEMIC_CLASSES,
             // Attendance
             AttendancePermissions::VIEW_ATTENDANCE,
             AttendancePermissions::CREATE_ATTENDANCE,

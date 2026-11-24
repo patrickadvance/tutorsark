@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\ResultManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ResultManagement\Concerns\HasReportCard;
@@ -20,25 +21,25 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(StudentResultPolicy::class)]
 class StudentResult extends Model
 {
-    use SoftDeletes, BelongsToTenant, HasUuids, HasReportCard;
+    use Auditable, BelongsToTenant, HasReportCard, HasUuids, SoftDeletes;
 
     protected $table = 'student_results';
 
     protected $guarded = [];
 
     protected $casts = [
-        'total_score'         => 'decimal:2',
-        'average_score'       => 'decimal:2',
+        'total_score' => 'decimal:2',
+        'average_score' => 'decimal:2',
         'grade_point_average' => 'decimal:2',
-        'class_position'      => 'integer',
-        'class_size'          => 'integer',
-        'total_subjects'      => 'integer',
-        'subjects_passed'     => 'integer',
-        'is_promoted'         => 'boolean',
-        'is_published'        => 'boolean',
-        'published_at'        => 'datetime',
-        'created_at'          => 'datetime:Y-m-d H:i:s',
-        'updated_at'          => 'datetime:Y-m-d H:i:s',
+        'class_position' => 'integer',
+        'class_size' => 'integer',
+        'total_subjects' => 'integer',
+        'subjects_passed' => 'integer',
+        'is_promoted' => 'boolean',
+        'is_published' => 'boolean',
+        'published_at' => 'datetime',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     public function getRouteKeyName(): string
@@ -83,11 +84,11 @@ class StudentResult extends Model
 
         $notification = new ResultPublishedNotification(
             studentResult: $this,
-            studentName:   $studentUser->name,
-            className:     $className,
-            termName:      $termName,
-            sessionName:   $sessionName,
-            schoolName:    $schoolName,
+            studentName: $studentUser->name,
+            className: $className,
+            termName: $termName,
+            sessionName: $sessionName,
+            schoolName: $schoolName,
         );
 
         // Notify the student
@@ -99,7 +100,7 @@ class StudentResult extends Model
             ->first();
 
         if ($guardian) {
-            /** @var \App\Models\User|null $guardianUser */
+            /** @var User|null $guardianUser */
             $guardianUser = User::find($guardian->guardian_id);
             $guardianUser?->notify($notification);
         }

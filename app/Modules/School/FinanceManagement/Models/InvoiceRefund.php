@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\FinanceManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\BankAccount;
@@ -20,28 +21,47 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(InvoiceRefundPolicy::class)]
 class InvoiceRefund extends Model
 {
-    use HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
+    use Auditable, BelongsToTenant, HasStatusTracking, HasUuids, SoftDeletes;
 
-    protected $table   = 'invoice_refunds';
+    protected $table = 'invoice_refunds';
+
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'amount'    => 'decimal:2',
-            'status'    => RefundStatus::class,
+            'amount' => 'decimal:2',
+            'status' => RefundStatus::class,
             'status_at' => 'datetime',
         ];
     }
 
-    public function getRouteKeyName(): string { return 'uuid'; }
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    public function isPending(): bool    { return $this->status === RefundStatus::PENDING; }
-    public function isApproved(): bool   { return $this->status === RefundStatus::APPROVED; }
-    public function isRejected(): bool   { return $this->status === RefundStatus::REJECTED; }
-    public function isProcessed(): bool  { return $this->status === RefundStatus::PROCESSED; }
+    public function isPending(): bool
+    {
+        return $this->status === RefundStatus::PENDING;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === RefundStatus::APPROVED;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === RefundStatus::REJECTED;
+    }
+
+    public function isProcessed(): bool
+    {
+        return $this->status === RefundStatus::PROCESSED;
+    }
 
     // ── Relations ─────────────────────────────────────────────────────────────
 

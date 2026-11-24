@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Enums\GuardianRelationship;
 use App\Models\User;
@@ -17,7 +18,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(GuardianPolicy::class)]
 class Guardian extends Model
 {
-    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 

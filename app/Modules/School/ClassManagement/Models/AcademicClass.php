@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\ClassManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasRoleHolders;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
@@ -34,7 +35,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AcademicClassPolicy::class)]
 class AcademicClass extends Model
 {
-    use BelongsToTenant, HasFactory, HasRoleHolders, HasStatusTracking, HasUuids, SoftDeletes;
+    use Auditable, BelongsToTenant, HasFactory, HasRoleHolders, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 

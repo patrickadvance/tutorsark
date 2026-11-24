@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\FinanceManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
@@ -25,7 +26,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(InvoicePolicy::class)]
 class Invoice extends Model
 {
-    use BelongsToTenant, HasUuids, SoftDeletes;
+    use Auditable, BelongsToTenant, HasUuids, SoftDeletes;
 
     protected $table = 'invoices';
 

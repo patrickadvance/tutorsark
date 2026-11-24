@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\StudentManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\Document;
@@ -21,7 +22,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(StudentProfilePolicy::class)]
 class StudentProfile extends Model
 {
-    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
+    use Auditable, BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Concerns\Auth\Socialite\HasSocialAccounts;
@@ -35,7 +36,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
 #[ObservedBy(UserObserver::class)]
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use CanBeImpersonated,
+    use Auditable, CanBeImpersonated,
         HasApiTokens,
         HasContextRoles,
         HasFactory,

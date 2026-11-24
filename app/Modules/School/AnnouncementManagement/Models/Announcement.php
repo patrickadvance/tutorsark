@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AnnouncementManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\AnnouncementManagement\Enums\AnnouncementType;
@@ -16,7 +17,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AnnouncementPolicy::class)]
 class Announcement extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
@@ -28,7 +29,7 @@ class Announcement extends Model
     protected function casts(): array
     {
         return [
-            'type'         => AnnouncementType::class,
+            'type' => AnnouncementType::class,
             'target_audience' => 'array',
             'published_at' => 'datetime',
         ];
@@ -56,11 +57,11 @@ class Announcement extends Model
     public function audienceLabel(): string
     {
         $labels = collect($this->target_audience)->map(fn (string $key) => match ($key) {
-            'all'      => 'Everyone',
-            'staff'    => 'Staff',
+            'all' => 'Everyone',
+            'staff' => 'Staff',
             'students' => 'Students',
-            'parents'  => 'Parents / Guardians',
-            default    => ucfirst($key),
+            'parents' => 'Parents / Guardians',
+            default => ucfirst($key),
         });
 
         return $labels->implode(', ');

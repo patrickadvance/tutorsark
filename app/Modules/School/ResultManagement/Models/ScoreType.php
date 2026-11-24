@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\ResultManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ResultManagement\Policies\ScoreTypePolicy;
@@ -17,7 +18,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(ScoreTypePolicy::class)]
 class ScoreType extends Model
 {
-    use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 

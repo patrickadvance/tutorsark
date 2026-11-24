@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\ResultManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\SessionManagement\Models\Term;
@@ -14,21 +15,21 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 class SubjectResult extends Model
 {
-    use SoftDeletes, BelongsToTenant, HasUuids;
+    use Auditable, BelongsToTenant, HasUuids, SoftDeletes;
 
     protected $table = 'subject_results';
 
     protected $guarded = [];
 
     protected $casts = [
-        'total_score'    => 'decimal:2',
-        'grade_point'    => 'decimal:2',
+        'total_score' => 'decimal:2',
+        'grade_point' => 'decimal:2',
         'class_position' => 'integer',
-        'class_size'     => 'integer',
-        'is_published'   => 'boolean',
-        'published_at'   => 'datetime',
-        'created_at'     => 'datetime:Y-m-d H:i:s',
-        'updated_at'     => 'datetime:Y-m-d H:i:s',
+        'class_size' => 'integer',
+        'is_published' => 'boolean',
+        'published_at' => 'datetime',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     public function getRouteKeyName(): string

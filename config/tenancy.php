@@ -77,6 +77,22 @@ return [
          * - roles / model_has_roles / model_has_permissions: Spatie team tables whose
          *   permission cache is shared across tenants.
          */
+        /**
+         * Tables whose nullable school_id marks platform-level rows that schools must never
+         * see (by default null rows are shared catalogue data readable by every school).
+         */
+        'tenant_only_tables' => [
+            'audit_logs',
+        ],
+
+        /**
+         * Tables the runtime role may only INSERT into and SELECT from (no UPDATE/DELETE),
+         * so entries cannot be rewritten even through a compromised application.
+         */
+        'append_only_tables' => [
+            'audit_logs',
+        ],
+
         'excluded_tables' => [
             'schoolables',
             'notifications',

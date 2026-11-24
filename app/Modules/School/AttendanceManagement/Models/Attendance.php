@@ -2,6 +2,7 @@
 
 namespace App\Modules\School\AttendanceManagement\Models;
 
+use App\Concerns\Auditable;
 use App\Concerns\HasUuids;
 use App\Enums\MorphAlias;
 use App\Models\User;
@@ -18,19 +19,19 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[UsePolicy(AttendancePolicy::class)]
 class Attendance extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant;
+    use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
-            'date'       => 'date:Y-m-d',
-            'status'     => AttendanceStatus::class,
-            'is_late'    => 'boolean',
+            'date' => 'date:Y-m-d',
+            'status' => AttendanceStatus::class,
+            'is_late' => 'boolean',
             'is_excused' => 'boolean',
-            'check_in'   => 'datetime:H:i',
-            'check_out'  => 'datetime:H:i',
+            'check_in' => 'datetime:H:i',
+            'check_out' => 'datetime:H:i',
         ];
     }
 
@@ -68,7 +69,6 @@ class Attendance extends Model
     public function scopeForClass($query, int $classId)
     {
         return $query->where('contextable_type', MorphAlias::AcademicClass->value)
-                     ->where('contextable_id', $classId);
+            ->where('contextable_id', $classId);
     }
 }
-

@@ -21,6 +21,9 @@ class AttendanceController extends Controller
 {
     public function index(Request $request, AcademicClass $academicClass): AnonymousResourceCollection
     {
+        // A class register is staff data: attendance.view alone (held by pupils and parents
+        // for their own records) is not enough, the caller must also be able to view the class.
+        Gate::authorize('view', $academicClass);
         Gate::authorize('viewAny', Attendance::class);
 
         $request->validate(['date' => ['sometimes', 'date']]);
@@ -37,6 +40,8 @@ class AttendanceController extends Controller
 
     public function store(RecordAttendanceRequest $request, AcademicClass $academicClass, UpsertAttendanceRecords $upsertAttendanceRecords): JsonResponse
     {
+        Gate::authorize('view', $academicClass);
+
         $date = $request->validated('date');
 
         $upsertAttendanceRecords->handle(

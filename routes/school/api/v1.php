@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AcademicClassController;
 use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthTokenController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -35,9 +36,12 @@ Route::post('auth/token', [AuthTokenController::class, 'store'])
     ->middleware('throttle:api-token')
     ->name('auth.token.store');
 
-Route::middleware(['auth:sanctum', 'school.member', 'token.ability', 'throttle:api-v1'])->group(function () {
+Route::middleware(['audit.denials', 'auth:sanctum', 'school.member', 'token.ability', 'throttle:api-v1'])->group(function () {
     Route::delete('auth/token', [AuthTokenController::class, 'destroy'])->name('auth.token.destroy');
     Route::get('me', MeController::class)->name('me');
+
+    // Audit trail (read-only)
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
     // Enrolment
     Route::get('classes', [AcademicClassController::class, 'index'])->name('classes.index');
