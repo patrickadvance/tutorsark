@@ -16,11 +16,11 @@
         "laravel/folio": "^1.1",
         "laravel/fortify": "^1.36",
         "laravel/framework": "^13.5",
+        "laravel/octane": "^2.23",
         "laravel/pennant": "^1.23",
         "laravel/pulse": "^1.7",
         "laravel/reverb": "^1.10",
         "laravel/sanctum": "^4.5",
-        "laravel/socialite": "^5.26",
         "laravel/telescope": "^5.20",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.16",
@@ -74,6 +74,11 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "frankenphp:install": [
+            "curl -fsSL -o frankenphp https://github.com/php/frankenphp/releases/download/v1.13.6/frankenphp-linux-x86_64",
+            "echo 'f0639ab1cdb0dd8c311c1d37b3278952b3c2b328106e09672b23f344f01d110a  frankenphp' | sha256sum -c - || (rm -f frankenphp && exit 1)",
+            "chmod +x frankenphp"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

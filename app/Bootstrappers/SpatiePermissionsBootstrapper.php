@@ -2,12 +2,19 @@
 
 namespace App\Bootstrappers;
 
+use App\Support\Tenancy\TenantAwarePermissionRegistrar;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\PermissionRegistrar;
 use Stancl\Tenancy\Contracts\TenancyBootstrapper;
 use Stancl\Tenancy\Contracts\Tenant;
 
-
+/**
+ * Scopes Spatie permissions to the current school (team) and to that school's cache entry.
+ *
+ * Only the in-memory permission collection is dropped when the tenant changes; the cache
+ * entries themselves are kept, so a request does not reload every permission from the
+ * database. Entries are invalidated when definitions change (TenantAwarePermissionRegistrar).
+ */
 class SpatiePermissionsBootstrapper implements TenancyBootstrapper
 {
     public function __construct(
@@ -16,32 +23,27 @@ class SpatiePermissionsBootstrapper implements TenancyBootstrapper
 
     public function bootstrap(Tenant $tenant): void
     {
-        $this->registrar->forgetCachedPermissions();
-        $this->registrar->cacheKey = 'spatie.permission.cache.tenant.' . $tenant->getTenantKey();
+        $this->registrar->clearPermissionsCollection();
+        $this->registrar->cacheKey = TenantAwarePermissionRegistrar::tenantCacheKey($tenant->getTenantKey());
         setPermissionsTeamId($tenant->getTenantKey());
 
-        // Check if their is an authenticated user.
         if (Auth::check()) {
-
-            // Get the authenticated user
             $user = Auth::user();
 
-            // unset cached model relations so new team relations will get reloaded
+            // Drop relations loaded before the team was set, so the school's roles are reloaded.
             $user->unsetRelation('roles')->unsetRelation('permissions');
 
-            // Reload the roles and permissions from the database
             $roles = $user->roles;
             $permissions = $user->permissions;
 
-            // Set the relationships back
             $user->setRelation('roles', $roles)->setRelation('permissions', $permissions);
         }
     }
 
     public function revert(): void
     {
-        $this->registrar->forgetCachedPermissions();
-        $this->registrar->cacheKey = 'spatie.permission.cache';
+        $this->registrar->clearPermissionsCollection();
+        $this->registrar->cacheKey = (string) config('permission.cache.key');
         setPermissionsTeamId(null);
     }
 }

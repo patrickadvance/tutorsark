@@ -18,6 +18,16 @@ use Illuminate\Support\Facades\DB;
  */
 class RowLevelSecurity
 {
+    /**
+     * Connections whose open database session currently carries a tenant context.
+     *
+     * Static on purpose: database connections outlive a single request on long-lived
+     * workers (Octane), so this flag lives exactly as long as the session it describes.
+     *
+     * @var array<string, true>
+     */
+    private static array $sessionsInTenantContext = [];
+
     public function __construct(private ?string $connectionName = null) {}
 
     public function connection(): Connection
@@ -233,6 +243,8 @@ class RowLevelSecurity
 
         $connection->statement('SET ROLE '.$this->quote($this->role()));
         $connection->select('select set_config(?, ?, false)', [$this->setting(), (string) $schoolId]);
+
+        self::$sessionsInTenantContext[$connection->getName()] = true;
     }
 
     /**
@@ -245,6 +257,26 @@ class RowLevelSecurity
 
         $connection->statement('RESET ROLE');
         $connection->select("select set_config(?, '', false)", [$this->setting()]);
+
+        unset(self::$sessionsInTenantContext[$connection->getName()]);
+    }
+
+    /**
+     * Whether the connection's open session was restricted to a tenant and not reset since.
+     * Answered from memory, so request-boundary checks cost no database round trip.
+     */
+    public function hasTenantContext(): bool
+    {
+        return isset(self::$sessionsInTenantContext[$this->connection()->getName()]);
+    }
+
+    /**
+     * Record that the connection opened a brand-new session, which starts without any
+     * tenant context (it runs as the login role with the tenant setting unset).
+     */
+    public function forgetSessionState(): void
+    {
+        unset(self::$sessionsInTenantContext[$this->connection()->getName()]);
     }
 
     /**

@@ -34,7 +34,6 @@ import {
     CheckCircle2,
     Clock,
     KeyRound,
-    Link2,
     Loader2,
     Mail,
     Monitor,
@@ -44,15 +43,6 @@ import {
     User,
     XCircle,
 } from 'lucide-vue-next';
-
-interface SocialAccount {
-    id: number;
-    provider: string;
-    name: string | null;
-    email: string;
-    avatar: string | null;
-    linked_at: string;
-}
 
 interface Session {
     ip_address: string | null;
@@ -71,7 +61,6 @@ interface MemberData {
     roles: string[];
     created_at: string;
     updated_at: string;
-    social_accounts: SocialAccount[];
     sessions: Session[];
 }
 
@@ -260,7 +249,7 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                     </div>
 
                     <!-- KPI row -->
-                    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2">
                         <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
                             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10">
                                 <KeyRound class="h-4 w-4 text-violet-600 dark:text-violet-400" />
@@ -268,15 +257,6 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                             <div>
                                 <p class="text-xl font-bold leading-none">{{ member.roles.length }}</p>
                                 <p class="mt-0.5 text-xs text-muted-foreground">Roles</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
-                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-                                <Link2 class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                            <div>
-                                <p class="text-xl font-bold leading-none">{{ member.social_accounts.length }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">Linked Accounts</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
@@ -424,21 +404,6 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                                             ? 'This account is protected with two-factor authentication.'
                                             : 'This account has not enabled two-factor authentication.' }}
                                     </p>
-                                </div>
-                            </div>
-
-                            <!-- Social accounts -->
-                            <div v-if="member.social_accounts.length">
-                                <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Linked Social Accounts</p>
-                                <div class="divide-y rounded-lg border text-sm">
-                                    <div v-for="sa in member.social_accounts" :key="sa.id" class="flex items-center justify-between px-4 py-2.5">
-                                        <div class="flex items-center gap-2">
-                                            <Link2 class="h-3.5 w-3.5 text-muted-foreground" />
-                                            <span class="capitalize font-medium">{{ sa.provider }}</span>
-                                            <span class="text-muted-foreground">{{ sa.email }}</span>
-                                        </div>
-                                        <span class="text-xs text-muted-foreground">{{ formatDate(sa.linked_at) }}</span>
-                                    </div>
                                 </div>
                             </div>
                         </div>

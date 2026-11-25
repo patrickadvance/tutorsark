@@ -131,7 +131,6 @@ class StaffMemberController extends Controller
             ->where('is_platform_staff', true)
             ->with([
                 'roles' => fn ($q) => $q->whereNull('roles.school_id'),
-                'socialAccounts:id,user_id,provider,name,email,avatar,created_at',
             ])
             ->withCount('schools')
             ->findOrFail($staffMember->id);
@@ -160,14 +159,6 @@ class StaffMemberController extends Controller
                 'roles' => $staffMember->roles->pluck('name')->values(),
                 'created_at' => $staffMember->created_at->toISOString(),
                 'updated_at' => $staffMember->updated_at->toISOString(),
-                'social_accounts' => $staffMember->socialAccounts->map(fn ($sa) => [
-                    'id' => $sa->id,
-                    'provider' => $sa->provider,
-                    'name' => $sa->name,
-                    'email' => $sa->email,
-                    'avatar' => $sa->avatar,
-                    'linked_at' => $sa->created_at->toISOString(),
-                ])->values(),
                 'sessions' => $sessions->map(fn ($s) => [
                     'ip_address' => $s->ip_address,
                     'user_agent' => $s->user_agent,

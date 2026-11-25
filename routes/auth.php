@@ -1,8 +1,6 @@
 <?php
 
 use App\Http\Controllers\Auth\MagicLinkController;
-use App\Http\Controllers\Auth\Socialite\ProviderCallbackController;
-use App\Http\Controllers\Auth\Socialite\ProviderRedirectController;
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -17,10 +15,6 @@ Route::middleware('guest')->group(function () {
 
     // SSO Authentication...
     Route::get('login/sso', [SsoController::class, '__invoke'])->name('sso.login');
-
-    // Social Authentication...
-    Route::get('login/{provider}', [ProviderRedirectController::class, '__invoke'])->name('social.login');
-    Route::get('login/{provider}/callback', [ProviderCallbackController::class, '__invoke']);
 });
 
 // Profile completion — registered on both central and school domain via this shared file.

@@ -157,6 +157,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             if ($event->connectionName === config('database.default')) {
+                app(RowLevelSecurity::class)->forgetSessionState();
                 app(PostgresRowLevelSecurityBootstrapper::class)->reapplyAfterReconnect();
             }
         });

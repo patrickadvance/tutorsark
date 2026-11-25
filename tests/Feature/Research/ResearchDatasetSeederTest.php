@@ -88,6 +88,19 @@ it('writes working accounts and tokens for every proposal role', function () {
         ->assertJsonCount(1, 'data');
 });
 
+it('gives every account the role it is listed under', function () {
+    foreach ($this->manifest['schools'][0]['accounts'] as $role => $account) {
+        app('auth')->forgetGuards();
+
+        // The school admin also joins the staff department (as on registration), hence toContain.
+        $roles = $this->getJson($this->manifest['schools'][0]['base_url'].'/me', ['Authorization' => 'Bearer '.$account['token']])
+            ->assertOk()
+            ->json('data.roles');
+
+        expect($roles)->toContain($role);
+    }
+});
+
 it('can regenerate the dataset from scratch', function () {
     $this->artisan('research:seed', ['--schools' => 1, '--pupils' => 5, '--teachers' => 1, '--parents' => 1, '--classes' => 1, '--subjects' => 1, '--days' => 1, '--prefix' => 'rs', '--fresh' => true])
         ->assertSuccessful();

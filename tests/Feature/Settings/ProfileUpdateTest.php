@@ -17,9 +17,11 @@ test('profile information can be updated', function () {
 
     $response = $this
         ->actingAs($user)
+        ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'first_name' => 'Test',
+            'last_name' => 'User',
         ]);
 
     $response
@@ -28,26 +30,31 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
-    expect($user->name)->toBe('Test User');
-    expect($user->email)->toBe('test@example.com');
-    expect($user->email_verified_at)->toBeNull();
+    expect($user->name)->toBe('Test User')
+        ->and($user->profile->first_name)->toBe('Test')
+        ->and($user->profile->last_name)->toBe('User');
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
+test('email address and verification status cannot be changed from the profile form', function () {
     $user = User::factory()->create();
+    $originalEmail = $user->email;
 
     $response = $this
         ->actingAs($user)
+        ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',
-            'email' => $user->email,
+            'email' => 'changed@example.com',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('profile.edit'));
 
-    expect($user->refresh()->email_verified_at)->not->toBeNull();
+    $user->refresh();
+
+    expect($user->email)->toBe($originalEmail)
+        ->and($user->email_verified_at)->not->toBeNull();
 });
 
 test('user can delete their account', function () {

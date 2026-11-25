@@ -18,7 +18,6 @@ class EnsureProfileIsComplete
         'school.profile.complete.store',
         'school.logout',
         'school.passwordless.*',
-        'school.social.*',
         'school.sso.*',
         'school.invitations.*',
     ];

@@ -67,7 +67,7 @@ class PlatformUserController extends Controller
     public function show(User $user): Response
     {
         $user = User::withoutSchoolScope()
-            ->with(['roles', 'schools:id,uuid,name,email,logo,status', 'socialAccounts:id,user_id,provider,name,email,avatar,created_at'])
+            ->with(['roles', 'schools:id,uuid,name,email,logo,status'])
             ->withCount('schools')
             ->findOrFail($user->id);
 
@@ -98,14 +98,6 @@ class PlatformUserController extends Controller
                     'logo' => $s->logo,
                     'status' => $s->status,
                     'is_active' => (bool) ($s->pivot->is_active ?? true),
-                ])->values(),
-                'social_accounts' => $user->socialAccounts->map(fn ($sa) => [
-                    'id' => $sa->id,
-                    'provider' => $sa->provider,
-                    'name' => $sa->name,
-                    'email' => $sa->email,
-                    'avatar' => $sa->avatar,
-                    'linked_at' => $sa->created_at->toISOString(),
                 ])->values(),
                 'sessions' => $sessions->map(fn ($s) => [
                     'ip_address' => $s->ip_address,

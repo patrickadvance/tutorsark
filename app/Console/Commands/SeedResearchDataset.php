@@ -131,11 +131,14 @@ class SeedResearchDataset extends Command
         $school = School::query()->create([
             'name' => sprintf('Research School %03d', $index),
             'email' => "office@{$slug}.test",
-            'school_admin_id' => $admin->id,
             'school_divisions' => ['primary', 'junior_secondary'],
         ]);
         $school->domains()->create(['domain' => $domain]);
         $admin->schools()->syncWithoutDetaching([$school->id]);
+
+        // Appoint the admin only once they belong to the school, as registration does: the
+        // update runs the AssignSchoolAdmin pipeline, which looks the admin up among members.
+        $school->update(['school_admin_id' => $admin->id]);
 
         return $school->run(fn () => $this->populate($school, $slug, $domain, $admin));
     }

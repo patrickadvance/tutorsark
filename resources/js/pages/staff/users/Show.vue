@@ -8,7 +8,6 @@ import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -20,7 +19,6 @@ import {
     Clock,
     ExternalLink,
     KeyRound,
-    Link2,
     Mail,
     Monitor,
     ShieldCheck,
@@ -37,15 +35,6 @@ interface SchoolEntry {
     logo: string | null;
     status: string;
     is_active: boolean;
-}
-
-interface SocialAccount {
-    id: number;
-    provider: string;
-    name: string | null;
-    email: string;
-    avatar: string | null;
-    linked_at: string;
 }
 
 interface Session {
@@ -66,7 +55,6 @@ interface UserData {
     created_at: string;
     updated_at: string;
     schools: SchoolEntry[];
-    social_accounts: SocialAccount[];
     sessions: Session[];
 }
 
@@ -181,7 +169,7 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                     </div>
 
                     <!-- KPI row -->
-                    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                         <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
                             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
                                 <Building2 class="h-4 w-4 text-blue-600 dark:text-blue-400" />
@@ -198,15 +186,6 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                             <div>
                                 <p class="text-xl font-bold leading-none">{{ user.roles.length }}</p>
                                 <p class="mt-0.5 text-xs text-muted-foreground">Roles</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
-                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-                                <Link2 class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                            <div>
-                                <p class="text-xl font-bold leading-none">{{ user.social_accounts.length }}</p>
-                                <p class="mt-0.5 text-xs text-muted-foreground">Linked Accounts</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border bg-background/60 px-4 py-3">
@@ -299,27 +278,6 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                                     </div>
                                     <p v-else class="text-sm text-muted-foreground">No roles assigned</p>
                                 </div>
-
-                                <Separator />
-
-                                <!-- Linked accounts -->
-                                <div>
-                                    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Linked Social Accounts</p>
-                                    <div v-if="user.social_accounts.length" class="space-y-2">
-                                        <div v-for="sa in user.social_accounts" :key="sa.id"
-                                            class="flex items-center gap-3 rounded-lg border px-3 py-2.5">
-                                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase">
-                                                {{ sa.provider.charAt(0) }}
-                                            </div>
-                                            <div class="min-w-0 flex-1">
-                                                <p class="truncate text-sm font-medium capitalize">{{ sa.provider }}</p>
-                                                <p class="truncate text-xs text-muted-foreground">{{ sa.email }}</p>
-                                            </div>
-                                            <span class="shrink-0 text-xs text-muted-foreground">{{ formatDate(sa.linked_at) }}</span>
-                                        </div>
-                                    </div>
-                                    <p v-else class="text-sm text-muted-foreground">No linked accounts</p>
-                                </div>
                             </div>
                         </div>
                     </TabsContent>
@@ -410,20 +368,6 @@ const triggerClass = 'h-11 flex-row items-center rounded-none border-b-2 border-
                                 </Badge>
                             </div>
 
-                            <div class="flex items-center justify-between rounded-lg border px-4 py-3">
-                                <div class="flex items-center gap-3">
-                                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10">
-                                        <Link2 class="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-medium">Linked OAuth Accounts</p>
-                                        <p class="text-xs text-muted-foreground">
-                                            {{ user.social_accounts.length ? user.social_accounts.map(s => s.provider).join(', ') : 'None linked' }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <Badge variant="secondary">{{ user.social_accounts.length }}</Badge>
-                            </div>
                         </div>
                     </TabsContent>
 

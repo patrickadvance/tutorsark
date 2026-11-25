@@ -17,7 +17,6 @@ class EnsurePortalIsActive
         'school.portal.switch',
         'school.logout',
         'school.passwordless.*',
-        'school.social.*',
         'school.sso.*',
         'school.invitations.*',
         'profile.complete',
@@ -35,7 +34,7 @@ class EnsurePortalIsActive
         if ($user && tenancy()->initialized && tenant('id') && ! $request->routeIs(...self::EXEMPT_ROUTES)) {
             $resolver = new PortalResolver($request);
 
-            $activePortal     = $resolver->resolve($user);
+            $activePortal = $resolver->resolve($user);
             $availablePortals = $resolver->getAvailablePortals($user);
 
             // Stash on the request so HandleInertiaRequests can read without re-resolving

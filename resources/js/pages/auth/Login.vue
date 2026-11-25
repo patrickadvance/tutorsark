@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
-import SocialAuthLinks from '@/components/SocialAuthLinks.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -166,23 +165,6 @@ const sendMagicLink = () => {
                     <span v-else>Sign in</span>
                 </Button>
             </div>
-
-            <!-- Divider -->
-            <div class="relative">
-                <div class="absolute inset-0 flex items-center">
-                    <span class="w-full border-t" />
-                </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                    <span class="bg-card px-2 text-muted-foreground">Or continue with</span>
-                </div>
-            </div>
-
-            <SocialAuthLinks
-                variant="login"
-                :base-tab-index="6"
-                :providers="['google', 'github', 'facebook', 'linkedin-openid', 'x']"
-                :school-id="($page.props.school as any)?.id"
-            />
         </Form>
     </AuthBase>
 </template>

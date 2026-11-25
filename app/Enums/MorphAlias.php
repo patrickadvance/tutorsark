@@ -3,7 +3,6 @@
 namespace App\Enums;
 
 // Core
-use App\Models\Auth\Socialite\SocialAccount;
 use App\Models\BankAccount;
 use App\Models\Configuration;
 use App\Models\DatabaseNotification;
@@ -103,7 +102,6 @@ enum MorphAlias: string
 {
     // ── Core ──────────────────────────────────────────────────────────────────
     case PersonalAccessToken = 'personal_access_token';
-    case SocialAccount = 'social_account';
     case BankAccount = 'bank_account';
     case Configuration = 'configuration';
     case DatabaseNotification = 'database_notification';
@@ -222,7 +220,6 @@ enum MorphAlias: string
         return match ($this) {
             // Core
             self::PersonalAccessToken => PersonalAccessToken::class,
-            self::SocialAccount => SocialAccount::class,
             self::BankAccount => BankAccount::class,
             self::Configuration => Configuration::class,
             self::DatabaseNotification => DatabaseNotification::class,

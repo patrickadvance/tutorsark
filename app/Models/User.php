@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Concerns\Auditable;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Concerns\Auth\Socialite\HasSocialAccounts;
 use App\Concerns\CanBeImpersonated;
 use App\Concerns\HasContextRoles;
 use App\Concerns\HasPermissions;
@@ -47,7 +46,6 @@ class User extends Authenticatable implements MustVerifyEmail
         HasReviews,
         HasRoles,
         HasSchools,
-        HasSocialAccounts,
         SchoolAwareNotifiable,
         TwoFactorAuthenticatable;
 

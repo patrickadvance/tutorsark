@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\MorphAlias;
 use App\Services\Audit\AuditLogger;
 use App\Services\Audit\SecurityAuditSubscriber;
+use App\Support\Tenancy\TenantAwarePermissionRegistrar;
 use App\Validation\TenantAwareValidator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
+use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Per-school permission cache entries (Spatie binds its own registrar while booting,
+        // so the override is bound here, after package providers have booted).
+        $this->app->singleton(PermissionRegistrar::class, TenantAwarePermissionRegistrar::class);
+
         Relation::morphMap(MorphAlias::toMap());
 
         $this->configureApiRateLimiting();
