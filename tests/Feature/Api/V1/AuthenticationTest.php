@@ -155,3 +155,29 @@ it('only exposes roles held in the requested school', function () {
         ->assertOk()
         ->assertJsonPath('data.roles', ['parent']);
 });
+
+it('limits token requests to five per minute by default', function () {
+    $attempt = fn () => $this->postJson(schoolApi($this->school, 'auth/token'), [
+        'email' => $this->teacher->email,
+        'password' => 'wrong-password',
+        'device_name' => 'phpunit',
+    ]);
+
+    foreach (range(1, 5) as $ignored) {
+        $attempt()->assertUnprocessable();
+    }
+
+    $attempt()->assertTooManyRequests();
+});
+
+it('lifts the token request limit when it is configured as 0 (load testing only)', function () {
+    config(['services.api_token.rate_limit' => 0]);
+
+    foreach (range(1, 8) as $ignored) {
+        $this->postJson(schoolApi($this->school, 'auth/token'), [
+            'email' => $this->teacher->email,
+            'password' => 'secret-password',
+            'device_name' => 'phpunit',
+        ])->assertCreated();
+    }
+});

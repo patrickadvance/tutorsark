@@ -48,4 +48,12 @@ return [
         'rate_limit' => (int) env('API_V1_RATE_LIMIT', 120),
     ],
 
+    /*
+     * POST /api/v1/auth/token: login attempts per minute per email, IP and school (brute-force
+     * protection). 0 disables it, only for controlled load-testing environments.
+     */
+    'api_token' => [
+        'rate_limit' => (int) env('API_TOKEN_RATE_LIMIT', 5),
+    ],
+
 ];

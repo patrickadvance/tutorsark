@@ -21,6 +21,7 @@ beforeEach(function () {
         '--classes' => 3,
         '--subjects' => 2,
         '--days' => 3,
+        '--spare-profiles' => 2,
         '--prefix' => 'rs',
         '--tokens' => true,
     ])->assertSuccessful();
@@ -54,7 +55,7 @@ it('generates the configured volumes per school', function () {
         ->and(DB::table('invoices')->where('school_id', $schoolId)->count())->toBe(20)
         ->and(DB::table('invoice_items')->where('school_id', $schoolId)->count())->toBe(20)
         ->and(DB::table('academic_classes')->where('school_id', $schoolId)->count())->toBe(3)
-        ->and(DB::table('schoolables')->where('school_id', $schoolId)->count())->toBe(1 + 1 + 3 + 20 + 5);
+        ->and(DB::table('schoolables')->where('school_id', $schoolId)->count())->toBe(1 + 1 + 3 + 20 + 5 + 2); // admin, head teacher, teachers, pupils, parents, spare applicants
 });
 
 it('keeps every generated row inside its own school', function () {
@@ -107,4 +108,27 @@ it('can regenerate the dataset from scratch', function () {
 
     expect(School::query()->count())->toBe(1)
         ->and(DB::table('users')->where('email', 'like', '%@rs-%.test')->where('email', 'like', 'pupil%')->count())->toBe(5);
+});
+
+it('lists every pupil and score type a load test needs per class', function () {
+    $class = $this->manifest['schools'][0]['classes'][0];
+
+    expect($class['pupil_uuids'])->toHaveCount(count($class['pupil_ids']))
+        ->and($class['score_types'])->not->toBeEmpty()
+        ->and(array_column($class['score_types'], 'id'))->toBe($class['score_type_ids'])
+        ->and($class['score_types'][0]['max'])->toBeGreaterThan(0);
+});
+
+it('writes spare profiles that can each be enrolled once through the API', function () {
+    $school = $this->manifest['schools'][0];
+    $headers = ['Authorization' => 'Bearer '.$school['accounts']['school-admin']['token']];
+    $payload = ['class' => $school['classes'][0]['uuid'], 'student_profile' => $school['spare_profiles'][0]];
+
+    expect($school['spare_profiles'])->toHaveCount(2);
+
+    $this->postJson($school['base_url'].'/pupils', $payload, $headers)->assertCreated();
+
+    // A profile can be enrolled only once, so load tests must never reuse one.
+    app('auth')->forgetGuards();
+    $this->postJson($school['base_url'].'/pupils', $payload, $headers)->assertUnprocessable();
 });

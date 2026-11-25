@@ -109,12 +109,12 @@ settings) as its own service and database:
 | Database | `tutorsark` | `tutorsark_schema` |
 | Dataset manifest | `storage/app/private/research/dataset-{prefix}.json` | `…/dataset-{prefix}-schema.json` |
 
-The database is created by `database/pgsql/create-comparator-database.sql` when the PostgreSQL
+The database is created by `database/pgsql/create-research-databases.sql` when the PostgreSQL
 volume is first initialised. On an existing volume, create it once by hand:
 
 ```bash
 ./vendor/bin/sail exec -T pgsql sh -c 'psql -U "$POSTGRES_USER" -d postgres -f -' \
-  < database/pgsql/create-comparator-database.sql
+  < database/pgsql/create-research-databases.sql
 ```
 
 Prepare it and generate the same dataset shape as the primary model (same options and `--seed`):

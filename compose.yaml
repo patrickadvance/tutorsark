@@ -109,6 +109,20 @@ services:
         <<: *app-service
         command: php -d variables_order=EGPCS artisan schedule:work
 
+    # Load generator for experiments E3–E5 (k6/README.md). Only runs on demand:
+    #   docker compose run --rm k6 run scripts/e3-latency.js ...
+    # It reaches the web containers over the sail network and reads the research:seed manifests.
+    k6:
+        image: 'grafana/k6:1.8.3'
+        profiles: ['research']
+        user: '${WWWUSER:-1000}'
+        working_dir: /k6
+        volumes:
+            - './k6:/k6'
+            - './storage/app/private/research:/datasets:ro'
+        networks:
+            - sail
+
     pgsql:
         image: 'postgres:18-alpine'
         ports:
@@ -121,7 +135,7 @@ services:
         volumes:
             - 'sail-pgsql:/var/lib/postgresql'
             - './vendor/laravel/sail/database/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
-            - './database/pgsql/create-comparator-database.sql:/docker-entrypoint-initdb.d/20-create-comparator-database.sql'
+            - './database/pgsql/create-research-databases.sql:/docker-entrypoint-initdb.d/20-create-research-databases.sql'
         networks:
             - sail
         healthcheck:

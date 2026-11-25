@@ -1,0 +1,40 @@
+# Experiment profile for E3–E5, applied on top of compose.yaml by k6/run-experiments.sh:
+#
+#   docker compose -f compose.yaml -f k6/compose.experiment.yaml up -d
+#
+# Both isolation models get identical settings; only TENANCY_ISOLATION (set in compose.yaml)
+# and the database differ. Each model runs on its own clean research database:
+#   laravel.test   (+ queue)  shared schema + RLS     -> tutorsark_rls
+#   laravel.schema            schema per tenant (E5)   -> tutorsark_schema
+#
+# Running `docker compose up -d` (without this file) afterwards restores the development stack.
+
+x-experiment-environment: &experiment-environment
+    APP_DEBUG: 'false'
+    LOG_LEVEL: warning
+    # Recording every request would add the same overhead to both models but distort absolute latency.
+    TELESCOPE_ENABLED: 'false'
+    PULSE_ENABLED: 'false'
+    # Rate limits would turn load into 429 errors.
+    API_V1_RATE_LIMIT: '0'
+    API_TOKEN_RATE_LIMIT: '0'
+    # Fixed worker pool, worker recycling as in production, no file watcher.
+    SUPERVISOR_PHP_COMMAND: '/usr/bin/php -d variables_order=EGPCS /var/www/html/artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000 --admin-port=2019 --workers=${EXPERIMENT_OCTANE_WORKERS:-8} --max-requests=${EXPERIMENT_OCTANE_MAX_REQUESTS:-500}'
+
+x-rls-database: &rls-database
+    DB_DATABASE: tutorsark_rls
+    DB_DEBUG_DATABASE: tutorsark_rls
+    DB_QUEUE_DATABASE: tutorsark_rls
+
+services:
+    laravel.test:
+        environment:
+            <<: [*experiment-environment, *rls-database]
+
+    queue:
+        environment:
+            <<: [*experiment-environment, *rls-database]
+
+    laravel.schema:
+        environment:
+            <<: *experiment-environment

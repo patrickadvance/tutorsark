@@ -42,6 +42,7 @@ use Illuminate\Support\Str;
     {--classes=10 : Academic classes per school}
     {--subjects=6 : Subjects per school}
     {--days=10 : School days of attendance history}
+    {--spare-profiles=0 : Unenrolled student profiles per school, listed in the manifest for enrolment (POST /pupils) load tests}
     {--prefix=research : Subdomain prefix for the generated schools}
     {--password=password : Password for every generated account}
     {--seed=2026 : Random seed (same seed, same dataset)}
@@ -234,7 +235,7 @@ class SeedResearchDataset extends Command
             'created_at' => $now, 'updated_at' => $now,
         ], $pupilIds, array_keys($pupilIds)));
 
-        $enrolments = DB::table('academic_students')->where('school_id', $school->id)->get(['id', 'user_id', 'academic_class_id']);
+        $enrolments = DB::table('academic_students')->where('school_id', $school->id)->orderBy('id')->get(['id', 'uuid', 'user_id', 'academic_class_id']);
 
         $guardianRows = [];
         foreach ($people[SchoolRole::PARENT->value] as $n => $parentId) {
@@ -320,7 +321,10 @@ class SeedResearchDataset extends Command
             'published_at' => $now->copy()->subDays($n), 'created_at' => $now, 'updated_at' => $now,
         ], range(1, 5)));
 
-        return $this->describeSchool($school, $domain, $admin, $people, $classes, $subjects, $term, $enrolments);
+        // ── Spare profiles (created last so --spare-profiles=0 leaves the dataset unchanged) ──
+        $spareProfiles = $this->createSpareProfiles($school, $slug, (int) $this->option('spare-profiles'));
+
+        return $this->describeSchool($school, $domain, $admin, $people, $classes, $subjects, $term, $enrolments, $spareProfiles);
     }
 
     /**
@@ -400,7 +404,34 @@ class SeedResearchDataset extends Command
      *
      * @return array<string, mixed>
      */
-    private function describeSchool(School $school, string $domain, User $admin, array $people, $classes, $subjects, Term $term, $enrolments): array
+    /**
+     * Student profiles that are not enrolled in any class yet, each enrolable exactly once
+     * through POST /pupils. Load tests consume them; a run needs one per enrolment request.
+     *
+     * @return list<string> profile uuids
+     */
+    private function createSpareProfiles(School $school, string $slug, int $count): array
+    {
+        $userIds = $this->createUsers($school, $slug, 'applicant', $count);
+
+        if ($userIds === []) {
+            return [];
+        }
+
+        $now = now();
+        $rows = array_map(fn (int $userId, int $n) => [
+            'uuid' => (string) Str::uuid(), 'school_id' => $school->id, 'user_id' => $userId,
+            'admission_number' => sprintf('SPR/%s/%05d', strtoupper($slug), $n + 1),
+            'admission_date' => $now->toDateString(), 'status' => 'active', 'is_active' => true,
+            'created_at' => $now, 'updated_at' => $now,
+        ], $userIds, array_keys($userIds));
+
+        $this->bulkInsert('student_profiles', $rows);
+
+        return array_column($rows, 'uuid');
+    }
+
+    private function describeSchool(School $school, string $domain, User $admin, array $people, $classes, $subjects, Term $term, $enrolments, array $spareProfiles = []): array
     {
         $sample = fn (string $role) => User::query()->withoutGlobalScopes()->find($people[$role][0] ?? null);
 
@@ -428,8 +459,12 @@ class SeedResearchDataset extends Command
             'classes' => $classes->map(fn (AcademicClass $class) => [
                 'uuid' => $class->uuid,
                 'pupil_ids' => $enrolments->where('academic_class_id', $class->id)->pluck('id')->values()->all(),
+                'pupil_uuids' => $enrolments->where('academic_class_id', $class->id)->pluck('uuid')->values()->all(),
                 'score_type_ids' => ScoreType::query()->where('academic_class_id', $class->id)->pluck('id')->all(),
+                'score_types' => ScoreType::query()->where('academic_class_id', $class->id)->orderBy('id')->get(['id', 'max_score'])
+                    ->map(fn (ScoreType $type) => ['id' => $type->id, 'max' => (float) $type->max_score])->all(),
             ])->all(),
+            'spare_profiles' => $spareProfiles,
             'counts' => [
                 'pupils' => count($people[SchoolRole::PUPIL->value]),
                 'teachers' => count($people[SchoolRole::TEACHER->value]),
@@ -447,7 +482,7 @@ class SeedResearchDataset extends Command
         Storage::disk('local')->put($path, json_encode([
             'generated_at' => now()->toISOString(),
             'isolation' => $isolation,
-            'options' => collect($this->options())->only(['schools', 'pupils', 'teachers', 'parents', 'classes', 'subjects', 'days', 'prefix', 'seed'])->all(),
+            'options' => collect($this->options())->only(['schools', 'pupils', 'teachers', 'parents', 'classes', 'subjects', 'days', 'spare-profiles', 'prefix', 'seed'])->all(),
             'password' => $this->option('password'),
             'schools' => array_values(array_filter($this->manifest, fn (array $school) => ! ($school['skipped'] ?? false))),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

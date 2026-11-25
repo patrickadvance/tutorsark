@@ -82,7 +82,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('api-token', function (Request $request): Limit {
-            return Limit::perMinute(5)
+            $perMinute = (int) config('services.api_token.rate_limit');
+
+            if ($perMinute <= 0) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute($perMinute)
                 ->by(Str::lower((string) $request->input('email')).'|'.$request->ip().'|'.tenant('id'));
         });
     }
