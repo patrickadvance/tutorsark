@@ -17,13 +17,11 @@
         :store-url="storeUrl"
         :index-url="indexUrl"
         :summary-url="summaryUrl"
-        :scanner-url="scannerUrl"
     />
 </template>
 
 <script setup lang="ts">
 import { index as attendanceIndex, store as attendanceStore, summary as attendanceSummary } from '@/routes/school/attendance-management/departments/attendance';
-import { index as scannerIndex } from '@/routes/school/attendance-management/scanner';
 import { show as departmentShow, index as departmentsIndex } from '@/routes/school/staff-management/departments';
 import { type BreadcrumbItem } from '@/types';
 import AttendanceTaker from '../components/AttendanceTaker.vue';
@@ -60,5 +58,4 @@ const breadcrumbs: BreadcrumbItem[] = [
 const storeUrl   = attendanceStore.url({ department: props.department.uuid });
 const indexUrl   = attendanceIndex.url({ department: props.department.uuid });
 const summaryUrl = attendanceSummary.url({ department: props.department.uuid });
-const scannerUrl = scannerIndex.url();
 </script>

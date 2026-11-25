@@ -3,7 +3,6 @@
 namespace App\Modules\School\SessionManagement\Models;
 
 use App\Concerns\HasUuids;
-use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Policies\AcademicSessionPolicy;
@@ -102,11 +101,6 @@ class AcademicSession extends Model
     public function academicClasses(): HasMany
     {
         return $this->hasMany(AcademicClass::class, 'academic_session_id');
-    }
-
-    public function admissionSchedules(): HasMany
-    {
-        return $this->hasMany(AdmissionSchedule::class, 'academic_session_id');
     }
 
     /**

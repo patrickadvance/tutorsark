@@ -71,7 +71,6 @@ class DeliverAnnouncementJob implements ShouldQueue
                 SchoolRole::SUBJECT_HEAD->value,
                 SchoolRole::SUBJECT_TEACHER->value,
                 SchoolRole::ASSISTANT_CLASS_TEACHER->value,
-                SchoolRole::LIBRARIAN->value,
                 SchoolRole::COUNSELOR->value,
                 SchoolRole::SECRETARY->value,
             ]),

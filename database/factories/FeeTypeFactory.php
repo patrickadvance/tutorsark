@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Modules\School\FeesManagement\Models\FeeType;
+use App\Modules\School\FinanceManagement\Models\FeeType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,10 +20,10 @@ class FeeTypeFactory extends Factory
         ]);
 
         return [
-            'name'        => $name,
-            'code'        => strtoupper(preg_replace('/[^A-Z0-9]/i', '_', $name)),
+            'name' => $name,
+            'code' => strtoupper(preg_replace('/[^A-Z0-9]/i', '_', $name)),
             'description' => $this->faker->optional()->sentence(),
-            'is_active'   => true,
+            'is_active' => true,
         ];
     }
 }

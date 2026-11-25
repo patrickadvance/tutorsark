@@ -3,14 +3,11 @@
 namespace App\Support\RolePermissions\School;
 
 use App\Contracts\RolePermissionSet;
-use App\Modules\School\AdmissionManagement\Permissions\AdmissionApplicationPermissions;
-use App\Modules\School\AdmissionManagement\Permissions\AdmissionPermissions;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\AttendancePermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
 use App\Modules\School\ClassManagement\Permissions\AcademicClassPermissions;
 use App\Modules\School\ClassManagement\Permissions\DivisionPermissions;
-use App\Modules\School\LibraryManagement\Permissions\BookPermissions;
 use App\Modules\School\ResultManagement\Permissions\GradingSystemPermissions;
 use App\Modules\School\ResultManagement\Permissions\ScorePermissions;
 use App\Modules\School\ResultManagement\Permissions\ScoreTypePermissions;
@@ -40,8 +37,6 @@ class HeadTeacherPermissions implements RolePermissionSet
     {
         return [
             // Enrolment (read only)
-            AdmissionApplicationPermissions::VIEW_ADMISSION_APPLICATIONS,
-            AdmissionPermissions::VIEW_ADMISSIONS,
             AcademicStudentPermissions::VIEW_ACADEMIC_STUDENTS,
             StudentProfilePermissions::VIEW_STUDENT_PROFILES,
             StudentProfilePermissions::EDIT_STUDENT_PROFILES,
@@ -72,7 +67,6 @@ class HeadTeacherPermissions implements RolePermissionSet
             SubjectAllocationPermissions::VIEW_SUBJECT_ALLOCATIONS,
             TimetablePermissions::VIEW_TIMETABLES,
             TimetableEntryPermissions::VIEW_TIMETABLE_ENTRIES,
-            BookPermissions::VIEW_BOOKS,
             // Staff (read only)
             StaffProfilePermissions::VIEW_STAFF_PROFILES,
             // Communication

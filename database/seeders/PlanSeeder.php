@@ -20,7 +20,6 @@ class PlanSeeder extends Seeder
         // Platform foundation
         ModuleEnum::SCHOOL_SYSTEM_SETTINGS,
         ModuleEnum::USER_MANAGEMENT,
-        ModuleEnum::AUTHORIZATION_MANAGEMENT,
         ModuleEnum::SESSION_MANAGEMENT,
 
         // Academics
@@ -34,31 +33,22 @@ class PlanSeeder extends Seeder
         ModuleEnum::STAFF_MANAGEMENT,
 
         // Finance
-        ModuleEnum::FEES_MANAGEMENT,
         ModuleEnum::FINANCE_MANAGEMENT,
 
-        // Communication & identity
+        // Communication
         ModuleEnum::ANNOUNCEMENT_MANAGEMENT,
-        ModuleEnum::ID_CARD_MANAGEMENT,
     ];
 
     private const SCHOLAR_MODULES = [
         ...self::BASIC_MODULES,
 
-        // Admissions & scheduling
-        ModuleEnum::ADMISSION_MANAGEMENT,
+        // Scheduling
         ModuleEnum::TIMETABLE_MANAGEMENT,
-        ModuleEnum::FORM_MANAGEMENT,
     ];
 
+    /** Same modules as Scholar; Prestige differs in its limits. */
     private const PRESTIGE_MODULES = [
         ...self::SCHOLAR_MODULES,
-
-        // Extended services
-        ModuleEnum::DOCUMENT_MANAGEMENT,
-        ModuleEnum::LIBRARY_MANAGEMENT,
-        ModuleEnum::TRANSPORT_MANAGEMENT,
-        ModuleEnum::HOSTEL_MANAGEMENT,
     ];
 
     public function run(): void
@@ -119,7 +109,7 @@ class PlanSeeder extends Seeder
             [
                 'name' => 'Prestige',
                 'slug' => 'prestige',
-                'description' => 'Full-suite platform access. Everything in Scholar plus advanced modules for ambitious schools.',
+                'description' => 'Full-suite platform access with the highest limits, for large schools.',
                 'currency' => 'NGN',
                 'limits' => [
                     'class_arms' => 50,

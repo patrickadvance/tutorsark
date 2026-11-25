@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
-use App\Modules\School\AuthorizationManagement\Permissions\PermissionPermissions;
 use App\Models\Permission;
 use App\Models\User;
+use App\Modules\School\UserManagement\Permissions\PermissionPermissions;
 
 class PermissionPolicy
 {

@@ -9,7 +9,6 @@ use App\Models\Role;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\Division;
-use App\Modules\School\LibraryManagement\Models\Library;
 use App\Modules\School\StaffManagement\Models\Department;
 use App\Modules\School\StaffManagement\Models\RoleAssignment;
 use App\Modules\School\SubjectManagement\Models\Subject;
@@ -49,11 +48,6 @@ class RoleAssignmentController extends Controller
             'label' => 'Subjects',
             'model' => Subject::class,
             'roles' => [SchoolRole::SUBJECT_HEAD, SchoolRole::SUBJECT_TEACHER],
-        ],
-        'library' => [
-            'label' => 'Library',
-            'model' => Library::class,
-            'roles' => [SchoolRole::LIBRARIAN],
         ],
         'school' => [
             'label' => 'School-wide',
@@ -460,7 +454,6 @@ class RoleAssignmentController extends Controller
             'division' => Division::where('uuid', $contextId)->firstOrFail(),
             'academic_class' => AcademicClass::where('uuid', $contextId)->firstOrFail(),
             'subject' => Subject::where('uuid', $contextId)->firstOrFail(),
-            'library' => Library::where('uuid', $contextId)->firstOrFail(),
             default => tenant(),
         };
     }

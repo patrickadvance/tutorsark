@@ -3,9 +3,7 @@
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Enums\GuardianRelationship;
-use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
-use App\Models\DocumentRequirement;
 use App\Modules\School\StudentManagement\Actions\CreateStudentProfile;
 use App\Modules\School\StudentManagement\Actions\UpdateStudentProfile;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
@@ -79,21 +77,13 @@ class StudentProfileController extends Controller
     {
         $this->authorize('view', $student);
 
-        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass', 'academicStudents.idCard', 'documents.requirement', 'documents.uploader']);
-
-        $documentRequirements = DocumentRequirement::query()
-            ->active()
-            ->forModel(MorphAlias::StudentProfile->value)
-            ->orderBy('sort_order', 'asc')
-            ->get();
+        $student->load(['user', 'guardians.guardian', 'statusChangedBy', 'academicStudents.academicClass']);
 
         return Inertia::render('school/modules/student-management/students/Show', [
             'studentProfile' => $student,
             'statuses' => StudentStandingStatus::options(),
             'enrollmentStatuses' => EnrollmentStatus::options(),
             'guardianRelationships' => GuardianRelationship::options(),
-            'documents' => $student->documents,
-            'documentRequirements' => $documentRequirements,
         ]);
     }
 

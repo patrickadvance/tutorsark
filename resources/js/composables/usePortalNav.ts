@@ -2,24 +2,18 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import {
     Banknote,
-    BookCopy,
     BookMarked,
     BookOpen,
     BookOpenCheck,
     Building2,
-    Bus,
     CalendarCheck,
     CalendarDays,
     CalendarRange,
     ClipboardCheck,
     ClipboardList,
     Clock,
-    Cloud,
     CreditCard,
     DoorOpen,
-    FileSpreadsheet,
-    FileText,
-    FolderOpen,
     GraduationCap,
     Key,
     Landmark,
@@ -27,17 +21,12 @@ import {
     LayoutGrid,
     ListChecks,
     Mail,
-    Map as MapIcon,
     Megaphone,
-    Paperclip,
     Receipt,
-    Route,
     Settings,
     Shield,
     Tag,
-    Truck,
     UserCheck,
-    UserRound,
     Users,
     UsersRound,
     Wallet,
@@ -79,17 +68,6 @@ const adminNavGroups: NavGroup[] = [
         items: [],
     },
     {
-        title: 'Admission Management',
-        section: 'Administration',
-        icon: ClipboardList,
-        defaultOpen: true,
-        items: [
-            { title: 'Schedules',    href: '/admission-management/schedules',    icon: CalendarDays,  permission: 'admission-schedules.view'   },
-            { title: 'Applications', href: '/admission-management/applications', icon: FileText,      permission: 'admission-applications.view' },
-            { title: 'Admissions',   href: '/admission-management/admissions',   icon: GraduationCap, permission: 'admissions.view'   },
-        ],
-    },
-    {
         title: 'Announcement Management',
         section: 'Operations',
         icon: Megaphone,
@@ -105,18 +83,7 @@ const adminNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Dashboard',       href: '/attendance-management/dashboard',       icon: ClipboardList, permission: 'attendance.view'        },
-            { title: 'Card Reader',     href: '/attendance-management/scanner',         icon: CreditCard,    permission: 'attendance.create'      },
             { title: 'Calendar Events', href: '/attendance-management/calendar-events', icon: CalendarDays,  permission: 'calendar-events.view'   },
-        ],
-    },
-    {
-        title: 'Authorization Management',
-        section: 'People',
-        icon: Shield,
-        defaultOpen: true,
-        items: [
-            { title: 'Roles',       href: '/authorization-management/roles',       icon: Shield, permission: 'roles.view'       },
-            { title: 'Permissions', href: '/authorization-management/permissions', icon: Key,    permission: 'permissions.view' },
         ],
     },
     {
@@ -132,65 +99,17 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Document Management',
-        section: 'Administration',
-        icon: FolderOpen,
-        defaultOpen: true,
-        items: [
-            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
-        ],
-    },
-    {
-        title: 'Fees Management',
-        section: 'Finance',
-        icon: Receipt,
-        defaultOpen: true,
-        items: [
-            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
-            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
-        ],
-    },
-    {
         title: 'Finance Management',
         section: 'Finance',
         icon: Wallet,
         defaultOpen: true,
         items: [
             { title: 'Dashboard',     href: '/finance-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
+            { title: 'Fee Types',      href: '/finance-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
+            { title: 'Fee Structures', href: '/finance-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
             { title: 'Invoices',      href: '/finance-management/invoices',      icon: Receipt,    permission: 'invoices.view'      },
             { title: 'Payments',      href: '/finance-management/payments',      icon: CreditCard, permission: 'payments.view'      },
             { title: 'Bank Accounts', href: '/finance-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view' },
-        ],
-    },
-    {
-        title: 'Form Management',
-        section: 'Administration',
-        icon: FileSpreadsheet,
-        defaultOpen: true,
-        items: [
-            { title: 'Forms', href: '/form-management/forms', icon: FileText, permission: 'forms.view' },
-        ],
-    },
-    {
-        title: 'ID Card Management',
-        section: 'Administration',
-        icon: CreditCard,
-        defaultOpen: true,
-        items: [
-            { title: 'Issued Cards', href: '/id-card-management/cards', icon: CreditCard, permission: 'id-cards.view' },
-        ],
-    },
-    {
-        title: 'Library Management',
-        section: 'Operations',
-        icon: BookCopy,
-        defaultOpen: true,
-        items: [
-            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
-            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
-            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
-            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'             },
-            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view'      },
         ],
     },
     {
@@ -261,7 +180,6 @@ const adminNavGroups: NavGroup[] = [
         items: [
             { title: 'Configurations',    href: '/system-settings/configurations', icon: Settings  },
             { title: 'School Information', href: '/system-settings/school-info',   icon: Building2 },
-            { title: 'Weather',           href: '/system-settings/weather',        icon: Cloud     },
         ],
     },
     {
@@ -274,31 +192,6 @@ const adminNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Transport Management',
-        section: 'Operations',
-        icon: Bus,
-        defaultOpen: true,
-        items: [
-            { title: 'Dashboard',              href: '/transport-management/dashboard',              icon: LayoutGrid,    permission: 'vehicles.view'                   },
-            { title: 'Driver Profiles',        href: '/transport-management/driver-profiles',         icon: UserRound,     permission: 'driver-profiles.view'            },
-            { title: 'Vehicles',               href: '/transport-management/vehicles',                icon: Truck,         permission: 'vehicles.view'                   },
-            { title: 'Routes',                 href: '/transport-management/transport-routes',        icon: Route,         permission: 'transport-routes.view'           },
-            { title: 'Transport Schedules',    href: '/transport-management/transport-schedules',     icon: CalendarDays,  permission: 'transport-schedules.view'        },
-            { title: 'Enrollments', href: '/transport-management/transport-enrollments', icon: UsersRound, permission: 'transport-enrollments.view' },
-            { title: 'Trips',                  href: '/transport-management/trips',                   icon: Bus,           permission: 'transport-trips.view'            },
-        ],
-    },
-    {
-        title: 'Hostel Management',
-        section: 'Operations',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            { title: 'Hostels',     href: '/hostel-management/hostels',           icon: Building2, permission: 'hostels.view'            },
-            { title: 'Allocations', href: '/hostel-management/hostel-allocations', icon: UsersRound, permission: 'hostel-allocations.view' },
-        ],
-    },
-    {
         title: 'User Management',
         section: 'People',
         icon: UsersRound,
@@ -306,6 +199,8 @@ const adminNavGroups: NavGroup[] = [
         items: [
             { title: 'Invitations', href: '/user-management/user-invitations', icon: Mail,  permission: 'invitations.view' },
             { title: 'Users',       href: '/user-management/users',            icon: Users, permission: 'users.view'            },
+            { title: 'Roles',       href: '/user-management/roles',       icon: Shield, permission: 'roles.view'       },
+            { title: 'Permissions', href: '/user-management/permissions', icon: Key,    permission: 'permissions.view' },
         ],
     },
 ];
@@ -327,7 +222,6 @@ const teacherNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Dashboard',   href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view'   },
-            { title: 'Card Reader', href: '/attendance-management/scanner',   icon: CreditCard,    permission: 'attendance.create' },
         ],
     },
     {
@@ -416,35 +310,6 @@ const studentNavGroups: NavGroup[] = [
             { title: 'My Invoices', href: '/finance-management/invoices', icon: Receipt, permission: 'invoices.view' },
         ],
     },
-    {
-        title: 'Library',
-        section: 'Operations',
-        icon: BookCopy,
-        defaultOpen: true,
-        items: [
-            { title: 'Books',         href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
-            { title: 'My Loans',      href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'        },
-            { title: 'Reservations',  href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view' },
-        ],
-    },
-    {
-        title: 'Transport',
-        section: 'Operations',
-        icon: Bus,
-        defaultOpen: true,
-        items: [
-            { title: 'My Transport', href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
-        ],
-    },
-    {
-        title: 'Hostel',
-        section: 'Operations',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            { title: 'My Hostel', href: '/hostel-management/hostel-allocations', icon: Building2, permission: 'hostel-allocations.view' },
-        ],
-    },
 ];
 
 // ─── Guardian portal ──────────────────────────────────────────────────────────
@@ -494,24 +359,6 @@ const guardianNavGroups: NavGroup[] = [
         ],
     },
     {
-        title: 'Transport',
-        section: 'Operations',
-        icon: Bus,
-        defaultOpen: true,
-        items: [
-            { title: "Ward's Transport", href: '/transport-management/transport-enrollments', icon: Route, permission: 'transport-enrollments.view' },
-        ],
-    },
-    {
-        title: 'Hostel',
-        section: 'Operations',
-        icon: Building2,
-        defaultOpen: true,
-        items: [
-            { title: "Ward's Hostel", href: '/hostel-management/hostel-allocations', icon: Building2, permission: 'hostel-allocations.view' },
-        ],
-    },
-    {
         title: 'Announcements',
         section: 'Operations',
         icon: Megaphone,
@@ -539,7 +386,6 @@ const staffNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Dashboard',   href: '/attendance-management/dashboard', icon: ClipboardList, permission: 'attendance.view'   },
-            { title: 'Card Reader', href: '/attendance-management/scanner',   icon: CreditCard,    permission: 'attendance.create' },
         ],
     },
     {
@@ -549,15 +395,6 @@ const staffNavGroups: NavGroup[] = [
         defaultOpen: true,
         items: [
             { title: 'Announcements', href: '/announcement-management/announcements', icon: Megaphone, permission: 'announcements.view' },
-        ],
-    },
-    {
-        title: 'Documents',
-        section: 'Administration',
-        icon: FolderOpen,
-        defaultOpen: true,
-        items: [
-            { title: 'Document Requirements', href: '/document-management/document-requirements', icon: Paperclip, permission: 'documents.manage-requirements' },
         ],
     },
     {
@@ -582,85 +419,17 @@ const financeNavGroups: NavGroup[] = [
         items: [],
     },
     {
-        title: 'Fees Management',
-        section: 'Finance',
-        icon: Receipt,
-        defaultOpen: true,
-        items: [
-            { title: 'Fee Types',      href: '/fees-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
-            { title: 'Fee Structures', href: '/fees-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
-        ],
-    },
-    {
         title: 'Finance Management',
         section: 'Finance',
         icon: Wallet,
         defaultOpen: true,
         items: [
             { title: 'Dashboard',     href: '/finance-management/dashboard',     icon: LayoutGrid, permission: 'invoices.view'       },
+            { title: 'Fee Types',      href: '/finance-management/fee-types',      icon: Tag,        permission: 'fee-types.view'      },
+            { title: 'Fee Structures', href: '/finance-management/fee-structures', icon: Layers,     permission: 'fee-structures.view' },
             { title: 'Invoices',      href: '/finance-management/invoices',      icon: Receipt,    permission: 'invoices.view'       },
             { title: 'Payments',      href: '/finance-management/payments',      icon: CreditCard, permission: 'payments.view'       },
             { title: 'Bank Accounts', href: '/finance-management/bank-accounts', icon: Landmark,   permission: 'bank-accounts.view'  },
-        ],
-    },
-    {
-        title: 'Students',
-        section: 'People',
-        icon: GraduationCap,
-        defaultOpen: true,
-        items: [
-            { title: 'Students', href: '/student-management/students', icon: GraduationCap, permission: 'student-profiles.view' },
-        ],
-    },
-];
-
-// ─── Transport portal ─────────────────────────────────────────────────────────
-const transportNavGroups: NavGroup[] = [
-    {
-        title: 'Dashboard',
-        section: 'Overview',
-        href: '/dashboard',
-        icon: LayoutGrid,
-        defaultOpen: false,
-        items: [],
-    },
-    {
-        title: 'Transport Management',
-        section: 'Operations',
-        icon: Bus,
-        defaultOpen: true,
-        items: [
-            { title: 'Dashboard',           href: '/transport-management/dashboard',              icon: LayoutGrid,  permission: 'vehicles.view'              },
-            { title: 'Vehicles',            href: '/transport-management/vehicles',               icon: Truck,       permission: 'vehicles.view'              },
-            { title: 'Routes',              href: '/transport-management/transport-routes',       icon: MapIcon,     permission: 'transport-routes.view'      },
-            { title: 'Schedules',           href: '/transport-management/transport-schedules',    icon: CalendarDays, permission: 'transport-schedules.view'   },
-            { title: 'Trips',               href: '/transport-management/trips',                  icon: Bus,         permission: 'transport-trips.view'       },
-            { title: 'Enrollments',         href: '/transport-management/transport-enrollments',  icon: UsersRound,  permission: 'transport-enrollments.view' },
-        ],
-    },
-];
-
-// ─── Library portal ───────────────────────────────────────────────────────────
-const libraryNavGroups: NavGroup[] = [
-    {
-        title: 'Dashboard',
-        section: 'Overview',
-        href: '/dashboard',
-        icon: LayoutGrid,
-        defaultOpen: false,
-        items: [],
-    },
-    {
-        title: 'Library Management',
-        section: 'Operations',
-        icon: BookCopy,
-        defaultOpen: true,
-        items: [
-            { title: 'Libraries',    href: '/library-management/libraries',    icon: BookCopy,      permission: 'libraries.view'         },
-            { title: 'Books',        href: '/library-management/books',        icon: BookOpen,      permission: 'books.view'             },
-            { title: 'Members',      href: '/library-management/members',      icon: Users,         permission: 'library-members.view'   },
-            { title: 'Loans',        href: '/library-management/loans',        icon: ClipboardList, permission: 'book-loans.view'        },
-            { title: 'Reservations', href: '/library-management/reservations', icon: BookMarked,    permission: 'book-reservations.view' },
         ],
     },
     {
@@ -695,8 +464,6 @@ function getNavGroupsForPortal(portal: string | null): NavGroup[] {
         case 'guardian':  return guardianNavGroups;
         case 'staff':     return staffNavGroups;
         case 'finance':   return financeNavGroups;
-        case 'transport': return transportNavGroups;
-        case 'library':   return libraryNavGroups;
         case 'general':   return guestNavGroups;
         default:          return adminNavGroups;
     }

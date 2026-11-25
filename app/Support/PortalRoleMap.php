@@ -43,12 +43,6 @@ class PortalRoleMap
             SchoolRole::SUBJECT_TEACHER->value => PortalEnum::TEACHER,
             SchoolRole::ASSISTANT_CLASS_TEACHER->value => PortalEnum::TEACHER,
 
-            // ── Transport portal ──────────────────────────────────
-            SchoolRole::DRIVER->value => PortalEnum::TRANSPORT,
-
-            // ── Library portal ────────────────────────────────────
-            SchoolRole::LIBRARIAN->value => PortalEnum::LIBRARY,
-
             // ── Pupil portal ──────────────────────────────────────
             SchoolRole::PUPIL->value => PortalEnum::STUDENT,
 
@@ -93,8 +87,6 @@ class PortalRoleMap
             PortalEnum::FINANCE->value,
             PortalEnum::STAFF->value,
             PortalEnum::TEACHER->value,
-            PortalEnum::TRANSPORT->value,
-            PortalEnum::LIBRARY->value,
             PortalEnum::STUDENT->value,
             PortalEnum::GUARDIAN->value,
             PortalEnum::GENERAL->value,

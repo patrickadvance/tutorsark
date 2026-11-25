@@ -22,10 +22,8 @@ enum SchoolRole: string implements SystemRole
     case SUBJECT_HEAD = 'subject-head';
     case SUBJECT_TEACHER = 'subject-teacher';
     case ASSISTANT_CLASS_TEACHER = 'assistant-class-teacher';
-    case LIBRARIAN = 'librarian';
     case COUNSELOR = 'counselor';
     case SECRETARY = 'secretary';
-    case DRIVER = 'driver';
     case PUPIL = 'pupil';
     case PARENT = 'parent';
     case STAFF = 'staff';
@@ -47,10 +45,8 @@ enum SchoolRole: string implements SystemRole
             self::SUBJECT_HEAD => 'Subject Head',
             self::SUBJECT_TEACHER => 'Subject Teacher',
             self::ASSISTANT_CLASS_TEACHER => 'Assistant Class Teacher',
-            self::LIBRARIAN => 'Librarian',
             self::COUNSELOR => 'Counselor',
             self::SECRETARY => 'Secretary',
-            self::DRIVER => 'Driver',
             self::PUPIL => 'Pupil',
             self::PARENT => 'Parent',
             self::STAFF => 'Staff',
@@ -74,10 +70,8 @@ enum SchoolRole: string implements SystemRole
             self::SUBJECT_HEAD => 'Leads a subject department, coordinates subject teachers and manages subject-level curriculum',
             self::SUBJECT_TEACHER => 'Teaches assigned subjects, enters grades and manages subject content',
             self::ASSISTANT_CLASS_TEACHER => 'Assists the class teacher with class management, attendance and student welfare',
-            self::LIBRARIAN => 'Manages the school textbook library — creates, edits and removes textbook records',
             self::COUNSELOR => 'Provides student guidance and communicates with parents via the communication book',
             self::SECRETARY => 'Manages school documents, forms and official correspondence',
-            self::DRIVER => 'Operates school transport vehicles and supports route-based student transportation',
             self::PUPIL => 'Enrolled pupil with access to their own results, attendance, timetable and learning materials',
             self::PARENT => "Parent or guardian with access to their children's results, attendance, fees and school communication",
             self::STAFF => 'General staff member with various responsibilities',
@@ -112,7 +106,6 @@ enum SchoolRole: string implements SystemRole
             self::SUBJECT_TEACHER,
             self::ASSISTANT_CLASS_TEACHER,
             self::BURSAR,
-            self::LIBRARIAN,
             self::COUNSELOR,
             self::SECRETARY => RoleGrantMode::Appointment,
             default => RoleGrantMode::Direct,
@@ -132,7 +125,6 @@ enum SchoolRole: string implements SystemRole
             self::ASSISTANT_CLASS_TEACHER => 'academic_class',
             self::SUBJECT_HEAD,
             self::SUBJECT_TEACHER => 'subject',
-            self::LIBRARIAN => 'library',
             default => 'school',
         };
     }
@@ -169,7 +161,6 @@ enum SchoolRole: string implements SystemRole
             self::DIVISION_HEAD => 'division_head_id',
             self::CLASS_TEACHER => 'class_teacher_id',
             self::SUBJECT_HEAD => 'subject_head_id',
-            self::LIBRARIAN => 'librarian_id',
             default => null,
         };
     }

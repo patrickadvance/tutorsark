@@ -29,12 +29,6 @@ class DatabaseSeeder extends Seeder
         // Seeding the default roles
         $this->call(RoleSeeder::class);
 
-        // Seeding the default city weathers
-        $this->call(CityWeatherSeeder::class);
-
-        // Seeding the default input types for form management
-        $this->call(InputTypeSeeder::class);
-
         // Seeding the system-wide Nigerian curriculum subject catalog
         $this->call(SubjectSeeder::class);
 

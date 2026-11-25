@@ -8,7 +8,6 @@ use App\Models\Configuration;
 use App\Models\DatabaseNotification;
 use App\Models\DeveloperAccessApplication;
 use App\Models\Document;
-use App\Models\DocumentRequirement;
 use App\Models\Domain;
 use App\Models\InvoicePayment;
 use App\Models\Module;
@@ -27,10 +26,6 @@ use App\Models\TicketCategory;
 use App\Models\TicketReply;
 use App\Models\User;
 use App\Models\UserPortal;
-// Admission Management
-use App\Modules\School\AdmissionManagement\Models\Admission;
-use App\Modules\School\AdmissionManagement\Models\AdmissionApplication;
-use App\Modules\School\AdmissionManagement\Models\AdmissionSchedule;
 // Announcement Management
 use App\Modules\School\AnnouncementManagement\Models\Announcement;
 // Attendance Management
@@ -42,26 +37,17 @@ use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\Division;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
-// Fees Management
-use App\Modules\School\FeesManagement\Models\FeeStructure;
-use App\Modules\School\FeesManagement\Models\FeeType;
+// Finance Management (fees)
+use App\Modules\School\FinanceManagement\Models\FeeStructure;
+use App\Modules\School\FinanceManagement\Models\FeeType;
 // Finance Management
 use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\FinanceManagement\Models\InvoiceItem;
 use App\Modules\School\FinanceManagement\Models\InvoiceRefund;
 // ID Card Management
 use App\Modules\School\FinanceManagement\Models\Payment;
-// Transport Management
-use App\Modules\School\FormManagement\Models\Form;
-use App\Modules\School\FormManagement\Models\FormField;
 // Finance Management
-use App\Modules\School\FormManagement\Models\FormResponse;
 // Result Management
-use App\Modules\School\FormManagement\Models\FormSubmission;
-use App\Modules\School\FormManagement\Models\InputType;
-use App\Modules\School\IdCardManagement\Models\IdCard;
-// Library Management
-use App\Modules\School\LibraryManagement\Models\Library;
 use App\Modules\School\ResultManagement\Models\GradingScale;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\Score;
@@ -87,14 +73,10 @@ use App\Modules\School\StudentManagement\Models\StudentProfile;
 // Timetable Management
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
-use App\Modules\School\SystemSettings\Models\CityWeather;
 // User Management
 use App\Modules\School\TimetableManagement\Models\Period;
-// Form Management
 use App\Modules\School\TimetableManagement\Models\Timetable;
 use App\Modules\School\TimetableManagement\Models\TimetableEntry;
-use App\Modules\School\TransportManagement\Models\TransportEnrollment;
-use App\Modules\School\TransportManagement\Models\TransportTrip;
 use App\Modules\School\UserManagement\Models\UserInvitation;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -107,7 +89,6 @@ enum MorphAlias: string
     case DatabaseNotification = 'database_notification';
     case DeveloperAccessApplication = 'developer_access_application';
     case Document = 'document';
-    case DocumentRequirement = 'document_requirement';
     case Domain = 'domain';
     case InvoicePayment = 'invoice_payment';
     case Module = 'module';
@@ -128,11 +109,6 @@ enum MorphAlias: string
     case User = 'user';
     case UserPortal = 'user_portal';
 
-    // ── Admission Management ──────────────────────────────────────────────────
-    case Admission = 'admission';
-    case AdmissionApplication = 'admission_application';
-    case AdmissionSchedule = 'admission_schedule';
-
     // ── Announcement Management ───────────────────────────────────────────────
     case Announcement = 'announcement';
 
@@ -147,15 +123,11 @@ enum MorphAlias: string
     case Division = 'division';
     case SchoolClass = 'school_class';
 
-    // ── Fees Management ───────────────────────────────────────────────────────
+    // ── Finance Management (fees) ───────────────────────────────────────────────────────
     case FeeStructure = 'fee_structure';
     case FeeType = 'fee_type';
 
     // ── ID Card Management ────────────────────────────────────────────────────
-    case IdCard = 'id_card';
-
-    // ── Library Management ────────────────────────────────────────────────────
-    case Library = 'library';
 
     // ── Finance Management ─────────────────────────────────────────────────────
     case Invoice = 'invoice';
@@ -192,11 +164,7 @@ enum MorphAlias: string
     case SubjectAllocation = 'subject_allocation';
 
     // ── System Settings ───────────────────────────────────────────────────────
-    case CityWeather = 'city_weather';
 
-    // ── Transport Management ─────────────────────────────────────────────────
-    case TransportEnrollment = 'transport_enrollment';
-    case TransportTrip = 'transport_trip';
     // ── Timetable Management ──────────────────────────────────────────────────
     case Period = 'period';
     case Timetable = 'timetable';
@@ -204,13 +172,6 @@ enum MorphAlias: string
 
     // ── User Management ───────────────────────────────────────────────────────
     case UserInvitation = 'user_invitation';
-
-    // ── Form Management ───────────────────────────────────────────────────────
-    case Form = 'form';
-    case FormField = 'form_field';
-    case FormResponse = 'form_response';
-    case FormSubmission = 'form_submission';
-    case InputType = 'input_type';
 
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -225,7 +186,6 @@ enum MorphAlias: string
             self::DatabaseNotification => DatabaseNotification::class,
             self::DeveloperAccessApplication => DeveloperAccessApplication::class,
             self::Document => Document::class,
-            self::DocumentRequirement => DocumentRequirement::class,
             self::Domain => Domain::class,
             self::InvoicePayment => InvoicePayment::class,
             self::Module => Module::class,
@@ -245,10 +205,6 @@ enum MorphAlias: string
             self::TicketReply => TicketReply::class,
             self::User => User::class,
             self::UserPortal => UserPortal::class,
-            // Admission Management
-            self::Admission => Admission::class,
-            self::AdmissionApplication => AdmissionApplication::class,
-            self::AdmissionSchedule => AdmissionSchedule::class,
             // Announcement Management
             self::Announcement => Announcement::class,
             // Attendance Management
@@ -260,13 +216,10 @@ enum MorphAlias: string
             self::ClassRoom => ClassRoom::class,
             self::Division => Division::class,
             self::SchoolClass => SchoolClass::class,
-            // Fees Management
+            // Finance Management (fees)
             self::FeeStructure => FeeStructure::class,
             self::FeeType => FeeType::class,
             // ID Card Management
-            self::IdCard => IdCard::class,
-            // Library Management
-            self::Library => Library::class,
             // Finance Management
             self::Invoice => Invoice::class,
             self::InvoiceItem => InvoiceItem::class,
@@ -296,22 +249,12 @@ enum MorphAlias: string
             self::Subject => Subject::class,
             self::SubjectAllocation => SubjectAllocation::class,
             // System Settings
-            self::CityWeather => CityWeather::class,
-            // Transport Management
-            self::TransportEnrollment => TransportEnrollment::class,
-            self::TransportTrip => TransportTrip::class,
             // Timetable Management
             self::Period => Period::class,
             self::Timetable => Timetable::class,
             self::TimetableEntry => TimetableEntry::class,
             // User Management
             self::UserInvitation => UserInvitation::class,
-            // Form Management
-            self::Form => Form::class,
-            self::FormField => FormField::class,
-            self::FormResponse => FormResponse::class,
-            self::FormSubmission => FormSubmission::class,
-            self::InputType => InputType::class,
         };
     }
 

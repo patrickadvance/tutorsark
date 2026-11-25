@@ -15,12 +15,8 @@ return new class extends Migration
             $table->id();
             $table->uuid()->unique();
 
-            // Polymorphic owner (AdmissionApplication, StudentProfile, etc.)
+            // Polymorphic owner (support tickets and ticket replies)
             $table->morphs('documentable');
-
-            // Optional link to a requirement fulfilled by this document
-            // No FK constraint — managed via Eloquent; set null via DeleteDocument action
-            $table->unsignedBigInteger('document_requirement_id')->nullable()->index();
 
             // File metadata
             $table->string('name');               // display name

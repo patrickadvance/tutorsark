@@ -8,8 +8,6 @@ use App\Concerns\HasRoleHolders;
 use App\Concerns\HasUuids;
 use App\Concerns\Subscribable;
 use App\Enums\SchoolRole;
-use App\Modules\School\FormManagement\Concerns\HasForms;
-use App\Modules\School\SystemSettings\Concerns\HasWeatherReports;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
@@ -31,12 +29,10 @@ class School extends BaseTenant implements TenantWithDatabase
         HasDomains,
         HasFactory,
         HasFeatures,
-        HasForms,
         HasReviews,
         HasRoleHolders,
         HasScopedValidationRules,
         HasUuids,
-        HasWeatherReports,
         MaintenanceMode,
         SoftDeletes,
         Subscribable;

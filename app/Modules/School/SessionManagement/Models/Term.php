@@ -6,14 +6,12 @@ use App\Concerns\HasUuids;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Observers\TermObserver;
 use App\Modules\School\SessionManagement\Policies\TermPolicy;
-use App\Modules\School\TransportManagement\Models\TransportSchedule;
 use Database\Factories\TermFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -61,11 +59,6 @@ class Term extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(AcademicSession::class, 'academic_session_id');
-    }
-
-    public function transportSchedules(): HasMany
-    {
-        return $this->hasMany(TransportSchedule::class, 'term_id');
     }
 
     /**

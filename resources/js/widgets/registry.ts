@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 
-export type PortalKey = 'admin' | 'teacher' | 'student' | 'guardian' | 'staff' | 'finance' | 'transport' | 'library' | 'general';
+export type PortalKey = 'admin' | 'teacher' | 'student' | 'guardian' | 'staff' | 'finance' | 'general';
 
 export type WidgetSize = 'sm' | 'md' | 'lg';
 
@@ -63,34 +63,8 @@ export const widgetRegistry: WidgetDefinition[] = [
         permission: 'academic-classes.view',
         size:       'sm',
     },
-    {
-        key:        'pending_admissions_count',
-        label:      'Pending Admissions',
-        component:  () => import('@/widgets/admin/PendingAdmissionsCount.vue'),
-        portals:    ['admin'],
-        permission: 'admission-applications.view',
-        size:       'sm',
-    },
     
     // ── Admin — stats widgets ─────────────────────────────────────────────────
-    {
-        key:        'admission_pipeline',
-        label:      'Admission Pipeline',
-        component:  () => import('@/widgets/admin/AdmissionPipeline.vue'),
-        portals:    ['admin'],
-        permission: 'admission-applications.view',
-        size:       'sm',
-        filterable: true,
-    },
-    {
-        key:        'recent_admissions',
-        label:      'Recent Admissions',
-        component:  () => import('@/widgets/admin/RecentAdmissions.vue'),
-        portals:    ['admin'],
-        permission: 'admissions.view',
-        size:       'sm',
-        filterable: true,
-    },
     {
         key:        'staff_overview',
         label:      'Staff Overview',

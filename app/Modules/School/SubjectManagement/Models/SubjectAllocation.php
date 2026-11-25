@@ -5,12 +5,10 @@ namespace App\Modules\School\SubjectManagement\Models;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\LibraryManagement\Models\Book;
 use App\Modules\School\SubjectManagement\Policies\SubjectAllocationPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -46,15 +44,5 @@ class SubjectAllocation extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
-    }
-
-    public function books(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Book::class,
-            'book_subject_allocation',
-            'subject_allocation_id',
-            'book_id',
-        )->withTimestamps();
     }
 }

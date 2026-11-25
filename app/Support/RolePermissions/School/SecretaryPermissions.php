@@ -2,25 +2,19 @@
 
 namespace App\Support\RolePermissions\School;
 
+use App\Contracts\RolePermissionSet;
 use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\AttendanceManagement\Permissions\CalendarEventPermissions;
-use App\Modules\School\DocumentManagement\Permissions\DocumentPermissions;
-use App\Modules\School\DocumentManagement\Permissions\DocumentRequirementPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
 use App\Modules\School\UserManagement\Permissions\UserInvitationPermissions;
 use App\Modules\School\UserManagement\Permissions\UserPermissions;
-use App\Contracts\RolePermissionSet;
 
 class SecretaryPermissions implements RolePermissionSet
 {
     public function permissions(): array
     {
         return [
-            DocumentPermissions::VIEW_DOCUMENTS,
-            DocumentPermissions::UPLOAD_DOCUMENTS,
-            DocumentPermissions::DELETE_DOCUMENTS,
-            DocumentRequirementPermissions::MANAGE_DOCUMENT_REQUIREMENTS,
             StudentProfilePermissions::VIEW_STUDENT_PROFILES,
             UserPermissions::VIEW_USERS,
             UserInvitationPermissions::VIEW_INVITATIONS,

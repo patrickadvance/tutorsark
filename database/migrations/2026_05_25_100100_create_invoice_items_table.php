@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index(['itemable_type', 'itemable_id']);
 
             $table->string('title');
-            // Category: tuition | transport | hostel | exam | library | misc
+            // Category: tuition | exam | misc
             $table->string('category', 30)->default('misc');
 
             $table->unsignedSmallInteger('quantity')->default(1);

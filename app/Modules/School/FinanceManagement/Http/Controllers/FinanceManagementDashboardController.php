@@ -3,9 +3,9 @@
 namespace App\Modules\School\FinanceManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
 use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Modules\School\FinanceManagement\Enums\RefundStatus;
 use App\Modules\School\FinanceManagement\Models\Invoice;

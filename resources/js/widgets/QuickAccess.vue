@@ -9,20 +9,16 @@ import {
     CalendarDays,
     CalendarRange,
     ClipboardCheck,
-    ClipboardList,
     CreditCard,
     FileCheck2,
-    FileSearch,
     FileText,
     GraduationCap,
-    IdCard,
     LayoutGrid,
     MailPlus,
     Receipt,
     Settings,
     Shapes,
     ShieldCheck,
-    UserCheck,
     UserCircle,
     Users,
     Wallet,
@@ -36,23 +32,19 @@ import { index as staffIndex }             from '@/routes/school/staff-managemen
 import { index as departmentsIndex }       from '@/routes/school/staff-management/departments';
 import { index as classesIndex }           from '@/routes/school/class-management/academic-classes';
 import { index as divisionsIndex }         from '@/routes/school/class-management/divisions';
-import { index as applicationsIndex }      from '@/routes/school/admission-management/applications';
-import { index as admissionsIndex }        from '@/routes/school/admission-management/admissions';
 import { index as invoicesIndex }          from '@/routes/school/finance-management/invoices';
-import { index as feeStructuresIndex }     from '@/routes/school/fees-management/fee-structures';
-import { index as feeTypesIndex }          from '@/routes/school/fees-management/fee-types';
+import { index as feeStructuresIndex }     from '@/routes/school/finance-management/fee-structures';
+import { index as feeTypesIndex }          from '@/routes/school/finance-management/fee-types';
 import { index as bankAccountsIndex }      from '@/routes/school/finance-management/bank-accounts';
 import { index as calendarIndex }          from '@/routes/school/attendance-management/calendar-events';
 import { index as attendanceDashboard }    from '@/routes/school/attendance-management/dashboard';
 import { index as sessionsIndex }          from '@/routes/school/session-management/sessions';
 import { index as subjectsIndex }          from '@/routes/school/subject-management/subjects';
-import { index as docRequirementsIndex }   from '@/routes/school/document-management/document-requirements';
-import { index as idCardsIndex }           from '@/routes/school/id-card-management';
 import { index as gradingSystemsIndex }    from '@/routes/school/result-management/grading-systems';
 import { index as timetableStaffIndex }    from '@/routes/school/timetable-management/staff';
 import { index as usersIndex }             from '@/routes/school/user-management/users';
 import { index as invitationsIndex }       from '@/routes/school/user-management/user-invitations';
-import { index as rolesIndex }             from '@/routes/school/authorization-management/roles';
+import { index as rolesIndex }             from '@/routes/school/user-management/roles';
 import { index as schoolInfoIndex }        from '@/routes/school/system-settings/school-info';
 import { index as configurationsIndex }    from '@/routes/school/system-settings/configurations';
 import { edit   as profileEdit }           from '@/routes/profile';
@@ -85,8 +77,6 @@ const adminLinks = computed<QuickLink[]>(() => {
     if (can('grading-systems.view'))        l.push({ label: 'Grading',         href: gradingSystemsIndex.url(), icon: ClipboardCheck  });
 
     // Admissions
-    if (can('admission-applications.view')) l.push({ label: 'Applications',   href: applicationsIndex.url(),   icon: ClipboardList   });
-    if (can('admissions.view'))             l.push({ label: 'Admissions',      href: admissionsIndex.url(),     icon: UserCheck       });
 
     // Attendance & events
     if (can('attendance.view'))             l.push({ label: 'Attendance',      href: attendanceDashboard.url(), icon: CalendarCheck   });
@@ -100,12 +90,6 @@ const adminLinks = computed<QuickLink[]>(() => {
 
     // Other
     if (can('academic-sessions.view'))      l.push({ label: 'Sessions',        href: sessionsIndex.url(),       icon: BookOpenCheck   });
-    if (can('documents.view'))              l.push({ label: 'Doc. Requirements', href: docRequirementsIndex.url(),   icon: FileSearch    });
-    if (can('id-cards.view'))               l.push({ label: 'ID Cards',        href: idCardsIndex.url(),        icon: IdCard          });
-    if (can('driver-profiles.view'))        l.push({ label: 'Drivers',            href: '/transport-management/driver-profiles',   icon: Users        });
-    if (can('vehicles.view'))               l.push({ label: 'Vehicles',           href: '/transport-management/vehicles',          icon: LayoutGrid   });
-    if (can('transport-routes.view'))       l.push({ label: 'Routes',             href: '/transport-management/transport-routes',  icon: CalendarRange });
-    if (can('transport-schedules.view'))      l.push({ label: 'Transport Schedules',  href: '/transport-management/transport-schedules', icon: ClipboardList });
 
     // Admin / settings
     if (can('users.view'))                  l.push({ label: 'Users',           href: usersIndex.url(),          icon: UserCircle      });
@@ -126,7 +110,6 @@ const teacherLinks = computed<QuickLink[]>(() => {
     if (can('subjects.view'))          l.push({ label: 'Subjects',    href: subjectsIndex.url(),       icon: BookOpen      });
     if (can('grading-systems.view'))   l.push({ label: 'Grading',     href: gradingSystemsIndex.url(), icon: ClipboardCheck});
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',    href: calendarIndex.url(),       icon: CalendarRange });
-    if (can('documents.view'))         l.push({ label: 'Documents',   href: docRequirementsIndex.url(), icon: FileSearch    });
     l.push({ label: 'My Profile', href: profileEdit.url(), icon: UserCircle });
     return l;
 });
@@ -139,7 +122,6 @@ const studentLinks = computed<QuickLink[]>(() => {
     if (can('invoices.view'))          l.push({ label: 'My Invoices',  href: invoicesIndex.url(),       icon: Receipt       });
     if (can('subjects.view'))          l.push({ label: 'Subjects',     href: subjectsIndex.url(),       icon: BookOpen      });
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',    href: calendarIndex.url(),       icon: CalendarRange });
-    if (can('documents.view'))         l.push({ label: 'Documents',   href: docRequirementsIndex.url(), icon: FileSearch    });
     l.push({ label: 'My Profile', href: profileEdit.url(),  icon: UserCircle });
     l.push({ label: 'Settings',   href: accountShow.url(),  icon: Settings   });
     return l;
@@ -151,7 +133,6 @@ const guardianLinks = computed<QuickLink[]>(() => {
     if (can('academic-students.view')) l.push({ label: 'Ward Progress', href: studentsIndex.url(),    icon: GraduationCap });
     if (can('invoices.view'))          l.push({ label: 'Invoices',      href: invoicesIndex.url(),    icon: Receipt       });
     if (can('calendar-events.view'))   l.push({ label: 'Calendar',      href: calendarIndex.url(),    icon: CalendarRange });
-    if (can('documents.view'))         l.push({ label: 'Documents',     href: docRequirementsIndex.url(), icon: FileSearch    });
     l.push({ label: 'My Profile', href: profileEdit.url(), icon: UserCircle });
     l.push({ label: 'Settings',   href: accountShow.url(), icon: Settings   });
     return l;

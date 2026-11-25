@@ -4,13 +4,12 @@ namespace App\Modules\School\ClassManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\LibraryManagement\Models\Book;
+use App\Modules\School\ResultManagement\Models\Score;
+use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Actions\CreateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Actions\UpdateSubjectAllocation;
 use App\Modules\School\SubjectManagement\Http\Requests\StoreSubjectAllocationRequest;
 use App\Modules\School\SubjectManagement\Http\Requests\UpdateSubjectAllocationRequest;
-use App\Modules\School\ResultManagement\Models\Score;
-use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -40,16 +39,16 @@ class SubjectAllocationController extends Controller
             ->get(['id', 'name', 'code', 'type']);
 
         return Inertia::render('school/modules/class-management/academic-classes/subjects/Index', [
-            'academicClass'    => [
-                'uuid'    => $academic_class->uuid,
-                'name'    => $academic_class->name,
-                'status'  => $academic_class->status,
+            'academicClass' => [
+                'uuid' => $academic_class->uuid,
+                'name' => $academic_class->name,
+                'status' => $academic_class->status,
                 'session' => $academic_class->session
                     ? ['uuid' => $academic_class->session->uuid, 'name' => $academic_class->session->name]
                     : null,
             ],
-            'allocations'       => $allocations->map(fn (SubjectAllocation $a) => [
-                'uuid'    => $a->uuid,
+            'allocations' => $allocations->map(fn (SubjectAllocation $a) => [
+                'uuid' => $a->uuid,
                 'subject' => ['uuid' => $a->subject->uuid, 'id' => $a->subject->id, 'name' => $a->subject->name, 'code' => $a->subject->code, 'type' => $a->subject->type],
                 'teacher' => $a->teacher ? ['id' => $a->teacher->id, 'name' => $a->teacher->name] : null,
             ]),
@@ -63,44 +62,16 @@ class SubjectAllocationController extends Controller
 
         $subject->load(['subject', 'teacher', 'academicClass.session']);
 
-        $attachedBooks = $subject->books()
-            ->orderBy('title')
-            ->get()
-            ->map(fn (Book $b) => [
-                'uuid'         => $b->uuid,
-                'title'        => $b->title,
-                'author'       => $b->author,
-                'isbn'         => $b->isbn,
-                'edition'      => $b->edition,
-                'external_url' => $b->external_url,
-                'library'      => $b->library ? ['name' => $b->library->name] : null,
-            ]);
-
-        $attachedIds = $subject->books()->pluck('books.id')->toArray();
-
-        $availableBooks = Book::where('is_active', true)
-            ->whereNotIn('id', $attachedIds)
-            ->orderBy('title')
-            ->with('library')
-            ->get()
-            ->map(fn (Book $b) => [
-                'uuid'    => $b->uuid,
-                'title'   => $b->title,
-                'author'  => $b->author,
-                'edition' => $b->edition,
-                'library' => $b->library ? ['name' => $b->library->name] : null,
-            ]);
-
         return Inertia::render('school/modules/class-management/academic-classes/subjects/Show', [
             'academicClass' => [
-                'uuid'    => $academic_class->uuid,
-                'name'    => $academic_class->name,
+                'uuid' => $academic_class->uuid,
+                'name' => $academic_class->name,
                 'session' => $academic_class->session
                     ? ['uuid' => $academic_class->session->uuid, 'name' => $academic_class->session->name]
                     : null,
             ],
-            'allocation'         => [
-                'uuid'    => $subject->uuid,
+            'allocation' => [
+                'uuid' => $subject->uuid,
                 'subject' => [
                     'uuid' => $subject->subject->uuid,
                     'name' => $subject->subject->name,
@@ -111,9 +82,7 @@ class SubjectAllocationController extends Controller
                     ? ['id' => $subject->teacher->id, 'name' => $subject->teacher->name]
                     : null,
             ],
-            'attachedBooks'      => $attachedBooks,
-            'availableBooks'     => $availableBooks,
-            'hasScores'           => Score::where('subject_id', $subject->subject_id)
+            'hasScores' => Score::where('subject_id', $subject->subject_id)
                 ->whereIn(
                     'academic_student_id',
                     AcademicStudent::where('academic_class_id', $academic_class->id)->select('id'),
@@ -124,8 +93,8 @@ class SubjectAllocationController extends Controller
 
     public function store(
         StoreSubjectAllocationRequest $request,
-        AcademicClass                 $academic_class,
-        CreateSubjectAllocation       $action
+        AcademicClass $academic_class,
+        CreateSubjectAllocation $action
     ): RedirectResponse {
         $this->authorize('create', SubjectAllocation::class);
 
@@ -136,9 +105,9 @@ class SubjectAllocationController extends Controller
 
     public function update(
         UpdateSubjectAllocationRequest $request,
-        AcademicClass                  $academic_class,
-        SubjectAllocation              $subject,
-        UpdateSubjectAllocation        $action
+        AcademicClass $academic_class,
+        SubjectAllocation $subject,
+        UpdateSubjectAllocation $action
     ): RedirectResponse {
         $this->authorize('update', $subject);
 

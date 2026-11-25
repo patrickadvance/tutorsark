@@ -10,8 +10,6 @@ enum PortalEnum: string
     case GUARDIAN = 'guardian';
     case STAFF = 'staff';
     case FINANCE = 'finance';
-    case TRANSPORT = 'transport';
-    case LIBRARY = 'library';
     case GENERAL = 'general';
 
     public function label(): string
@@ -23,8 +21,6 @@ enum PortalEnum: string
             self::GUARDIAN => 'Parent',
             self::STAFF => 'Staff',
             self::FINANCE => 'Finance',
-            self::TRANSPORT => 'Transport',
-            self::LIBRARY => 'Library',
             self::GENERAL => 'General',
         };
     }
@@ -38,8 +34,6 @@ enum PortalEnum: string
             self::GUARDIAN => 'Monitor your ward\'s academic progress',
             self::STAFF => 'Operational staff access for day-to-day tasks',
             self::FINANCE => 'Financial operations, invoices, and payment management',
-            self::TRANSPORT => 'Vehicle and route management for transport operations',
-            self::LIBRARY => 'Library resources, loans, and member management',
             self::GENERAL => 'Limited access — contact your administrator to be assigned a role',
         };
     }
@@ -56,8 +50,6 @@ enum PortalEnum: string
             self::GUARDIAN => 'Users',
             self::STAFF => 'Briefcase',
             self::FINANCE => 'Banknote',
-            self::TRANSPORT => 'Bus',
-            self::LIBRARY => 'BookCopy',
             self::GENERAL => 'UserX',
         };
     }
@@ -74,8 +66,6 @@ enum PortalEnum: string
             self::GUARDIAN => 'orange',
             self::STAFF => 'teal',
             self::FINANCE => 'emerald',
-            self::TRANSPORT => 'amber',
-            self::LIBRARY => 'violet',
             self::GENERAL => 'gray',
         };
     }

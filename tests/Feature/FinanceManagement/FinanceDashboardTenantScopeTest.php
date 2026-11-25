@@ -4,7 +4,7 @@ use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureSchoolIsSubscribed;
 use App\Models\School;
 use App\Models\User;
-use App\Modules\School\FeesManagement\Enums\PaymentMethod;
+use App\Modules\School\FinanceManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\FinanceManagement\Models\InvoiceItem;

@@ -2,14 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\School\Api\Widgets\Admin\AdmissionPipelineWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\AttendanceSummaryWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\AttendanceTrendWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\ClassCountWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\FeeCollectionByTermWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\FeeOverviewWidget;
-use App\Http\Controllers\School\Api\Widgets\Admin\PendingAdmissionsCountWidget;
-use App\Http\Controllers\School\Api\Widgets\Admin\RecentAdmissionsWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\SchoolStatsWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\StaffCountWidget;
 use App\Http\Controllers\School\Api\Widgets\Admin\StaffOverviewWidget;
@@ -36,8 +33,6 @@ Route::middleware(['auth:sanctum', 'verified'])
         Route::get('school-stats', SchoolStatsWidget::class)->name('school-stats.index');
         Route::get('fee-overview', FeeOverviewWidget::class)->name('fee-overview.index');
         Route::get('attendance-summary', AttendanceSummaryWidget::class)->name('attendance-summary.index');
-        Route::get('admission-pipeline', AdmissionPipelineWidget::class)->name('admission-pipeline.index');
-        Route::get('recent-admissions', RecentAdmissionsWidget::class)->name('recent-admissions.index');
         Route::get('fee-collection-by-term', FeeCollectionByTermWidget::class)->name('fee-collection-by-term.index');
         Route::get('upcoming-events', UpcomingEventsWidget::class)->name('upcoming-events.index');
         Route::get('staff-overview', StaffOverviewWidget::class)->name('staff-overview.index');
@@ -46,7 +41,6 @@ Route::middleware(['auth:sanctum', 'verified'])
         Route::get('student-count', StudentCountWidget::class)->name('student-count.index');
         Route::get('staff-count', StaffCountWidget::class)->name('staff-count.index');
         Route::get('class-count', ClassCountWidget::class)->name('class-count.index');
-        Route::get('pending-admissions-count', PendingAdmissionsCountWidget::class)->name('pending-admissions-count.index');
 
         // Admin — chart widgets
         Route::get('attendance-trend', AttendanceTrendWidget::class)->name('attendance-trend.index');

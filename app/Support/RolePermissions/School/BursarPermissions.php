@@ -2,19 +2,19 @@
 
 namespace App\Support\RolePermissions\School;
 
+use App\Contracts\RolePermissionSet;
+use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\FinanceManagement\Permissions\BankAccountPermissions;
-use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
+use App\Modules\School\FinanceManagement\Permissions\FeeStructurePermissions;
+use App\Modules\School\FinanceManagement\Permissions\FeeTypePermissions;
 use App\Modules\School\FinanceManagement\Permissions\InvoiceItemPermissions;
+use App\Modules\School\FinanceManagement\Permissions\InvoicePermissions;
 use App\Modules\School\FinanceManagement\Permissions\InvoiceRefundPermissions;
 use App\Modules\School\FinanceManagement\Permissions\PaymentPermissions;
-use App\Modules\School\FeesManagement\Permissions\FeeStructurePermissions;
-use App\Modules\School\FeesManagement\Permissions\FeeTypePermissions;
 use App\Modules\School\StudentManagement\Permissions\AcademicStudentPermissions;
 use App\Modules\School\StudentManagement\Permissions\GuardianPermissions;
 use App\Modules\School\StudentManagement\Permissions\StudentProfilePermissions;
-use App\Modules\School\AnnouncementManagement\Permissions\AnnouncementPermissions;
 use App\Modules\School\UserManagement\Permissions\ProfilePermissions;
-use App\Contracts\RolePermissionSet;
 
 class BursarPermissions implements RolePermissionSet
 {

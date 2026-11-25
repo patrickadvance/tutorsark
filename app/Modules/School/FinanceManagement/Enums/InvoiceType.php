@@ -5,19 +5,15 @@ namespace App\Modules\School\FinanceManagement\Enums;
 enum InvoiceType: string
 {
     case SCHOOL_FEE = 'school_fee';
-    case TRANSPORT  = 'transport';
-    case HOSTEL     = 'hostel';
-    case EXAM       = 'exam';
-    case MANUAL     = 'manual';
+    case EXAM = 'exam';
+    case MANUAL = 'manual';
 
     public function label(): string
     {
         return match ($this) {
             self::SCHOOL_FEE => 'School Fee',
-            self::TRANSPORT  => 'Transport',
-            self::HOSTEL     => 'Hostel',
-            self::EXAM       => 'Exam',
-            self::MANUAL     => 'Manual',
+            self::EXAM => 'Exam',
+            self::MANUAL => 'Manual',
         };
     }
 
@@ -25,10 +21,8 @@ enum InvoiceType: string
     {
         return match ($this) {
             self::SCHOOL_FEE => 'secondary',
-            self::TRANSPORT  => 'outline',
-            self::HOSTEL     => 'info',
-            self::EXAM       => 'warning',
-            self::MANUAL     => 'default',
+            self::EXAM => 'warning',
+            self::MANUAL => 'default',
         };
     }
 

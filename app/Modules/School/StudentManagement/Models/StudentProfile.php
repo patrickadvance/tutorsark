@@ -5,7 +5,6 @@ namespace App\Modules\School\StudentManagement\Models;
 use App\Concerns\Auditable;
 use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
-use App\Models\Document;
 use App\Models\User;
 use App\Modules\School\StudentManagement\Enums\StudentStandingStatus;
 use App\Modules\School\StudentManagement\Policies\StudentProfilePolicy;
@@ -15,7 +14,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -46,11 +44,6 @@ class StudentProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function documents(): MorphMany
-    {
-        return $this->morphMany(Document::class, 'documentable');
     }
 
     public function guardians(): HasMany

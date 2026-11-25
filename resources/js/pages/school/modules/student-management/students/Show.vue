@@ -132,7 +132,6 @@
                                     <TableHead>Class</TableHead>
                                     <TableHead>Enrolled At</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>ID Card</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -149,33 +148,11 @@
                                     <TableCell>
                                         <Badge :variant="enrollmentStatusVariant(enr.status)">{{ enrollmentStatusLabel(enr.status) }}</Badge>
                                     </TableCell>
-                                    <TableCell>
-                                        <Button v-if="enr.id_card" variant="outline" size="sm" as-child>
-                                            <a :href="downloadIdCard.url({ idCard: enr.id_card.uuid })">
-                                                <Download class="mr-1.5 h-3.5 w-3.5" />
-                                                Download ID
-                                            </a>
-                                        </Button>
-                                        <Button v-else variant="outline" size="sm" :disabled="issuingCard === enr.uuid" @click="issueCard(enr.uuid)">
-                                            <Loader2 v-if="issuingCard === enr.uuid" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                                            <CreditCard v-else class="mr-1.5 h-3.5 w-3.5" />
-                                            Issue Card
-                                        </Button>
-                                    </TableCell>
                                 </TableRow>
                             </TableBody>
                         </Table>
                     </CardContent>
                 </Card>
-
-                <!-- Documents -->
-                <EntityDocuments
-                    :documents="documents"
-                    :requirements="documentRequirements"
-                    :documentable-type="'student_profile'"
-                    :documentable-id="studentProfile.id"
-                    :can-manage="true"
-                />
             </div>
 
             <!-- Sidebar -->
@@ -242,9 +219,6 @@
 import { changeStatus } from '@/routes/school/student-management/students';
 import { show } from '@/routes/school/user-management/users';
 import { destroy as destroyGuardian } from '@/routes/school/student-management/guardians';
-import { issue as issueForStudent } from '@/routes/school/id-card-management/academic-students';
-import { download as downloadIdCard } from '@/routes/school/id-card-management/id-cards';
-import EntityDocuments from '@/components/EntityDocuments.vue';
 import StudentFormDialog from './partials/StudentFormDialog.vue';
 import GuardianDialog from './partials/GuardianDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
@@ -255,7 +229,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { CreditCard, Download, Edit, ExternalLink, Loader2, RefreshCw, Trash2, UserPlus } from 'lucide-vue-next';
+import { Edit, ExternalLink, RefreshCw, Trash2, UserPlus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -269,8 +243,7 @@ interface Guardian {
     guardian?: User;
 }
 interface AcademicClass { uuid: string; name: string; }
-interface IdCardSummary { uuid: string; card_number: string; is_active: boolean; status: string; }
-interface AcademicStudent { uuid: string; status: string; enrolled_at?: string; academic_class?: AcademicClass; id_card?: IdCardSummary | null; }
+interface AcademicStudent { uuid: string; status: string; enrolled_at?: string; academic_class?: AcademicClass; }
 interface StudentProfile {
     id: number;
     uuid: string;
@@ -289,37 +262,12 @@ interface StudentProfile {
 
 interface SelectOption { value: string; label: string; variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info'; }
 
-interface EntityDocument {
-    id: number;
-    uuid: string;
-    name: string;
-    original_name: string;
-    mime_type: string;
-    extension: string;
-    size: number;
-    human_size: string;
-    document_requirement_id?: number;
-    created_at: string;
-    uploader?: { name: string };
-}
-
-interface DocumentRequirement {
-    id: number;
-    uuid: string;
-    name: string;
-    description?: string;
-    is_required: boolean;
-    allow_multiple: boolean;
-    category: string;
-}
 
 interface Props {
     studentProfile: StudentProfile;
     statuses: SelectOption[];
     enrollmentStatuses: SelectOption[];
     guardianRelationships: SelectOption[];
-    documents: EntityDocument[];
-    documentRequirements: DocumentRequirement[];
 }
 
 const props = defineProps<Props>();
@@ -339,18 +287,9 @@ const existingGuardianIds = computed(() =>
     (props.studentProfile.guardians ?? []).map(g => g.guardian_id),
 );
 
-const issuingCard = ref<string | null>(null);
-
 const openEdit = () => { dialogOpen.value = true; };
 const openStatusDialog = () => { statusDialogOpen.value = true; };
 
-function issueCard(studentUuid: string) {
-    issuingCard.value = studentUuid;
-    router.post(issueForStudent.url({ student: studentUuid }), {}, {
-        preserveScroll: true,
-        onFinish: () => { issuingCard.value = null; },
-    });
-}
 const openAddGuardian = () => { editingGuardian.value = null; guardianDialogOpen.value = true; };
 const openEditGuardian = (g: Guardian) => { editingGuardian.value = g; guardianDialogOpen.value = true; };
 

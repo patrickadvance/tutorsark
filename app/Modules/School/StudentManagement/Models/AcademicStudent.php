@@ -7,7 +7,6 @@ use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\IdCardManagement\Models\IdCard;
 use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Policies\AcademicStudentPolicy;
 use App\Observers\AcademicStudentObserver;
@@ -18,7 +17,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -72,11 +70,6 @@ class AcademicStudent extends Model
             'user_id',  // academic_students.user_id
             'id'        // users.id
         );
-    }
-
-    public function idCard(): MorphOne
-    {
-        return $this->morphOne(IdCard::class, 'identifiable');
     }
 
     // ── Scopes ───

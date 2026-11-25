@@ -25,7 +25,7 @@ const categories = [
             {
                 id: 'what-is-tutorsark',
                 q: 'What is TutorsArk?',
-                a: 'TutorsArk is a comprehensive, cloud-based school management system designed specifically for Nigerian educational institutions. It streamlines every aspect of school operations — from the first admission application through to publishing student results and generating ID cards — in a single, intuitive platform. Our multi-tenant architecture ensures each school has its own completely isolated, secure workspace, fully compliant with NDPR and NDPA regulations.',
+                a: 'TutorsArk is a comprehensive, cloud-based school management system designed specifically for Nigerian educational institutions. It streamlines every aspect of school operations — from enrolment and attendance through to grading, fees and parent communication — in a single, intuitive platform. Our multi-tenant architecture ensures each school has its own completely isolated, secure workspace, fully compliant with NDPR and NDPA regulations.',
             },
             {
                 id: 'what-schools',
@@ -58,7 +58,7 @@ const categories = [
             {
                 id: 'core-modules',
                 q: 'What modules does TutorsArk include?',
-                a: 'TutorsArk includes end-to-end school operations modules such as student, staff, class, subject, session, attendance, result, fees, user, authorization, and school settings management.\n\nDepending on your plan, additional modules can include admissions, timetable, ID cards, form builder, document workflows, transport operations, announcement publishing, and library operations.\n\nFor the current module matrix by plan, see the Pricing page where plan modules are listed live from the platform configuration.',
+                a: 'TutorsArk includes school operations modules for students, staff, classes, subjects, sessions, attendance, results, finance (fees, invoices and payments), users and roles, announcements and school settings.\n\nDepending on your plan, the timetable module is also included.\n\nFor the current module matrix by plan, see the Pricing page where plan modules are listed live from the platform configuration.',
             },
             {
                 id: 'scholar-vs-prestige',
@@ -69,11 +69,6 @@ const categories = [
                 id: 'class-arms',
                 q: 'Can TutorsArk handle multiple arms per class (e.g. JSS1A, JSS1B, JSS1C)?',
                 a: 'Yes. TutorsArk is built around the Nigerian class-arm model. You can create arms per class, assign teachers by arm, and track attendance and results at arm level independently.\n\nClass-arm capacity depends on your selected plan; check the current limits on the Pricing page.',
-            },
-            {
-                id: 'admission',
-                q: 'How does the online admission process work?',
-                a: 'TutorsArk provides a fully digital, end-to-end admissions pipeline (Scholar plan). Prospective parents or students submit applications through a public-facing, mobile-friendly form. Applications move through configurable stages (Submitted → Under Review → Approved / Rejected) with automatic notifications at each step. Applicants can track their own application status online. Once approved, the applicant is automatically converted into a full student profile — eliminating duplicate data entry.',
             },
             {
                 id: 'results',
@@ -99,11 +94,6 @@ const categories = [
                 id: 'teacher-mobile',
                 q: 'Can teachers enter scores and attendance from their phones?',
                 a: 'Yes. TutorsArk is fully responsive and works on any modern smartphone browser. Teachers can record attendance, enter assessment scores, and view class lists from their mobile devices without installing any app. The interface is optimised for touch input to make mobile data entry fast and accurate.',
-            },
-            {
-                id: 'id-cards',
-                q: 'Can TutorsArk generate student and staff ID cards?',
-                a: 'Yes (Scholar plan). The ID Card Management module lets school administrators generate and print professionally branded ID cards for students and staff directly from the platform. Photos and key details are drawn automatically from existing profiles, so no manual data re-entry is needed.',
             },
         ],
     },

@@ -8,7 +8,6 @@ use App\Modules\School\ClassManagement\Http\Controllers\ClassArmController;
 use App\Modules\School\ClassManagement\Http\Controllers\ClassRoomController;
 use App\Modules\School\ClassManagement\Http\Controllers\DivisionController;
 use App\Modules\School\ClassManagement\Http\Controllers\SchoolClassController;
-use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationBookController;
 use App\Modules\School\ClassManagement\Http\Controllers\SubjectAllocationController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreController;
 use App\Modules\School\ResultManagement\Http\Controllers\ScoreTypeController;
@@ -72,17 +71,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(ClassManag
         // ── Academic Class Subjects ───────────────────────────────────────────
         Route::resource('academic-classes.subjects', SubjectAllocationController::class)
             ->only(['index', 'show', 'store', 'update', 'destroy']);
-
-        // ── Subject Allocation Books ───────────────────────────────────────────
-        Route::post(
-            'academic-classes/{academic_class}/subjects/{subject}/books',
-            [SubjectAllocationBookController::class, 'store']
-        )->name('academic-classes.subjects.books.store');
-
-        Route::delete(
-            'academic-classes/{academic_class}/subjects/{subject}/books/{book}',
-            [SubjectAllocationBookController::class, 'destroy']
-        )->name('academic-classes.subjects.books.destroy');
 
         // ── Academic Class Students ───────────────────────────────────────────
         Route::get('academic-classes/{academic_class}/students', [AcademicClassStudentsController::class, 'index'])

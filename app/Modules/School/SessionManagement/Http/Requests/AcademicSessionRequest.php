@@ -14,11 +14,11 @@ class AcademicSessionRequest extends FormRequest
 
     public function rules(): array
     {
-        $sessionId       = $this->route('session')?->id;
+        $sessionId = $this->route('session')?->id;
         $multipleAllowed = (bool) config('school.multiple_academic_sessions', false);
 
         $rules = [
-            'name'        => [
+            'name' => [
                 'required',
                 'string',
                 'max:255',
@@ -27,9 +27,9 @@ class AcademicSessionRequest extends FormRequest
                     ->whereNull('deleted_at')
                     ->ignore($sessionId),
             ],
-            'year'        => ['required', 'integer', 'min:2000', 'max:2100'],
-            'description'         => ['nullable', 'string', 'max:1000'],
-            'max_terms'           => ['required', 'integer', 'min:1', 'max:10'],
+            'year' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'max_terms' => ['required', 'integer', 'min:1', 'max:10'],
         ];
 
         if ($multipleAllowed) {
@@ -56,16 +56,15 @@ class AcademicSessionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'      => 'The session name is required.',
-            'name.unique'        => 'An academic session with this name already exists.',
-            'year.unique'        => 'An academic session for this year already exists.',
-            'batch.required'     => 'The batch letter is required.',
-            'batch.regex'        => 'The batch must be a single uppercase letter (A–Z).',
-            'batch.unique'       => 'A session with this year and batch already exists.',
+            'name.required' => 'The session name is required.',
+            'name.unique' => 'An academic session with this name already exists.',
+            'year.unique' => 'An academic session for this year already exists.',
+            'batch.required' => 'The batch letter is required.',
+            'batch.regex' => 'The batch must be a single uppercase letter (A–Z).',
+            'batch.unique' => 'A session with this year and batch already exists.',
             'max_terms.required' => 'The maximum number of terms is required.',
-            'max_terms.min'      => 'There must be at least 1 term allowed.',
-            'max_terms.max'      => 'The maximum number of terms cannot exceed 10.',
-            'admission_closes_at.after_or_equal' => 'The admission close date must be on or after the open date.',
+            'max_terms.min' => 'There must be at least 1 term allowed.',
+            'max_terms.max' => 'The maximum number of terms cannot exceed 10.',
         ];
     }
 }

@@ -168,12 +168,6 @@
                                 <Save v-else class="mr-2 h-4 w-4" />
                                 {{ form.processing ? 'Saving…' : 'Save' }}
                             </Button>
-                            <Link v-if="scannerUrl" :href="scannerUrl">
-                                <Button variant="outline" size="sm">
-                                    <Scan class="mr-1.5 h-3.5 w-3.5" />
-                                    QR Scanner
-                                </Button>
-                            </Link>
                         </div>
                     </div>
                 </CardContent>
@@ -440,7 +434,6 @@ import {
     LogOut,
     Loader2,
     Save,
-    Scan,
     Search,
     UserCheck,
     UserX,
@@ -485,7 +478,6 @@ interface Props {
     storeUrl:          string;
     indexUrl:          string;
     summaryUrl:        string;
-    scannerUrl?:       string;
 }
 
 const props = defineProps<Props>();

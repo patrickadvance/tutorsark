@@ -34,8 +34,6 @@ export const usePortalContext = () => {
     const isGuardian  = computed(() => portal.value === 'guardian');
     const isStaff     = computed(() => portal.value === 'staff');
     const isFinance   = computed(() => portal.value === 'finance');
-    const isTransport = computed(() => portal.value === 'transport');
-    const isLibrary   = computed(() => portal.value === 'library');
     const isGuest     = computed(() => portal.value === 'general');
 
     return {
@@ -54,8 +52,6 @@ export const usePortalContext = () => {
         isGuardian,
         isStaff,
         isFinance,
-        isTransport,
-        isLibrary,
         isGuest,
     };
 };

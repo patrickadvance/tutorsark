@@ -37,29 +37,12 @@
                                 <CalendarCheck class="h-3.5 w-3.5" />
                                 Enrolled <span class="font-medium text-foreground">{{ formatDate(enrollment.enrolled_at) }}</span>
                             </span>
-                            <span v-if="enrollment.id_card" class="flex items-center gap-1.5">
-                                <CreditCard class="h-3.5 w-3.5" />
-                                <span class="font-mono font-medium text-foreground">{{ enrollment.id_card.card_number }}</span>
-                                <Badge :variant="enrollment.id_card.is_active ? 'success' : 'secondary'" class="text-[10px]">
-                                    {{ enrollment.id_card.is_active ? 'Active' : 'Inactive' }}
-                                </Badge>
-                            </span>
-                            <span v-else class="flex items-center gap-1">
-                                <CreditCard class="h-3.5 w-3.5" />
-                                <span class="italic">No ID card</span>
-                            </span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Right: actions -->
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
-                    <a v-if="enrollment.id_card" :href="enrollment.id_card.download_url" target="_blank">
-                        <Button variant="outline" size="sm">
-                            <Download class="mr-1.5 h-3.5 w-3.5" />
-                            Download ID Card
-                        </Button>
-                    </a>
                     <Button variant="outline" size="sm" @click="openChangeStatus">
                         <RefreshCw class="mr-1.5 h-3.5 w-3.5" />
                         Change Status
@@ -153,7 +136,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, CalendarCheck, CalendarDays, ChevronRight, CreditCard, Download, GraduationCap, Receipt, RefreshCw } from 'lucide-vue-next';
+import { BookOpen, CalendarCheck, CalendarDays, ChevronRight, GraduationCap, Receipt, RefreshCw } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -163,12 +146,6 @@ interface Enrollment {
     status: string;
     enrolled_at: string | null;
     user: { id: number; name: string; email: string; avatar?: string | null } | null;
-    id_card: {
-        uuid: string;
-        card_number: string;
-        is_active: boolean;
-        download_url: string;
-    } | null;
 }
 
 interface AcademicClass {

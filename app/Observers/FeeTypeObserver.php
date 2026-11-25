@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Modules\School\FeesManagement\Models\FeeType;
+use App\Modules\School\FinanceManagement\Models\FeeType;
 
 class FeeTypeObserver
 {

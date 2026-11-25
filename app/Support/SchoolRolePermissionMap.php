@@ -10,10 +10,8 @@ use App\Support\RolePermissions\School\BursarPermissions;
 use App\Support\RolePermissions\School\ClassTeacherPermissions;
 use App\Support\RolePermissions\School\CounselorPermissions;
 use App\Support\RolePermissions\School\DivisionHeadPermissions;
-use App\Support\RolePermissions\School\DriverPermissions;
 use App\Support\RolePermissions\School\HeadTeacherPermissions;
 use App\Support\RolePermissions\School\HodPermissions;
-use App\Support\RolePermissions\School\LibrarianPermissions;
 use App\Support\RolePermissions\School\ParentPermissions;
 use App\Support\RolePermissions\School\PupilPermissions;
 use App\Support\RolePermissions\School\SecretaryPermissions;
@@ -67,10 +65,8 @@ class SchoolRolePermissionMap
             SchoolRole::SUBJECT_HEAD->value => new SubjectHeadPermissions,
             SchoolRole::SUBJECT_TEACHER->value => new SubjectTeacherPermissions,
             SchoolRole::ASSISTANT_CLASS_TEACHER->value => new AssistantClassTeacherPermissions,
-            SchoolRole::LIBRARIAN->value => new LibrarianPermissions,
             SchoolRole::COUNSELOR->value => new CounselorPermissions,
             SchoolRole::SECRETARY->value => new SecretaryPermissions,
-            SchoolRole::DRIVER->value => new DriverPermissions,
             SchoolRole::PUPIL->value => new PupilPermissions,
             SchoolRole::PARENT->value => new ParentPermissions,
             SchoolRole::STAFF->value => new StaffPermissions,

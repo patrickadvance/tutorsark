@@ -276,7 +276,6 @@ const statusVariant = (status: string): 'default' | 'secondary' | 'destructive' 
 const typeVariant = (type: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     switch (type) {
         case 'school_fee': return 'default';
-        case 'transport':  return 'secondary';
         default:           return 'outline';
     }
 };

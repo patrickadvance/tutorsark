@@ -3,10 +3,10 @@
 namespace App\Modules\School\StudentManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
-use App\Modules\School\FeesManagement\Models\FeeStructure;
+use App\Modules\School\FinanceManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\FinanceManagement\Enums\InvoiceItemCategory;
 use App\Modules\School\FinanceManagement\Enums\InvoiceType;
+use App\Modules\School\FinanceManagement\Models\FeeStructure;
 use App\Modules\School\FinanceManagement\Models\Invoice;
 use App\Modules\School\FinanceManagement\Models\InvoiceItem;
 use App\Modules\School\SessionManagement\Models\Term;
@@ -31,12 +31,12 @@ class AcademicStudentController extends Controller
     {
         $this->authorize('create', AcademicStudent::class);
 
-        $validated                 = $request->validated();
-        $validated['status']       = EnrollmentStatus::ENROLLED->value;
-        $validated['status_by']    = Auth::id();
-        $validated['status_at']    = now();
-        $validated['enrolled_by']  = Auth::id();
-        $validated['enrolled_at']  = $validated['enrolled_at'] ?? now()->toDateString();
+        $validated = $request->validated();
+        $validated['status'] = EnrollmentStatus::ENROLLED->value;
+        $validated['status_by'] = Auth::id();
+        $validated['status_at'] = now();
+        $validated['enrolled_by'] = Auth::id();
+        $validated['enrolled_at'] = $validated['enrolled_at'] ?? now()->toDateString();
 
         $action->handle($validated);
 
@@ -54,7 +54,6 @@ class AcademicStudentController extends Controller
             'academicClass.arm.schoolClass',
             'enrolledBy',
             'statusChangedBy',
-            'idCard',
         ]);
 
         $academicClass = $academicStudent->academicClass;
@@ -67,34 +66,28 @@ class AcademicStudentController extends Controller
 
         return Inertia::render('school/modules/class-management/academic-classes/students/Show', [
             'enrollment' => [
-                'uuid'        => $academicStudent->uuid,
-                'status'      => $academicStudent->status->value,
+                'uuid' => $academicStudent->uuid,
+                'status' => $academicStudent->status->value,
                 'enrolled_at' => $academicStudent->enrolled_at?->toDateString(),
-                'user'        => $academicStudent->user ? [
-                    'id'     => $academicStudent->user->id,
-                    'name'   => $academicStudent->user->name,
-                    'email'  => $academicStudent->user->email,
+                'user' => $academicStudent->user ? [
+                    'id' => $academicStudent->user->id,
+                    'name' => $academicStudent->user->name,
+                    'email' => $academicStudent->user->email,
                     'avatar' => $academicStudent->user->avatar,
-                ] : null,
-                'id_card' => $academicStudent->idCard ? [
-                    'uuid'         => $academicStudent->idCard->uuid,
-                    'card_number'  => $academicStudent->idCard->card_number,
-                    'is_active'    => $academicStudent->idCard->is_active,
-                    'download_url' => '/id-card-management/id-cards/' . $academicStudent->idCard->uuid . '/download',
                 ] : null,
             ],
             'academicClass' => $academicClass ? [
-                'id'      => $academicClass->id,
-                'uuid'    => $academicClass->uuid,
-                'name'    => $academicClass->name,
+                'id' => $academicClass->id,
+                'uuid' => $academicClass->uuid,
+                'name' => $academicClass->name,
                 'session' => $academicClass->session ? [
-                    'id'   => $academicClass->session->id,
+                    'id' => $academicClass->session->id,
                     'uuid' => $academicClass->session->uuid,
                     'name' => $academicClass->session->name,
                 ] : null,
             ] : null,
-            'firstTermUuid'      => $terms->first()?->uuid,
-            'terms'              => $terms->map(fn ($t) => ['uuid' => $t->uuid, 'name' => $t->name])->values(),
+            'firstTermUuid' => $terms->first()?->uuid,
+            'terms' => $terms->map(fn ($t) => ['uuid' => $t->uuid, 'name' => $t->name])->values(),
             'enrollmentStatuses' => EnrollmentStatus::options(),
         ]);
     }
@@ -121,18 +114,18 @@ class AcademicStudentController extends Controller
 
         $studentFees = $invoice
             ? $invoice->invoiceItems->map(fn (InvoiceItem $item) => [
-                'uuid'            => $item->uuid,
-                'amount'          => $item->total_amount,
+                'uuid' => $item->uuid,
+                'amount' => $item->total_amount,
                 'discount_amount' => $item->discount_amount,
                 'discount_reason' => $item->discount_reason,
-                'is_waived'       => $item->is_waived,
-                'waive_reason'    => $item->waive_reason,
-                'waived_at'       => $item->waived_at?->toDateString(),
-                'fee_type'        => $item->itemable?->feeType?->name,
-                'term'            => $item->itemable?->term?->name,
-                'term_position'   => $item->itemable?->term?->position ?? 999,
-                'is_optional'     => $item->itemable?->is_optional ?? false,
-                'created_at'      => $item->created_at?->toDateString(),
+                'is_waived' => $item->is_waived,
+                'waive_reason' => $item->waive_reason,
+                'waived_at' => $item->waived_at?->toDateString(),
+                'fee_type' => $item->itemable?->feeType?->name,
+                'term' => $item->itemable?->term?->name,
+                'term_position' => $item->itemable?->term?->position ?? 999,
+                'is_optional' => $item->itemable?->is_optional ?? false,
+                'created_at' => $item->created_at?->toDateString(),
             ])->values()
             : collect();
 
@@ -162,58 +155,58 @@ class AcademicStudentController extends Controller
         $invoiceData = null;
         if ($invoice) {
             $totalCharged = (float) $invoice->total;
-            $totalPaid    = $invoice->payments
+            $totalPaid = $invoice->payments
                 ->filter(fn ($p) => $p->status->value === 'confirmed')
                 ->sum(fn ($p) => (float) $p->amount);
             $invoiceData = [
-                'uuid'           => $invoice->uuid,
+                'uuid' => $invoice->uuid,
                 'invoice_number' => $invoice->invoice_number,
-                'status'         => $invoice->status->value,
-                'status_label'   => $invoice->status->label(),
-                'due_date'       => $invoice->due_date?->toDateString(),
-                'total_charged'  => number_format($totalCharged, 2, '.', ''),
-                'total_paid'     => number_format($totalPaid, 2, '.', ''),
-                'balance'        => number_format(max(0, $totalCharged - $totalPaid), 2, '.', ''),
-                'payments'       => $invoice->payments->map(fn ($p) => [
-                    'uuid'                 => $p->uuid,
-                    'amount'               => $p->amount,
-                    'payment_method'       => $p->channel->value,
+                'status' => $invoice->status->value,
+                'status_label' => $invoice->status->label(),
+                'due_date' => $invoice->due_date?->toDateString(),
+                'total_charged' => number_format($totalCharged, 2, '.', ''),
+                'total_paid' => number_format($totalPaid, 2, '.', ''),
+                'balance' => number_format(max(0, $totalCharged - $totalPaid), 2, '.', ''),
+                'payments' => $invoice->payments->map(fn ($p) => [
+                    'uuid' => $p->uuid,
+                    'amount' => $p->amount,
+                    'payment_method' => $p->channel->value,
                     'payment_method_label' => $p->channel->label(),
-                    'payment_date'         => $p->paid_at->toDateString(),
-                    'reference_number'     => $p->reference_number,
-                    'notes'                => $p->notes,
-                    'created_at'           => $p->created_at->toDateString(),
+                    'payment_date' => $p->paid_at->toDateString(),
+                    'reference_number' => $p->reference_number,
+                    'notes' => $p->notes,
+                    'created_at' => $p->created_at->toDateString(),
                 ]),
             ];
         }
 
         return Inertia::render('school/modules/class-management/academic-classes/students/Fees', [
             'enrollment' => [
-                'uuid'        => $academicStudent->uuid,
-                'status'      => $academicStudent->status->value,
+                'uuid' => $academicStudent->uuid,
+                'status' => $academicStudent->status->value,
                 'enrolled_at' => $academicStudent->enrolled_at?->toDateString(),
-                'user'        => $academicStudent->user ? [
-                    'id'    => $academicStudent->user->id,
-                    'name'  => $academicStudent->user->name,
+                'user' => $academicStudent->user ? [
+                    'id' => $academicStudent->user->id,
+                    'name' => $academicStudent->user->name,
                     'email' => $academicStudent->user->email,
                 ] : null,
             ],
             'academicClass' => $academicClass ? [
-                'id'      => $academicClass->id,
-                'uuid'    => $academicClass->uuid,
-                'name'    => $academicClass->name,
+                'id' => $academicClass->id,
+                'uuid' => $academicClass->uuid,
+                'name' => $academicClass->name,
                 'session' => $academicClass->session ? [
-                    'id'   => $academicClass->session->id,
+                    'id' => $academicClass->session->id,
                     'uuid' => $academicClass->session->uuid,
                     'name' => $academicClass->session->name,
                 ] : null,
             ] : null,
-            'currentTerm'           => ['id' => $term->id, 'uuid' => $term->uuid, 'name' => $term->name],
-            'studentFees'           => $studentFees,
+            'currentTerm' => ['id' => $term->id, 'uuid' => $term->uuid, 'name' => $term->name],
+            'studentFees' => $studentFees,
             'optionalFeeStructures' => $optionalFeeStructures,
-            'sessionTerms'          => $sessionTerms,
-            'termFeeCounts'         => $termFeeCounts,
-            'invoice'               => $invoiceData,
+            'sessionTerms' => $sessionTerms,
+            'termFeeCounts' => $termFeeCounts,
+            'invoice' => $invoiceData,
         ]);
     }
 
@@ -260,13 +253,13 @@ class AcademicStudentController extends Controller
         $invoice = Invoice::firstOrCreate(
             [
                 'school_id' => $academicClass->school_id,
-                'user_id'   => $academicStudent->user_id,
-                'term_id'   => $feeStructure->term_id,
-                'type'      => InvoiceType::SCHOOL_FEE->value,
+                'user_id' => $academicStudent->user_id,
+                'term_id' => $feeStructure->term_id,
+                'type' => InvoiceType::SCHOOL_FEE->value,
             ],
             [
                 'academic_session_id' => $feeStructure->academic_session_id,
-                'status'              => 'pending',
+                'status' => 'pending',
             ]
         );
 
@@ -282,14 +275,14 @@ class AcademicStudentController extends Controller
         }
 
         $invoice->invoiceItems()->create([
-            'school_id'       => $academicClass->school_id,
-            'itemable_type'   => 'fee_structure',
-            'itemable_id'     => $feeStructure->id,
-            'title'           => $feeStructure->feeType?->name ?? 'Fee',
-            'category'        => InvoiceItemCategory::TUITION->value,
-            'quantity'        => 1,
-            'unit_amount'     => $feeStructure->amount,
-            'total_amount'    => $feeStructure->amount,
+            'school_id' => $academicClass->school_id,
+            'itemable_type' => 'fee_structure',
+            'itemable_id' => $feeStructure->id,
+            'title' => $feeStructure->feeType?->name ?? 'Fee',
+            'category' => InvoiceItemCategory::TUITION->value,
+            'quantity' => 1,
+            'unit_amount' => $feeStructure->amount,
+            'total_amount' => $feeStructure->amount,
             'discount_amount' => 0,
         ]);
 

@@ -137,7 +137,7 @@ useFlashToasts();
                 </section>
                 </main>
                 <div class="sticky bottom-0 left-0 z-20 h-10 border-t py-2">
-                    <!-- Footer with Weather -->
+                    <!-- Footer ticker -->
                     <AppScrollBar />
                 </div>
             </div>
@@ -194,7 +194,7 @@ useFlashToasts();
                 </div>
 
                 <div class="sticky bottom-0 left-0 z-20 h-10 border-t py-2">
-                    <!-- Footer with Weather -->
+                    <!-- Footer ticker -->
                     <AppScrollBar />
                 </div>
             </ResizablePanel>

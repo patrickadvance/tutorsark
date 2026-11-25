@@ -3,8 +3,8 @@
 namespace App\Modules\School\FinanceManagement\Http\Requests;
 
 use App\Enums\MorphAlias;
+use App\Modules\School\FinanceManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Models\Payment;
-use App\Modules\School\FeesManagement\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,10 +18,10 @@ class StoreFeePaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount'           => ['required', 'numeric', 'min:0.01'],
-            'channel'          => ['required', Rule::enum(PaymentMethod::class)],
-            'paid_at'          => ['required', 'date', 'before_or_equal:now'],
-            'bank_account_id'  => [
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'channel' => ['required', Rule::enum(PaymentMethod::class)],
+            'paid_at' => ['required', 'date', 'before_or_equal:now'],
+            'bank_account_id' => [
                 'required',
                 'integer',
                 Rule::exists('bank_accounts', 'id')
@@ -37,7 +37,7 @@ class StoreFeePaymentRequest extends FormRequest
                     ->where('school_id', tenancy()->tenant->getKey())
                     ->whereNull('deleted_at'),
             ],
-            'notes'            => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

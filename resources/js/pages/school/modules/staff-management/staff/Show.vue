@@ -38,7 +38,7 @@
 
         <!-- Main grid -->
         <div class="grid gap-6 md:grid-cols-3">
-            <!-- Left: Details + Documents -->
+            <!-- Left: Details -->
             <div class="space-y-6 md:col-span-2">
                 <Card>
                     <CardHeader>
@@ -83,15 +83,6 @@
                         </div>
                     </CardContent>
                 </Card>
-
-                <!-- Documents -->
-                <EntityDocuments
-                    :documents="documents"
-                    :requirements="documentRequirements"
-                    :documentable-type="'staff_profile'"
-                    :documentable-id="staffProfile.id"
-                    :can-manage="true"
-                />
             </div>
 
             <!-- Sidebar -->
@@ -146,42 +137,6 @@
                     </CardContent>
                 </Card>
 
-                <!-- ID Card -->
-                <Card>
-                    <CardHeader>
-                        <CardTitle>ID Card</CardTitle>
-                    </CardHeader>
-                    <CardContent class="p-0">
-                        <template v-if="staffProfile.id_card">
-                            <ul class="divide-y">
-                                <li class="flex items-center justify-between px-6 py-3">
-                                    <span class="text-sm text-muted-foreground">Card Number</span>
-                                    <span class="font-mono text-sm font-medium">{{ staffProfile.id_card.card_number }}</span>
-                                </li>
-                                <li class="flex items-center justify-between px-6 py-3">
-                                    <span class="text-sm text-muted-foreground">Status</span>
-                                    <Badge :variant="staffProfile.id_card.is_active ? 'success' : 'secondary'">{{ staffProfile.id_card.status }}</Badge>
-                                </li>
-                            </ul>
-                            <div class="px-6 py-3">
-                                <a :href="downloadIdCard.url({ idCard: staffProfile.id_card.uuid })" class="block w-full">
-                                    <Button variant="outline" class="w-full" size="sm">
-                                        Download ID Card
-                                    </Button>
-                                </a>
-                            </div>
-                        </template>
-                        <template v-else>
-                            <div class="px-6 py-4 space-y-3">
-                                <p class="text-sm text-muted-foreground">No ID card issued yet.</p>
-                                <Button variant="outline" class="w-full" size="sm" :disabled="issuingCard" @click="issueCard">
-                                    <Loader2 v-if="issuingCard" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                                    Issue ID Card
-                                </Button>
-                            </div>
-                        </template>
-                    </CardContent>
-                </Card>
             </div>
         </div>
     </SchoolLayout>
@@ -207,18 +162,14 @@
 
 <script setup lang="ts">
 import { changeStatus } from '@/routes/school/staff-management/staff';
-import { issue as issueForStaff } from '@/routes/school/id-card-management/staff';
-import { download as downloadIdCard } from '@/routes/school/id-card-management/id-cards';
 import StaffFormDialog from './partials/StaffFormDialog.vue';
 import ChangeStatusDialog from '@/components/ChangeStatusDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import EntityDocuments from '@/components/EntityDocuments.vue';
-import { Edit, RefreshCw, Loader2 } from 'lucide-vue-next';
+import { Edit, RefreshCw } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
 import { type BreadcrumbItem } from '@/types';
 
 interface User {
@@ -235,7 +186,6 @@ interface Department {
     code?: string;
 }
 
-interface IdCardSummary { uuid: string; card_number: string; is_active: boolean; status: string; }
 
 interface StaffProfile {
     id: number;
@@ -249,7 +199,6 @@ interface StaffProfile {
     date_employed?: string;
     probation_ends_at?: string;
     notes?: string;
-    id_card?: IdCardSummary | null;
     user?: User;
     status_by_user?: User;
     created_at: string;
@@ -262,37 +211,12 @@ interface SelectOption {
     variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 }
 
-interface EntityDocument {
-    id: number;
-    uuid: string;
-    name: string;
-    original_name: string;
-    mime_type: string;
-    extension: string;
-    size: number;
-    human_size: string;
-    document_requirement_id?: number;
-    created_at: string;
-    uploader?: { name: string };
-}
-
-interface DocumentRequirement {
-    id: number;
-    uuid: string;
-    name: string;
-    description?: string;
-    is_required: boolean;
-    allow_multiple: boolean;
-    category: string;
-}
 
 interface Props {
     staffProfile: StaffProfile;
     statuses: SelectOption[];
     employmentTypes: SelectOption[];
     departments: Department[];
-    documents: EntityDocument[];
-    documentRequirements: DocumentRequirement[];
 }
 
 const props = defineProps<Props>();
@@ -311,8 +235,6 @@ const initials = computed(() => {
 const dialogOpen = ref(false);
 const statusDialogOpen = ref(false);
 
-const issuingCard = ref(false);
-
 const openEdit = () => {
     dialogOpen.value = true;
 };
@@ -320,14 +242,6 @@ const openEdit = () => {
 const openStatusDialog = () => {
     statusDialogOpen.value = true;
 };
-
-function issueCard() {
-    issuingCard.value = true;
-    router.post(issueForStaff.url({ staff: props.staffProfile.uuid }), {}, {
-        preserveScroll: true,
-        onFinish: () => { issuingCard.value = false; },
-    });
-}
 
 const statusVariant = (status: string) => {
     const s = props.statuses.find(opt => opt.value === status);

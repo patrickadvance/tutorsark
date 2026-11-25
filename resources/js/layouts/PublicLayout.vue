@@ -229,23 +229,7 @@ useFlashToasts();
 
                         <!-- Quick links (overridable via slot) -->
                         <div class="space-y-3">
-                            <slot name="footer-links">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                                    Quick Links
-                                </p>
-                                <ul class="space-y-2 text-xs text-muted-foreground">
-                                    <li>
-                                        <a href="/admissions/apply" class="transition-colors hover:text-primary">
-                                            Apply for Admission
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="/admissions/track" class="transition-colors hover:text-primary">
-                                            Track Application
-                                        </a>
-                                    </li>
-                                </ul>
-                            </slot>
+                            <slot name="footer-links" />
                         </div>
                     </div>
 

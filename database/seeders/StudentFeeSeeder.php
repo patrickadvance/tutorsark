@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Modules\School\FeesManagement\Models\FeeStructure;
-use App\Modules\School\FeesManagement\Models\StudentFee;
+use App\Modules\School\FinanceManagement\Models\FeeStructure;
+use App\Modules\School\FinanceManagement\Models\StudentFee;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use Illuminate\Database\Seeder;
 
@@ -35,11 +35,11 @@ class StudentFeeSeeder extends Seeder
                 }
 
                 StudentFee::factory()->create([
-                    'school_id'           => $student->school_id,
-                    'user_id'             => $student->user_id,
+                    'school_id' => $student->school_id,
+                    'user_id' => $student->user_id,
                     'academic_student_id' => $student->id,
-                    'fee_structure_id'    => $structure->id,
-                    'amount'              => $structure->amount,
+                    'fee_structure_id' => $structure->id,
+                    'amount' => $structure->amount,
                 ]);
             }
         }

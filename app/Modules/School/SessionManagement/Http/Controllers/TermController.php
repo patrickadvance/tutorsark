@@ -24,7 +24,6 @@ class TermController extends Controller
         $this->authorize('viewAny', Term::class);
 
         $query = Term::with('session:id,uuid,name')
-            ->withCount(['transportSchedules'])
             ->latest('id');
 
         if ($request->filled('search')) {
@@ -58,12 +57,9 @@ class TermController extends Controller
         $this->authorize('view', $term);
 
         $term->load('session:id,uuid,name,status');
-        $term->loadCount(['transportSchedules']);
 
         return Inertia::render('school/modules/session-management/terms/Show', [
-            'term' => array_merge($term->toArray(), [
-                'transport_schedules_count' => $term->transport_schedules_count,
-            ]),
+            'term' => $term->toArray(),
         ]);
     }
 

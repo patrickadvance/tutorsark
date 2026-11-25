@@ -51,7 +51,7 @@ class PaymentController extends Controller
 
         $payments = $query->paginate(20)->withQueryString();
 
-        return Inertia::render('school/modules/fees-management/payments/Index', [
+        return Inertia::render('school/modules/finance-management/payments/Index', [
             'payments' => $payments->through(fn ($p) => [
                 'uuid' => $p->uuid,
                 'amount' => $p->amount,
@@ -99,7 +99,7 @@ class PaymentController extends Controller
 
         $invoice = $payment->payable;
 
-        return Inertia::render('school/modules/fees-management/payments/Show', [
+        return Inertia::render('school/modules/finance-management/payments/Show', [
             'payment' => [
                 'uuid' => $payment->uuid,
                 'amount' => $payment->amount,

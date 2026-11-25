@@ -156,7 +156,7 @@ const page = usePage();
                     
                 </main>
                 <div class="sticky left-0 bottom-0 border-t z-20 h-10 py-2">
-                    <!-- Footer with Weather -->
+                    <!-- Footer ticker -->
                     <AppScrollBar />
                 </div>
             </div>
@@ -213,7 +213,7 @@ const page = usePage();
                     </section>
                 </div>
                 <div class="sticky left-0 bottom-0 border-t z-20 h-10 py-2"> 
-                    <!-- Footer with Weather -->
+                    <!-- Footer ticker -->
                     <AppScrollBar/>
                 </div>
             </ResizablePanel>

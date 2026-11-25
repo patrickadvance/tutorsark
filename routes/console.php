@@ -1,7 +1,5 @@
 <?php
 
-use App\Modules\School\LibraryManagement\Console\Commands\ExpireReservations;
-use App\Modules\School\SystemSettings\Actions\GenerateCityWeatherReport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -17,11 +15,6 @@ Schedule::command('queue:restart')
     ->daily()
     ->at('00:00')
     ->evenInMaintenanceMode()
-    ->runInBackground();
-
-Schedule::command(ExpireReservations::class)
-    ->hourly()
-    ->withoutOverlapping()
     ->runInBackground();
 
 // Created as a cron job on cpanel to run every 5 minutes, but can be enabled here if you prefer to manage via Laravel scheduler instead.
@@ -49,13 +42,6 @@ Schedule::command('pulse:check')
     ->hourly()
     ->evenInMaintenanceMode()
     ->runInBackground();
-
-/**
- * Application custom actions.
- */
-Schedule::call(new GenerateCityWeatherReport)
-    ->everyFiveMinutes()
-    ->evenInMaintenanceMode();
 
 /**
  * Application database clean-up commands.

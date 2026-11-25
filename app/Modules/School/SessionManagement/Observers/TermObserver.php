@@ -2,7 +2,7 @@
 
 namespace App\Modules\School\SessionManagement\Observers;
 
-use App\Modules\School\FeesManagement\Jobs\GenerateFeesOnTermActivation;
+use App\Modules\School\FinanceManagement\Jobs\GenerateFeesOnTermActivation;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 

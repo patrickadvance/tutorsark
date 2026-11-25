@@ -9,7 +9,7 @@ use App\Modules\School\ClassManagement\Models\AcademicClass;
 use App\Modules\School\ClassManagement\Models\ClassArm;
 use App\Modules\School\ClassManagement\Models\ClassRoom;
 use App\Modules\School\ClassManagement\Models\SchoolClass;
-use App\Modules\School\FeesManagement\Models\FeeStructure;
+use App\Modules\School\FinanceManagement\Models\FeeStructure;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StaffManagement\Models\Department;

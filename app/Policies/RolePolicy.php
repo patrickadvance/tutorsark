@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
-use App\Modules\School\AuthorizationManagement\Permissions\RolePermissions;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\School\UserManagement\Permissions\RolePermissions;
 
 class RolePolicy
 {

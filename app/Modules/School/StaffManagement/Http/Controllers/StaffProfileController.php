@@ -2,9 +2,7 @@
 
 namespace App\Modules\School\StaffManagement\Http\Controllers;
 
-use App\Enums\MorphAlias;
 use App\Http\Controllers\Controller;
-use App\Models\DocumentRequirement;
 use App\Models\User;
 use App\Modules\School\StaffManagement\Actions\CreateStaffProfile;
 use App\Modules\School\StaffManagement\Actions\UpdateStaffProfile;
@@ -112,21 +110,13 @@ class StaffProfileController extends Controller
     {
         $this->authorize('view', $staff);
 
-        $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy', 'documents.requirement', 'documents.uploader', 'idCard']);
-
-        $documentRequirements = DocumentRequirement::query()
-            ->active()
-            ->forModel(MorphAlias::StaffProfile->value)
-            ->orderBy('sort_order', 'asc')
-            ->get();
+        $staff->load(['user.departments', 'primaryDepartment', 'statusChangedBy']);
 
         return Inertia::render('school/modules/staff-management/staff/Show', [
             'staffProfile' => $staff,
             'statuses' => StaffProfileStatus::options(),
             'employmentTypes' => EmploymentType::options(),
             'departments' => Department::active()->orderBy('name')->get(['id', 'uuid', 'name', 'code']),
-            'documents' => $staff->documents,
-            'documentRequirements' => $documentRequirements,
         ]);
     }
 

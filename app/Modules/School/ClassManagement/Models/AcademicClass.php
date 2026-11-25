@@ -10,7 +10,7 @@ use App\Enums\SchoolRole;
 use App\Models\User;
 use App\Modules\School\ClassManagement\Enums\AcademicClassStatus;
 use App\Modules\School\ClassManagement\Policies\AcademicClassPolicy;
-use App\Modules\School\FeesManagement\Models\FeeStructure;
+use App\Modules\School\FinanceManagement\Models\FeeStructure;
 use App\Modules\School\ResultManagement\Models\GradingSystem;
 use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;

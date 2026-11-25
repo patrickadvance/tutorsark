@@ -5,8 +5,6 @@ namespace App\Models;
 use App\Concerns\HasUuids;
 use App\Enums\DocumentCategory;
 use App\Enums\DocumentVisibility;
-use App\Policies\DocumentPolicy;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
-#[UsePolicy(DocumentPolicy::class)]
 class Document extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -26,10 +23,10 @@ class Document extends Model
     protected function casts(): array
     {
         return [
-            'category'   => DocumentCategory::class,
+            'category' => DocumentCategory::class,
             'visibility' => DocumentVisibility::class,
-            'is_active'  => 'boolean',
-            'size'       => 'integer',
+            'is_active' => 'boolean',
+            'size' => 'integer',
             'sort_order' => 'integer',
             'expires_at' => 'datetime',
         ];
@@ -47,11 +44,6 @@ class Document extends Model
         return $this->morphTo();
     }
 
-    public function requirement(): BelongsTo
-    {
-        return $this->belongsTo(DocumentRequirement::class, 'document_requirement_id');
-    }
-
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
@@ -63,9 +55,14 @@ class Document extends Model
     {
         return Attribute::get(function () {
             $bytes = $this->size;
-            if ($bytes < 1024) return "{$bytes} B";
-            if ($bytes < 1048576) return round($bytes / 1024, 1) . ' KB';
-            return round($bytes / 1048576, 2) . ' MB';
+            if ($bytes < 1024) {
+                return "{$bytes} B";
+            }
+            if ($bytes < 1048576) {
+                return round($bytes / 1024, 1).' KB';
+            }
+
+            return round($bytes / 1048576, 2).' MB';
         });
     }
 
@@ -79,11 +76,6 @@ class Document extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
-    }
-
-    public function scopeForRequirement(Builder $query, int $requirementId): void
-    {
-        $query->where('document_requirement_id', $requirementId);
     }
 
     public function scopeOfCategory(Builder $query, DocumentCategory $category): void

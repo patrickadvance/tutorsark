@@ -2,10 +2,8 @@
 import { usePortalContext } from '@/composables/usePortalContext';
 import {
     Banknote,
-    BookCopy,
     BookOpen,
     Briefcase,
-    Bus,
     GraduationCap,
     LayoutDashboard,
     UserX,
@@ -38,8 +36,6 @@ const portalMeta = computed(() => {
         case 'guardian':  return { label: 'Parent Portal',   icon: Users          };
         case 'staff':     return { label: 'Staff Portal',     icon: Briefcase      };
         case 'finance':   return { label: 'Finance Portal',   icon: Banknote       };
-        case 'transport': return { label: 'Transport Portal', icon: Bus            };
-        case 'library':   return { label: 'Library Portal', icon: BookCopy       };
         case 'general':   return { label: 'General',       icon: UserX          };
         default:          return { label: 'Admin Portal',   icon: LayoutDashboard };
     }

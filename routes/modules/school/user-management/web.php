@@ -1,6 +1,8 @@
 <?php
 
 use App\Features\UserManagement;
+use App\Modules\School\UserManagement\Http\Controllers\PermissionController;
+use App\Modules\School\UserManagement\Http\Controllers\RoleController;
 use App\Modules\School\UserManagement\Http\Controllers\UserController;
 use App\Modules\School\UserManagement\Http\Controllers\UserInvitationController;
 use Illuminate\Support\Facades\Route;
@@ -28,4 +30,9 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(UserManage
         Route::resource('user-invitations', UserInvitationController::class)->only(['index', 'store', 'destroy']);
         Route::post('user-invitations/{userInvitation}/resend', [UserInvitationController::class, 'resend'])
             ->name('user-invitations.resend');
+
+        // Roles and permissions (RBAC)
+        Route::resource('roles', RoleController::class)->except(['create', 'edit']);
+        Route::put('roles/{role}/permissions', [RoleController::class, 'syncPermissions'])->name('roles.syncPermissions');
+        Route::resource('permissions', PermissionController::class)->only(['index', 'show']);
     });

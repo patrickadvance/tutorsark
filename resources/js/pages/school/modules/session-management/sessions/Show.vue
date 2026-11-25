@@ -62,13 +62,6 @@
                                     <Banknote class="mr-1.5 inline h-3.5 w-3.5" />
                                     Fee Structures
                                 </TabsTrigger>
-                                <TabsTrigger
-                                    value="admissions"
-                                    class="h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-sm data-[state=active]:border-primary data-[state=active]:shadow-none"
-                                >
-                                    <CalendarRange class="mr-1.5 inline h-3.5 w-3.5" />
-                                    Admissions Schedules
-                                </TabsTrigger>
                             </TabsList>
                         </CardHeader>
 
@@ -117,53 +110,6 @@
                             </div>
                         </TabsContent>
 
-                        <TabsContent value="admissions" class="m-0 h-96 max-h-[60vh] overflow-y-auto">
-                            <div class="flex items-center justify-between border-b px-4 py-3">
-                                <p class="text-sm font-medium text-muted-foreground">Admission Schedules</p>
-                                <Button variant="outline" size="sm" @click="router.visit(scheduleCreate.url())">
-                                    <Plus class="mr-1.5 h-3.5 w-3.5" />
-                                    New Schedule
-                                </Button>
-                            </div>
-                            <div v-if="admissionSchedules.length === 0" class="py-16 text-center text-sm text-muted-foreground">
-                                No admission schedules linked to this session.
-                            </div>
-                            <table v-else class="w-full text-sm">
-                                <thead>
-                                    <tr class="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                                        <th class="px-4 py-2">Name</th>
-                                        <th class="px-4 py-2">Opens</th>
-                                        <th class="px-4 py-2">Closes</th>
-                                        <th class="px-4 py-2 text-center">Apps</th>
-                                        <th class="px-4 py-2 text-center">Status</th>
-                                        <th class="px-4 py-2"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y">
-                                    <tr v-for="sched in admissionSchedules" :key="sched.uuid" class="hover:bg-muted/20">
-                                        <td class="px-4 py-2.5">
-                                            <p class="font-medium">{{ sched.name }}</p>
-                                            <p class="text-xs text-muted-foreground">{{ sched.slug }}</p>
-                                        </td>
-                                        <td class="px-4 py-2.5 text-xs">{{ sched.opens_at ?? '—' }}</td>
-                                        <td class="px-4 py-2.5 text-xs">{{ sched.closes_at ?? '—' }}</td>
-                                        <td class="px-4 py-2.5 text-center">
-                                            <Badge variant="secondary" class="text-xs">{{ sched.applications_count }}</Badge>
-                                        </td>
-                                        <td class="px-4 py-2.5 text-center">
-                                            <Badge :variant="sched.is_active ? 'success' : 'outline'" class="text-xs">
-                                                {{ sched.is_active ? 'Active' : 'Inactive' }}
-                                            </Badge>
-                                        </td>
-                                        <td class="px-4 py-2.5 text-right">
-                                            <Button variant="ghost" size="icon" class="h-7 w-7" @click="router.visit(scheduleShow.url({ schedule: sched.uuid }))">
-                                                <Eye class="h-3.5 w-3.5" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </TabsContent>
                     </Card>
                 </Tabs>
             </div>
@@ -227,9 +173,6 @@
                     </CardContent>
                 </Card>
 
-                <!-- Admission Window removed — see Admissions tab -->
-
-
             </div>
         </div>
 
@@ -266,8 +209,7 @@
 
 <script setup lang="ts">
 import { destroy, index as sessionsIndex } from '@/routes/school/session-management/sessions';
-import { index as feeStructuresIndex } from '@/routes/school/fees-management/sessions/school-classes/terms/fee-structures';
-import { create as scheduleCreate, show as scheduleShow } from '@/routes/school/admission-management/schedules';
+import { index as feeStructuresIndex } from '@/routes/school/finance-management/sessions/school-classes/terms/fee-structures';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -278,7 +220,7 @@ import SessionTermsCard from './partials/SessionTermsCard.vue';
 import SessionAcademicClassesCard from './partials/SessionAcademicClassesCard.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Banknote, BookOpen, CalendarCheck2, CalendarDays, CalendarRange, Edit, Eye, FileText, GraduationCap, Plus, Trash2 } from 'lucide-vue-next';
+import { Banknote, BookOpen, CalendarCheck2, CalendarDays, Edit, FileText, GraduationCap, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { type BreadcrumbItem } from '@/types';
 
@@ -320,17 +262,6 @@ interface Arm { id: number; label: string }
 interface ClassRoom { id: number; name: string }
 interface GradingSystem { uuid: string; name: string }
 
-interface AdmissionSchedule {
-    uuid: string;
-    name: string;
-    slug: string;
-    opens_at?: string | null;
-    closes_at?: string | null;
-    is_active: boolean;
-    requires_payment: boolean;
-    applications_count: number;
-}
-
 interface Props {
     session:                     AcademicSession;
     terms:                       Term[];
@@ -343,7 +274,6 @@ interface Props {
     usedRoomIds:                 number[];
     multiple_academic_sessions:  boolean;
     sessionSchoolClasses:        { uuid: string; name: string }[];
-    admissionSchedules:          AdmissionSchedule[];
 }
 
 const props = defineProps<Props>();

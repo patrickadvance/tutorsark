@@ -1,9 +1,9 @@
 <?php
 
 use App\Features\AttendanceManagement;
-use App\Modules\School\AttendanceManagement\Http\Controllers\CalendarEventController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\AttendanceDashboardController;
+use App\Modules\School\AttendanceManagement\Http\Controllers\CalendarEventController;
 use App\Modules\School\AttendanceManagement\Http\Controllers\StaffAttendanceController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
@@ -36,18 +36,6 @@ Route::middleware(['auth', 'verified', EnsureFeaturesAreActive::using(Attendance
             'academic-classes/{academic_class}/attendance/summary',
             [AttendanceController::class, 'summary']
         )->name('academic-classes.attendance.summary');
-
-        // ── Dedicated QR scanner page ────────────────────────────────────────
-        Route::get(
-            'scanner',
-            [AttendanceController::class, 'scanner']
-        )->name('scanner.index');
-
-        // ── Scanner check-in: accepts qr_code (card_number) or rfid_uid ──────
-        Route::post(
-            'scanner/checkin',
-            [AttendanceController::class, 'checkin']
-        )->name('scanner.checkin');
 
         // ── Staff attendance (department-scoped) ─────────────────────────────
         Route::get(

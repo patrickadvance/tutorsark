@@ -15,7 +15,7 @@ return new class extends Migration
 
             $table->string('invoice_number')->nullable()->index();
 
-            // Type: school_fee | transport | hostel | exam | manual
+            // Type: school_fee | exam | manual
             $table->string('type', 30)->default('school_fee');
 
             // The student (debt owner)

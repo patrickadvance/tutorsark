@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Modules\School\FeesManagement\Models\FeeType;
+use App\Modules\School\FinanceManagement\Models\FeeType;
 use Illuminate\Database\Seeder;
 
 class FeeTypeSeeder extends Seeder
@@ -45,12 +45,12 @@ class FeeTypeSeeder extends Seeder
 
             // ── Materials & activities ─────────────────────────────────────────
             ['name' => 'Uniform Fee',             'code' => 'UNIFORM',       'description' => 'School uniform and materials'],
-            ['name' => 'Textbook / Materials Fee','code' => 'TEXTBOOK',      'description' => 'Textbooks, exercise books and classroom materials'],
+            ['name' => 'Textbook / Materials Fee', 'code' => 'TEXTBOOK',      'description' => 'Textbooks, exercise books and classroom materials'],
             ['name' => 'Stationery Fee',          'code' => 'STATIONERY',    'description' => 'Pens, rulers, and other stationery items'],
             ['name' => 'Homework Diary Fee',      'code' => 'DIARY',         'description' => 'School diary / homework notebook'],
             ['name' => 'Excursion Fee',           'code' => 'EXCURSION',     'description' => 'Field trips and educational excursions'],
             ['name' => 'Cultural Day Fee',        'code' => 'CULTURAL',      'description' => 'Cultural events and celebrations'],
-            ['name' => 'Graduation / Valedictory','code' => 'GRADUATION',    'description' => 'Graduation ceremony and valedictory service'],
+            ['name' => 'Graduation / Valedictory', 'code' => 'GRADUATION',    'description' => 'Graduation ceremony and valedictory service'],
             ['name' => 'Photo / ID Card Fee',     'code' => 'ID_CARD',       'description' => 'Student ID card and school photo charges'],
 
             // ── Boarding ───────────────────────────────────────────────────────
@@ -71,11 +71,11 @@ class FeeTypeSeeder extends Seeder
             FeeType::firstOrCreate(
                 ['code' => $type['code'], 'is_system' => true],
                 [
-                    'name'        => $type['name'],
+                    'name' => $type['name'],
                     'description' => $type['description'],
-                    'is_system'   => true,
-                    'is_active'   => true,
-                    'school_id'   => null,
+                    'is_system' => true,
+                    'is_active' => true,
+                    'school_id' => null,
                 ]
             );
         }

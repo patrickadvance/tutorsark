@@ -7,7 +7,7 @@ use App\Concerns\HasStatusTracking;
 use App\Concerns\HasUuids;
 use App\Models\BankAccount;
 use App\Models\User;
-use App\Modules\School\FeesManagement\Enums\PaymentMethod;
+use App\Modules\School\FinanceManagement\Enums\PaymentMethod;
 use App\Modules\School\FinanceManagement\Enums\PaymentStatus;
 use App\Modules\School\FinanceManagement\Policies\PaymentPolicy;
 use Database\Factories\PaymentFactory;

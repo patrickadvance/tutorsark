@@ -4,22 +4,16 @@ namespace App\Modules\School\FinanceManagement\Enums;
 
 enum InvoiceItemCategory: string
 {
-    case TUITION   = 'tuition';
-    case TRANSPORT = 'transport';
-    case HOSTEL    = 'hostel';
-    case EXAM      = 'exam';
-    case LIBRARY   = 'library';
-    case MISC      = 'misc';
+    case TUITION = 'tuition';
+    case EXAM = 'exam';
+    case MISC = 'misc';
 
     public function label(): string
     {
         return match ($this) {
-            self::TUITION   => 'Tuition',
-            self::TRANSPORT => 'Transport',
-            self::HOSTEL    => 'Hostel',
-            self::EXAM      => 'Exam',
-            self::LIBRARY   => 'Library',
-            self::MISC      => 'Miscellaneous',
+            self::TUITION => 'Tuition',
+            self::EXAM => 'Exam',
+            self::MISC => 'Miscellaneous',
         };
     }
 

@@ -13,11 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Document;
-use App\Modules\School\IdCardManagement\Models\IdCard;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
@@ -25,7 +21,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 #[ObservedBy(StaffProfileObserver::class)]
 class StaffProfile extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, BelongsToTenant, HasStatusTracking;
+    use BelongsToTenant, HasFactory, HasStatusTracking, HasUuids, SoftDeletes;
 
     /**
      * The attributes that aren't mass assignable.
@@ -77,16 +73,6 @@ class StaffProfile extends Model
         return $this->belongsTo(Department::class, 'primary_department_id');
     }
 
-    public function documents(): MorphMany
-    {
-        return $this->morphMany(Document::class, 'documentable');
-    }
-
-    public function idCard(): MorphOne
-    {
-        return $this->morphOne(IdCard::class, 'identifiable');
-    }
-
     // ──────────────────────────────────────────────
     // Scopes
     // ──────────────────────────────────────────────
@@ -98,5 +84,4 @@ class StaffProfile extends Model
     {
         return $query->where('status', StaffProfileStatus::ACTIVE);
     }
-
 }

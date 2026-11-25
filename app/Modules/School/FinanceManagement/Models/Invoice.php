@@ -111,11 +111,6 @@ class Invoice extends Model
         return $this->type === InvoiceType::SCHOOL_FEE;
     }
 
-    public function isTransport(): bool
-    {
-        return $this->type === InvoiceType::TRANSPORT;
-    }
-
     public function isCancelled(): bool
     {
         return $this->status === InvoiceStatus::CANCELLED;

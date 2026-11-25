@@ -6,15 +6,13 @@ use App\Enums\MorphAlias;
 
 enum PayableType: string
 {
-    case Invoice           = 'invoice';
-    case AdmissionApplication = 'admission_application';
+    case Invoice = 'invoice';
 
     /** Short label shown in badges and column cells. */
     public function label(): string
     {
         return match ($this) {
-            self::Invoice              => 'Invoice',
-            self::AdmissionApplication => 'Admission',
+            self::Invoice => 'Invoice',
         };
     }
 
@@ -22,8 +20,7 @@ enum PayableType: string
     public function description(): string
     {
         return match ($this) {
-            self::Invoice              => 'Invoice',
-            self::AdmissionApplication => 'Admission Application',
+            self::Invoice => 'Invoice',
         };
     }
 
@@ -31,8 +28,7 @@ enum PayableType: string
     public function badgeVariant(): string
     {
         return match ($this) {
-            self::Invoice              => 'secondary',
-            self::AdmissionApplication => 'info',
+            self::Invoice => 'secondary',
         };
     }
 
@@ -40,8 +36,7 @@ enum PayableType: string
     public function morphClass(): string
     {
         return match ($this) {
-            self::Invoice              => MorphAlias::Invoice->value,
-            self::AdmissionApplication => MorphAlias::AdmissionApplication->value,
+            self::Invoice => MorphAlias::Invoice->value,
         };
     }
 

@@ -21,13 +21,12 @@ enum NotificationTag: string
     case EVENT = 'Event';
     case URGENT = 'Urgent';
     case IMPORTANT = 'Important';
-    case LIBRARY = 'Library';
     case SURVEY = 'Survey';
     case SYSTEM = 'System';
 
     public function icon(): string
     {
-        return match($this) {
+        return match ($this) {
             self::ASSIGNMENT => 'file-text',
             self::GRADE => 'award',
             self::MEETING => 'calendar',
@@ -45,7 +44,6 @@ enum NotificationTag: string
             self::EVENT => 'calendar-days',
             self::URGENT => 'alert-circle',
             self::IMPORTANT => 'star',
-            self::LIBRARY => 'library',
             self::SURVEY => 'clipboard-list',
             self::SYSTEM => 'settings',
         };
@@ -53,7 +51,7 @@ enum NotificationTag: string
 
     public function color(): string
     {
-        return match($this) {
+        return match ($this) {
             self::URGENT => 'destructive',
             self::IMPORTANT => 'default',
             default => 'secondary',

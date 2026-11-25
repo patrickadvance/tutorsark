@@ -2,11 +2,8 @@
 
 namespace App\Modules\School\FinanceManagement\Observers;
 
-use App\Enums\MorphAlias;
-use App\Modules\School\FinanceManagement\Enums\InvoiceStatus;
 use App\Modules\School\FinanceManagement\Enums\InvoiceType;
 use App\Modules\School\FinanceManagement\Models\Invoice;
-use App\Modules\School\TransportManagement\Enums\TransportEnrollmentStatus;
 use Illuminate\Support\Facades\DB;
 
 class InvoiceObserver
@@ -19,8 +16,6 @@ class InvoiceObserver
      *
      * Formats:
      *   SCHOOL_FEE → INV/2026/00042
-     *   TRANSPORT  → TRP/2026/00007
-     *   HOSTEL     → HST/2026/00003
      *   EXAM       → EXM/2026/00001
      *   MANUAL     → MAN/2026/00001
      */
@@ -28,8 +23,6 @@ class InvoiceObserver
     {
         $prefix = match ($invoice->type) {
             InvoiceType::SCHOOL_FEE => 'INV',
-            InvoiceType::TRANSPORT => 'TRP',
-            InvoiceType::HOSTEL => 'HST',
             InvoiceType::EXAM => 'EXM',
             InvoiceType::MANUAL => 'MAN',
             default => null,
@@ -52,41 +45,5 @@ class InvoiceObserver
 
             $invoice->invoice_number = sprintf('%s/%d/%05d', $prefix, $year, $sequence);
         });
-    }
-
-    /**
-     * When a TRANSPORT invoice transitions to PAID, auto-confirm the linked enrollment.
-     */
-    public function updated(Invoice $invoice): void
-    {
-        if (! $invoice->wasChanged('status')) {
-            return;
-        }
-
-        if ($invoice->status !== InvoiceStatus::PAID) {
-            return;
-        }
-
-        if ($invoice->type !== InvoiceType::TRANSPORT) {
-            return;
-        }
-
-        $invoice->invoiceItems()
-            ->where('itemable_type', MorphAlias::TransportEnrollment->value)
-            ->with('itemable')
-            ->get()
-            ->each(function ($item) {
-                $enrollment = $item->itemable;
-
-                if (
-                    $enrollment &&
-                    $enrollment->status === TransportEnrollmentStatus::PENDING
-                ) {
-                    $enrollment->changeStatus(
-                        TransportEnrollmentStatus::CONFIRMED,
-                        automated: true,
-                    );
-                }
-            });
     }
 }

@@ -3,8 +3,7 @@
 namespace App\Observers;
 
 use App\Enums\SchoolRole;
-use App\Modules\School\FeesManagement\Actions\GenerateSchoolFeeInvoice;
-use App\Modules\School\IdCardManagement\Actions\IssueIdCard;
+use App\Modules\School\FinanceManagement\Actions\GenerateSchoolFeeInvoice;
 use App\Modules\School\SessionManagement\Enums\TermStatus;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
@@ -17,16 +16,6 @@ class AcademicStudentObserver
         $academicStudent->load('academicClass');
 
         $academicStudent->user->assignContextRole(SchoolRole::PUPIL->value, $academicStudent->academicClass);
-
-        // ── ID card ───────────────────────────────────────────────────────────
-        try {
-            app(IssueIdCard::class)->handle($academicStudent, [
-                'issued_at' => now()->toDateString(),
-                'academic_session_id' => $academicStudent->academicClass?->academic_session_id,
-            ]);
-        } catch (Throwable $e) {
-            logger()->error('Auto ID card issuance failed for AcademicStudent '.$academicStudent->uuid.': '.$e->getMessage());
-        }
 
         // ── Fees ──────────────────────────────────────────────────────────────
         // Auto-generate fees for any term that is already ACTIVE in this session.

@@ -24,19 +24,6 @@
             </div>
         </div>
 
-        <!-- Stat cards -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Card>
-                <CardContent class="pt-4">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                        <Bus class="h-4 w-4 text-primary" />
-                    </div>
-                    <p class="mt-2 text-2xl font-bold">{{ term.transport_schedules_count ?? 0 }}</p>
-                    <p class="text-xs text-muted-foreground">Transport Schedules</p>
-                </CardContent>
-            </Card>
-        </div>
-
         <!-- Navigation cards -->
         <div>
             <h3 class="mb-3 text-sm font-semibold text-muted-foreground uppercase tracking-wide">Module Links</h3>
@@ -58,21 +45,6 @@
                     </Card>
                 </Link>
 
-                <!-- Transport Schedules -->
-                <Link :href="termTransportSchedulesIndex.url(term)">
-                    <Card class="cursor-pointer transition-colors hover:bg-muted/40">
-                        <CardContent class="flex items-center gap-3 pt-4">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-                                <Bus class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                            <div class="min-w-0">
-                                <p class="font-medium">Transport Schedules</p>
-                                <p class="text-xs text-muted-foreground truncate">View routes and schedules for this term</p>
-                            </div>
-                            <ChevronRight class="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
-                        </CardContent>
-                    </Card>
-                </Link>
             </div>
         </div>
 
@@ -93,11 +65,10 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
-import { index as termTransportSchedulesIndex } from '@/routes/school/transport-management/terms/transport-schedules';
 import { show as sessionShow } from '@/routes/school/session-management/sessions';
 import { type BreadcrumbItem } from '@/types';
 import { Link} from '@inertiajs/vue3';
-import { Banknote, Bus, ChevronRight } from 'lucide-vue-next';
+import { Banknote, ChevronRight } from 'lucide-vue-next';
 
 interface TermSession {
     id: number;
@@ -115,7 +86,6 @@ interface Term {
     description?: string;
     status: string;
     session?: TermSession;
-    transport_schedules_count?: number;
 }
 
 interface Props {
