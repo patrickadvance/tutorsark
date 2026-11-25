@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\School\StaffManagement\Enums\DepartmentStatus;
 use App\Modules\School\StaffManagement\Policies\DepartmentPolicy;
 use App\Observers\DepartmentObserver;
+use Database\Factories\DepartmentFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,5 +86,10 @@ class Department extends Model
     public function staff(): MorphToMany
     {
         return $this->users()->whereHas('staffProfile');
+    }
+
+    protected static function newFactory(): DepartmentFactory
+    {
+        return DepartmentFactory::new();
     }
 }

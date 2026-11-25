@@ -9,9 +9,9 @@
  * the metrics defined in the proposal: correct-decision rate, false-positive
  * (over-permission) rate and false-negative (under-permission) rate.
  *
- * Repeat runs (proposal: 3×):
- *   php artisan test --compact tests/Feature/Research/RbacMatrixTest.php --repeat=3
- * On PostgreSQL (RLS active): add --configuration=phpunit.pgsql.xml
+ * RESEARCH_RUNS repeats the run (proposal: 3×); on PostgreSQL (RLS active):
+ *   ./vendor/bin/sail exec -e RESEARCH_RUNS=3 laravel.test \
+ *     php artisan test --compact --configuration=phpunit.pgsql.xml tests/Feature/Research/RbacMatrixTest.php
  */
 
 use App\Enums\PlatformRole;
@@ -187,4 +187,4 @@ it('enforces the role × endpoint matrix', function () {
 
     expect($report['mismatches'])->toBe([], 'RBAC mismatches: '.json_encode($report['mismatches'], JSON_PRETTY_PRINT))
         ->and($report['decisions'])->toBe(count($matrix['roles']) * count($matrix['endpoints']));
-});
+})->repeat(researchRuns());

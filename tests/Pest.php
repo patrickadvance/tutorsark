@@ -135,3 +135,12 @@ function apiToken(User $user, array $abilities = ['read', 'write']): string
 
     return $user->createToken('test', $abilities)->plainTextToken;
 }
+
+/**
+ * How many times the research experiment tests (E1, E2) run: RESEARCH_RUNS, default 1
+ * (the proposal repeats them 3×; each run writes its own report).
+ */
+function researchRuns(): int
+{
+    return max(1, (int) (getenv('RESEARCH_RUNS') ?: 1));
+}
