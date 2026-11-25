@@ -36,11 +36,12 @@ class RowLevelSecurity
     }
 
     /**
-     * Whether RLS is enabled in config and the connection is PostgreSQL.
+     * Whether RLS is the configured isolation strategy, is enabled and the connection is PostgreSQL.
      */
     public function isSupported(): bool
     {
-        return (bool) config('tenancy.row_level_security.enabled')
+        return config('tenancy.isolation', 'rls') === 'rls'
+            && (bool) config('tenancy.row_level_security.enabled')
             && $this->connection()->getDriverName() === 'pgsql';
     }
 
@@ -76,22 +77,25 @@ class RowLevelSecurity
     }
 
     /**
-     * Public base tables carrying the tenant column, minus configured exclusions.
+     * Base tables carrying the tenant column, minus configured exclusions.
      *
+     * Also the table set the schema-per-tenant comparator copies into every school schema.
+     *
+     * @param  string|null  $schema  the schema to inspect (default: the session's current schema)
      * @return array<string, array{nullable: bool, numeric: bool}>
      */
-    public function tenantTables(): array
+    public function tenantTables(?string $schema = null): array
     {
         $rows = $this->connection()->select(
             'select c.table_name, c.is_nullable, c.data_type
                from information_schema.columns c
                join information_schema.tables t
                  on t.table_schema = c.table_schema and t.table_name = c.table_name
-              where c.table_schema = current_schema()
+              where c.table_schema = coalesce(?, current_schema())
                 and c.column_name = ?
                 and t.table_type = ?
               order by c.table_name',
-            [$this->column(), 'BASE TABLE'],
+            [$schema, $this->column(), 'BASE TABLE'],
         );
 
         $excluded = (array) config('tenancy.row_level_security.excluded_tables', []);
@@ -190,8 +194,7 @@ class RowLevelSecurity
         $column = $this->quote($this->column());
         $tenant = $this->tenantExpression($numericTenantColumn);
 
-        $sharesNullRows = $nullableTenantColumn
-            && ! in_array($table, (array) config('tenancy.row_level_security.tenant_only_tables', []), true);
+        $sharesNullRows = $this->sharesCatalogRows($table, $nullableTenantColumn);
 
         $using = $sharesNullRows
             ? "({$column} IS NULL OR {$column} = {$tenant})"
@@ -327,6 +330,16 @@ class RowLevelSecurity
             'rls_enabled' => (bool) $row->rls_enabled,
             'policy' => (bool) $row->policy,
         ], $rows);
+    }
+
+    /**
+     * Whether a nullable tenant column holds shared catalog rows (NULL school_id) that every
+     * school may read, as opposed to a tenant-only table.
+     */
+    public function sharesCatalogRows(string $table, bool $nullableTenantColumn): bool
+    {
+        return $nullableTenantColumn
+            && ! in_array($table, (array) config('tenancy.row_level_security.tenant_only_tables', []), true);
     }
 
     private function quote(string $identifier): string

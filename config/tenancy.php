@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Bootstrappers\PostgresRowLevelSecurityBootstrapper;
+use App\Bootstrappers\PostgresSchemaBootstrapper;
 use App\Bootstrappers\SchoolConfigurationBootstrapper;
 use App\Bootstrappers\SpatiePermissionsBootstrapper;
 use App\Models\Domain;
@@ -46,10 +47,34 @@ return [
         // Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper::class, // Note: phpredis is needed
 
         // Your custom bootstrappers
-        // RLS must run first so every query made by later bootstrappers is already tenant-restricted.
+        // The isolation bootstrappers must run first so every query made by later bootstrappers is
+        // already tenant-restricted. Only the one matching `isolation` below does anything.
         PostgresRowLevelSecurityBootstrapper::class,
+        PostgresSchemaBootstrapper::class,
         SpatiePermissionsBootstrapper::class,
         SchoolConfigurationBootstrapper::class,
+    ],
+
+    /**
+     * Database-level tenant isolation strategy (research experiments E1–E5).
+     *
+     *  - 'rls'    shared schema: every school's rows live in the same public tables, isolated by
+     *             PostgreSQL Row-Level Security (the primary model of the proposal);
+     *  - 'schema' schema-per-tenant: every RLS-protected table is copied into one PostgreSQL schema
+     *             per school and the session's search_path selects it (the E5 comparator).
+     *
+     * Both modes run the same application code; only the isolation bootstrapper differs.
+     */
+    'isolation' => env('TENANCY_ISOLATION', 'rls'),
+
+    /**
+     * Schema-per-tenant comparator (isolation = 'schema'). Each school gets the schema
+     * "{prefix}{school id}" holding a copy of every RLS-protected table (see row_level_security
+     * below for the table set). Shared catalog rows (school_id NULL) are copied in when the
+     * schema is provisioned; everything else stays in `public`, reached through the search_path.
+     */
+    'schema_per_tenant' => [
+        'prefix' => 'school_',
     ],
 
     /**
@@ -64,7 +89,7 @@ return [
      * Missing tenant context fails closed: the policy compares against NULL and returns no rows.
      */
     'row_level_security' => [
-        'enabled' => env('TENANCY_RLS_ENABLED', true),
+        'enabled' => env('TENANCY_RLS_ENABLED', env('TENANCY_ISOLATION', 'rls') === 'rls'),
         'role' => env('TENANCY_RLS_ROLE', 'tutorsark_app'),
         'setting' => 'app.current_school_id',
         'column' => 'school_id',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Bootstrappers\PostgresRowLevelSecurityBootstrapper;
+use App\Bootstrappers\PostgresSchemaBootstrapper;
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Jobs\AssignDefaultRolePermissions;
 use App\Jobs\AssignSchoolAdmin;
@@ -13,7 +14,10 @@ use App\Jobs\AssignSchoolAdminPermissions;
 use App\Jobs\CreateDefaultRolesForSchool;
 use App\Jobs\SeedDefaultClassStructureForSchool;
 use App\Jobs\SetupSchoolAdminDepartment;
+use App\Listeners\Tenancy\DropTenantSchema;
+use App\Listeners\Tenancy\ProvisionTenantSchema;
 use App\Support\Tenancy\RowLevelSecurity;
+use App\Support\Tenancy\SchemaPerTenant;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Http\Kernel;
@@ -48,6 +52,7 @@ class TenancyServiceProvider extends ServiceProvider
             // Tenant events
             Events\CreatingTenant::class => [],
             Events\TenantCreated::class => [
+                ProvisionTenantSchema::class, // schema-per-tenant comparator only; must precede the setup jobs
                 JobPipeline::make([
                     // Jobs\CreateDatabase::class,
                     // Jobs\MigrateDatabase::class,
@@ -80,11 +85,8 @@ class TenancyServiceProvider extends ServiceProvider
             ],
             Events\DeletingTenant::class => [],
             Events\TenantDeleted::class => [
-                JobPipeline::make([
-                    Jobs\DeleteDatabase::class,
-                ])->send(function (Events\TenantDeleted $event) {
-                    return $event->tenant;
-                })->shouldBeQueued(false), // `false` by default, but you probably want to make this `true` for production.
+                // No DeleteDatabase job: schools share one database (no database-per-tenant).
+                DropTenantSchema::class, // schema-per-tenant comparator only
             ],
 
             // Domain events
@@ -156,7 +158,9 @@ class TenancyServiceProvider extends ServiceProvider
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             if ($event->connectionName === config('database.default')) {
                 app(RowLevelSecurity::class)->forgetSessionState();
+                app(SchemaPerTenant::class)->forgetSessionState();
                 app(PostgresRowLevelSecurityBootstrapper::class)->reapplyAfterReconnect();
+                app(PostgresSchemaBootstrapper::class)->reapplyAfterReconnect();
             }
         });
     }

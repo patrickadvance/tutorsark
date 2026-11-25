@@ -3,6 +3,7 @@
 namespace App\Listeners\Octane;
 
 use App\Support\Tenancy\RowLevelSecurity;
+use App\Support\Tenancy\SchemaPerTenant;
 use Illuminate\Foundation\Application;
 use Spatie\Permission\PermissionRegistrar;
 use Stancl\Tenancy\Tenancy;
@@ -18,7 +19,7 @@ use Stancl\Tenancy\Tenancy;
  *
  * Registered for both ends of every Octane operation (request, task, tick):
  *  - on termination it ends tenancy, which runs every bootstrapper's revert (RLS role and
- *    tenant setting, Spatie team, school configuration, queue tenancy);
+ *    tenant setting or school search_path, Spatie team, school configuration, queue tenancy);
  *  - on receipt it repeats the reset as a fail-safe, because a worker error that escapes
  *    the HTTP kernel skips the termination events.
  *
@@ -44,6 +45,12 @@ class ResetTenantContext
 
         if ($rowLevelSecurity->hasTenantContext()) {
             $rowLevelSecurity->leaveTenantContext();
+        }
+
+        $schemaPerTenant = $app->make(SchemaPerTenant::class);
+
+        if ($schemaPerTenant->hasTenantContext()) {
+            $schemaPerTenant->leaveTenantContext();
         }
 
         if ($app->resolved(PermissionRegistrar::class)) {

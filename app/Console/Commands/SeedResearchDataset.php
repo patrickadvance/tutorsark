@@ -14,6 +14,7 @@ use App\Modules\School\ResultManagement\Models\ScoreType;
 use App\Modules\School\SessionManagement\Models\AcademicSession;
 use App\Modules\School\SessionManagement\Models\Term;
 use App\Modules\School\SubjectManagement\Models\Subject;
+use App\Support\Tenancy\SchemaPerTenant;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -68,8 +69,12 @@ class SeedResearchDataset extends Command
     /** @var array<int, array<string, mixed>> */
     private array $manifest = [];
 
-    public function handle(): int
+    private SchemaPerTenant $schemaPerTenant;
+
+    public function handle(SchemaPerTenant $schemaPerTenant): int
     {
+        $this->schemaPerTenant = $schemaPerTenant;
+
         if (app()->isProduction() && ! $this->option('force')) {
             $this->components->error('Refusing to generate synthetic data in production (use --force).');
 
@@ -411,7 +416,7 @@ class SeedResearchDataset extends Command
             'school_id' => $school->id,
             'name' => $school->name,
             'domain' => $domain,
-            'base_url' => 'http://'.$domain.'/api/v1',
+            'base_url' => 'http://'.$domain.$this->appPort().'/api/v1',
             'accounts' => collect($accounts)->map(fn (User $user) => array_filter([
                 'email' => $user->email,
                 'token' => $this->option('tokens')
@@ -435,16 +440,29 @@ class SeedResearchDataset extends Command
 
     private function writeManifest(): string
     {
-        $path = 'research/dataset-'.$this->option('prefix').'.json';
+        // One manifest per isolation model, so the RLS dataset and the E5 comparator's coexist.
+        $isolation = (string) config('tenancy.isolation', 'rls');
+        $path = 'research/dataset-'.$this->option('prefix').($isolation === 'rls' ? '' : '-'.$isolation).'.json';
 
         Storage::disk('local')->put($path, json_encode([
             'generated_at' => now()->toISOString(),
+            'isolation' => $isolation,
             'options' => collect($this->options())->only(['schools', 'pupils', 'teachers', 'parents', 'classes', 'subjects', 'days', 'prefix', 'seed'])->all(),
             'password' => $this->option('password'),
             'schools' => array_values(array_filter($this->manifest, fn (array $school) => ! ($school['skipped'] ?? false))),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         return Storage::disk('local')->path($path);
+    }
+
+    /**
+     * ":port" of APP_URL when it is not the scheme's default (the E5 comparator serves on 8081).
+     */
+    private function appPort(): string
+    {
+        $port = parse_url((string) config('app.url'), PHP_URL_PORT);
+
+        return $port === null || $port === 80 ? '' : ':'.$port;
     }
 
     /**
@@ -457,6 +475,13 @@ class SeedResearchDataset extends Command
         $schoolIds = DB::table('domains')->where('domain', 'like', $prefix.'-%')->pluck('tenant_id')->all();
 
         DB::transaction(function () use ($schoolIds, $prefix) {
+            // Schema-per-tenant comparator: each school's data lives in its own schema.
+            if ($this->schemaPerTenant->isEnabled()) {
+                foreach ($schoolIds as $schoolId) {
+                    $this->schemaPerTenant->drop($schoolId);
+                }
+            }
+
             DB::table('schools')->whereIn('id', $schoolIds)->delete();
             DB::table('users')->where('email', 'like', '%@'.$prefix.'-%.test')->delete();
         });

@@ -31,3 +31,6 @@ yarn-error.log
 **/caddy
 frankenphp
 frankenphp-worker.php
+/storage/framework/frankenphp/
+/storage/framework/frankenphp-schema/
+docs/**/*.pdf
