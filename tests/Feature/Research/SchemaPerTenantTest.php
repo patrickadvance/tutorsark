@@ -29,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Octane\ApplicationFactory;
 use Laravel\Octane\RequestContext;
@@ -139,6 +140,43 @@ it('drops a school\'s schema when the school is deleted', function () {
 
     expect($this->schemas->exists($this->schoolB->id))->toBeFalse()
         ->and($this->schemas->exists($this->schoolA->id))->toBeTrue();
+});
+
+it('drops generated schools\' schemas one statement at a time when the dataset is regenerated', function () {
+    Storage::fake('local');
+
+    $options = ['--schools' => 2, '--pupils' => 2, '--teachers' => 1, '--parents' => 1, '--classes' => 1, '--subjects' => 1, '--days' => 1, '--prefix' => 'fr'];
+
+    $this->artisan('research:seed', $options)->assertSuccessful();
+
+    $oldSchoolIds = DB::table('domains')->where('domain', 'like', 'fr-%')->pluck('tenant_id')->all();
+    expect($oldSchoolIds)->toHaveCount(2);
+
+    // One transaction holding every school's DROP SCHEMA exhausts PostgreSQL's lock table at
+    // realistic scales, so each drop must run outside the transaction that deletes the rows.
+    $baseLevel = DB::transactionLevel();
+    $dropLevels = [];
+    DB::listen(function ($query) use (&$dropLevels) {
+        if (str_starts_with($query->sql, 'DROP SCHEMA')) {
+            $dropLevels[] = DB::transactionLevel();
+        }
+    });
+
+    $this->artisan('research:seed', [...$options, '--fresh' => true])->assertSuccessful();
+
+    expect($dropLevels)->toHaveCount(2)
+        ->and(array_unique($dropLevels))->toBe([$baseLevel]);
+
+    foreach ($oldSchoolIds as $schoolId) {
+        expect($this->schemas->exists($schoolId))->toBeFalse();
+    }
+
+    $newSchoolIds = DB::table('domains')->where('domain', 'like', 'fr-%')->pluck('tenant_id')->all();
+    expect($newSchoolIds)->toHaveCount(2);
+
+    foreach ($newSchoolIds as $schoolId) {
+        expect($this->schemas->exists($schoolId))->toBeTrue();
+    }
 });
 
 // ── search_path switching ────────────────────────────────────────────────────

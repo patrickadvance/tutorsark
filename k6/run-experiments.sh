@@ -13,7 +13,13 @@
 # environment, the manifests and a log). See k6/README.md.
 #
 # Usage: k6/run-experiments.sh [--experiments e3,e4,e5] [--scales 1,10,50,100] [--e4-scale 100]
-#                              [--runs 5] [--campaign NAME] [--no-seed] [--no-restore] [--quick]
+#                              [--phase all|latency|throughput] [--runs 5] [--runs-from 1]
+#                              [--campaign NAME] [--reseed] [--no-restore] [--quick]
+#
+# Every run starts from an identical copy of the seeded dataset: after seeding a scale point the
+# database is saved as a snapshot (tutorsark_rls_s<scale>, tutorsark_schema_s<scale>) and restored
+# before each run, so the repetitions are independent. Snapshots are reused by later invocations,
+# which lets a campaign run in groups (same --campaign), e.g. one scale point or phase at a time.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,7 +29,9 @@ SCALES="1,10,50,100"
 E4_SCALE=100
 RUNS=5
 CAMPAIGN="$(date +%Y%m%d-%H%M%S)"
-SEED_DATA=1
+PHASE=all
+RUNS_FROM=1
+RESEED=0
 RESTORE=1
 QUICK=0
 
@@ -37,7 +45,9 @@ while [[ $# -gt 0 ]]; do
         --e4-scale) E4_SCALE="$2"; shift 2 ;;
         --runs) RUNS="$2"; shift 2 ;;
         --campaign) CAMPAIGN="$2"; shift 2 ;;
-        --no-seed) SEED_DATA=0; shift ;;
+        --phase) PHASE="$2"; shift 2 ;;          # latency (E3 + E5 latency) | throughput (E4 + E5 throughput) | all
+        --runs-from) RUNS_FROM="$2"; shift 2 ;;  # first repetition to run (for splitting repetitions across groups)
+        --reseed) RESEED=1; shift ;;             # regenerate the scale point's snapshot even if it exists
         --no-restore) RESTORE=0; shift ;;
         --quick) QUICK=1; shift ;;   # smoke test of the harness: tiny dataset, short runs, 1 run
         -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
@@ -100,11 +110,11 @@ has e5 && MODELS+=(schema)
 
 plan_for_scale() { # prints "experiment script mix model" lines
     local scale=$1
-    if [[ ",$SCALES," == *",$scale,"* ]]; then
+    if [[ $PHASE != throughput && ",$SCALES," == *",$scale,"* ]]; then
         has e3 && echo "e3 e3-latency.js core rls"
         has e5 && { echo "e5-e3 e3-latency.js e5 rls"; echo "e5-e3 e3-latency.js e5 schema"; }
     fi
-    if [[ $scale == "$E4_SCALE" ]]; then
+    if [[ $PHASE != latency && $scale == "$E4_SCALE" ]]; then
         has e4 && echo "e4 e4-throughput.js core rls"
         has e5 && { echo "e5-e4 e4-throughput.js e5 rls"; echo "e5-e4 e4-throughput.js e5 schema"; }
     fi
@@ -137,27 +147,92 @@ prepare_database() {
     fi
 }
 
+snapshot_for() { echo "$(database_for "$1")_s$2$([[ $QUICK -eq 1 ]] && echo q)"; }
+snapshot_manifest() { echo "storage/app/private/research/snapshots/$(snapshot_for "$1" "$2").json"; }
+snapshot_exists() { [[ "$(psql_in postgres "select count(*) from pg_database where datname = '$(snapshot_for "$1" "$2")'")" == "1" && -f "$(snapshot_manifest "$1" "$2")" ]]; }
+
+# Stop every container connected to the model's database (CREATE DATABASE … TEMPLATE needs none).
+stop_model() {
+    if [[ $1 == rls ]]; then
+        "${COMPOSE[@]}" stop laravel.test queue >/dev/null 2>&1 || true
+    else
+        "${COMPOSE[@]}" stop laravel.schema >/dev/null 2>&1 || true
+    fi
+}
+
 seed_scale() {
-    local scale=$1 model=$2 service spare
+    local scale=$1 model=$2 service spare database snapshot
     service=$(service_for "$model"); spare=$(spare_profiles_for "$scale" "$model")
+    database=$(database_for "$model"); snapshot=$(snapshot_for "$model" "$scale")
     [[ $spare -le 10 ]] && spare=0
-    activate "$model"
+
+    if [[ $RESEED -eq 0 ]] && snapshot_exists "$model" "$scale"; then
+        log "reuse snapshot $snapshot"
+        cp "$(snapshot_manifest "$model" "$scale")" "$OUT/manifest-$model-s$scale.json"
+        return
+    fi
+
+    # Seed into a new, empty database rather than deleting a previous dataset: deleting tens of
+    # thousands of generated users is very slow (several foreign keys to users are unindexed),
+    # and a new database has no dead rows or bloat left over from earlier data.
+    log "rebuild $database for $scale school(s)"
+    psql_in postgres "DROP DATABASE IF EXISTS $database WITH (FORCE)" >/dev/null
+    prepare_database "$model"
     log "seed $model: $scale school(s), $PUPILS pupils each, $spare spare profiles each"
-    "${COMPOSE[@]}" exec -T "$service" php artisan research:seed --no-interaction --fresh --tokens \
+    "${COMPOSE[@]}" exec -T "$service" php artisan research:seed --no-interaction --tokens \
         --schools="$scale" --pupils="$PUPILS" --teachers="$TEACHERS" --parents="$PARENTS" \
         --classes="$CLASSES" --subjects="$SUBJECTS" --days="$DAYS" --spare-profiles="$spare" \
         --prefix="$PREFIX" --seed="$RANDOM_SEED" >>"$LOG" 2>&1
-    psql_in "$(database_for "$model")" 'VACUUM ANALYZE' >/dev/null
+    psql_in "$database" 'VACUUM ANALYZE' >/dev/null
+
+    log "save snapshot $snapshot"
+    stop_model "$model"
+    psql_in postgres "DROP DATABASE IF EXISTS $snapshot WITH (FORCE)" >/dev/null
+    psql_in postgres "CREATE DATABASE $snapshot TEMPLATE $database STRATEGY FILE_COPY" >/dev/null
+    mkdir -p "$(dirname "$(snapshot_manifest "$model" "$scale")")"
+    cp "storage/app/private/research/$(manifest_for "$model")" "$(snapshot_manifest "$model" "$scale")"
     cp "storage/app/private/research/$(manifest_for "$model")" "$OUT/manifest-$model-s$scale.json"
-    echo 0 > "$OUT/.offset-$model-s$scale"
+}
+
+# Put the scale point's dataset back exactly as seeded, then start fresh Octane workers.
+restore_snapshot() {
+    local model=$1 scale=$2 database snapshot
+    database=$(database_for "$model"); snapshot=$(snapshot_for "$model" "$scale")
+    stop_model "$model"
+    psql_in postgres "DROP DATABASE IF EXISTS $database WITH (FORCE)" >/dev/null
+    psql_in postgres "CREATE DATABASE $database TEMPLATE $snapshot STRATEGY FILE_COPY" >/dev/null
+    cp --remove-destination "$(snapshot_manifest "$model" "$scale")" "storage/app/private/research/$(manifest_for "$model")"
+}
+
+# ── Power guard (Windows laptop under WSL) ─────────────────────────────────────
+# On battery, Windows lowers the CPU clock to well under half its base speed, which invalidates a
+# load measurement. Before and after every run the runner asks Windows for the power source:
+# it waits while on battery, and a run that ends on battery is set aside and repeated.
+# Prints "<BatteryStatus> <% processor performance>"; BatteryStatus 2 = on mains (AC).
+power_state() {
+    command -v powershell.exe >/dev/null 2>&1 || { echo "2 n/a"; return; }
+    timeout 60 powershell.exe -NoProfile -Command "\$b = Get-CimInstance Win32_Battery; \$p = (Get-Counter '\Processor Information(_Total)\% Processor Performance' -SampleInterval 1 -MaxSamples 1).CounterSamples[0].CookedValue; if (\$b) { \$s = \$b.BatteryStatus } else { \$s = 2 }; '{0} {1:N0}' -f \$s, \$p" 2>/dev/null | tr -d '\r' || echo "2 n/a"
+}
+
+wait_for_mains() {
+    local state
+    while true; do
+        state=$(power_state)
+        [[ ${state%% *} == 2 ]] && { echo "$state"; return; }
+        log "on battery (status ${state%% *}, cpu performance ${state##* }%): waiting for mains power"
+        sleep 60
+    done
 }
 
 run_k6() {
     local experiment=$1 script=$2 mix=$3 model=$4 scale=$5 run=$6 service offset result
     service=$(service_for "$model")
-    offset=$(cat "$OUT/.offset-$model-s$scale")
+    offset=0   # every run starts from the snapshot, so all spare profiles are available again
+    local before after
+    before=$(wait_for_mains)
+    restore_snapshot "$model" "$scale"
     activate "$model"
-    log "run $experiment $model/$mix scale=$scale run=$run (profile offset $offset)"
+    log "run $experiment $model/$mix scale=$scale run=$run (profile offset $offset, power before: status ${before%% *}, cpu ${before##* }%)"
 
     "${COMPOSE[@]}" run --rm -T k6 run --quiet "scripts/$script" \
         -e EXPERIMENT="$experiment" -e MODEL="$model" -e MIX="$mix" -e SCALE="$scale" -e RUN="$run" \
@@ -165,13 +240,18 @@ run_k6() {
         -e OUT_DIR="/k6/results/$CAMPAIGN" -e PROFILE_OFFSET="$offset" "${K6_TIMING[@]}" 2>&1 | tee -a "$LOG" | tail -1
 
     result="$OUT/${experiment}_${model}_${mix}_s${scale}_r${run}.json"
-    python3 - "$result" "$OUT/.offset-$model-s$scale" <<'PY'
+    after=$(power_state)
+    log "power after run: status ${after%% *}, cpu ${after##* }%"
+    if [[ ${after%% *} != 2 ]]; then
+        mkdir -p "$OUT/discarded"
+        mv "$OUT/${experiment}_${model}_${mix}_s${scale}_r${run}".* "$OUT/discarded/" 2>/dev/null || true
+        log "WARNING: run ended on battery; set aside in discarded/ and repeated"
+        run_k6 "$@"
+        return
+    fi
+    python3 - "$result" <<'PY'
 import json, sys
-result, offset_file = sys.argv[1], sys.argv[2]
-data = json.load(open(result))
-used = data["enrolment"]["profiles_used_per_school"]
-offset = int(open(offset_file).read().strip() or 0)
-open(offset_file, "w").write(str(offset + used))
+data = json.load(open(sys.argv[1]))
 if data["enrolment"]["skipped_for_lack_of_profiles"]:
     print(f"WARNING: {data['enrolment']['skipped_for_lack_of_profiles']} enrolments skipped (spare profiles exhausted)")
 PY
@@ -182,7 +262,7 @@ record_environment() {
         echo "campaign: $CAMPAIGN"
         echo "started: $(date -Iseconds)"
         echo "git_commit: $(git rev-parse HEAD) $(git diff --quiet && echo clean || echo dirty)"
-        echo "experiments: $EXPERIMENTS  scales: $SCALES  e4_scale: $E4_SCALE  runs: $RUNS  quick: $QUICK"
+        echo "experiments: $EXPERIMENTS  phase: $PHASE  scales: $SCALES  e4_scale: $E4_SCALE  runs: $RUNS_FROM-$RUNS  quick: $QUICK"
         echo "dataset_per_school: pupils=$PUPILS teachers=$TEACHERS parents=$PARENTS classes=$CLASSES subjects=$SUBJECTS days=$DAYS seed=$RANDOM_SEED"
         echo "host_cpus: $(nproc)  host_memory: $(free -h | awk '/Mem:/ {print $2}')"
         echo "docker: $(docker info --format '{{.ServerVersion}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes')"
@@ -193,7 +273,7 @@ record_environment() {
         echo "php: $("${COMPOSE[@]}" exec -T "$web" php -r 'echo PHP_VERSION;' 2>/dev/null)"
         echo "frankenphp: $("${COMPOSE[@]}" exec -T "$web" ./frankenphp version 2>/dev/null)"
         echo "octane_workers: ${EXPERIMENT_OCTANE_WORKERS:-8}  max_requests: ${EXPERIMENT_OCTANE_MAX_REQUESTS:-500}"
-    } > "$OUT/environment.txt"
+    } > "$OUT/environment-$(date +%Y%m%d-%H%M%S).txt"
 }
 
 combine_results() {
@@ -217,27 +297,28 @@ PY
 }
 
 # ── Campaign ─────────────────────────────────────────────────────────────────────
-log "campaign $CAMPAIGN: experiments=$EXPERIMENTS scales=$SCALES e4_scale=$E4_SCALE runs=$RUNS"
+log "campaign $CAMPAIGN: experiments=$EXPERIMENTS phase=$PHASE scales=$SCALES e4_scale=$E4_SCALE runs=$RUNS_FROM-$RUNS"
 log "starting the experiment profile (laravel.test/queue -> tutorsark_rls, laravel.schema -> tutorsark_schema)"
 "${COMPOSE[@]}" stop reverb scheduler >/dev/null 2>&1 || true
 
 for model in "${MODELS[@]}"; do prepare_database "$model"; done
 record_environment
 
-ALL_SCALES=$(echo "$SCALES,$E4_SCALE" | tr ',' '\n' | sort -n | uniq | tr '\n' ' ')
+SCALE_LIST=""
+[[ $PHASE != throughput ]] && SCALE_LIST="$SCALES"
+[[ $PHASE != latency ]] && SCALE_LIST="$SCALE_LIST,$E4_SCALE"
+ALL_SCALES=$(echo "$SCALE_LIST" | tr ',' '\n' | grep -v '^$' | sort -n | uniq | tr '\n' ' ')
 for scale in $ALL_SCALES; do
     mapfile -t PLAN < <(plan_for_scale "$scale")
     [[ ${#PLAN[@]} -eq 0 ]] && continue
 
-    if [[ $SEED_DATA -eq 1 ]]; then
-        for model in "${MODELS[@]}"; do
-            printf '%s\n' "${PLAN[@]}" | grep -q " $model\$" && seed_scale "$scale" "$model"
-        done
-    fi
+    for model in "${MODELS[@]}"; do
+        printf '%s\n' "${PLAN[@]}" | grep -q " $model\$" && seed_scale "$scale" "$model"
+    done
 
     # Repetition-major order: every configuration once, then again, so slow drift in the
     # machine's state affects all configurations (and both models) alike.
-    for run in $(seq 1 "$RUNS"); do
+    for run in $(seq "$RUNS_FROM" "$RUNS"); do
         for entry in "${PLAN[@]}"; do
             read -r experiment script mix model <<<"$entry"
             run_k6 "$experiment" "$script" "$mix" "$model" "$scale" "$run"

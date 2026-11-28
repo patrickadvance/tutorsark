@@ -33,5 +33,5 @@ frankenphp
 frankenphp-worker.php
 /storage/framework/frankenphp/
 /storage/framework/frankenphp-schema/
-docs/**/*.pdf
+/docs/
 /k6/results/

@@ -27,6 +27,11 @@
  * Run on PostgreSQL; RESEARCH_RUNS repeats the run (proposal: 3×), E1_TENANTS sets N (default 3):
  *   ./vendor/bin/sail exec -e RESEARCH_RUNS=3 -e E1_TENANTS=3 laravel.test \
  *     php artisan test --compact --configuration=phpunit.pgsql.xml tests/Feature/Research/TenantIsolationReportTest.php
+ *
+ * Application layer on its own: with E1_APPLICATION_RLS=off the application never assumes the
+ * restricted role, so the application-level attacks meet only the application's own controls
+ * (RLS cannot mask a gap). The database-level section still tests RLS directly. Reports of such
+ * runs are named e1-isolation-*-app-only-*.json.
  */
 
 use App\Enums\MorphAlias;
@@ -211,6 +216,12 @@ function e1ResponseLeaks(TestResponse $response, array $secrets): bool
 it('records every cross-tenant isolation attempt and finds no violations (E1)', function () {
     if (DB::connection()->getDriverName() !== 'pgsql') {
         $this->markTestSkipped('E1 needs PostgreSQL (Row-Level Security).');
+    }
+
+    $applicationRls = getenv('E1_APPLICATION_RLS') !== 'off';
+
+    if (! $applicationRls) {
+        config(['tenancy.row_level_security.enabled' => false]);
     }
 
     Queue::fake([DeliverAnnouncementJob::class]);
@@ -616,7 +627,9 @@ it('records every cross-tenant isolation attempt and finds no violations (E1)', 
         'database' => DB::connection()->getDriverName(),
         'postgres_version' => DB::selectOne('show server_version')->server_version,
         'isolation_model' => config('tenancy.isolation'),
-        'rls_enabled' => $rls->isSupported(),
+        // Whether the application-level requests ran with RLS behind them (E1_APPLICATION_RLS).
+        // The database-level section always tests RLS directly.
+        'application_requests_with_rls' => $applicationRls,
         'tenants' => $tenantCount,
         'ordered_tenant_pairs' => $tenantCount * ($tenantCount - 1),
         'protected_tables' => count($tables),
@@ -647,7 +660,7 @@ it('records every cross-tenant isolation attempt and finds no violations (E1)', 
 
     $directory = storage_path('app/research/e1');
     File::ensureDirectoryExists($directory);
-    File::put($directory.'/e1-isolation-'.$tenantCount.'tenants-'.now()->format('Ymd-His-u').'.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    File::put($directory.'/e1-isolation-'.$tenantCount.'tenants-'.($applicationRls ? '' : 'app-only-').now()->format('Ymd-His-u').'.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
     expect($report['harness_failures'])->toBe([], 'E1 harness failures: '.json_encode($report['harness_failures'], JSON_PRETTY_PRINT))
         ->and($report['violations'])->toBe([], 'E1 isolation violations: '.json_encode($report['violations'], JSON_PRETTY_PRINT));

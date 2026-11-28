@@ -39,7 +39,8 @@ is tagged with its endpoint, so results are reported per operation.
 | Log in, then log out | `POST` and `DELETE /auth/token` | admin | 4 |
 
 **`e5`** (E5): only the endpoints the schema-per-tenant comparator covers (authentication,
-enrolment and grading, see `docs/research/e5-schema-per-tenant-comparator.md`); 82% reads.
+enrolment and grading; the same application run with `TENANCY_ISOLATION=schema`, one PostgreSQL
+schema per school); 82% reads.
 
 | Operation | Weight |
 |---|---|

@@ -503,20 +503,25 @@ class SeedResearchDataset extends Command
     /**
      * Remove previously generated schools and their users. Uses plain deletes (cascading
      * foreign keys) so no tenant-deletion jobs run.
+     *
+     * Schema-per-tenant comparator: each school's schema is dropped in its own statement, not
+     * inside the transaction below. Dropping many schools' schemas (45 tables each, plus their
+     * indexes) in one transaction holds every lock at once and exhausts PostgreSQL's lock table
+     * ("out of shared memory", max_locks_per_transaction). DROP SCHEMA IF EXISTS is atomic and
+     * idempotent, so an interrupted run is completed by running --fresh again.
      */
     private function deleteGeneratedSchools(): void
     {
         $prefix = $this->option('prefix');
         $schoolIds = DB::table('domains')->where('domain', 'like', $prefix.'-%')->pluck('tenant_id')->all();
 
-        DB::transaction(function () use ($schoolIds, $prefix) {
-            // Schema-per-tenant comparator: each school's data lives in its own schema.
-            if ($this->schemaPerTenant->isEnabled()) {
-                foreach ($schoolIds as $schoolId) {
-                    $this->schemaPerTenant->drop($schoolId);
-                }
+        if ($this->schemaPerTenant->isEnabled()) {
+            foreach ($schoolIds as $schoolId) {
+                $this->schemaPerTenant->drop($schoolId);
             }
+        }
 
+        DB::transaction(function () use ($schoolIds, $prefix) {
             DB::table('schools')->whereIn('id', $schoolIds)->delete();
             DB::table('users')->where('email', 'like', '%@'.$prefix.'-%.test')->delete();
         });
