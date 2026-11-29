@@ -4,10 +4,16 @@
  * Synthetic dataset generator (proposal §7): shape, isolation and usability of the data.
  */
 
+use App\Enums\GuardianRelationship;
+use App\Http\Middleware\EnsurePortalIsActive;
+use App\Http\Middleware\EnsureProfileIsComplete;
+use App\Http\Middleware\EnsureSchoolIsSubscribed;
 use App\Models\School;
+use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -131,4 +137,29 @@ it('writes spare profiles that can each be enrolled once through the API', funct
     // A profile can be enrolled only once, so load tests must never reuse one.
     app('auth')->forgetGuards();
     $this->postJson($school['base_url'].'/pupils', $payload, $headers)->assertUnprocessable();
+});
+
+it('links parents to pupils with a valid guardian relationship', function () {
+    $relationships = DB::table('guardians')
+        ->whereIn('school_id', collect($this->manifest['schools'])->pluck('school_id'))
+        ->distinct()
+        ->pluck('relationship');
+
+    expect($relationships)->not->toBeEmpty()
+        ->and($relationships->diff(GuardianRelationship::values())->all())->toBe([]);
+});
+
+it('lets the generated school admin open the pupil list and the class results', function () {
+    // Gates unrelated to the generated data (plan subscription, profile completion, portal choice, features).
+    $this->withoutMiddleware([EnsureSchoolIsSubscribed::class, EnsureProfileIsComplete::class, EnsurePortalIsActive::class, EnsureFeaturesAreActive::class]);
+
+    $school = $this->manifest['schools'][0];
+    $admin = User::where('email', $school['accounts']['school-admin']['email'])->firstOrFail();
+    $origin = 'http://'.$school['domain'];
+
+    $this->actingAs($admin)->get($origin.'/student-management/students')->assertOk();
+
+    $this->actingAs($admin)
+        ->get($origin.'/class-management/academic-classes/'.$school['classes'][0]['uuid'].'/terms/'.$school['term_uuid'].'/student-results')
+        ->assertOk();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\GuardianRelationship;
 use App\Enums\MorphAlias;
 use App\Enums\SchoolRole;
 use App\Models\Role;
@@ -242,7 +243,7 @@ class SeedResearchDataset extends Command
             foreach (array_slice($pupilIds, $n * 2 % max(count($pupilIds), 1), mt_rand(1, 2)) as $childId) {
                 $guardianRows[] = [
                     'uuid' => (string) Str::uuid(), 'school_id' => $school->id, 'student_id' => $childId,
-                    'guardian_id' => $parentId, 'relationship' => 'parent', 'is_primary' => true,
+                    'guardian_id' => $parentId, 'relationship' => GuardianRelationship::GUARDIAN->value, 'is_primary' => true,
                     'created_at' => $now, 'updated_at' => $now,
                 ];
             }

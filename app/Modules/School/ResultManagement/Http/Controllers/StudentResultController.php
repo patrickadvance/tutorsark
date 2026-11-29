@@ -4,7 +4,6 @@ namespace App\Modules\School\ResultManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\School\ClassManagement\Models\AcademicClass;
-use App\Modules\School\ClassManagement\Models\DivisionHead;
 use App\Modules\School\ResultManagement\Actions\ComputeStudentResults;
 use App\Modules\School\ResultManagement\Models\Score;
 use App\Modules\School\ResultManagement\Models\StudentResult;
@@ -16,6 +15,7 @@ use App\Modules\School\StudentManagement\Enums\EnrollmentStatus;
 use App\Modules\School\StudentManagement\Models\AcademicStudent;
 use App\Modules\School\SubjectManagement\Models\Subject;
 use App\Modules\School\SubjectManagement\Models\SubjectAllocation;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +34,7 @@ class StudentResultController extends Controller
     {
         $this->authorize('viewAny', Score::class);
 
-        $academic_class->load(['session', 'teacher', 'arm.schoolClass.division']);
+        $academic_class->load(['session', 'classTeacher', 'arm.schoolClass.division']);
 
         $terms = Term::where('academic_session_id', $academic_class->academic_session_id)
             ->orderBy('position')
@@ -70,59 +70,55 @@ class StudentResultController extends Controller
             ->groupBy('academic_student_id');
 
         $results = $students->map(function (AcademicStudent $student) use ($studentResults, $subjectResults, $subjects) {
-            $sr  = $studentResults->get($student->id);
+            $sr = $studentResults->get($student->id);
             $srs = $subjectResults->get($student->id, collect())->keyBy('subject_id');
 
             $subjectBreakdown = $subjects->mapWithKeys(function (Subject $subject) use ($srs) {
                 $r = $srs->get($subject->id);
 
                 return [$subject->id => $r ? [
-                    'total_score'    => (string) $r->total_score,
-                    'grade'          => $r->grade,
-                    'grade_point'    => $r->grade_point !== null ? (string) $r->grade_point : null,
+                    'total_score' => (string) $r->total_score,
+                    'grade' => $r->grade,
+                    'grade_point' => $r->grade_point !== null ? (string) $r->grade_point : null,
                     'class_position' => $r->class_position,
                 ] : null];
             });
 
             return [
-                'student'           => [
-                    'id'     => $student->id,
-                    'uuid'   => $student->uuid,
-                    'name'   => $student->user?->name ?? '—',
+                'student' => [
+                    'id' => $student->id,
+                    'uuid' => $student->uuid,
+                    'name' => $student->user?->name ?? '—',
                     'avatar' => $student->user?->avatar,
                 ],
-                'student_result_uuid'    => $sr?->uuid,
-                'subject_results'   => $subjectBreakdown,
-                'total_score'       => $sr ? (string) $sr->total_score : null,
-                'average_score'     => $sr ? (string) $sr->average_score : null,
-                'gpa'               => $sr && $sr->grade_point_average !== null ? (string) $sr->grade_point_average : null,
-                'total_subjects'    => $sr?->total_subjects,
-                'subjects_passed'   => $sr?->subjects_passed,
-                'class_position'    => $sr?->class_position,
-                'class_size'        => $sr?->class_size,
-                'teacher_remarks'       => $sr?->teacher_remarks,
+                'student_result_uuid' => $sr?->uuid,
+                'subject_results' => $subjectBreakdown,
+                'total_score' => $sr ? (string) $sr->total_score : null,
+                'average_score' => $sr ? (string) $sr->average_score : null,
+                'gpa' => $sr && $sr->grade_point_average !== null ? (string) $sr->grade_point_average : null,
+                'total_subjects' => $sr?->total_subjects,
+                'subjects_passed' => $sr?->subjects_passed,
+                'class_position' => $sr?->class_position,
+                'class_size' => $sr?->class_size,
+                'teacher_remarks' => $sr?->teacher_remarks,
                 'division_head_remarks' => $sr?->division_head_remarks,
-                'is_published'          => $sr?->is_published ?? false,
+                'is_published' => $sr?->is_published ?? false,
             ];
         })->sortBy(fn ($row) => $row['class_position'] ?? PHP_INT_MAX)->values();
 
-        $hasResults  = $studentResults->isNotEmpty();
+        $hasResults = $studentResults->isNotEmpty();
         $isPublished = $hasResults && $studentResults->every(fn ($r) => $r->is_published);
 
         $stats = $hasResults ? [
             'total_students' => $studentResults->count(),
-            'average'        => (string) round((float) $studentResults->avg('average_score'), 2),
-            'highest'        => (string) $studentResults->max('average_score'),
-            'lowest'         => (string) $studentResults->min('average_score'),
-            'computed_at'    => (string) $studentResults->max('updated_at'),
+            'average' => (string) round((float) $studentResults->avg('average_score'), 2),
+            'highest' => (string) $studentResults->max('average_score'),
+            'lowest' => (string) $studentResults->min('average_score'),
+            'computed_at' => (string) $studentResults->max('updated_at'),
         ] : null;
 
-        $division     = $academic_class->arm?->schoolClass?->division;
-        $divisionHead = $division
-            ? DivisionHead::where('division_id', $division->id)
-                ->where('academic_session_id', $academic_class->academic_session_id)
-                ->first()
-            : null;
+        $division = $academic_class->arm?->schoolClass?->division;
+        $divisionHeadId = $division?->division_head_id;
 
         // ── Student Traits + Ratings ──────────────────────────────────────────
         $traits = StudentTrait::where('is_active', true)
@@ -135,7 +131,7 @@ class StudentResultController extends Controller
             ->get()
             ->groupBy('academic_student_id');
 
-        $traitsById   = $traits->keyBy('id');
+        $traitsById = $traits->keyBy('id');
         $studentsById = $students->keyBy('id');
         $traitRatingsMap = [];
         foreach ($traitRatings as $studentId => $ratings) {
@@ -154,18 +150,18 @@ class StudentResultController extends Controller
 
         return Inertia::render('school/modules/class-management/academic-classes/student-results/Index', [
             'academicClass' => [
-                'uuid'      => $academic_class->uuid,
-                'name'      => $academic_class->name,
+                'uuid' => $academic_class->uuid,
+                'name' => $academic_class->name,
                 'headTitle' => $division?->head_title ?? 'Head Teacher',
-                'session'   => $academic_class->session
+                'session' => $academic_class->session
                     ? ['uuid' => $academic_class->session->uuid, 'name' => $academic_class->session->name]
                     : null,
             ],
             'isClassTeacher' => Auth::id() !== null && (int) Auth::id() === (int) $academic_class->teacher_id,
-            'isDivisionHead' => $divisionHead !== null && (int) Auth::id() === (int) $divisionHead->user_id,
+            'isDivisionHead' => $divisionHeadId !== null && (int) Auth::id() === (int) $divisionHeadId,
             'terms' => $terms->map(fn (Term $t) => [
-                'uuid'   => $t->uuid,
-                'name'   => $t->name,
+                'uuid' => $t->uuid,
+                'name' => $t->name,
                 'status' => $t->status->value,
             ]),
             'activeTerm' => [
@@ -173,18 +169,18 @@ class StudentResultController extends Controller
                 'name' => $term->name,
             ],
             'subjects' => $subjects->map(fn (Subject $s) => [
-                'id'   => $s->id,
+                'id' => $s->id,
                 'uuid' => $s->uuid,
                 'name' => $s->name,
                 'code' => $s->code,
             ]),
-            'results'     => $results,
-            'hasResults'  => $hasResults,
+            'results' => $results,
+            'hasResults' => $hasResults,
             'isPublished' => $isPublished,
-            'stats'       => $stats,
+            'stats' => $stats,
             'traits' => $traits->map(fn (StudentTrait $t) => [
-                'uuid'     => $t->uuid,
-                'name'     => $t->name,
+                'uuid' => $t->uuid,
+                'name' => $t->name,
                 'category' => $t->category->value,
                 'position' => $t->position,
             ]),
@@ -199,7 +195,7 @@ class StudentResultController extends Controller
     {
         $this->authorize('create', Score::class);
 
-        (new ComputeStudentResults())->handle($academic_class, $term);
+        (new ComputeStudentResults)->handle($academic_class, $term);
 
         return back()->with('success', 'Student results computed successfully.');
     }
@@ -241,7 +237,7 @@ class StudentResultController extends Controller
         $academic_class->load(['session']);
         $sessionName = $academic_class->session?->name ?? '';
 
-        /** @var \Illuminate\Database\Eloquent\Collection<int, StudentResult> $results */
+        /** @var Collection<int, StudentResult> $results */
         $results = StudentResult::where('term_id', $term->id)
             ->whereIn('academic_student_id', $studentIds)
             ->where('is_published', false)
@@ -249,8 +245,8 @@ class StudentResultController extends Controller
 
         foreach ($results as $result) {
             $result->publish(
-                className:   $academic_class->name,
-                termName:    $term->name,
+                className: $academic_class->name,
+                termName: $term->name,
                 sessionName: $sessionName,
             );
         }
@@ -275,14 +271,15 @@ class StudentResultController extends Controller
 
         if (empty($student_result->division_head_remarks)) {
             $headTitle = $academic_class->arm?->schoolClass?->division?->head_title ?? 'Division head';
+
             return back()->withErrors(['publish' => "{$headTitle} remark is required before publishing."]);
         }
 
         $academic_class->load(['session']);
 
         $student_result->publish(
-            className:   $academic_class->name,
-            termName:    $term->name,
+            className: $academic_class->name,
+            termName: $term->name,
             sessionName: $academic_class->session?->name ?? '',
         );
 
@@ -304,7 +301,7 @@ class StudentResultController extends Controller
         );
 
         $data = $request->validate([
-            'comments'   => ['required', 'array'],
+            'comments' => ['required', 'array'],
             'comments.*' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -331,20 +328,16 @@ class StudentResultController extends Controller
         $this->authorize('create', Score::class);
 
         $division = $academic_class->arm?->schoolClass?->division;
-        $divisionHead = $division
-            ? DivisionHead::where('division_id', $division->id)
-                ->where('academic_session_id', $academic_class->academic_session_id)
-                ->first()
-            : null;
+        $divisionHeadId = $division?->division_head_id;
 
         abort_unless(
-            $divisionHead && (int) $divisionHead->user_id === (int) Auth::id(),
+            $divisionHeadId !== null && (int) $divisionHeadId === (int) Auth::id(),
             403,
             'Only the division head can add these remarks.'
         );
 
         $data = $request->validate([
-            'comments'   => ['required', 'array'],
+            'comments' => ['required', 'array'],
             'comments.*' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -384,8 +377,8 @@ class StudentResultController extends Controller
         abort_unless($student_result->is_published, 403, 'This result has not been published yet.');
 
         return response($student_result->generateReportCard(), 200, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $student_result->reportCardFilename() . '"',
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$student_result->reportCardFilename().'"',
         ]);
     }
 }
